@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <script src="../assets/js/template-engine.js"></script>
+</head>
+
+<body hidden>
+   <template data-extends="layouts/app.html"></template>
+   <template data-section="title">Toko Daring</template>
+   <template data-push="styles">
+      <style>
+         @media (min-width: 1200px) {
+            .marketplace-item article img {
+               padding: 4.5rem 3rem !important;
+            }
+         }
+      </style>
+   </template>
+
+   <template data-section="content">
+      <h1 class="visually-hidden">Toko Daring</h1>
+      <div class="container">
+
+         <section class="py-5">
+            <h2 class="fs-2 fw-bold mb-3">Gerai Resmi</h2>
+            <ul id="official-store-list" class="list-unstyled row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 g-xl-4">
+               <li class="col">
+                  <article class="position-relative">
+                     <div class="ratio ratio-16x9 bg-body-tertiary rounded-4 overflow-hidden">
+                        <img src="../assets/images/logo-supresso-typograph.png"
+                           data-img-theme-light="@/assets/images/logo-supresso-typograph.png"
+                           data-img-theme-dark="@/assets/images/logo-supresso-typograph-invert.png" alt=""
+                           class="w-100 h-100 object-fit-contain p-5">
+                     </div>
+                     <a href="https://supresso.com/" class="stretched-link" target="_blank" rel="noopener noreferrer">
+                        <span class="visually-hidden">tautan ke gerai resmi www.supresso.com</span>
+                     </a>
+                  </article>
+               </li><!-- end col -->
+               <li class="col">
+                  <article class="position-relative">
+                     <div class="ratio ratio-16x9 bg-body-tertiary rounded-4 overflow-hidden">
+                        <img src="../assets/images/logo-indracostore.png"
+                           data-img-theme-light="@/assets/images/logo-indracostore.png"
+                           data-img-theme-dark="@/assets/images/logo-indracostore-invert.png" alt=""
+                           class="w-100 h-100 object-fit-contain p-5">
+                     </div>
+                     <a href="https://www.indracostore.com/" class="stretched-link" target="_blank"
+                        rel="noopener noreferrer">
+                        <span class="visually-hidden">tautan ke gerai resmi www.indracostore.com</span>
+                     </a>
+                  </article>
+               </li><!-- end col -->
+            </ul><!-- end row -->
+         </section>
+
+         <hr class="my-5">
+
+         <section class="py-5 mb-5">
+            <h2 class="fs-2 fw-bold mb-3">Lokapasar</h2>
+            <ul id="marketplace-list" class="list-unstyled row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 g-xl-4">
+               <li class="col marketplace-item">
+                  <article class="position-relative">
+                     <div class="ratio ratio-16x9 bg-body-tertiary rounded-4 overflow-hidden">
+                        <img src="../assets/images/logo-tokopedia.png"
+                           data-img-theme-light="@/assets/images/logo-tokopedia.png"
+                           data-img-theme-dark="@/assets/images/logo-tokopedia-invert.png" alt="" loading="lazy"
+                           decoding="async" class="w-100 h-100 object-fit-contain p-5">
+                     </div>
+                     <a href="#" class="stretched-link" target="_blank" rel="noopener noreferrer">
+                        <span class="visually-hidden">tautan ke lokapasar tokopedia</span>
+                     </a>
+                  </article>
+               </li><!-- end col -->
+               <li class="col marketplace-item">
+                  <article class="position-relative">
+                     <div class="ratio ratio-16x9 bg-body-tertiary rounded-4 overflow-hidden">
+                        <img src="../assets/images/logo-shopee.png"
+                           data-img-theme-light="@/assets/images/logo-shopee.png"
+                           data-img-theme-dark="@/assets/images/logo-shopee-invert.png" alt="" loading="lazy"
+                           decoding="async" class="w-100 h-100 object-fit-contain p-5">
+                     </div>
+                     <a href="#" class="stretched-link" target="_blank" rel="noopener noreferrer">
+                        <span class="visually-hidden">tautan ke lokapasar shopee</span>
+                     </a>
+                  </article>
+               </li><!-- end col -->
+               <li class="col marketplace-item">
+                  <article class="position-relative">
+                     <div class="ratio ratio-16x9 bg-body-tertiary rounded-4 overflow-hidden">
+                        <img src="../assets/images/logo-lazada.png"
+                           data-img-theme-light="@/assets/images/logo-lazada.png"
+                           data-img-theme-dark="@/assets/images/logo-lazada-invert.png" alt="" loading="lazy"
+                           decoding="async" class="w-100 h-100 object-fit-contain p-5">
+                     </div>
+                     <a href="#" class="stretched-link" target="_blank" rel="noopener noreferrer">
+                        <span class="visually-hidden">tautan ke lokapasar lazada</span>
+                     </a>
+                  </article>
+               </li><!-- end col -->
+               <li class="col marketplace-item">
+                  <article class="position-relative">
+                     <div class="ratio ratio-16x9 bg-body-tertiary rounded-4 overflow-hidden">
+                        <img src="../assets/images/logo-blibli.png"
+                           data-img-theme-light="@/assets/images/logo-blibli.png"
+                           data-img-theme-dark="@/assets/images/logo-blibli-invert.png" alt="" loading="lazy"
+                           decoding="async" class="w-100 h-100 object-fit-contain p-5">
+                     </div>
+                     <a href="#" class="stretched-link" target="_blank" rel="noopener noreferrer">
+                        <span class="visually-hidden">tautan ke lokapasar blibli</span>
+                     </a>
+                  </article>
+               </li><!-- end col -->
+               <li class="col marketplace-item">
+                  <article class="position-relative">
+                     <div class="ratio ratio-16x9 bg-body-tertiary rounded-4 overflow-hidden">
+                        <img src="../assets/images/logo-tiktok-shop.png"
+                           data-img-theme-light="@/assets/images/logo-tiktok-shop.png"
+                           data-img-theme-dark="@/assets/images/logo-tiktok-shop-invert.png" alt="" loading="lazy"
+                           decoding="async" class="w-100 h-100 object-fit-contain p-5">
+                     </div>
+                     <a href="#" class="stretched-link" target="_blank" rel="noopener noreferrer">
+                        <span class="visually-hidden">tautan ke lokapasar tiktok shop</span>
+                     </a>
+                  </article>
+               </li><!-- end col -->
+            </ul><!-- end row -->
+         </section>
+
+      </div><!-- end container -->
+   </template>
+</body>
+
+</html>

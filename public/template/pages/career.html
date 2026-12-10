@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <script src="../assets/js/template-engine.js"></script>
+</head>
+
+<body hidden>
+   <template data-extends="layouts/app.html"></template>
+   <template data-section="title">Karir</template>
+   <template data-push="styles">
+      <style>
+         #job-list>* {
+            flex: 1 1 320px;
+            max-width: 400px;
+         }
+
+         #recruitment-stage img {
+            margin: auto;
+            max-width: 80px;
+            margin-bottom: 1rem;
+         }
+      </style>
+   </template>
+
+   <template data-section="content">
+      <section>
+         <div class="container">
+
+            <div class="hero-banner text-dark mb-3" style="background-color: #f3f6f6">
+               <div class="row g-0 row-cols-1 row-cols-lg-2 align-items-lg-center">
+                  <div class="col">
+                     <div class="p-4 p-xl-5">
+                        <h1 class="fw-bold display-6">Berkarir di INDRACO</h1>
+                        <p class="lead m-0">
+                           Ketahui alur proses rekrutmen di INDRACO mulai dari mengirimkan lamaran sampai tahap
+                           penerimaan karyawan. Ayo bergabung dan jadilah bagian dari kami!
+                        </p>
+                     </div>
+                  </div><!-- end col -->
+                  <div class="col">
+                     <img src="../assets/images/banner-karir.png" alt="" class="img-fluid">
+                  </div><!-- end col -->
+               </div><!-- end row -->
+            </div>
+
+            <p class="mb-5">
+               Kami mencari talenta-talenta untuk pekerjaan yang sesuai dalam berbagai tingkatan organisasi. Proses
+               rekrutmen dilakukan secara selektif agar mendapat calon karyawan terbaik. Berikut alur proses rekrutmen
+               di INDRACO GLOBAL INDONESIA mulai dari mengirimkan lamaran sampai ke tahap penerimaan karyawan.
+            </p>
+
+            <ul id="recruitment-stage"
+               class="list-unstyled mb-5 row row-gap-5 row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 text-center align-items-baseline">
+               <li class="col">
+                  <figure class="figure">
+                     <img src="../assets/images/career-stage-1.png"
+                        data-img-theme-light="@/assets/images/career-stage-1.png"
+                        data-img-theme-dark="@/assets/images/career-stage-1-invert.png" alt=""
+                        class="figure-img img-fluid">
+                     <figcaption class="figure-caption">1. <br> Lamaran Diterima</figcaption>
+                  </figure>
+               </li>
+               <li class="col">
+                  <figure class="figure">
+                     <img src="../assets/images/career-stage-2.png"
+                        data-img-theme-light="@/assets/images/career-stage-2.png"
+                        data-img-theme-dark="@/assets/images/career-stage-2-invert.png" alt=""
+                        class="figure-img img-fluid">
+                     <figcaption class="figure-caption">2. <br> Tes Tulis &amp; Tes Keahlian</figcaption>
+                  </figure>
+               </li>
+               <li class="col">
+                  <figure class="figure">
+                     <img src="../assets/images/career-stage-3.png"
+                        data-img-theme-light="@/assets/images/career-stage-3.png"
+                        data-img-theme-dark="@/assets/images/career-stage-3-invert.png" alt=""
+                        class="figure-img img-fluid">
+                     <figcaption class="figure-caption">3. <br> Wawancara</figcaption>
+                  </figure>
+               </li>
+               <li class="col">
+                  <figure class="figure">
+                     <img src="../assets/images/career-stage-4.png"
+                        data-img-theme-light="@/assets/images/career-stage-4.png"
+                        data-img-theme-dark="@/assets/images/career-stage-4-invert.png" alt=""
+                        class="figure-img img-fluid">
+                     <figcaption class="figure-caption">4. <br> Pemeriksaan kesehatan</figcaption>
+                  </figure>
+               </li>
+               <li class="col">
+                  <figure class="figure">
+                     <img src="../assets/images/career-stage-5.png"
+                        data-img-theme-light="@/assets/images/career-stage-5.png"
+                        data-img-theme-dark="@/assets/images/career-stage-5-invert.png" alt=""
+                        class="figure-img img-fluid">
+                     <figcaption class="figure-caption">5. <br> Selamat Bergabung</figcaption>
+                  </figure>
+               </li>
+            </ul>
+
+            <h2 class="fs-5 fw-bold text-center mb-5">Cari tahu lebih lanjut di:</h2>
+
+            <ul id="job-list" class="list-unstyled mb-5 d-flex flex-wrap justify-content-center gap-3 column-gap-lg-5">
+               <li>
+                  <article class="position-relative">
+                     <div class="ratio ratio-16x9 bg-body-tertiary rounded-4 overflow-hidden">
+                        <img src="../assets/images/JobS.png" data-img-theme-light="@/assets/images/JobS.png"
+                           data-img-theme-dark="@/assets/images/JobS-invert.png" alt=""
+                           class="object-fit-contain top-50 start-50 translate-middle w-75 h-auto">
+                     </div>
+                     <a href="#" class="stretched-link">
+                        <span class="visually-hidden">Temukan lowongan pekerjaan di JobStreet</span>
+                     </a>
+                  </article>
+               </li>
+               <li>
+                  <article class="position-relative">
+                     <div class="ratio ratio-16x9 bg-body-tertiary rounded-4 overflow-hidden">
+                        <img src="../assets/images/LinkedIn.png" data-img-theme-light="@/assets/images/LinkedIn.png"
+                           data-img-theme-dark="@/assets/images/LinkedIn-invert.png" alt=""
+                           class="object-fit-contain top-50 start-50 translate-middle w-75 h-auto">
+                     </div>
+                     <a href="#" class="stretched-link">
+                        <span class="visually-hidden">Temukan lowongan pekerjaan di LinkedIn</span>
+                     </a>
+                  </article>
+               </li>
+            </ul>
+
+         </div><!-- end container -->
+      </section>
+   </template>
+</body>
+
+</html>

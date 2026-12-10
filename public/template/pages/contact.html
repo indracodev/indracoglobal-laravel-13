@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <script src="../assets/js/template-engine.js"></script>
+</head>
+
+<body hidden>
+   <template data-extends="layouts/app.html"></template>
+   <template data-section="title">Kontak</template>
+
+   <template data-section="content">
+      <section class="py-5 mb-5">
+         <div class="container">
+            <h1 class="display-5 fw-bold">Hubungi Kami</h1>
+            <p class="lead mb-5">Kami mudah dijangkau dan akan senang mendengar kabar atau informasi dari Anda.</p>
+
+            <form id="contact-form" method="post" class="vstack row-gap-4">
+               <div>
+                  <label for="name" class="form-label fw-semibold">Nama*</label>
+                  <input type="text"
+                     class="form-control rounded-0 border-start-0 border-top-0 border-end-0 px-0 shadow-none" id="name"
+                     name="name" required placeholder="Masukkan nama lengkap Anda (wajib)">
+               </div>
+               <div>
+                  <label for="email" class="form-label fw-semibold">Surel*</label>
+                  <input type="email"
+                     class="form-control rounded-0 border-start-0 border-top-0 border-end-0 px-0 shadow-none" id="email"
+                     name="email" required placeholder="Masukkan alamat surel Anda (wajib)">
+               </div>
+               <div>
+                  <label for="phone" class="form-label fw-semibold">Telepon</label>
+                  <input type="tel"
+                     class="form-control rounded-0 border-start-0 border-top-0 border-end-0 px-0 shadow-none" id="phone"
+                     name="phone" placeholder="Masukkan nomor telepon Anda yang bisa dihubungi">
+               </div>
+               <div>
+                  <label for="title" class="form-label fw-semibold">Judul*</label>
+                  <input type="text"
+                     class="form-control rounded-0 border-start-0 border-top-0 border-end-0 px-0 shadow-none" id="title"
+                     name="title" required placeholder="Masukkan judul pesan Anda (wajib)">
+               </div>
+               <div>
+                  <label for="message" class="form-label fw-semibold">Pesan*</label>
+                  <textarea class="form-control rounded-0 border-start-0 border-top-0 border-end-0 px-0 shadow-none"
+                     id="message" name="message" rows="3" required></textarea>
+               </div>
+               <div class="text-end">
+                  <button type="submit" class="btn btn-outline rounded-0 px-5 w-100" style="max-width: 400px;">
+                     <i class="bi bi-send-fill me-2" aria-hidden="true"></i> Kirim
+                  </button>
+               </div>
+            </form>
+
+            <hr class="opacity-100"
+               style="--margin-hr: 6rem; margin-top: var(--margin-hr); margin-bottom: var(--margin-hr);">
+
+            <div class="row row-gap-4 gx-xxl-5">
+               <div class="col-12 col-lg">
+                  <h2 class="fs-5 fw-bold mb-4"><span data-config="app-company">PT INDRACO GLOBAL INDONESIA</span></h2>
+                  <address class="mb-0">
+                     <ul class="list-unstyled mb-0">
+                        <li class="mb-4">
+                           <a href="https://maps.app.goo.gl/vLD5kH5WLryYcZwy6" data-config-href="app-maps-url"
+                              target="_blank" rel="noopener noreferrer"
+                              class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
+                              <span data-config="app-address">Jl. Semeru No. 133-135, Bambe, Kec. Driyorejo, Gresik
+                                 61177, Jawa Timur - Indonesia</span>
+                           </a>
+                        </li>
+                        <li>
+                           <abbr title="Telepon" class="text-decoration-none"><strong>T</strong></abbr>.
+                           <a href="tel:+62317668777" data-config-tel="app-phone"
+                              class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
+                              <span data-config="app-phone">+62 31 766 8777</span>
+                           </a>
+                        </li>
+                        <li>
+                           <abbr title="Telepon" class="text-decoration-none"><strong>T</strong></abbr>.
+                           <a href="tel:+62317667388" data-config-tel="app-phone-2"
+                              class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
+                              <span data-config="app-phone-2">+62 31 766 7388</span>
+                           </a>
+                        </li>
+                        <li>
+                           <abbr title="Faksimile" class="text-decoration-none"><strong>F</strong></abbr>.
+                           <span data-config="app-fax">+62 31 766 9590</span>
+                        </li>
+                        <li>
+                           <abbr title="Surel" class="text-decoration-none"><strong>E</strong></abbr>.
+                           <a href="mailto:info@indracoglobal.com" data-config-mailto="app-email"
+                              class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
+                              <span data-config="app-email">info@indracoglobal.com</span>
+                           </a>
+                        </li>
+                        <li class="mt-4">
+                           <a href="https://www.indracoglobal.com/" data-config-href="app-url" target="_blank"
+                              rel="noopener noreferrer"
+                              class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
+                              <span data-config="app-domain">www.indracoglobal.com</span>
+                           </a>
+                        </li>
+                     </ul>
+                  </address>
+               </div><!-- end col -->
+               <div class="col-auto d-none d-lg-block">
+                  <div class="vr h-100"></div>
+               </div><!-- end col -->
+               <div class="col-12 col-lg">
+                  <h2 class="fs-5 fw-bold mb-4">Kontak Penjualan Domestik</h2>
+                  <address class="mb-0">
+                     <ul class="list-unstyled mb-0 vstack row-gap-2">
+                        <li class="d-flex align-items-baseline gap-2">
+                           <span class="p-1 bg-color rounded-circle flex-shrink-0" aria-hidden="true"></span>
+                           <span><span lang="en">General Trade</span>: <a href="mailto:getra@indracoglobal.com"
+                                 data-config-mailto="app-email-getra"
+                                 class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover"><span
+                                    data-config="app-email-getra">getra@indracoglobal.com</span></a></span>
+                        </li>
+                        <li class="d-flex align-items-baseline gap-2">
+                           <span class="p-1 bg-color rounded-circle flex-shrink-0" aria-hidden="true"></span>
+                           <span><span lang="en">Modern Trade</span>: <a href="mailto:motra@indracoglobal.com"
+                                 data-config-mailto="app-email-motra"
+                                 class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover"><span
+                                    data-config="app-email-motra">motra@indracoglobal.com</span></a></span>
+                        </li>
+                        <li class="d-flex align-items-baseline gap-2">
+                           <span class="p-1 bg-color rounded-circle flex-shrink-0" aria-hidden="true"></span>
+                           <span><span lang="en">E-commerce</span>: <a href="mailto:ecom@indracoglobal.com"
+                                 data-config-mailto="app-email-ecom"
+                                 class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover"><span
+                                    data-config="app-email-ecom">ecom@indracoglobal.com</span></a></span>
+                        </li>
+                        <li class="d-flex align-items-baseline gap-2">
+                           <span class="p-1 bg-color rounded-circle flex-shrink-0" aria-hidden="true"></span>
+                           <span><span lang="en">Food Service</span>: <a href="mailto:fopro@indracoglobal.com"
+                                 data-config-mailto="app-email-fopro"
+                                 class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover"><span
+                                    data-config="app-email-fopro">fopro@indracoglobal.com</span></a></span>
+                        </li>
+                        <li class="d-flex align-items-baseline gap-2">
+                           <span class="p-1 bg-color rounded-circle flex-shrink-0" aria-hidden="true"></span>
+                           <span><span lang="en">F&amp;B Services</span>: <a href="mailto:fobev@indracoglobal.com"
+                                 data-config-mailto="app-email-fobev"
+                                 class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover"><span
+                                    data-config="app-email-fobev">fobev@indracoglobal.com</span></a></span>
+                        </li>
+                     </ul>
+                  </address>
+               </div><!-- end col -->
+               <div class="col-auto d-none d-lg-block">
+                  <div class="vr h-100"></div>
+               </div><!-- end col -->
+               <div class="col-12 col-lg">
+                  <h2 class="fs-5 fw-bold mb-4">Kontak Penjualan Internasional</h2>
+                  <address class="mb-0">
+                     <ul class="list-unstyled mb-0 vstack row-gap-2">
+                        <li class="d-flex align-items-baseline gap-2">
+                           <span class="p-1 bg-color rounded-circle flex-shrink-0" aria-hidden="true"></span>
+                           <span><span lang="en">International Business</span>: <a href="mailto:inbus@indracoglobal.com"
+                                 data-config-mailto="app-email-inbus"
+                                 class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover"><span
+                                    data-config="app-email-inbus">inbus@indracoglobal.com</span></a></span>
+                        </li>
+                     </ul>
+                  </address>
+               </div><!-- end col -->
+            </div><!-- end row -->
+         </div>
+      </section>
+   </template>
+
+   <template data-push="scripts">
+      <script>
+         (function () {
+            'use strict';
+
+            const contactForm = document.getElementById('contact-form');
+            if (!contactForm) return;
+
+            contactForm.addEventListener('submit', function (event) {
+               event.preventDefault();
+               if (contactForm.reportValidity()) {
+                  contactForm.reset();
+               }
+            });
+         })();
+      </script>
+   </template>
+</body>
+
+</html>

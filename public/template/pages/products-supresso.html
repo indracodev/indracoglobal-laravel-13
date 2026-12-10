@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <script src="../assets/js/template-engine.js"></script>
+</head>
+
+<body hidden>
+   <template data-extends="layouts/app.html"></template>
+   <template data-section="title">Merek Supresso</template>
+   <template data-push="styles">
+      <style>
+         body>header {
+            position: relative !important;
+            transform: none !important;
+            transition: none !important;
+         }
+
+         .nav-tabs .nav-item.show .nav-link,
+         .nav-tabs .nav-link.active {
+            background-color: var(--bs-secondary-bg) !important;
+         }
+
+         .menu-variant-item .figure {
+            width: 5.5em;
+         }
+
+         .menu-variant-item .figure-img img {
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(1);
+            transition: transform .3s ease;
+         }
+
+         .menu-variant-item>a:hover img,
+         .menu-variant-item>a:focus img,
+         .menu-variant-item>a.active img {
+            transform: translate(-50%, -65%) scale(1.5);
+         }
+
+         @media (prefers-reduced-motion: reduce) {
+            .menu-variant-item .figure-img img {
+               transition: none;
+            }
+         }
+
+         .variant-header {
+            padding-top: 3rem;
+            padding-bottom: 3rem;
+         }
+
+         .map-img {
+            margin-bottom: 1.5rem;
+         }
+
+         @media (min-width: 992px) {
+            .map-img {
+               max-width: 60vw;
+               position: absolute;
+               top: 2rem;
+               right: 0;
+               margin-bottom: 0;
+               filter: blur(1px) opacity(.5);
+            }
+
+            .variant-header {
+               padding: 12rem 0;
+            }
+
+            .variant-body {
+               margin-top: -12rem;
+            }
+         }
+
+         .variant-item {
+            padding-top: 168px;
+         }
+
+         .variant-item:first-child,
+         .variant-item:first-of-type {
+            padding-top: 0;
+         }
+
+         @media (min-width: 992px) {
+            .variant-item {
+               padding-top: calc(192px - 2vw);
+            }
+         }
+      </style>
+   </template>
+
+   <template data-section="content">
+      <h1 class="visually-hidden">Produk Merek Supresso</h1>
+
+      <!-- breadcrumb halaman -->
+      <nav aria-label="Jejak halaman" class="container py-3 mb-5 small">
+         <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item">
+               <a href="@/pages/products.html"
+                  class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
+                  Produk Kami
+               </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+               Merek Supresso
+            </li>
+         </ol>
+      </nav>
+
+      <div class="text-center container mb-5">
+         <a href="https://indracostore.com/produk/supresso" target="_blank" rel="noopener noreferrer"
+            class="text-decoration-none">
+            <img src="../assets/images/logo-supresso.png" alt="Logo SUPRESSO — Kunjungi toko resmi Supresso"
+               loading="lazy" class="img-fluid mb-3" style="max-width: 210px;">
+         </a>
+         <p class="lead">
+            Dengan biji-biji kopi yang berasal dari timur hingga barat Indonesia, koleksi kopi single-origin Supresso
+            menghasilkan profil rasa yang premium, mewah sekaligus unik. Dengan sepenuh hati, kami fokus menyajikan
+            kopi
+            kualitas tinggi untuk penikmat kopi di seluruh dunia dalam bentuk biji, bubuk, drip, dan kapsul. Nikmati
+            pengalaman kopi Indonesia dalam kualitas dan kemurniannya, bersama Supresso.
+         </p>
+      </div>
+
+      <div class="overflow-auto">
+         <div class="d-flex">
+            <div class="menu-category nav nav-tabs flex-nowrap text-nowrap mx-auto border-0" role="tablist"
+               aria-label="Kategori produk Supresso">
+               <button type="button" id="tab-single-origin" role="tab" lang="en"
+                  class="menu-category-item nav-link link-body-emphasis link-opacity-50-hover text-capitalize border-0 active"
+                  data-bs-toggle="tab" data-bs-target="#brand-category-single-origin"
+                  aria-controls="brand-category-single-origin" aria-selected="true">single origin</button>
+               <button type="button" id="tab-gourmet" role="tab" lang="en"
+                  class="menu-category-item nav-link link-body-emphasis link-opacity-50-hover text-capitalize border-0"
+                  data-bs-toggle="tab" data-bs-target="#brand-category-gourmet"
+                  aria-controls="brand-category-gourmet" aria-selected="false">gourmet</button>
+               <button type="button" id="tab-world-blend" role="tab" lang="en"
+                  class="menu-category-item nav-link link-body-emphasis link-opacity-50-hover text-capitalize border-0"
+                  data-bs-toggle="tab" data-bs-target="#brand-category-world-blend"
+                  aria-controls="brand-category-world-blend" aria-selected="false">world blend</button>
+               <button type="button" id="tab-the-collection" role="tab" lang="en"
+                  class="menu-category-item nav-link link-body-emphasis link-opacity-50-hover text-capitalize border-0"
+                  data-bs-toggle="tab" data-bs-target="#brand-category-the-collection"
+                  aria-controls="brand-category-the-collection" aria-selected="false">the collection</button>
+               <button type="button" id="tab-kraton" role="tab"
+                  class="menu-category-item nav-link link-body-emphasis link-opacity-50-hover text-capitalize border-0"
+                  data-bs-toggle="tab" data-bs-target="#brand-category-kraton"
+                  aria-controls="brand-category-kraton" aria-selected="false">kraton</button>
+               <button type="button" id="tab-accessories" role="tab"
+                  class="menu-category-item nav-link link-body-emphasis link-opacity-50-hover text-capitalize border-0"
+                  data-bs-toggle="tab" data-bs-target="#brand-category-accessories"
+                  aria-controls="brand-category-accessories" aria-selected="false">aksesoris</button>
+            </div>
+         </div>
+      </div>
+
+      <div class="category tab-content">
+
+         <div class="category-item tab-pane fade show active" id="brand-category-single-origin" role="tabpanel"
+            aria-labelledby="tab-single-origin" tabindex="0">
+            <h2 class="visually-hidden">Kategori Single Origin</h2>
+
+            <header id="nav-variant-single-origin" class="header-tab-pane sticky-top overflow-auto bg-body-secondary">
+               <ol class="menu-variant list-unstyled d-flex gap-4 p-4 mb-0 justify-content-lg-center column-gap-xxl-5">
+                  <li class="menu-variant-item">
+                     <a href="#variant-aceh-gayo" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#variant-sumatra-mandheling" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #b64935;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">sumatra
+                                 mandheling</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#variant-lampung" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #d23666;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small
+                                 class="small">lampung</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#variant-manglayang" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #fe7678;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small
+                                 class="small">manglayang</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#variant-west-java" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #308158;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">west
+                                 java</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#variant-java" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #8cc43d;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small
+                                 class="small">java</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#variant-bali-kintamani" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #d8303f;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">bali
+                                 kintamani</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#variant-flores-bajawa" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #d949bb;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">flores
+                                 bajawa</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#variant-toraja-kalosi" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #f5c644;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">toraja
+                                 kalosi</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+               </ol>
+            </header>
+
+            <ul class="variant-list list-unstyled pb-5">
+
+               <li class="variant-item" id="variant-aceh-gayo">
+                  <header class="variant-header overflow-hidden text-white position-relative"
+                     style="background-color: #0c86ad;">
+                     <div class="container">
+                        <div class="row align-items-lg-end">
+                           <div class="col-12">
+                              <img src="../assets/images/map-aceh.png" alt="" loading="lazy" aria-hidden="true"
+                                 class="map-img w-100 h-auto">
+                           </div>
+                           <div class="col-12 col-lg-5">
+                              <h3 class="product-title display-5 fw-bold text-capitalize">aceh gayo</h3>
+                              <p class="product-description">Kopi Aceh Gayo sering dipakai sebagai bahan utama café
+                                 latté. Rasa naturalnya yang khas dengan tekstur yang halus sangat pas dengan nuansa
+                                 cokelat dan rempah di dalamnya. Keasamannya yang sedang juga menghasilkan sentuhan
+                                 karamel, menjadi kombinasi rasa rempah dan manis. Rasa unik yang selalu dinantikan.
+                              </p>
+                              <p class="product-taste text-capitalize">Nuansa rempah - Karamel &amp; Cokelat - Buah
+                                 segar - Natural</p>
+                           </div>
+                           <div class="col-12 col-lg-auto ms-lg-auto">
+                              <p class="product-acidity text-capitalize"><span lang="en">medium acidity</span> <br> <span aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
+                              <p class="product-viscosity text-capitalize"><span lang="en">mild body</span> <br> <span aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
+                              <p class="product-process text-uppercase" lang="en">FULL CITY ROAST</p>
+                              <p class="product-ingredient text-capitalize">100% Kopi Arabica</p>
+                           </div>
+                        </div>
+                     </div>
+                  </header>
+                  <div class="variant-body container">
+                     <ul
+                        class="product-list list-unstyled row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 py-4 g-3">
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                     </ul>
+                  </div>
+               </li>
+
+               <li class="variant-item" id="variant-sumatra-mandheling">
+                  <header class="variant-header overflow-hidden text-white position-relative"
+                     style="background-color: #b64935;">
+                     <div class="container">
+                        <div class="row align-items-lg-end">
+                           <div class="col-12">
+                              <img src="../assets/images/map-aceh.png" alt="" loading="lazy" aria-hidden="true"
+                                 class="map-img w-100 h-auto">
+                           </div>
+                           <div class="col-12 col-lg-5">
+                              <h3 class="product-title display-5 fw-bold text-capitalize">sumatra mandheling</h3>
+                              <p class="product-description">Kopi Aceh Gayo sering dipakai sebagai bahan utama café
+                                 latté. Rasa naturalnya yang khas dengan tekstur yang halus sangat pas dengan nuansa
+                                 cokelat dan rempah di dalamnya. Keasamannya yang sedang juga menghasilkan sentuhan
+                                 karamel, menjadi kombinasi rasa rempah dan manis. Rasa unik yang selalu dinantikan.
+                              </p>
+                              <p class="product-taste text-capitalize">Nuansa rempah - Karamel &amp; Cokelat - Buah
+                                 segar - Natural</p>
+                           </div>
+                           <div class="col-12 col-lg-auto ms-lg-auto">
+                              <p class="product-acidity text-capitalize"><span lang="en">medium acidity</span> <br> <span aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
+                              <p class="product-viscosity text-capitalize"><span lang="en">mild body</span> <br> <span aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
+                              <p class="product-process text-uppercase" lang="en">FULL CITY ROAST</p>
+                              <p class="product-ingredient text-capitalize">100% Kopi Arabica</p>
+                           </div>
+                        </div>
+                     </div>
+                  </header>
+                  <div class="variant-body container">
+                     <ul
+                        class="product-list list-unstyled row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 py-4 g-3">
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                     </ul>
+                  </div>
+               </li>
+
+               <li class="variant-item" id="variant-lampung">
+                  <header class="variant-header overflow-hidden text-white position-relative"
+                     style="background-color: #d23666;">
+                     <div class="container">
+                        <div class="row align-items-lg-end">
+                           <div class="col-12">
+                              <img src="../assets/images/map-aceh.png" alt="" loading="lazy" aria-hidden="true"
+                                 class="map-img w-100 h-auto">
+                           </div>
+                           <div class="col-12 col-lg-5">
+                              <h3 class="product-title display-5 fw-bold text-capitalize">lampung</h3>
+                              <p class="product-description">Kopi Aceh Gayo sering dipakai sebagai bahan utama café
+                                 latté. Rasa naturalnya yang khas dengan tekstur yang halus sangat pas dengan nuansa
+                                 cokelat dan rempah di dalamnya. Keasamannya yang sedang juga menghasilkan sentuhan
+                                 karamel, menjadi kombinasi rasa rempah dan manis. Rasa unik yang selalu dinantikan.
+                              </p>
+                              <p class="product-taste text-capitalize">Nuansa rempah - Karamel &amp; Cokelat - Buah
+                                 segar - Natural</p>
+                           </div>
+                           <div class="col-12 col-lg-auto ms-lg-auto">
+                              <p class="product-acidity text-capitalize"><span lang="en">medium acidity</span> <br> <span aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
+                              <p class="product-viscosity text-capitalize"><span lang="en">mild body</span> <br> <span aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
+                              <p class="product-process text-uppercase" lang="en">FULL CITY ROAST</p>
+                              <p class="product-ingredient text-capitalize">100% Kopi Arabica</p>
+                           </div>
+                        </div>
+                     </div>
+                  </header>
+                  <div class="variant-body container">
+                     <ul
+                        class="product-list list-unstyled row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 py-4 g-3">
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                     </ul>
+                  </div>
+               </li>
+
+               <li class="variant-item" id="variant-manglayang">
+                  <header class="variant-header overflow-hidden text-white position-relative"
+                     style="background-color: #fe7678;">
+                     <div class="container">
+                        <div class="row align-items-lg-end">
+                           <div class="col-12">
+                              <img src="../assets/images/map-aceh.png" alt="" loading="lazy" aria-hidden="true"
+                                 class="map-img w-100 h-auto">
+                           </div>
+                           <div class="col-12 col-lg-5">
+                              <h3 class="product-title display-5 fw-bold text-capitalize">manglayang</h3>
+                              <p class="product-description">Kopi Aceh Gayo sering dipakai sebagai bahan utama café
+                                 latté. Rasa naturalnya yang khas dengan tekstur yang halus sangat pas dengan nuansa
+                                 cokelat dan rempah di dalamnya. Keasamannya yang sedang juga menghasilkan sentuhan
+                                 karamel, menjadi kombinasi rasa rempah dan manis. Rasa unik yang selalu dinantikan.
+                              </p>
+                              <p class="product-taste text-capitalize">Nuansa rempah - Karamel &amp; Cokelat - Buah
+                                 segar - Natural</p>
+                           </div>
+                           <div class="col-12 col-lg-auto ms-lg-auto">
+                              <p class="product-acidity text-capitalize"><span lang="en">medium acidity</span> <br> <span aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
+                              <p class="product-viscosity text-capitalize"><span lang="en">mild body</span> <br> <span aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
+                              <p class="product-process text-uppercase" lang="en">FULL CITY ROAST</p>
+                              <p class="product-ingredient text-capitalize">100% Kopi Arabica</p>
+                           </div>
+                        </div>
+                     </div>
+                  </header>
+                  <div class="variant-body container">
+                     <ul
+                        class="product-list list-unstyled row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 py-4 g-3">
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                     </ul>
+                  </div>
+               </li>
+
+               <li class="variant-item" id="variant-west-java">
+                  <header class="variant-header overflow-hidden text-white position-relative"
+                     style="background-color: #308158;">
+                     <div class="container">
+                        <div class="row align-items-lg-end">
+                           <div class="col-12">
+                              <img src="../assets/images/map-aceh.png" alt="" loading="lazy" aria-hidden="true"
+                                 class="map-img w-100 h-auto">
+                           </div>
+                           <div class="col-12 col-lg-5">
+                              <h3 class="product-title display-5 fw-bold text-capitalize">west java</h3>
+                              <p class="product-description">Kopi Aceh Gayo sering dipakai sebagai bahan utama café
+                                 latté. Rasa naturalnya yang khas dengan tekstur yang halus sangat pas dengan nuansa
+                                 cokelat dan rempah di dalamnya. Keasamannya yang sedang juga menghasilkan sentuhan
+                                 karamel, menjadi kombinasi rasa rempah dan manis. Rasa unik yang selalu dinantikan.
+                              </p>
+                              <p class="product-taste text-capitalize">Nuansa rempah - Karamel &amp; Cokelat - Buah
+                                 segar - Natural</p>
+                           </div>
+                           <div class="col-12 col-lg-auto ms-lg-auto">
+                              <p class="product-acidity text-capitalize"><span lang="en">medium acidity</span> <br> <span aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
+                              <p class="product-viscosity text-capitalize"><span lang="en">mild body</span> <br> <span aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
+                              <p class="product-process text-uppercase" lang="en">FULL CITY ROAST</p>
+                              <p class="product-ingredient text-capitalize">100% Kopi Arabica</p>
+                           </div>
+                        </div>
+                     </div>
+                  </header>
+                  <div class="variant-body container">
+                     <ul
+                        class="product-list list-unstyled row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 py-4 g-3">
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                     </ul>
+                  </div>
+               </li>
+
+               <li class="variant-item" id="variant-java">
+                  <header class="variant-header overflow-hidden text-white position-relative"
+                     style="background-color: #8cc43d;">
+                     <div class="container">
+                        <div class="row align-items-lg-end">
+                           <div class="col-12">
+                              <img src="../assets/images/map-aceh.png" alt="" loading="lazy" aria-hidden="true"
+                                 class="map-img w-100 h-auto">
+                           </div>
+                           <div class="col-12 col-lg-5">
+                              <h3 class="product-title display-5 fw-bold text-capitalize">java</h3>
+                              <p class="product-description">Kopi Aceh Gayo sering dipakai sebagai bahan utama café
+                                 latté. Rasa naturalnya yang khas dengan tekstur yang halus sangat pas dengan nuansa
+                                 cokelat dan rempah di dalamnya. Keasamannya yang sedang juga menghasilkan sentuhan
+                                 karamel, menjadi kombinasi rasa rempah dan manis. Rasa unik yang selalu dinantikan.
+                              </p>
+                              <p class="product-taste text-capitalize">Nuansa rempah - Karamel &amp; Cokelat - Buah
+                                 segar - Natural</p>
+                           </div>
+                           <div class="col-12 col-lg-auto ms-lg-auto">
+                              <p class="product-acidity text-capitalize"><span lang="en">medium acidity</span> <br> <span aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
+                              <p class="product-viscosity text-capitalize"><span lang="en">mild body</span> <br> <span aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
+                              <p class="product-process text-uppercase" lang="en">FULL CITY ROAST</p>
+                              <p class="product-ingredient text-capitalize">100% Kopi Arabica</p>
+                           </div>
+                        </div>
+                     </div>
+                  </header>
+                  <div class="variant-body container">
+                     <ul
+                        class="product-list list-unstyled row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 py-4 g-3">
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                     </ul>
+                  </div>
+               </li>
+
+               <li class="variant-item" id="variant-bali-kintamani">
+                  <header class="variant-header overflow-hidden text-white position-relative"
+                     style="background-color: #d8303f;">
+                     <div class="container">
+                        <div class="row align-items-lg-end">
+                           <div class="col-12">
+                              <img src="../assets/images/map-aceh.png" alt="" loading="lazy" aria-hidden="true"
+                                 class="map-img w-100 h-auto">
+                           </div>
+                           <div class="col-12 col-lg-5">
+                              <h3 class="product-title display-5 fw-bold text-capitalize">bali kintamani</h3>
+                              <p class="product-description">Kopi Aceh Gayo sering dipakai sebagai bahan utama café
+                                 latté. Rasa naturalnya yang khas dengan tekstur yang halus sangat pas dengan nuansa
+                                 cokelat dan rempah di dalamnya. Keasamannya yang sedang juga menghasilkan sentuhan
+                                 karamel, menjadi kombinasi rasa rempah dan manis. Rasa unik yang selalu dinantikan.
+                              </p>
+                              <p class="product-taste text-capitalize">Nuansa rempah - Karamel &amp; Cokelat - Buah
+                                 segar - Natural</p>
+                           </div>
+                           <div class="col-12 col-lg-auto ms-lg-auto">
+                              <p class="product-acidity text-capitalize"><span lang="en">medium acidity</span> <br> <span aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
+                              <p class="product-viscosity text-capitalize"><span lang="en">mild body</span> <br> <span aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
+                              <p class="product-process text-uppercase" lang="en">FULL CITY ROAST</p>
+                              <p class="product-ingredient text-capitalize">100% Kopi Arabica</p>
+                           </div>
+                        </div>
+                     </div>
+                  </header>
+                  <div class="variant-body container">
+                     <ul
+                        class="product-list list-unstyled row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 py-4 g-3">
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                     </ul>
+                  </div>
+               </li>
+
+               <li class="variant-item" id="variant-flores-bajawa">
+                  <header class="variant-header overflow-hidden text-white position-relative"
+                     style="background-color: #d949bb;">
+                     <div class="container">
+                        <div class="row align-items-lg-end">
+                           <div class="col-12">
+                              <img src="../assets/images/map-aceh.png" alt="" loading="lazy" aria-hidden="true"
+                                 class="map-img w-100 h-auto">
+                           </div>
+                           <div class="col-12 col-lg-5">
+                              <h3 class="product-title display-5 fw-bold text-capitalize">flores bajawa</h3>
+                              <p class="product-description">Kopi Aceh Gayo sering dipakai sebagai bahan utama café
+                                 latté. Rasa naturalnya yang khas dengan tekstur yang halus sangat pas dengan nuansa
+                                 cokelat dan rempah di dalamnya. Keasamannya yang sedang juga menghasilkan sentuhan
+                                 karamel, menjadi kombinasi rasa rempah dan manis. Rasa unik yang selalu dinantikan.
+                              </p>
+                              <p class="product-taste text-capitalize">Nuansa rempah - Karamel &amp; Cokelat - Buah
+                                 segar - Natural</p>
+                           </div>
+                           <div class="col-12 col-lg-auto ms-lg-auto">
+                              <p class="product-acidity text-capitalize"><span lang="en">medium acidity</span> <br> <span aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
+                              <p class="product-viscosity text-capitalize"><span lang="en">mild body</span> <br> <span aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
+                              <p class="product-process text-uppercase" lang="en">FULL CITY ROAST</p>
+                              <p class="product-ingredient text-capitalize">100% Kopi Arabica</p>
+                           </div>
+                        </div>
+                     </div>
+                  </header>
+                  <div class="variant-body container">
+                     <ul
+                        class="product-list list-unstyled row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 py-4 g-3">
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                     </ul>
+                  </div>
+               </li>
+
+               <li class="variant-item" id="variant-toraja-kalosi">
+                  <header class="variant-header overflow-hidden text-white position-relative"
+                     style="background-color: #f5c644;">
+                     <div class="container">
+                        <div class="row align-items-lg-end">
+                           <div class="col-12">
+                              <img src="../assets/images/map-aceh.png" alt="" loading="lazy" aria-hidden="true"
+                                 class="map-img w-100 h-auto">
+                           </div>
+                           <div class="col-12 col-lg-5">
+                              <h3 class="product-title display-5 fw-bold text-capitalize">toraja kalosi</h3>
+                              <p class="product-description">Kopi Aceh Gayo sering dipakai sebagai bahan utama café
+                                 latté. Rasa naturalnya yang khas dengan tekstur yang halus sangat pas dengan nuansa
+                                 cokelat dan rempah di dalamnya. Keasamannya yang sedang juga menghasilkan sentuhan
+                                 karamel, menjadi kombinasi rasa rempah dan manis. Rasa unik yang selalu dinantikan.
+                              </p>
+                              <p class="product-taste text-capitalize">Nuansa rempah - Karamel &amp; Cokelat - Buah
+                                 segar - Natural</p>
+                           </div>
+                           <div class="col-12 col-lg-auto ms-lg-auto">
+                              <p class="product-acidity text-capitalize"><span lang="en">medium acidity</span> <br> <span aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
+                              <p class="product-viscosity text-capitalize"><span lang="en">mild body</span> <br> <span aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
+                              <p class="product-process text-uppercase" lang="en">FULL CITY ROAST</p>
+                              <p class="product-ingredient text-capitalize">100% Kopi Arabica</p>
+                           </div>
+                        </div>
+                     </div>
+                  </header>
+                  <div class="variant-body container">
+                     <ul
+                        class="product-list list-unstyled row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 py-4 g-3">
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                        <li class="product-item col">
+                           <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
+                              target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <article class="card border-0 bg-body-tertiary">
+                                 <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                    <div class="card-img ratio ratio-1x1">
+                                       <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy"
+                                          decoding="async" class="img-slot z-1">
+                                       <img src="../assets/images/no-image.png"
+                                          data-img-theme-light="@/assets/images/no-image.png"
+                                          data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                          aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-5 z-0">
+                                    </div>
+                                 </div>
+                                 <div class="card-body text-center">
+                                    <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
+                                    </h4>
+                                    <p class="card-text small">200g</p>
+                                 </div>
+                              </article>
+                           </a>
+                        </li>
+                     </ul>
+                  </div>
+               </li>
+
+            </ul>
+         </div>
+
+         <div class="category-item tab-pane fade" id="brand-category-gourmet" role="tabpanel"
+            aria-labelledby="tab-gourmet" tabindex="0">
+            <h2 class="visually-hidden">Kategori Gourmet</h2>
+
+            <header class="header-tab-pane sticky-top overflow-auto bg-body-secondary">
+               <ol class="menu-variant list-unstyled d-flex gap-4 p-4 mb-0 justify-content-lg-center column-gap-xxl-5">
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+               </ol>
+            </header>
+
+            <div class="variant-list">
+               <div class="variant-item"></div>
+            </div>
+         </div>
+
+         <div class="category-item tab-pane fade" id="brand-category-world-blend" role="tabpanel"
+            aria-labelledby="tab-world-blend" tabindex="0">
+            <h2 class="visually-hidden">Kategori World Blend</h2>
+
+            <header class="header-tab-pane sticky-top overflow-auto bg-body-secondary">
+               <ol class="menu-variant list-unstyled d-flex gap-4 p-4 mb-0 justify-content-lg-center column-gap-xxl-5">
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+               </ol>
+            </header>
+
+            <div class="variant-list">
+               <div class="variant-item"></div>
+            </div>
+         </div>
+
+         <div class="category-item tab-pane fade" id="brand-category-the-collection" role="tabpanel"
+            aria-labelledby="tab-the-collection" tabindex="0">
+            <h2 class="visually-hidden">Kategori The Collection</h2>
+
+            <header class="header-tab-pane sticky-top overflow-auto bg-body-secondary">
+               <ol class="menu-variant list-unstyled d-flex gap-4 p-4 mb-0 justify-content-lg-center column-gap-xxl-5">
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+               </ol>
+            </header>
+
+            <div class="variant-list">
+               <div class="variant-item"></div>
+            </div>
+         </div>
+
+         <div class="category-item tab-pane fade" id="brand-category-kraton" role="tabpanel"
+            aria-labelledby="tab-kraton" tabindex="0">
+            <h2 class="visually-hidden">Kategori Kraton</h2>
+
+            <header class="header-tab-pane sticky-top overflow-auto bg-body-secondary">
+               <ol class="menu-variant list-unstyled d-flex gap-4 p-4 mb-0 justify-content-lg-center column-gap-xxl-5">
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+               </ol>
+            </header>
+
+            <div class="variant-list">
+               <div class="variant-item"></div>
+            </div>
+         </div>
+
+         <div class="category-item tab-pane fade" id="brand-category-accessories" role="tabpanel"
+            aria-labelledby="tab-accessories" tabindex="0">
+            <h2 class="visually-hidden">Kategori Aksesoris</h2>
+
+            <header class="header-tab-pane sticky-top overflow-auto bg-body-secondary">
+               <ol class="menu-variant list-unstyled d-flex gap-4 p-4 mb-0 justify-content-lg-center column-gap-xxl-5">
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+                  <li class="menu-variant-item">
+                     <a href="#" class="text-decoration-none">
+                        <figure class="figure mb-0">
+                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                              style="background-color: #0c86ad;">
+                              <img src="../assets/images/contoh-produk.webp" alt="" loading="lazy" decoding="async"
+                                 class="img-slot z-1">
+                              <img src="../assets/images/no-image.png"
+                                 data-img-theme-light="@/assets/images/no-image.png"
+                                 data-img-theme-dark="@/assets/images/no-image-invert.png" alt="" aria-hidden="true"
+                                 loading="lazy" decoding="async" class="object-fit-contain p-3 z-0">
+                           </div>
+                           <figcaption class="figure-caption text-capitalize text-center"><small class="small">aceh
+                                 gayo</small></figcaption>
+                        </figure>
+                     </a>
+                  </li>
+               </ol>
+            </header>
+
+            <div class="variant-list">
+               <div class="variant-item"></div>
+            </div>
+         </div>
+
+      </div>
+   </template>
+   <template data-push="scripts">
+      <script>
+         (function () {
+            'use strict';
+
+            let activeObserver = null;
+
+            function setActiveVariantLink(pane, activeId) {
+               pane.querySelectorAll('.menu-variant-item > a').forEach(function (link) {
+                  const isMatch = activeId && link.getAttribute('href') === '#' + activeId;
+                  link.classList.toggle('active', Boolean(isMatch));
+                  if (isMatch) {
+                     link.setAttribute('aria-current', 'true');
+                  } else {
+                     link.removeAttribute('aria-current');
+                  }
+               });
+            }
+
+            function bindVariantScrollSpy(pane) {
+               if (activeObserver) {
+                  activeObserver.disconnect();
+                  activeObserver = null;
+               }
+               if (!pane || typeof window.IntersectionObserver === 'undefined') return;
+
+               const items = Array.from(pane.querySelectorAll('.variant-item[id]'));
+               if (items.length === 0) return;
+
+               activeObserver = new IntersectionObserver(function (entries) {
+                  const visible = entries
+                     .filter(function (entry) { return entry.isIntersecting; })
+                     .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
+
+                  if (visible.length > 0) {
+                     setActiveVariantLink(pane, visible[0].target.id);
+                  }
+               }, {
+                  rootMargin: '-20% 0px -60% 0px',
+                  threshold: 0
+               });
+
+               items.forEach(function (item) { activeObserver.observe(item); });
+            }
+
+            const initialPane = document.querySelector('.category.tab-content > .tab-pane.active');
+            bindVariantScrollSpy(initialPane);
+
+            document.querySelectorAll('.menu-category [data-bs-toggle="tab"]').forEach(function (tabBtn) {
+               tabBtn.addEventListener('shown.bs.tab', function (event) {
+                  const targetSelector = event.target.getAttribute('data-bs-target');
+                  const nextPane = targetSelector ? document.querySelector(targetSelector) : null;
+                  bindVariantScrollSpy(nextPane);
+               });
+            });
+         })();
+      </script>
+   </template>
+</body>
+
+</html>

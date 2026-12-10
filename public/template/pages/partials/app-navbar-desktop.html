@@ -1,0 +1,1147 @@
+<nav class="navbar navbar-expand d-none d-lg-block" aria-label="Navigasi utama" style="--bs-navbar-padding-y: 2rem;">
+   <div class="container mb-3">
+      <a href="@/pages/home.html" class="navbar-brand d-flex p-0">
+         <img src="@/assets/images/logo-indraco-est.png" data-img-theme-light="@/assets/images/logo-indraco-est.png"
+            data-img-theme-dark="@/assets/images/logo-indraco-est-invert.png" alt="Logo INDRACO" class="w-100 h-auto"
+            style="max-width: 320px;">
+      </a>
+      <div class="navbar-collapse">
+         <div class="d-flex ms-auto last-vr-none small">
+            <template data-include="components/link-indracostore.html"></template>
+            <template data-include="components/en-sub-toggle.html"></template>
+            <template data-include="components/id-sub-toggle.html"></template>
+         </div>
+      </div>
+   </div>
+   <div class="container">
+      <ul class="nav last-vr-none" style="--vr-gap: 16px;">
+         <li>
+            <a href="@/pages/about.html" data-nav
+               class="link-body-emphasis text-decoration-none link-opacity-50-hover text-capitalize">
+               tentang kami
+            </a>
+         </li>
+         <li class="dropdown" data-mega-dropdown>
+            <a href="@/pages/products.html" data-nav
+               class="link-body-emphasis text-decoration-none link-opacity-50-hover text-capitalize" data-mega-toggle
+               aria-expanded="false" aria-haspopup="true" aria-controls="mega-menu-produk">
+               produk
+            </a>
+            <div id="mega-menu-produk"
+               class="dropdown-menu start-0 end-0 rounded-0 border-start-0 border-top-0 border-end-0 shadow">
+               <div class="container">
+                  <p class="fs-5 fw-bold mb-2">Produk Kami</p>
+                  <hr class="border-body">
+                  <div class="d-flex h-100 last-vr-none">
+                     <div class="nav flex-column" role="tablist" aria-orientation="vertical">
+                        <a href="#" class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
+                           id="v-pills-product-consumen-tab" data-mega-tab data-bs-target="#v-pills-product-consumen"
+                           role="tab" aria-controls="v-pills-product-consumen" aria-selected="true">
+                           Produk Konsumen
+                        </a>
+                        <a href="@/pages/foodservice.html"
+                           class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                           id="v-pills-product-foodservice-tab" data-mega-tab
+                           data-bs-target="#v-pills-product-foodservice" role="tab"
+                           aria-controls="v-pills-product-foodservice" aria-selected="false">
+                           Jasa Boga
+                        </a>
+                        <a href="@/pages/equipment.html" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                           id="v-pills-product-machines-tab" data-mega-tab data-bs-target="#v-pills-product-machines"
+                           role="tab" aria-controls="v-pills-product-machines" aria-selected="false">
+                           Mesin-mesin &amp; Peralatan Khusus
+                        </a>
+                     </div>
+                     <div class="tab-content w-100">
+                        <div class="tab-pane fade h-100 show active" id="v-pills-product-consumen" role="tabpanel"
+                           aria-labelledby="v-pills-product-consumen-tab" tabindex="0">
+
+                           <div class="d-flex h-100 last-vr-none">
+                              <div class="nav flex-column" role="tablist" aria-orientation="vertical">
+                                 <a href="@/pages/products-supresso.html" class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
+                                    id="v-pills-product-consumen-supresso-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-consumen-supresso" role="tab"
+                                    aria-controls="v-pills-product-consumen-supresso" aria-selected="true">
+                                    Supresso
+                                 </a>
+                                 <a href="@/pages/products-non-supresso.html?brand=balicafe" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-product-consumen-balicafe-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-consumen-balicafe" role="tab"
+                                    aria-controls="v-pills-product-consumen-balicafe" aria-selected="false">
+                                    BaliCafé
+                                 </a>
+                                 <a href="@/pages/products-non-supresso.html?brand=ucafe" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-product-consumen-ucafe-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-consumen-ucafe" role="tab"
+                                    aria-controls="v-pills-product-consumen-ucafe" aria-selected="false">
+                                    UCAFÉ
+                                 </a>
+                                 <a href="@/pages/products-non-supresso.html?brand=rasa-sayang" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-product-consumen-rs-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-consumen-rs" role="tab"
+                                    aria-controls="v-pills-product-consumen-rs" aria-selected="false">
+                                    Rasa Sayang
+                                 </a>
+                                 <a href="@/pages/products-non-supresso.html?brand=tugu-buaya" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-product-consumen-tb-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-consumen-tb" role="tab"
+                                    aria-controls="v-pills-product-consumen-tb" aria-selected="false">
+                                    Tugu Buaya
+                                 </a>
+                                 <a href="@/pages/products-non-supresso.html?brand=uang-emas" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-product-consumen-ue-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-consumen-ue" role="tab"
+                                    aria-controls="v-pills-product-consumen-ue" aria-selected="false">
+                                    Uang Emas
+                                 </a>
+                                 <a href="@/pages/products-non-supresso.html?brand=brochoco" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-product-consumen-brochoco-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-consumen-brochoco" role="tab"
+                                    aria-controls="v-pills-product-consumen-brochoco" aria-selected="false">
+                                    BROCHOCO
+                                 </a>
+                                 <a href="@/pages/products-non-supresso.html?brand=jaheku" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-product-consumen-jaheku-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-consumen-jaheku" role="tab"
+                                    aria-controls="v-pills-product-consumen-jaheku" aria-selected="false">
+                                    Jaheku
+                                 </a>
+                                 <a href="@/pages/products-non-supresso.html?brand=intirasa" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-product-consumen-intirasa-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-consumen-intirasa" role="tab"
+                                    aria-controls="v-pills-product-consumen-intirasa" aria-selected="false">
+                                    intiRasa
+                                 </a>
+                                 <a href="@/pages/products-non-supresso.html?brand=hao-cafe" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-product-consumen-hc-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-consumen-hc" role="tab"
+                                    aria-controls="v-pills-product-consumen-hc" aria-selected="false">
+                                    Hao Cafe
+                                 </a>
+                              </div>
+                              <div class="tab-content w-100">
+                                 <div class="tab-pane fade h-100 show active" id="v-pills-product-consumen-supresso"
+                                    role="tabpanel" aria-labelledby="v-pills-product-consumen-supresso-tab"
+                                    tabindex="0">
+
+                                    <div class="vstack h-100">
+                                       <p class="fs-3 text-capitalize">
+                                          <span class="fw-bold">Supresso</span> <span class="fw-thin">kopi</span>
+                                       </p>
+                                       <p>
+                                          Dengan biji-biji kopi yang berasal dari timur hingga barat Indonesia, koleksi
+                                          kopi single-origin Supresso menghasilkan profil rasa yang premium, mewah
+                                          sekaligus unik. Dengan sepenuh hati, kami fokus menyajikan kopi kualitas
+                                          tinggi untuk penikmat kopi di seluruh dunia dalam bentuk biji, bubuk, drip,
+                                          dan kapsul. Nikmati pengalaman kopi Indonesia dalam kualitas dan kemurniannya,
+                                          bersama Supresso.
+                                       </p>
+                                       <div class="brand-thumbnails mt-auto">
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                       </div>
+                                    </div>
+
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-product-consumen-balicafe" role="tabpanel"
+                                    aria-labelledby="v-pills-product-consumen-balicafe-tab" tabindex="0">
+
+                                    <div class="vstack h-100">
+                                       <p class="fs-3 text-capitalize">
+                                          <span class="fw-bold">BaliCafé</span> <span class="fw-thin">kopi</span>
+                                       </p>
+                                       <p>
+                                          Lorem ipsum dolor sit amet consectetur adipisicing elit. Tempore non aliquam
+                                          veniam rerum voluptatum excepturi earum numquam officiis aliquid fugiat!
+                                          Deleniti
+                                          in maiores rem molestias eos aspernatur consectetur corrupti cumque.
+                                       </p>
+                                       <div class="brand-thumbnails mt-auto">
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                       </div>
+                                    </div>
+
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-product-consumen-ucafe" role="tabpanel"
+                                    aria-labelledby="v-pills-product-consumen-ucafe-tab" tabindex="0">
+
+                                    <div class="vstack h-100">
+                                       <p class="fs-3 text-capitalize">
+                                          <span class="fw-bold">UCAFÉ</span> <span class="fw-thin">kopi</span>
+                                       </p>
+                                       <p>
+                                          Lorem ipsum dolor sit amet consectetur adipisicing elit. Tempore non aliquam
+                                          veniam rerum voluptatum excepturi earum numquam officiis aliquid fugiat!
+                                          Deleniti
+                                          in maiores rem molestias eos aspernatur consectetur corrupti cumque.
+                                       </p>
+                                       <div class="brand-thumbnails mt-auto">
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                       </div>
+                                    </div>
+
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-product-consumen-rs" role="tabpanel"
+                                    aria-labelledby="v-pills-product-consumen-rs-tab" tabindex="0">
+
+                                    <div class="vstack h-100">
+                                       <p class="fs-3 text-capitalize">
+                                          <span class="fw-bold">Rasa Sayang</span> <span class="fw-thin">kopi</span>
+                                       </p>
+                                       <p>
+                                          Lorem ipsum dolor sit amet consectetur adipisicing elit. Tempore non aliquam
+                                          veniam rerum voluptatum excepturi earum numquam officiis aliquid fugiat!
+                                          Deleniti
+                                          in maiores rem molestias eos aspernatur consectetur corrupti cumque.
+                                       </p>
+                                       <div class="brand-thumbnails mt-auto">
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                       </div>
+                                    </div>
+
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-product-consumen-tb" role="tabpanel"
+                                    aria-labelledby="v-pills-product-consumen-tb-tab" tabindex="0">
+
+                                    <div class="vstack h-100">
+                                       <p class="fs-3 text-capitalize">
+                                          <span class="fw-bold">Tugu Buaya</span> <span class="fw-thin">kopi</span>
+                                       </p>
+                                       <p>
+                                          Lorem ipsum dolor sit amet consectetur adipisicing elit. Tempore non aliquam
+                                          veniam rerum voluptatum excepturi earum numquam officiis aliquid fugiat!
+                                          Deleniti
+                                          in maiores rem molestias eos aspernatur consectetur corrupti cumque.
+                                       </p>
+                                       <div class="brand-thumbnails mt-auto">
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                       </div>
+                                    </div>
+
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-product-consumen-ue" role="tabpanel"
+                                    aria-labelledby="v-pills-product-consumen-ue-tab" tabindex="0">
+
+                                    <div class="vstack h-100">
+                                       <p class="fs-3 text-capitalize">
+                                          <span class="fw-bold">Uang Emas</span> <span class="fw-thin">kopi</span>
+                                       </p>
+                                       <p>
+                                          Lorem ipsum dolor sit amet consectetur adipisicing elit. Tempore non aliquam
+                                          veniam rerum voluptatum excepturi earum numquam officiis aliquid fugiat!
+                                          Deleniti
+                                          in maiores rem molestias eos aspernatur consectetur corrupti cumque.
+                                       </p>
+                                       <div class="brand-thumbnails mt-auto">
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                       </div>
+                                    </div>
+
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-product-consumen-brochoco" role="tabpanel"
+                                    aria-labelledby="v-pills-product-consumen-brochoco-tab" tabindex="0">
+
+                                    <div class="vstack h-100">
+                                       <p class="fs-3 text-capitalize">
+                                          <span class="fw-bold">BROCHOCO</span> <span class="fw-thin">Cokelat</span>
+                                       </p>
+                                       <p>
+                                          Lorem ipsum dolor sit amet consectetur adipisicing elit. Tempore non aliquam
+                                          veniam rerum voluptatum excepturi earum numquam officiis aliquid fugiat!
+                                          Deleniti
+                                          in maiores rem molestias eos aspernatur consectetur corrupti cumque.
+                                       </p>
+                                       <div class="brand-thumbnails mt-auto">
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                       </div>
+                                    </div>
+
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-product-consumen-jaheku" role="tabpanel"
+                                    aria-labelledby="v-pills-product-consumen-jaheku-tab" tabindex="0">
+
+                                    <div class="vstack h-100">
+                                       <p class="fs-3 text-capitalize">
+                                          <span class="fw-bold">Jaheku</span> <span class="fw-thin">Jahe</span>
+                                       </p>
+                                       <p>
+                                          Lorem ipsum dolor sit amet consectetur adipisicing elit. Tempore non aliquam
+                                          veniam rerum voluptatum excepturi earum numquam officiis aliquid fugiat!
+                                          Deleniti
+                                          in maiores rem molestias eos aspernatur consectetur corrupti cumque.
+                                       </p>
+                                       <div class="brand-thumbnails mt-auto">
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                       </div>
+                                    </div>
+
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-product-consumen-intirasa" role="tabpanel"
+                                    aria-labelledby="v-pills-product-consumen-intirasa-tab" tabindex="0">
+
+                                    <div class="vstack h-100">
+                                       <p class="fs-3 text-capitalize">
+                                          <span class="fw-bold">intiRasa</span> <span class="fw-thin">Santan</span>
+                                       </p>
+                                       <p>
+                                          Lorem ipsum dolor sit amet consectetur adipisicing elit. Tempore non aliquam
+                                          veniam rerum voluptatum excepturi earum numquam officiis aliquid fugiat!
+                                          Deleniti
+                                          in maiores rem molestias eos aspernatur consectetur corrupti cumque.
+                                       </p>
+                                       <div class="brand-thumbnails mt-auto">
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                       </div>
+                                    </div>
+
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-product-consumen-hc" role="tabpanel"
+                                    aria-labelledby="v-pills-product-consumen-hc-tab" tabindex="0">
+
+                                    <div class="vstack h-100">
+                                       <p class="fs-3 text-capitalize">
+                                          <span class="fw-bold">Hao Cafe</span> <span class="fw-thin">kopi</span>
+                                       </p>
+                                       <p>
+                                          Lorem ipsum dolor sit amet consectetur adipisicing elit. Tempore non aliquam
+                                          veniam rerum voluptatum excepturi earum numquam officiis aliquid fugiat!
+                                          Deleniti
+                                          in maiores rem molestias eos aspernatur consectetur corrupti cumque.
+                                       </p>
+                                       <div class="brand-thumbnails mt-auto">
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                          <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
+                                             <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover bg-body z-1">
+                                             <img src="@/assets/images/no-image.png"
+                                                data-img-theme-light="@/assets/images/no-image.png"
+                                                data-img-theme-dark="@/assets/images/no-image-invert.png" alt=""
+                                                aria-hidden="true" loading="lazy" decoding="async"
+                                                class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                          </div>
+                                       </div>
+                                    </div>
+
+                                 </div>
+                              </div>
+                           </div>
+
+                        </div>
+                        <div class="tab-pane fade h-100" id="v-pills-product-foodservice" role="tabpanel"
+                           aria-labelledby="v-pills-product-foodservice-tab" tabindex="0">
+
+                           <div class="d-flex h-100 last-vr-none">
+                              <div class="nav flex-column" role="tablist" aria-orientation="vertical">
+                                 <a href="@/pages/foodservice.html#kopi" class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
+                                    id="v-pills-product-foodservice-coffee-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-foodservice-coffee" role="tab"
+                                    aria-controls="v-pills-product-foodservice-coffee" aria-selected="true">
+                                    Kopi
+                                 </a>
+                                 <a href="@/pages/foodservice.html#krimer" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-product-foodservice-creamer-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-foodservice-creamer" role="tab"
+                                    aria-controls="v-pills-product-foodservice-creamer" aria-selected="false">
+                                    Krimer
+                                 </a>
+                                 <a href="@/pages/foodservice.html#teh" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-product-foodservice-tea-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-foodservice-tea" role="tab"
+                                    aria-controls="v-pills-product-foodservice-tea" aria-selected="false">
+                                    Teh
+                                 </a>
+                                 <a href="@/pages/foodservice.html#jahe" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-product-foodservice-ginger-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-foodservice-ginger" role="tab"
+                                    aria-controls="v-pills-product-foodservice-ginger" aria-selected="false">
+                                    Jahe
+                                 </a>
+                                 <a href="@/pages/foodservice.html#cokelat" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-product-foodservice-cocoa-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-foodservice-cocoa" role="tab"
+                                    aria-controls="v-pills-product-foodservice-cocoa" aria-selected="false">
+                                    Cokelat
+                                 </a>
+                                 <a href="@/pages/foodservice.html#gula" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-product-foodservice-sugar-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-foodservice-sugar" role="tab"
+                                    aria-controls="v-pills-product-foodservice-sugar" aria-selected="false">
+                                    Gula
+                                 </a>
+                              </div>
+                              <div class="tab-content w-100">
+                                 <div class="tab-pane fade h-100 show active" id="v-pills-product-foodservice-coffee"
+                                    role="tabpanel" aria-labelledby="v-pills-product-foodservice-coffee-tab"
+                                    tabindex="0">
+                                    <p class="fs-3 text-capitalize">
+                                       <span class="fw-bold">kopi</span>
+                                    </p>
+                                    <p>Dari biji kopi Sumatra hingga Papua, serangkaian kopi spesial Indonesia yang
+                                       terkenal di seluruh dunia.</p>
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-product-foodservice-creamer"
+                                    role="tabpanel" aria-labelledby="v-pills-product-foodservice-creamer-tab"
+                                    tabindex="0">
+                                    <p class="fs-3 text-capitalize">
+                                       <span class="fw-bold">krimer</span>
+                                    </p>
+                                    <p>Krimer berkualitas dengan standar produksi dan penjaminan mutu yang tinggi, untuk
+                                       skala konsumsi rumah ataupun industri.</p>
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-product-foodservice-tea" role="tabpanel"
+                                    aria-labelledby="v-pills-product-foodservice-tea-tab" tabindex="0">
+                                    <p class="fs-3 text-capitalize">
+                                       <span class="fw-bold">teh</span>
+                                    </p>
+                                    <p>Teh autentik Indonesia dengan pengalaman tradisi ngeteh yang kaya. Rasa yang kuat
+                                       dengan tekstur yang lembut.</p>
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-product-foodservice-ginger"
+                                    role="tabpanel" aria-labelledby="v-pills-product-foodservice-ginger-tab"
+                                    tabindex="0">
+                                    <p class="fs-3 text-capitalize">
+                                       <span class="fw-bold">jahe</span>
+                                    </p>
+                                    <p>Minuman jahe premium yang diracik untuk memberikan kehangatan yang seimbang
+                                       sempurna, dalam berbagai varian yang istimewa.</p>
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-product-foodservice-cocoa" role="tabpanel"
+                                    aria-labelledby="v-pills-product-foodservice-cocoa-tab" tabindex="0">
+                                    <p class="fs-3 text-capitalize">
+                                       <span class="fw-bold">Cokelat</span>
+                                    </p>
+                                    <p>Dipetik dari kebun kakao asli Indonesia, lini produk cokelat kami mengutamakan
+                                       rasa yang asli dengan tekstur yang lembut, kaya dan mewah.</p>
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-product-foodservice-sugar" role="tabpanel"
+                                    aria-labelledby="v-pills-product-foodservice-sugar-tab" tabindex="0">
+                                    <p class="fs-3 text-capitalize">
+                                       <span class="fw-bold">gula</span>
+                                    </p>
+                                    <p>Gula dan berbagai produk pemanis lainnya juga tersedia dalam berbagai tipe,
+                                       ukuran dan skala produksi/bisnis.</p>
+                                 </div>
+                              </div>
+                           </div>
+
+                        </div>
+                        <div class="tab-pane fade h-100" id="v-pills-product-machines" role="tabpanel"
+                           aria-labelledby="v-pills-product-machines-tab" tabindex="0">
+
+                           <div class="d-flex h-100 last-vr-none">
+                              <div class="nav flex-column" role="tablist" aria-orientation="vertical">
+                                 <a href="@/pages/equipment.html#mesin-kopi" class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
+                                    id="v-pills-product-tools-machines-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-tools-machines" role="tab"
+                                    aria-controls="v-pills-product-tools-machines" aria-selected="true">
+                                    Mesin Kopi
+                                 </a>
+                                 <a href="@/pages/equipment.html#dispenser-minuman" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-product-tools-beverage-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-tools-beverage" role="tab"
+                                    aria-controls="v-pills-product-tools-beverage" aria-selected="false">
+                                    Dispenser Minuman
+                                 </a>
+                                 <a href="@/pages/equipment.html#aksesoris" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-product-tools-accessories-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-tools-accessories" role="tab"
+                                    aria-controls="v-pills-product-tools-accessories" aria-selected="false">
+                                    Aksesoris
+                                 </a>
+                                 <a href="#" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-product-tools-warranty-tab" data-mega-tab
+                                    data-bs-target="#v-pills-product-tools-warranty" role="tab"
+                                    aria-controls="v-pills-product-tools-warranty" aria-selected="false">
+                                    Pendaftaran Garansi
+                                 </a>
+                              </div>
+                              <div class="tab-content w-100">
+                                 <div class="tab-pane fade h-100 show active" id="v-pills-product-tools-machines"
+                                    role="tabpanel" aria-labelledby="v-pills-product-tools-machines-tab" tabindex="0">
+
+                                    <div class="d-flex h-100 last-vr-none">
+                                       <div class="nav flex-column" role="tablist" aria-orientation="vertical">
+                                          <a href="#"
+                                             class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
+                                             id="v-pills-product-tools-machines-full-auto-tab" data-mega-tab
+                                             data-bs-target="#v-pills-product-tools-machines-full-auto" role="tab"
+                                             aria-controls="v-pills-product-tools-machines-full-auto"
+                                             aria-selected="true">
+                                             Mesin Kopi Full-Otomatis
+                                          </a>
+                                          <a href="#" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                             id="v-pills-product-tools-machines-semi-auto-tab" data-mega-tab
+                                             data-bs-target="#v-pills-product-tools-machines-semi-auto" role="tab"
+                                             aria-controls="v-pills-product-tools-machines-semi-auto"
+                                             aria-selected="false">
+                                             Mesin Kopi Semi-Otomatis
+                                          </a>
+                                          <a href="#" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                             id="v-pills-product-tools-machines-brewing-systems-tab" data-mega-tab
+                                             data-bs-target="#v-pills-product-tools-machines-brewing-systems" role="tab"
+                                             aria-controls="v-pills-product-tools-machines-brewing-systems"
+                                             aria-selected="false">
+                                             Sistem Seduh Kopi
+                                          </a>
+                                          <a href="#" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                             id="v-pills-product-tools-machines-coffee-capsules-tab" data-mega-tab
+                                             data-bs-target="#v-pills-product-tools-machines-coffee-capsules" role="tab"
+                                             aria-controls="v-pills-product-tools-machines-coffee-capsules"
+                                             aria-selected="false">
+                                             Mesin Kapsul Kopi
+                                          </a>
+                                          <a href="#" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                             id="v-pills-product-tools-machines-grinders-tab" data-mega-tab
+                                             data-bs-target="#v-pills-product-tools-machines-grinders" role="tab"
+                                             aria-controls="v-pills-product-tools-machines-grinders"
+                                             aria-selected="false">
+                                             Alat Penggiling
+                                          </a>
+                                       </div>
+                                       <div class="tab-content w-100">
+                                          <div class="tab-pane fade h-100 show active"
+                                             id="v-pills-product-tools-machines-full-auto" role="tabpanel"
+                                             aria-labelledby="v-pills-product-tools-machines-full-auto-tab"
+                                             tabindex="0">
+                                             <p class="fs-3 text-capitalize">
+                                                <span class="fw-bold">mesin kopi full-otomatis</span>
+                                             </p>
+                                             <p>Siapkan kopi dalam hitungan menit, dengan hanya tap pada mesin yang mudah
+                                                penggunaannya. Bentuknya ergonomis dan bisa diandalkan setiap hari.</p>
+                                          </div>
+                                          <div class="tab-pane fade h-100" id="v-pills-product-tools-machines-semi-auto"
+                                             role="tabpanel"
+                                             aria-labelledby="v-pills-product-tools-machines-semi-auto-tab"
+                                             tabindex="0">
+                                             <p class="fs-3 text-capitalize">
+                                                <span class="fw-bold">mesin kopi semi-otomatis</span>
+                                             </p>
+                                             <p>Sajikan kopi dengan mudah, memanfaatkan mesin semi-otomatis yang
+                                                terpercaya. Mudah digunakan, siap dalam hitungan menit.</p>
+                                          </div>
+                                          <div class="tab-pane fade h-100"
+                                             id="v-pills-product-tools-machines-brewing-systems" role="tabpanel"
+                                             aria-labelledby="v-pills-product-tools-machines-brewing-systems-tab"
+                                             tabindex="0">
+                                             <p class="fs-3 text-capitalize">
+                                                <span class="fw-bold">sistem seduh kopi</span>
+                                             </p>
+                                             <p>Dengan pengetahuan pakar kopi, kami mempersembahkan sistem penyeduhan
+                                                kopi yang sesuai untuk berbagai keperluan dan metode penyajian. Semua
+                                                demi kualitas dan rasa kopi terbaik.</p>
+                                          </div>
+                                          <div class="tab-pane fade h-100"
+                                             id="v-pills-product-tools-machines-coffee-capsules" role="tabpanel"
+                                             aria-labelledby="v-pills-product-tools-machines-coffee-capsules-tab"
+                                             tabindex="0">
+                                             <p class="fs-3 text-capitalize">
+                                                <span class="fw-bold">Mesin Kapsul Kopi</span>
+                                             </p>
+                                             <p>Menyajikan kopi dengan lebih mudah. Mesin kapsul kopi yang mudah
+                                                digunakan, hemat energi demi pengalaman kopi terbaik.</p>
+                                          </div>
+                                          <div class="tab-pane fade h-100" id="v-pills-product-tools-machines-grinders"
+                                             role="tabpanel"
+                                             aria-labelledby="v-pills-product-tools-machines-grinders-tab" tabindex="0">
+                                             <p class="fs-3 text-capitalize">
+                                                <span class="fw-bold">alat penggiling</span>
+                                             </p>
+                                             <p>Untuk penggunaan pribadi dan profesional, dapatkan manfaat terbaik dari
+                                                mesin giling kopi kami, cara lebih baik dalam menyajikan aslinya rasa
+                                                kopi.</p>
+                                          </div>
+                                       </div>
+                                    </div>
+
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-product-tools-beverage" role="tabpanel"
+                                    aria-labelledby="v-pills-product-tools-beverage-tab" tabindex="0">
+
+                                    <div class="d-flex h-100 last-vr-none">
+                                       <div class="nav flex-column" role="tablist" aria-orientation="vertical">
+                                          <a href="#"
+                                             class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
+                                             id="v-pills-product-tools-beverage-instant-machines-tab" data-mega-tab
+                                             data-bs-target="#v-pills-product-tools-beverage-instant-machines"
+                                             role="tab" aria-controls="v-pills-product-tools-beverage-instant-machines"
+                                             aria-selected="true">
+                                             Mesin Minuman Instan
+                                          </a>
+                                          <a href="#" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                             id="v-pills-product-tools-beverage-cold-drink-tab" data-mega-tab
+                                             data-bs-target="#v-pills-product-tools-beverage-cold-drink" role="tab"
+                                             aria-controls="v-pills-product-tools-beverage-cold-drink"
+                                             aria-selected="false">
+                                             Mesin Minuman Dingin
+                                          </a>
+                                       </div>
+                                       <div class="tab-content w-100">
+                                          <div class="tab-pane fade h-100 show active"
+                                             id="v-pills-product-tools-beverage-instant-machines" role="tabpanel"
+                                             aria-labelledby="v-pills-product-tools-beverage-instant-machines-tab"
+                                             tabindex="0">
+                                             <p class="fs-3 text-capitalize">
+                                                <span class="fw-bold">mesin minuman instan</span>
+                                             </p>
+                                             <p>Jaga kualitas minuman tetap paling baik, dan sajikan lebih baik
+                                                menggunakan mesin minuman instan kami.</p>
+                                          </div>
+                                          <div class="tab-pane fade h-100"
+                                             id="v-pills-product-tools-beverage-cold-drink" role="tabpanel"
+                                             aria-labelledby="v-pills-product-tools-beverage-cold-drink-tab"
+                                             tabindex="0">
+                                             <p class="fs-3 text-capitalize">
+                                                <span class="fw-bold">mesin minuman dingin</span>
+                                             </p>
+                                             <p>Untuk berbagai jenis minuman segar! Dispenser minuman dingin kami telah
+                                                siap untuk berbagai kegunaan, semua untuk kelancaran aktivitas Anda.</p>
+                                          </div>
+                                       </div>
+                                    </div>
+
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-product-tools-accessories" role="tabpanel"
+                                    aria-labelledby="v-pills-product-tools-accessories-tab" tabindex="0">
+
+                                    <div class="d-flex h-100 last-vr-none">
+                                       <div class="nav flex-column" role="tablist" aria-orientation="vertical">
+                                          <a href="#"
+                                             class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
+                                             id="v-pills-product-tools-accessories-milk-frothers-tab" data-mega-tab
+                                             data-bs-target="#v-pills-product-tools-accessories-milk-frothers"
+                                             role="tab" aria-controls="v-pills-product-tools-accessories-milk-frothers"
+                                             aria-selected="true">
+                                             Pembuih Susu
+                                          </a>
+                                          <a href="#" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                             id="v-pills-product-tools-accessories-electric-kettles-tab" data-mega-tab
+                                             data-bs-target="#v-pills-product-tools-accessories-electric-kettles"
+                                             role="tab"
+                                             aria-controls="v-pills-product-tools-accessories-electric-kettles"
+                                             aria-selected="false">
+                                             Ketel Elektrik
+                                          </a>
+                                          <a href="#" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                             id="v-pills-product-tools-accessories-french-press-tab" data-mega-tab
+                                             data-bs-target="#v-pills-product-tools-accessories-french-press" role="tab"
+                                             aria-controls="v-pills-product-tools-accessories-french-press"
+                                             aria-selected="false" lang="en">
+                                             French Press
+                                          </a>
+                                          <a href="#" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                             id="v-pills-product-tools-accessories-moka-pot-tab" data-mega-tab
+                                             data-bs-target="#v-pills-product-tools-accessories-moka-pot" role="tab"
+                                             aria-controls="v-pills-product-tools-accessories-moka-pot"
+                                             aria-selected="false">
+                                             Moka Pot
+                                          </a>
+                                          <a href="#" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                             id="v-pills-product-tools-accessories-double-wall-glass-cups-tab"
+                                             data-mega-tab
+                                             data-bs-target="#v-pills-product-tools-accessories-double-wall-glass-cups"
+                                             role="tab"
+                                             aria-controls="v-pills-product-tools-accessories-double-wall-glass-cups"
+                                             aria-selected="false">
+                                             Gelas Dua Lapis
+                                          </a>
+                                       </div>
+                                       <div class="tab-content w-100">
+                                          <div class="tab-pane fade h-100 show active"
+                                             id="v-pills-product-tools-accessories-milk-frothers" role="tabpanel"
+                                             aria-labelledby="v-pills-product-tools-accessories-milk-frothers-tab"
+                                             tabindex="0">
+                                             <p class="fs-3 text-capitalize">
+                                                <span class="fw-bold">pembuih susu</span>
+                                             </p>
+                                             <p>Menjaga kualitas produk susu Anda pada tingkat kesegaran paling tinggi.
+                                                Koleksi alat pengaduk susu kami memudahkan Anda menikmati susu segar
+                                                setiap hari.</p>
+                                          </div>
+                                          <div class="tab-pane fade h-100"
+                                             id="v-pills-product-tools-accessories-electric-kettles" role="tabpanel"
+                                             aria-labelledby="v-pills-product-tools-accessories-electric-kettles-tab"
+                                             tabindex="0">
+                                             <p class="fs-3 text-capitalize">
+                                                <span class="fw-bold">ketel elektrik</span>
+                                             </p>
+                                             <p>Menjaga kopi dan teh pada suhu optimum memerlukan dedikasi khusus. Ketel
+                                                elektrik membuat suhu terjaga dalam waktu yang lebih lama, memastikan
+                                                hasil seduhan tetap prima.</p>
+                                          </div>
+                                          <div class="tab-pane fade h-100"
+                                             id="v-pills-product-tools-accessories-french-press" role="tabpanel"
+                                             aria-labelledby="v-pills-product-tools-accessories-french-press-tab"
+                                             tabindex="0">
+                                             <p class="fs-3 text-capitalize">
+                                                <span class="fw-bold" lang="en">french press</span>
+                                             </p>
+                                             <p>Sentuhan artistik dari alat French Press kini lebih dekat dengan
+                                                keseharian Anda.</p>
+                                          </div>
+                                          <div class="tab-pane fade h-100"
+                                             id="v-pills-product-tools-accessories-moka-pot" role="tabpanel"
+                                             aria-labelledby="v-pills-product-tools-accessories-moka-pot-tab"
+                                             tabindex="0">
+                                             <p class="fs-3 text-capitalize">
+                                                <span class="fw-bold">moka pot</span>
+                                             </p>
+                                             <p>Menggunakan sistem aliran moka pot yang legendaris, metode seduh favorit
+                                                kami menghasilkan produk dan pengalaman kopi yang nyata.</p>
+                                          </div>
+                                          <div class="tab-pane fade h-100"
+                                             id="v-pills-product-tools-accessories-double-wall-glass-cups"
+                                             role="tabpanel"
+                                             aria-labelledby="v-pills-product-tools-accessories-double-wall-glass-cups-tab"
+                                             tabindex="0">
+                                             <p class="fs-3 text-capitalize">
+                                                <span class="fw-bold">gelas dua lapis</span>
+                                             </p>
+                                             <p>Sentuhan artistik dalam penyajian kopi, semua dalam bentuk gelas unik
+                                                ini.</p>
+                                          </div>
+                                       </div>
+                                    </div>
+
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-product-tools-warranty" role="tabpanel"
+                                    aria-labelledby="v-pills-product-tools-warranty-tab" tabindex="0">
+                                    <p class="fs-3">Pendaftaran Garansi</p>
+                                 </div>
+                              </div>
+                           </div>
+
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </li>
+         <li>
+            <a href="@/pages/businesses.html" data-nav
+               class="link-body-emphasis text-decoration-none link-opacity-50-hover text-capitalize">
+               bisnis
+            </a>
+         </li>
+         <li class="dropdown" data-mega-dropdown>
+            <a href="@/pages/store.html" data-nav
+               class="link-body-emphasis text-decoration-none link-opacity-50-hover text-capitalize" data-mega-toggle
+               aria-expanded="false" aria-haspopup="true" aria-controls="mega-menu-toko-daring">
+               toko daring
+            </a>
+            <div id="mega-menu-toko-daring"
+               class="dropdown-menu start-0 end-0 rounded-0 border-start-0 border-top-0 border-end-0 shadow">
+               <div class="container">
+                  <p class="fs-5 fw-bold mb-2">Toko Daring</p>
+                  <hr class="border-body">
+                  <div class="d-flex h-100 last-vr-none">
+                     <div class="nav flex-column" role="tablist" aria-orientation="vertical">
+                        <a href="#" class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
+                           id="v-pills-official-store-tab" data-mega-tab data-bs-target="#v-pills-official-store"
+                           role="tab" aria-controls="v-pills-official-store" aria-selected="true">
+                           Gerai Resmi
+                        </a>
+                        <a href="#" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                           id="v-pills-marketplace-tab" data-mega-tab data-bs-target="#v-pills-marketplace" role="tab"
+                           aria-controls="v-pills-marketplace" aria-selected="false">
+                           Lokapasar
+                        </a>
+                     </div>
+                     <div class="tab-content w-100">
+                        <div class="tab-pane fade h-100 show active" id="v-pills-official-store" role="tabpanel"
+                           aria-labelledby="v-pills-official-store-tab" tabindex="0">
+
+                           <div class="d-flex h-100 last-vr-none">
+                              <div class="nav flex-column" role="tablist" aria-orientation="vertical">
+                                 <a href="https://supresso.com/" target="_blank" rel="noopener noreferrer"
+                                    class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
+                                    id="v-pills-official-store-supresso-tab" data-mega-tab
+                                    data-bs-target="#v-pills-official-store-supresso" role="tab"
+                                    aria-controls="v-pills-official-store-supresso" aria-selected="true">
+                                    Supresso
+                                 </a>
+                                 <a href="https://indracostore.com/" target="_blank" rel="noopener noreferrer"
+                                    class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-official-store-indracostore-tab" data-mega-tab
+                                    data-bs-target="#v-pills-official-store-indracostore" role="tab"
+                                    aria-controls="v-pills-official-store-indracostore" aria-selected="false">
+                                    INDRACO Store
+                                 </a>
+                              </div>
+                              <div class="tab-content w-100">
+                                 <div class="tab-pane fade h-100 show active" id="v-pills-official-store-supresso"
+                                    role="tabpanel" aria-labelledby="v-pills-official-store-supresso-tab" tabindex="0">
+                                    <div class="container-fluid py-2 px-3">
+                                       <p class="small text-body-secondary">Gerai Resmi :</p>
+                                       <img src="@/assets/images/logo-supresso-typograph.png"
+                                          data-img-theme-light="@/assets/images/logo-supresso-typograph.png"
+                                          data-img-theme-dark="@/assets/images/logo-supresso-typograph-invert.png"
+                                          alt="Logo Toko Daring Supresso" class="logo-brand-olshop" loading="lazy" decoding="async">
+                                    </div>
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-official-store-indracostore"
+                                    role="tabpanel" aria-labelledby="v-pills-official-store-indracostore-tab"
+                                    tabindex="0">
+                                    <div class="container-fluid py-2 px-3">
+                                       <p class="small text-body-secondary">Gerai Resmi :</p>
+                                       <img src="@/assets/images/logo-indracostore.png"
+                                          data-img-theme-light="@/assets/images/logo-indracostore.png"
+                                          data-img-theme-dark="@/assets/images/logo-indracostore-invert.png"
+                                          alt="Logo Toko Daring INDRACO Store" class="logo-brand-olshop" loading="lazy" decoding="async">
+                                    </div>
+                                 </div>
+                              </div>
+                           </div>
+
+                        </div>
+                        <div class="tab-pane fade h-100" id="v-pills-marketplace" role="tabpanel"
+                           aria-labelledby="v-pills-marketplace-tab" tabindex="0">
+
+                           <div class="d-flex h-100 last-vr-none">
+                              <div class="nav flex-column" role="tablist" aria-orientation="vertical">
+                                 <a href="#" target="_blank" rel="noopener noreferrer"
+                                    class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
+                                    id="v-pills-marketplace-tokopedia-tab" data-mega-tab
+                                    data-bs-target="#v-pills-marketplace-tokopedia" role="tab"
+                                    aria-controls="v-pills-marketplace-tokopedia" aria-selected="true">
+                                    Tokopedia
+                                 </a>
+                                 <a href="#" target="_blank" rel="noopener noreferrer"
+                                    class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-marketplace-shopee-tab" data-mega-tab
+                                    data-bs-target="#v-pills-marketplace-shopee" role="tab"
+                                    aria-controls="v-pills-marketplace-shopee" aria-selected="false">
+                                    Shopee
+                                 </a>
+                                 <a href="#" target="_blank" rel="noopener noreferrer"
+                                    class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-marketplace-lazada-tab" data-mega-tab
+                                    data-bs-target="#v-pills-marketplace-lazada" role="tab"
+                                    aria-controls="v-pills-marketplace-lazada" aria-selected="false">
+                                    Lazada
+                                 </a>
+                                 <a href="#" target="_blank" rel="noopener noreferrer"
+                                    class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-marketplace-blibli-tab" data-mega-tab
+                                    data-bs-target="#v-pills-marketplace-blibli" role="tab"
+                                    aria-controls="v-pills-marketplace-blibli" aria-selected="false">
+                                    Blibli
+                                 </a>
+                                 <a href="#" target="_blank" rel="noopener noreferrer"
+                                    class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                                    id="v-pills-marketplace-tiktok-tab" data-mega-tab
+                                    data-bs-target="#v-pills-marketplace-tiktok" role="tab"
+                                    aria-controls="v-pills-marketplace-tiktok" aria-selected="false">
+                                    TikTok Shop
+                                 </a>
+                              </div>
+                              <div class="tab-content w-100">
+                                 <div class="tab-pane fade h-100 show active" id="v-pills-marketplace-tokopedia"
+                                    role="tabpanel" aria-labelledby="v-pills-marketplace-tokopedia-tab" tabindex="0">
+                                    <div class="container-fluid py-2 px-3">
+                                       <p class="small text-body-secondary">Lokapasar :</p>
+                                       <img src="@/assets/images/logo-tokopedia.png"
+                                          data-img-theme-light="@/assets/images/logo-tokopedia.png"
+                                          data-img-theme-dark="@/assets/images/logo-tokopedia-invert.png"
+                                          alt="Logo Toko Daring Tokopedia" class="logo-brand-olshop" loading="lazy" decoding="async">
+                                    </div>
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-marketplace-shopee" role="tabpanel"
+                                    aria-labelledby="v-pills-marketplace-shopee-tab" tabindex="0">
+                                    <div class="container-fluid py-2 px-3">
+                                       <p class="small text-body-secondary">Lokapasar :</p>
+                                       <img src="@/assets/images/logo-shopee.png"
+                                          data-img-theme-light="@/assets/images/logo-shopee.png"
+                                          data-img-theme-dark="@/assets/images/logo-shopee-invert.png"
+                                          alt="Logo Toko Daring Shopee" class="logo-brand-olshop" loading="lazy" decoding="async">
+                                    </div>
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-marketplace-lazada" role="tabpanel"
+                                    aria-labelledby="v-pills-marketplace-lazada-tab" tabindex="0">
+                                    <div class="container-fluid py-2 px-3">
+                                       <p class="small text-body-secondary">Lokapasar :</p>
+                                       <img src="@/assets/images/logo-lazada.png"
+                                          data-img-theme-light="@/assets/images/logo-lazada.png"
+                                          data-img-theme-dark="@/assets/images/logo-lazada-invert.png"
+                                          alt="Logo Toko Daring Lazada" class="logo-brand-olshop" loading="lazy" decoding="async">
+                                    </div>
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-marketplace-blibli" role="tabpanel"
+                                    aria-labelledby="v-pills-marketplace-blibli-tab" tabindex="0">
+                                    <div class="container-fluid py-2 px-3">
+                                       <p class="small text-body-secondary">Lokapasar :</p>
+                                       <img src="@/assets/images/logo-blibli.png"
+                                          data-img-theme-light="@/assets/images/logo-blibli.png"
+                                          data-img-theme-dark="@/assets/images/logo-blibli-invert.png"
+                                          alt="Logo Toko Daring Blibli" class="logo-brand-olshop" loading="lazy" decoding="async">
+                                    </div>
+                                 </div>
+                                 <div class="tab-pane fade h-100" id="v-pills-marketplace-tiktok" role="tabpanel"
+                                    aria-labelledby="v-pills-marketplace-tiktok-tab" tabindex="0">
+                                    <div class="container-fluid py-2 px-3">
+                                       <p class="small text-body-secondary">Lokapasar :</p>
+                                       <img src="@/assets/images/logo-tiktok-shop.png"
+                                          data-img-theme-light="@/assets/images/logo-tiktok-shop.png"
+                                          data-img-theme-dark="@/assets/images/logo-tiktok-shop-invert.png"
+                                          alt="Logo Toko Daring TikTok Shop" class="logo-brand-olshop" loading="lazy" decoding="async">
+                                    </div>
+                                 </div>
+                              </div>
+                           </div>
+
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </li>
+         <li>
+            <a href="@/pages/news.html" data-nav
+               class="link-body-emphasis text-decoration-none link-opacity-50-hover text-capitalize">
+               berita
+            </a>
+         </li>
+         <li>
+            <a href="@/pages/downloads.html" data-nav
+               class="link-body-emphasis text-decoration-none link-opacity-50-hover text-capitalize">
+               unduhan
+            </a>
+         </li>
+         <li>
+            <a href="@/pages/career.html" data-nav
+               class="link-body-emphasis text-decoration-none link-opacity-50-hover text-capitalize">
+               karir
+            </a>
+         </li>
+         <li>
+            <a href="@/pages/contact.html" data-nav
+               class="link-body-emphasis text-decoration-none link-opacity-50-hover text-capitalize">
+               kontak
+            </a>
+         </li>
+      </ul>
+      <div class="d-flex fs-5" style="column-gap: 2rem;">
+         <template data-include="components/theme-toggle.html"></template>
+         <template data-include="components/modal-search-toggle.html"></template>
+      </div>
+   </div>
+</nav>
