@@ -2,7 +2,14 @@
 
 @use('App\Support\SiteData')
 
-@section('title', $page?->translated('title') ?: 'Syarat dan Ketentuan')
+@php
+   $pageMetaDescription = $page?->translated('meta_description') ?: '';
+@endphp
+
+@section('title', $page?->translated('title') ?: __('ui.nav.terms'))
+@if ($pageMetaDescription !== '')
+   @section('meta_description', $pageMetaDescription)
+@endif
 
 @section('content')
    @php

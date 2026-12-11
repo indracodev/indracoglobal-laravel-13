@@ -10,7 +10,7 @@
    $isIndonesian = app()->getLocale() === 'id';
 @endphp
 
-<nav class="navbar navbar-expand d-none d-lg-block" aria-label="Navigasi utama" style="--bs-navbar-padding-y: 2rem;">
+<nav class="navbar navbar-expand d-none d-lg-block" aria-label="{{ __('ui.nav.main_label') }}" style="--bs-navbar-padding-y: 2rem;">
    <div class="container mb-3">
       <a href="{{ route('home') }}" class="navbar-brand d-flex p-0">
          <img src="{{ asset('template/assets/images/logo-indraco-est.png') }}"
@@ -31,39 +31,39 @@
          <li>
             <a href="{{ route('about') }}" data-nav {{ Nav::ariaCurrent('about') }}
                class="link-body-emphasis text-decoration-none link-opacity-50-hover text-capitalize {{ Nav::activeClass('about') }}">
-               tentang kami
+               {{ __('ui.nav.about') }}
             </a>
          </li>
          <li class="dropdown" data-mega-dropdown>
             <a href="{{ route('products.index') }}" data-nav {{ Nav::ariaCurrent('products.index') }}
                class="link-body-emphasis text-decoration-none link-opacity-50-hover text-capitalize {{ Nav::activeClass('products.index') }}"
                data-mega-toggle aria-expanded="false" aria-haspopup="true" aria-controls="mega-menu-produk">
-               produk
+               {{ __('ui.nav.products') }}
             </a>
             <div id="mega-menu-produk"
                class="dropdown-menu start-0 end-0 rounded-0 border-start-0 border-top-0 border-end-0 shadow">
                <div class="container">
-                  <p class="fs-5 fw-bold mb-2">Produk Kami</p>
+                  <p class="fs-5 fw-bold mb-2">{{ __('ui.nav.our_products') }}</p>
                   <hr class="border-body">
                   <div class="d-flex h-100 last-vr-none">
                      <div class="nav flex-column" role="tablist" aria-orientation="vertical">
                         <a href="{{ route('products.index') }}" class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
                            id="v-pills-product-consumen-tab" data-mega-tab data-bs-target="#v-pills-product-consumen"
                            role="tab" aria-controls="v-pills-product-consumen" aria-selected="true">
-                           Produk Konsumen
+                           {{ __('ui.nav.consumer_products') }}
                         </a>
                         <a href="{{ route('foodservice') }}" {{ Nav::ariaCurrent('foodservice') }}
                            class="nav-link link-body-emphasis link-opacity-50-hover px-0"
                            id="v-pills-product-foodservice-tab" data-mega-tab
                            data-bs-target="#v-pills-product-foodservice" role="tab"
                            aria-controls="v-pills-product-foodservice" aria-selected="false">
-                           Jasa Boga
+                           {{ __('ui.nav.foodservice') }}
                         </a>
                         <a href="{{ route('equipment') }}" {{ Nav::ariaCurrent('equipment') }}
                            class="nav-link link-body-emphasis link-opacity-50-hover px-0"
                            id="v-pills-product-machines-tab" data-mega-tab data-bs-target="#v-pills-product-machines"
                            role="tab" aria-controls="v-pills-product-machines" aria-selected="false">
-                           Mesin-mesin &amp; Peralatan Khusus
+                           {{ __('ui.nav.equipment') }}
                         </a>
                      </div>
                      <div class="tab-content w-100">
@@ -183,7 +183,7 @@
                                  @if ($warrantyUrl !== '')
                                     <a href="{{ $warrantyUrl }}" target="_blank" rel="noopener noreferrer"
                                        class="nav-link link-body-emphasis link-opacity-50-hover px-0">
-                                       Pendaftaran Garansi
+                                       {{ __('ui.nav.warranty') }}
                                     </a>
                                  @endif
                               </div>
@@ -240,31 +240,31 @@
          <li>
             <a href="{{ route('businesses') }}" data-nav {{ Nav::ariaCurrent('businesses') }}
                class="link-body-emphasis text-decoration-none link-opacity-50-hover text-capitalize {{ Nav::activeClass('businesses') }}">
-               bisnis
+               {{ __('ui.nav.businesses') }}
             </a>
          </li>
          <li class="dropdown" data-mega-dropdown>
             <a href="{{ route('store') }}" data-nav {{ Nav::ariaCurrent('store') }}
                class="link-body-emphasis text-decoration-none link-opacity-50-hover text-capitalize {{ Nav::activeClass('store') }}"
                data-mega-toggle aria-expanded="false" aria-haspopup="true" aria-controls="mega-menu-toko-daring">
-               toko daring
+               {{ __('ui.nav.store') }}
             </a>
             <div id="mega-menu-toko-daring"
                class="dropdown-menu start-0 end-0 rounded-0 border-start-0 border-top-0 border-end-0 shadow">
                <div class="container">
-                  <p class="fs-5 fw-bold mb-2">Toko Daring</p>
+                  <p class="fs-5 fw-bold mb-2">{{ __('ui.nav.store') }}</p>
                   <hr class="border-body">
                   <div class="d-flex h-100 last-vr-none">
                      <div class="nav flex-column" role="tablist" aria-orientation="vertical">
                         <a href="{{ route('store') }}" class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
                            id="v-pills-official-store-tab" data-mega-tab data-bs-target="#v-pills-official-store"
                            role="tab" aria-controls="v-pills-official-store" aria-selected="true">
-                           Gerai Resmi
+                           {{ __('ui.nav.official_store') }}
                         </a>
                         <a href="{{ route('store') }}" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
                            id="v-pills-marketplace-tab" data-mega-tab data-bs-target="#v-pills-marketplace" role="tab"
                            aria-controls="v-pills-marketplace" aria-selected="false">
-                           Lokapasar
+                           {{ __('ui.nav.marketplace') }}
                         </a>
                      </div>
                      <div class="tab-content w-100">
@@ -295,7 +295,7 @@
                                        id="v-pills-official-store-{{ $store->slug }}" role="tabpanel"
                                        aria-labelledby="v-pills-official-store-{{ $store->slug }}-tab" tabindex="0">
                                        <div class="container-fluid py-2 px-3">
-                                          <p class="small text-body-secondary">Gerai Resmi :</p>
+                                          <p class="small text-body-secondary">{{ __('ui.nav.official_store') }} :</p>
                                           @if ($logoLight)
                                              <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
                                                 data-img-theme-dark="{{ $logoDark }}"
@@ -337,7 +337,7 @@
                                        aria-labelledby="v-pills-marketplace-{{ $marketplace->slug }}-tab"
                                        tabindex="0">
                                        <div class="container-fluid py-2 px-3">
-                                          <p class="small text-body-secondary">Lokapasar :</p>
+                                          <p class="small text-body-secondary">{{ __('ui.nav.marketplace') }} :</p>
                                           @if ($logoLight)
                                              <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
                                                 data-img-theme-dark="{{ $logoDark }}"
@@ -359,25 +359,25 @@
          <li>
             <a href="{{ route('news') }}" data-nav {{ Nav::ariaCurrent('news') }}
                class="link-body-emphasis text-decoration-none link-opacity-50-hover text-capitalize {{ Nav::activeClass('news') }}">
-               berita
+               {{ __('ui.nav.news') }}
             </a>
          </li>
          <li>
             <a href="{{ route('downloads') }}" data-nav {{ Nav::ariaCurrent('downloads') }}
                class="link-body-emphasis text-decoration-none link-opacity-50-hover text-capitalize {{ Nav::activeClass('downloads') }}">
-               unduhan
+               {{ __('ui.nav.downloads') }}
             </a>
          </li>
          <li>
             <a href="{{ route('career') }}" data-nav {{ Nav::ariaCurrent('career') }}
                class="link-body-emphasis text-decoration-none link-opacity-50-hover text-capitalize {{ Nav::activeClass('career') }}">
-               karir
+               {{ __('ui.nav.career') }}
             </a>
          </li>
          <li>
             <a href="{{ route('contact') }}" data-nav {{ Nav::ariaCurrent('contact') }}
                class="link-body-emphasis text-decoration-none link-opacity-50-hover text-capitalize {{ Nav::activeClass('contact') }}">
-               kontak
+               {{ __('ui.nav.contact') }}
             </a>
          </li>
       </ul>

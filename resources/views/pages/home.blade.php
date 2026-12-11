@@ -3,7 +3,16 @@
 @use('App\Support\Nav')
 @use('App\Support\SiteData')
 
-@section('title', 'Perusahaan FMCG Terkemuka di Indonesia Sejak 1971')
+@php
+   $cmsPage = SiteData::page('home');
+   $pageTitle = $cmsPage?->translated('title') ?: __('ui.home.title');
+   $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
+@endphp
+
+@section('title', $pageTitle)
+@if ($pageMetaDescription !== '')
+   @section('meta_description', $pageMetaDescription)
+@endif
 
 @push('styles')
    <style>
@@ -54,14 +63,11 @@
          <div class="banner-caption z-2 position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center p-4">
             <div class="container">
                <div class="text-white" style="max-width: 660px;">
-                  <h1 id="hero-banner-title" class="visually-hidden">Mendekatkan Rasa dengan Kopi Berkualitas Sejak
-                     1971</h1>
-                  <h2 class="display-5 fw-bold">Mendekatkan Rasa, Menghubungkan
-                     Kehidupan.</h2>
-                  <p class="lead mb-4">Dari secangkir kopi hingga berbagai produk
-                     sehari-hari, INDRACO hadir untuk membuat hidup lebih hangat, praktis, dan bermakna.</p>
+                  <h1 id="hero-banner-title" class="visually-hidden">{{ __('ui.home.hero_sr') }}</h1>
+                  <h2 class="display-5 fw-bold">{{ __('ui.home.hero_heading') }}</h2>
+                  <p class="lead mb-4">{{ __('ui.home.hero_lead') }}</p>
                   <a href="{{ route('about') }}" class="btn btn-outline rounded-0">
-                     Pelajari Lanjut <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                     {{ __('ui.common.learn_more') }} <i class="bi bi-chevron-right" aria-hidden="true"></i>
                   </a>
                </div>
             </div>
@@ -76,13 +82,9 @@
                <div class="col-12 col-md col-xl-7">
                   <h2 class="fs-3 fw-bold mb-4">{{ SiteData::setting('company_name') }}</h2>
                   <p>
-                     Kami INDRACO &ndash; Dimulai pada tahun 1971 dengan gudang di Sumatera oleh pendiri kami, kami
-                     telah terus tumbuh dan berkembang menjadi beberapa fasilitas manufaktur canggih di seluruh
-                     Indonesia dan Singapura.
+                     {{ __('ui.home.intro_p1') }}
                      <br><br>
-                     Di INDRACO, kami berusaha untuk berinovasi dalam industri yang selalu berubah dan dapat
-                     beroperasi dengan kecerdasan dan kreativitas yang dengan bangga kami bawa dan tanamkan dalam
-                     semua usaha kami, sejak momen pendirian kami.
+                     {{ __('ui.home.intro_p2') }}
                   </p>
                </div>
                <div class="col-12 col-md-auto">
@@ -90,7 +92,7 @@
                      style="aspect-ratio: 1/1; min-width: 240px; max-width: 300px;">
                      <div class="flex-grow-1">
                         <h3 class="title-2-line" style="font-size: 2.25rem; max-width: 9ch;">
-                           Buletin Kami
+                           {{ __('ui.home.newsletter_title') }}
                         </h3>
                      </div>
                      <form id="newsletter-form" method="post" action="{{ route('newsletter.store') }}">
@@ -103,12 +105,12 @@
                         @error('email')
                            <div class="text-danger small mb-2" role="alert">{{ $message }}</div>
                         @enderror
-                        <label for="newsletter-email" class="visually-hidden">Alamat surel untuk buletin</label>
+                        <label for="newsletter-email" class="visually-hidden">{{ __('ui.home.newsletter_label') }}</label>
                         <div class="input-group border-bottom">
                            <input type="email" id="newsletter-email" name="email" value="{{ old('email') }}" required
                               class="form-control rounded-0 px-0 border-0 shadow-none bg-transparent @error('email') is-invalid @enderror"
-                              placeholder="Surel Anda" autocomplete="email">
-                           <button class="btn px-0" type="submit" aria-label="Berlangganan buletin">
+                              placeholder="{{ __('ui.home.newsletter_placeholder') }}" autocomplete="email">
+                           <button class="btn px-0" type="submit" aria-label="{{ __('ui.home.newsletter_submit') }}">
                               <i class="bi bi-envelope-fill" aria-hidden="true"></i>
                            </button>
                         </div>
@@ -131,8 +133,8 @@
 
       <section class="py-5">
          <div class="py-lg-5">
-            <h2 class="fs-3 fw-bold mb-4 text-capitalize">fokus usaha kami</h2>
-            <ul aria-label="bidang bisnis yang kami jalani"
+            <h2 class="fs-3 fw-bold mb-4 text-capitalize">{{ __('ui.home.focus_title') }}</h2>
+            <ul aria-label="{{ __('ui.home.focus_aria') }}"
                class="list-unstyled d-grid gap-3 flex-lg-grow-1 gap-md-4 gap-xl-5"
                style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
                <li>
@@ -141,10 +143,9 @@
                         <img src="{{ asset('template/assets/images/landing-icon-distribution.png') }}" alt=""
                            aria-hidden="true" loading="lazy"
                            style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
-                        <h3 class="card-title fs-5 fw-bold text-capitalize my-3">jalur distribusi</h3>
+                        <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{{ __('ui.home.focus_distribution_title') }}</h3>
                         <p class="card-text">
-                           Kami mengandalkan sistem distribusi dengan beberapa jalur pendukung, membawa misi dan
-                           layanan kami ke seluruh penjuru negeri.
+                           {{ __('ui.home.focus_distribution_text') }}
                         </p>
                      </div>
                   </article>
@@ -155,10 +156,9 @@
                         <img src="{{ asset('template/assets/images/landing-icon-market.png') }}" alt=""
                            aria-hidden="true" loading="lazy"
                            style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
-                        <h3 class="card-title fs-5 fw-bold text-capitalize my-3">belanja online</h3>
+                        <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{{ __('ui.home.focus_ecommerce_title') }}</h3>
                         <p class="card-text">
-                           Portal belanja yang terintegrasi dengan antarmuka pengguna yang memudahkan konsumen
-                           mencari, memilih, dan menikmati produk serta layanan kami.
+                           {{ __('ui.home.focus_ecommerce_text') }}
                         </p>
                      </div>
                   </article>
@@ -168,10 +168,9 @@
                      <div class="card-body p-5">
                         <img src="{{ asset('template/assets/images/landing-icon-F&B.png') }}" alt="" aria-hidden="true"
                            loading="lazy" style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
-                        <h3 class="card-title fs-5 fw-bold text-capitalize my-3">layanan F&amp;B</h3>
+                        <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{{ __('ui.home.focus_fnb_title') }}</h3>
                         <p class="card-text">
-                           Layanan F&amp;B yang kami jalankan menggunakan keahlian tim kami, berfokus pada pengalaman
-                           konsumen dalam menikmati makanan dan minuman.
+                           {{ __('ui.home.focus_fnb_text') }}
                         </p>
                      </div>
                   </article>
@@ -190,17 +189,14 @@
                      <div class="bg-body-tertiary rounded-4 position-absolute top-0 end-0 h-100 z-0"
                         style="aspect-ratio: 1/1;"></div>
                      <h2 class="display-1 lh-1 fw-thin text-uppercase text-nowrap z-1 position-relative">
-                        <span>lebih dari</span> <br> <span class="fw-medium small">1.000.000 +</span>
+                        <span>{{ __('ui.home.trust_prefix') }}</span> <br> <span class="fw-medium small">1.000.000 +</span>
                      </h2>
                   </div>
-                  <p class="fs-3 mb-0">pelanggan mempercayai kami</p>
+                  <p class="fs-3 mb-0">{{ __('ui.home.trust_subtitle') }}</p>
                </div>
                <div class="col-12 col-md col-xl-6">
-                  <p>Kami terus mengembangkan relasi bisnis dan terbuka untuk hubungan potensial
-                     yang saling menguntungkan di dalam lingkup lokal maupun internasional. Jika Anda memiliki tujuan
-                     dan misi yang sama, silakan hubungi kami. Setiap ide dan masukan dalam pengembangan bisnis akan
-                     sangat bernilai, dan kami harap dapat bekerjasama dengan Anda segera.</p>
-                  <a href="{{ route('contact') }}" class="btn btn-outline rounded-0">Hubungi Kami</a>
+                  <p>{{ __('ui.home.trust_text') }}</p>
+                  <a href="{{ route('contact') }}" class="btn btn-outline rounded-0">{{ __('ui.common.contact_us') }}</a>
                </div>
             </div>
          </div>
@@ -217,13 +213,10 @@
                </div>
                <div class="col-12 col-lg col-xl-6 order-lg-1">
                   <p>
-                     INDRACO Store memberikan layanan yang memudahkan bagi para konsumen Indraco
-                     untuk mendapatkan berbagai produk mulai dari produk kopi, coklat, jahe dan semua yang diproduksi
-                     oleh Indraco. Semuanya bisa didapatkan hanya dengan beberapa langkah mudah dan sederhana, maka
-                     produk pesanan Anda akan kami kirimkan langsung ke rumah Anda.
+                     {{ __('ui.home.store_text') }}
                   </p>
                   <a href="{{ config('company.indraco_store_url') }}" target="_blank" rel="noopener noreferrer"
-                     class="btn btn-outline rounded-0">Beli Sekarang</a>
+                     class="btn btn-outline rounded-0">{{ __('ui.common.buy_now') }}</a>
                </div>
             </div>
          </div>
@@ -233,14 +226,14 @@
 
       <section class="py-5" aria-labelledby="contact-title">
          <div class="py-lg-5 text-md-center">
-            <h2 id="contact-title" class="fw-bold fs-3 mb-5 text-capitalize">hubungi kami</h2>
+            <h2 id="contact-title" class="fw-bold fs-3 mb-5 text-capitalize">{{ __('ui.home.contact_title') }}</h2>
             <div class="d-grid gap-3 gap-sm-4 column-gap-xl-5 flex-lg-grow-1 mx-auto"
                style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
                <article class="card bg-body-tertiary rounded-4 border-0">
                   <div class="card-body p-5">
                      <img src="{{ asset('template/assets/images/landing-icon-office.png') }}" alt="" aria-hidden="true"
                         loading="lazy" style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
-                     <h3 class="card-title fs-5 fw-bold text-capitalize my-3">kantor kami</h3>
+                     <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{{ __('ui.home.office_title') }}</h3>
                      <address class="card-text mb-0">
                         <a href="{{ SiteData::setting('maps_url') }}" target="_blank" rel="noopener noreferrer"
                            class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
@@ -253,25 +246,25 @@
                   <div class="card-body p-5">
                      <img src="{{ asset('template/assets/images/landing-icon-phone.png') }}" alt="" aria-hidden="true"
                         loading="lazy" style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
-                     <h3 class="card-title fs-5 fw-bold text-capitalize my-3">telepon</h3>
+                     <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{{ __('ui.home.phone_title') }}</h3>
                      @php
                         $homePhone1 = SiteData::setting('phone');
                         $homePhone2 = SiteData::setting('phone_2');
                      @endphp
                      <address class="card-text text-start d-inline-block mb-0">
-                        <abbr title="Telepon" class="text-decoration-none"><strong>T</strong></abbr>.
+                        <abbr title="{{ __('ui.common.phone_abbr') }}" class="text-decoration-none"><strong>T</strong></abbr>.
                         <a href="{{ Nav::telHref($homePhone1) }}"
                            class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
                            {{ $homePhone1 }}
                         </a>
                         <br>
-                        <abbr title="Telepon" class="text-decoration-none"><strong>T</strong></abbr>.
+                        <abbr title="{{ __('ui.common.phone_abbr') }}" class="text-decoration-none"><strong>T</strong></abbr>.
                         <a href="{{ Nav::telHref($homePhone2) }}"
                            class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
                            {{ $homePhone2 }}
                         </a>
                         <br>
-                        <abbr title="Faksimile" class="text-decoration-none"><strong>F</strong></abbr>.
+                        <abbr title="{{ __('ui.common.fax_abbr') }}" class="text-decoration-none"><strong>F</strong></abbr>.
                         <span>{{ SiteData::setting('fax') }}</span>
                      </address>
                   </div>
@@ -280,7 +273,7 @@
                   <div class="card-body p-5">
                      <img src="{{ asset('template/assets/images/landing-icon-email.png') }}" alt="" aria-hidden="true"
                         loading="lazy" style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
-                     <h3 class="card-title fs-5 fw-bold text-capitalize my-3">surel</h3>
+                     <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{{ __('ui.home.email_title') }}</h3>
                      <address class="card-text mb-0">
                         <a href="{{ route('contact') }}"
                            class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">

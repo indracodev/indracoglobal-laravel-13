@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Support\LocaleDetector;
+use Carbon\Carbon;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -27,6 +28,7 @@ class SetLocale
             : LocaleDetector::detect($request);
 
         App::setLocale($locale);
+        Carbon::setLocale($locale);
         URL::defaults(['locale' => $locale]);
 
         if ($request->hasSession()) {

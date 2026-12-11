@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Page;
+use App\Support\SiteData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -51,6 +52,8 @@ class PageController extends Controller
             ],
             'is_active' => $request->boolean('is_active'),
         ]);
+
+        SiteData::clearCache();
 
         return redirect()
             ->route('admin.pages.index')

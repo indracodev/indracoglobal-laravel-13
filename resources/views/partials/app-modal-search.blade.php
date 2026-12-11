@@ -18,7 +18,7 @@
             <p class="fw-bold small text-body-secondary mb-2">{{ __('ui.search.results') }}</p>
          </div>
          <div class="modal-body py-0">
-            <ul id="modal-search-results" aria-label="Daftar hasil pencarian produk"
+            <ul id="modal-search-results" aria-label="{{ __('ui.search.results_label') }}"
                class="list-group list-group-flush"></ul>
          </div>
          <div class="modal-footer border-0">

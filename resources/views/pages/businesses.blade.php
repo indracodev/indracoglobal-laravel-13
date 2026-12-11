@@ -2,7 +2,16 @@
 
 @use('App\Support\SiteData')
 
-@section('title', 'Bisnis Kami')
+@php
+   $cmsPage = SiteData::page('businesses');
+   $pageTitle = $cmsPage?->translated('title') ?: __('ui.businesses.title');
+   $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
+@endphp
+
+@section('title', $pageTitle)
+@if ($pageMetaDescription !== '')
+   @section('meta_description', $pageMetaDescription)
+@endif
 
 @push('styles')
    <style>
@@ -13,16 +22,15 @@
 @endpush
 
 @section('content')
-   <h1 class="visually-hidden">Bisnis Kami</h1>
+   <h1 class="visually-hidden">{{ __('ui.businesses.title') }}</h1>
    <div class="container">
 
       <section class="py-5">
          <h2 class="display-5 title-2-line">
-            Ekspor Produk Makanan &amp; Minuman
+            {{ __('ui.businesses.export_title') }}
          </h2>
          <p class="lead mb-5">
-            Membawa cita rasa terbaik Indonesia ke panggung dunia. Kami aktif mengekspor berbagai produk F&amp;B
-            berkualitas ke mancanegara, memenuhi standar internasional dan permintaan pasar global yang beragam.
+            {{ __('ui.businesses.export_lead') }}
          </p>
          <ul class="list-unstyled section-list">
             <li>
@@ -34,18 +42,12 @@
                         class="object-fit-contain">
                   </div>
                   <ul class="list-unstyled mb-0 vstack row-gap-1">
-                     <li class="d-flex align-items-baseline gap-2">
-                        <span class="p-1 bg-color rounded-circle flex-shrink-0" aria-hidden="true"></span>
-                        <span>Formulasi Kustom &amp; Eksklusif</span>
-                     </li>
-                     <li class="d-flex align-items-baseline gap-2">
-                        <span class="p-1 bg-color rounded-circle flex-shrink-0" aria-hidden="true"></span>
-                        <span>Ekspor ke Berbagai Benua</span>
-                     </li>
-                     <li class="d-flex align-items-baseline gap-2">
-                        <span class="p-1 bg-color rounded-circle flex-shrink-0" aria-hidden="true"></span>
-                        <span>Logistik Ekspor Terpercaya</span>
-                     </li>
+                     @foreach (__('ui.businesses.export_points') as $point)
+                        <li class="d-flex align-items-baseline gap-2">
+                           <span class="p-1 bg-color rounded-circle flex-shrink-0" aria-hidden="true"></span>
+                           <span>{{ $point }}</span>
+                        </li>
+                     @endforeach
                   </ul>
                </article>
             </li>
@@ -56,12 +58,10 @@
 
       <section class="py-5">
          <h2 class="display-5 title-2-line">
-            Layanan Pengemasan Label Privat
+            {{ __('ui.businesses.oem_title') }}
          </h2>
          <p class="lead mb-5">
-            Kami menyediakan layanan manufaktur kontrak (OEM) yang memungkinkan mitra bisnis untuk meluncurkan merek
-            kopi mereka sendiri dengan menggunakan fasilitas produksi modern dan kontrol kualitas tinggi dari
-            Indraco.
+            {{ __('ui.businesses.oem_lead') }}
          </p>
          <ul class="list-unstyled section-list">
             <li>
@@ -73,18 +73,12 @@
                         loading="lazy" decoding="async" class="object-fit-contain">
                   </div>
                   <ul class="list-unstyled mb-0 vstack row-gap-1">
-                     <li class="d-flex align-items-baseline gap-2">
-                        <span class="p-1 bg-color rounded-circle flex-shrink-0" aria-hidden="true"></span>
-                        <span>Formulasi Kustom &amp; Eksklusif</span>
-                     </li>
-                     <li class="d-flex align-items-baseline gap-2">
-                        <span class="p-1 bg-color rounded-circle flex-shrink-0" aria-hidden="true"></span>
-                        <span>Desain Kemasan Profesional</span>
-                     </li>
-                     <li class="d-flex align-items-baseline gap-2">
-                        <span class="p-1 bg-color rounded-circle flex-shrink-0" aria-hidden="true"></span>
-                        <span>Sertifikasi Lengkap (Halal, BPOM, dsb.)</span>
-                     </li>
+                     @foreach (__('ui.businesses.oem_points') as $point)
+                        <li class="d-flex align-items-baseline gap-2">
+                           <span class="p-1 bg-color rounded-circle flex-shrink-0" aria-hidden="true"></span>
+                           <span>{{ $point }}</span>
+                        </li>
+                     @endforeach
                   </ul>
                </article>
             </li>
@@ -95,11 +89,10 @@
 
       <section class="py-5">
          <h2 class="display-5 title-2-line" style="max-width: 12ch">
-            Jalur-jalur Distribusi
+            {{ __('ui.businesses.distribution_title') }}
          </h2>
          <p class="lead mb-5">
-            Kami mengandalkan sistem distribusi dengan beberapa jalur pendukung membawa misi dan layanan kami ke
-            seluruh penjuru negeri.
+            {{ __('ui.businesses.distribution_lead') }}
          </p>
          <ul class="list-unstyled section-list">
             <li>
@@ -110,11 +103,8 @@
                         data-img-theme-dark="{{ asset('template/assets/images/businesses-domestic-invert.png') }}" alt=""
                         loading="lazy" decoding="async" class="object-fit-contain">
                   </div>
-                  <h3 class="fs-4 fw-bold my-3">Peta Distribusi Domestik</h3>
-                  <p>
-                     Tim distributor kami bekerja sepenuh hati untuk mengantarkan pelayanan terbaik ke penjuru
-                     negeri.
-                  </p>
+                  <h3 class="fs-4 fw-bold my-3">{{ __('ui.businesses.domestic_title') }}</h3>
+                  <p>{{ __('ui.businesses.domestic_text') }}</p>
                </article>
             </li>
             <li>
@@ -125,11 +115,8 @@
                         data-img-theme-dark="{{ asset('template/assets/images/businesses-global-invert.png') }}" alt=""
                         loading="lazy" decoding="async" class="object-fit-contain">
                   </div>
-                  <h3 class="fs-4 fw-bold my-3">Peta Distribusi Internasional</h3>
-                  <p>
-                     Kami sedang membangun jaringan distribusi internasional yang akan menjangkau lebih banyak
-                     negara, dimulai dari Asia.
-                  </p>
+                  <h3 class="fs-4 fw-bold my-3">{{ __('ui.businesses.international_title') }}</h3>
+                  <p>{{ __('ui.businesses.international_text') }}</p>
                </article>
             </li>
          </ul>
@@ -139,11 +126,10 @@
 
       <section class="py-5 mb-5">
          <h2 class="display-5 title-2-line" style="max-width: 10ch">
-            Belanja Online
+            {{ __('ui.businesses.online_title') }}
          </h2>
          <p class="lead mb-5">
-            Platform online canggih kami kini telah aktif dan tersedia bagi para pelanggan untuk mencari,
-            menjelajahi, dan menikmati produk kami dengan cara yang paling mudah.
+            {{ __('ui.businesses.online_lead') }}
          </p>
          <ul class="list-unstyled section-list">
             <li>
@@ -154,11 +140,8 @@
                         data-img-theme-dark="{{ asset('template/assets/images/businesses-ecommerce-invert.png') }}"
                         alt="" loading="lazy" decoding="async" class="object-fit-contain">
                   </div>
-                  <h3 class="fs-4 fw-bold my-3">Perdagangan Elektronik</h3>
-                  <p class="mb-4">
-                     Katalog produk online kami hadir dengan harga terbaik, voucher, dan berbagai promo khusus untuk
-                     semua pengguna maupun komunitas pecinta kopi pada umumnya.
-                  </p>
+                  <h3 class="fs-4 fw-bold my-3">{{ __('ui.businesses.ecommerce_title') }}</h3>
+                  <p class="mb-4">{{ __('ui.businesses.ecommerce_text') }}</p>
                   <ul class="olshop-list list-unstyled">
                      @foreach (($siteOfficialStores ?? collect()) as $store)
                         @php
@@ -166,14 +149,19 @@
                            $logoDark = SiteData::mediaUrl($store->logo_dark) ?? $logoLight;
                         @endphp
                         <li>
-                           <a href="{{ $store->url ?: '#' }}" target="_blank" rel="noopener noreferrer"
-                              class="link-body-emphasis text-decoration-none"
-                              aria-label="Kunjungi gerai resmi {{ $store->name }}">
-                              @if ($logoLight)
-                                 <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
-                                    data-img-theme-dark="{{ $logoDark }}" alt="" loading="lazy" decoding="async">
-                              @endif
-                           </a>
+                           @if ($store->url)
+                              <a href="{{ $store->url }}" target="_blank" rel="noopener noreferrer"
+                                 class="link-body-emphasis text-decoration-none"
+                                 aria-label="{{ __('ui.store.visit_official', ['name' => $store->name]) }}">
+                                 @if ($logoLight)
+                                    <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
+                                       data-img-theme-dark="{{ $logoDark }}" alt="" loading="lazy" decoding="async">
+                                 @endif
+                              </a>
+                           @elseif ($logoLight)
+                              <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
+                                 data-img-theme-dark="{{ $logoDark }}" alt="{{ $store->name }}" loading="lazy" decoding="async">
+                           @endif
                         </li>
                      @endforeach
                   </ul>
@@ -187,10 +175,8 @@
                         data-img-theme-dark="{{ asset('template/assets/images/businesses-marketplace-invert.png') }}"
                         alt="" loading="lazy" decoding="async" class="object-fit-contain">
                   </div>
-                  <h3 class="fs-4 fw-bold my-3">Lokapasar</h3>
-                  <p class="mb-4">
-                     Temukan produk unggulan kami yang tersedia sekarang di pasar terkemuka di dekat Anda.
-                  </p>
+                  <h3 class="fs-4 fw-bold my-3">{{ __('ui.businesses.marketplace_title') }}</h3>
+                  <p class="mb-4">{{ __('ui.businesses.marketplace_text') }}</p>
                   <ul class="olshop-list list-unstyled">
                      @foreach (($siteMarketplaces ?? collect()) as $shop)
                         @php
@@ -198,14 +184,19 @@
                            $logoDark = SiteData::mediaUrl($shop->logo_dark) ?? $logoLight;
                         @endphp
                         <li>
-                           <a href="{{ $shop->url ?: '#' }}" target="_blank" rel="noopener noreferrer"
-                              class="link-body-emphasis text-decoration-none"
-                              aria-label="Kunjungi toko resmi di {{ $shop->name }}">
-                              @if ($logoLight)
-                                 <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
-                                    data-img-theme-dark="{{ $logoDark }}" alt="" loading="lazy" decoding="async">
-                              @endif
-                           </a>
+                           @if ($shop->url)
+                              <a href="{{ $shop->url }}" target="_blank" rel="noopener noreferrer"
+                                 class="link-body-emphasis text-decoration-none"
+                                 aria-label="{{ __('ui.store.visit_marketplace', ['name' => $shop->name]) }}">
+                                 @if ($logoLight)
+                                    <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
+                                       data-img-theme-dark="{{ $logoDark }}" alt="" loading="lazy" decoding="async">
+                                 @endif
+                              </a>
+                           @elseif ($logoLight)
+                              <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
+                                 data-img-theme-dark="{{ $logoDark }}" alt="{{ $shop->name }}" loading="lazy" decoding="async">
+                           @endif
                         </li>
                      @endforeach
                   </ul>

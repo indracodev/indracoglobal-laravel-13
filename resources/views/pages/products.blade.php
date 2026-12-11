@@ -3,11 +3,17 @@
 @use('App\Support\SiteData')
 
 @php
+   $cmsPage = SiteData::page('products');
+   $pageTitle = $cmsPage?->translated('title') ?: __('ui.products.title');
+   $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
    $indracoStoreUrl = ($siteOfficialStores ?? collect())->firstWhere('slug', 'indraco-store')?->url
       ?: config('company.indraco_store_url');
 @endphp
 
-@section('title', 'Produk Kami')
+@section('title', $pageTitle)
+@if ($pageMetaDescription !== '')
+   @section('meta_description', $pageMetaDescription)
+@endif
 
 @push('styles')
    <style>
@@ -33,7 +39,7 @@
 @endpush
 
 @section('content')
-   <h1 class="visually-hidden">Produk Kami</h1>
+   <h1 class="visually-hidden">{{ __('ui.products.title') }}</h1>
 
    @if ($banners->isNotEmpty())
       <div id="bannerProducts" class="carousel slide carousel-fade bg-black" data-bs-ride="carousel"
@@ -76,7 +82,7 @@
                            <a href="{{ $banner->buy_url }}" target="_blank" rel="noopener noreferrer"
                               class="btn btn-outline rounded-0 px-3">
                               <i class="bi bi-cart-fill me-2" aria-hidden="true"></i>
-                              <span>Beli Sekarang</span>
+                              <span>{{ __('ui.common.buy_now') }}</span>
                            </a>
                         @endif
                      </div>
@@ -88,12 +94,12 @@
             <button class="carousel-control carousel-control-prev" type="button" data-bs-target="#bannerProducts"
                data-bs-slide="prev">
                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-               <span class="visually-hidden">Sebelumnya</span>
+               <span class="visually-hidden">{{ __('ui.common.previous') }}</span>
             </button>
             <button class="carousel-control carousel-control-next" type="button" data-bs-target="#bannerProducts"
                data-bs-slide="next">
                <span class="carousel-control-next-icon" aria-hidden="true"></span>
-               <span class="visually-hidden">Berikutnya</span>
+               <span class="visually-hidden">{{ __('ui.common.next') }}</span>
             </button>
          @endif
       </div>
@@ -108,12 +114,12 @@
    <section class="text-center py-5 text-light" style="background-color: var(--indraco-color-secondary);">
       <div class="container-fluid py-5">
          <h2 class="fs-3 fw-bold mb-5">
-            Pesan produk kami
+            {{ __('ui.products.order_heading') }}
          </h2>
-         <div>Situs Web INDRACO Store:</div>
+         <div>{{ __('ui.products.indraco_store_label') }}</div>
          @if ($indracoStoreUrl)
             <a href="{{ $indracoStoreUrl }}" target="_blank" rel="noopener noreferrer"
-               class="link-body-emphasis text-decoration-none" aria-label="Kunjungi situs web INDRACO Store">
+               class="link-body-emphasis text-decoration-none" aria-label="{{ __('ui.store.visit_official', ['name' => 'INDRACO Store']) }}">
                <img src="{{ asset('template/assets/images/logo-indracostore-invert.png') }}" alt="" loading="lazy"
                   decoding="async" class="w-100 h-auto" style="max-width: 360px;">
             </a>
@@ -121,7 +127,7 @@
             <img src="{{ asset('template/assets/images/logo-indracostore-invert.png') }}" alt="Logo INDRACO Store"
                loading="lazy" decoding="async" class="w-100 h-auto" style="max-width: 360px;">
          @endif
-         <div class="mt-5 mb-3">Tersedia juga di:</div>
+         <div class="mt-5 mb-3">{{ __('ui.products.also_available') }}</div>
          <ul class="list-unstyled olshop-list justify-content-center column-gap-xl-5">
             @foreach (($siteMarketplaces ?? collect()) as $shop)
                @php $logoInvert = SiteData::mediaUrl($shop->logo_dark) ?? SiteData::mediaUrl($shop->logo_light); @endphp
@@ -129,7 +135,7 @@
                   @if ($shop->url)
                      <a href="{{ $shop->url }}" target="_blank" rel="noopener noreferrer"
                         class="link-body-emphasis text-decoration-none"
-                        aria-label="Kunjungi toko resmi di {{ $shop->name }}">
+                        aria-label="{{ __('ui.store.visit_marketplace', ['name' => $shop->name]) }}">
                         @if ($logoInvert)
                            <img src="{{ $logoInvert }}" alt="" loading="lazy" decoding="async">
                         @endif

@@ -2,7 +2,16 @@
 
 @use('App\Support\SiteData')
 
-@section('title', 'Tentang Kami')
+@php
+   $cmsPage = SiteData::page('about');
+   $pageTitle = $cmsPage?->translated('title') ?: __('ui.about.title');
+   $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
+@endphp
+
+@section('title', $pageTitle)
+@if ($pageMetaDescription !== '')
+   @section('meta_description', $pageMetaDescription)
+@endif
 
 @push('styles')
    <style>
@@ -91,7 +100,7 @@
 @endpush
 
 @section('content')
-   <h1 class="visually-hidden">Tentang INDRACO</h1>
+   <h1 class="visually-hidden">{{ __('ui.about.sr_heading') }}</h1>
 
    <!-- Scroll indicator desktop -->
    <div id="scroll-indicator"
@@ -99,7 +108,7 @@
       aria-hidden="true"
       style="bottom: 3rem; right: 3rem; z-index: 1010; opacity: 1; pointer-events: none; transition: opacity 0.3s ease;">
       <span class="text-uppercase small fw-medium mb-2"
-         style="letter-spacing: 1px; text-shadow: 0 1px 3px rgba(0,0,0,0.5);">gulir <br> kebawah</span>
+         style="letter-spacing: 1px; text-shadow: 0 1px 3px rgba(0,0,0,0.5);">{{ __('ui.about.scroll_down_1') }} <br> {{ __('ui.about.scroll_down_2') }}</span>
       <div class="scroll-indicator" style="text-shadow: 0 1px 3px rgba(0,0,0,0.5);">
          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"
             aria-hidden="true">
@@ -120,188 +129,69 @@
          <div class="container py-lg-5">
             <div class="section-caption">
                <header class="d-flex gap-3 align-items-center mb-3">
-                  <h2 id="about-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">tentang kami</h2>
+                  <h2 id="about-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">{{ __('ui.about.title') }}</h2>
                </header>
                <p>
-                  KAMI INDRACO - Berdiri sejak 1971, memproduksi dan mendistribusikan kopi, INDRACO terus bergerak
-                  maju dengan berekspansi ke beberapa fasilitas manufaktur yang canggih dan juga jalur-jalur
-                  distribusi di seluruh Indonesia dan Singapura.
+                  {{ __('ui.about.intro_p1') }}
                   <br><br>
-                  Berpengalaman dalam dunia kopi selama lebih dari setengah abad, INDRACO bertekad menghadirkan
-                  sebuah pengalaman dan kesan yang kuat untuk setiap langkah perjalanan konsumen kami. Lewat produk,
-                  jaringan retail hingga layanan F&amp;B, kreativitas dan inovasi tetap menjadi inti perjalanan kami.
+                  {{ __('ui.about.intro_p2') }}
                   <br><br>
-                  Dengan lebih dari 11 brand dan 600 SKU dalam berbagai produk kopi, jahe, dan cokelat, kami terus
-                  tumbuh, berinovasi, dan tetap pada jalur tradisi yang diajarkan oleh para pendiri kami, para
-                  pelopor industri FMCG dan F&amp;B yang kini maju.
+                  {{ __('ui.about.intro_p3') }}
                </p>
             </div>
          </div>
       </div>
    </section>
 
-   <section class="section-content" aria-labelledby="journey-1971-title" data-timeline="true" data-year="1971">
-      <div class="section-header">
-         <div class="container">
-            <img src="{{ asset('template/assets/images/about-1971-sketch.png') }}" alt="Ilustrasi perjalanan INDRACO 1971"
-               loading="lazy" class="w-100 h-auto">
-         </div>
-      </div>
-      <div class="section-body">
-         <div class="container py-lg-5">
-            <div class="section-caption">
-               <header class="d-flex gap-3 align-items-center mb-3">
-                  <h3 id="journey-1971-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">1971 <span
-                        class="visually-hidden">awal berdirinya INDRACO</span></h3>
-                  <p class="caption-text mb-0">
-                     <span class="fs-4 fw-semibold">Didirikan</span>
-                     <br>
-                     Dari gudang kecil, mimpi besar itu
-                     dimulai.
-                  </p>
-               </header>
-               <p>Segalanya berawal dari sebuah gudang sederhana di Riau. Di sana, UD. Intisari
-                  berdiri, didorong oleh keyakinan bahwa kerja keras, kualitas, dan ketulusan dapat membawa
-                  perubahan. Dari tempat kecil itu, sebuah mimpi besar mulai tumbuh.</p>
+   @foreach (['1971', '1977', '1996', '2000', '2018'] as $year)
+      <section class="section-content" aria-labelledby="journey-{{ $year }}-title" data-timeline="true" data-year="{{ $year }}">
+         <div class="section-header">
+            <div class="container">
+               <img src="{{ asset('template/assets/images/about-'.$year.'-sketch.png') }}"
+                  alt="INDRACO {{ $year }}" loading="lazy" class="w-100 h-auto">
             </div>
          </div>
-      </div>
-   </section>
-
-   <section class="section-content" aria-labelledby="journey-1977-title" data-timeline="true" data-year="1977">
-      <div class="section-header">
-         <div class="container">
-            <img src="{{ asset('template/assets/images/about-1977-sketch.png') }}" alt="Ilustrasi perjalanan INDRACO 1977"
-               loading="lazy" class="w-100 h-auto">
-         </div>
-      </div>
-      <div class="section-body">
-         <div class="container py-lg-5">
-            <div class="section-caption">
-               <header class="d-flex gap-3 align-items-center mb-3">
-                  <h3 id="journey-1977-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">1977 <span
-                        class="visually-hidden">ekspansi ke Surabaya</span></h3>
-                  <p class="caption-text mb-0">
-                     <span class="fs-4 fw-semibold">Ekspansi ke Surabaya</span>
-                     <br>
-                     Menjejakkan kaki di kota baru.
-                  </p>
-               </header>
-               <p>Enam tahun kemudian, mimpi itu membawa kami ke Surabaya. Dengan membangun
-                  pabrik baru dan menyandang nama INDRACO, kami melangkah memasuki babak baru yang penuh semangat dan
-                  tantangan. Di kota inilah, identitas kami mulai terbentuk.</p>
+         <div class="section-body">
+            <div class="container py-lg-5">
+               <div class="section-caption">
+                  <header class="d-flex gap-3 align-items-center mb-3">
+                     <h3 id="journey-{{ $year }}-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">
+                        {{ $year }} <span class="visually-hidden">{{ __('ui.about.timeline.'.$year.'.sr') }}</span>
+                     </h3>
+                     <p class="caption-text mb-0">
+                        <span class="fs-4 fw-semibold">{{ __('ui.about.timeline.'.$year.'.heading') }}</span>
+                        <br>
+                        {{ __('ui.about.timeline.'.$year.'.sub') }}
+                     </p>
+                  </header>
+                  <p>{{ __('ui.about.timeline.'.$year.'.text') }}</p>
+               </div>
             </div>
          </div>
-      </div>
-   </section>
-
-   <section class="section-content" aria-labelledby="journey-1996-title" data-timeline="true" data-year="1996">
-      <div class="section-header">
-         <div class="container">
-            <img src="{{ asset('template/assets/images/about-1996-sketch.png') }}" alt="Ilustrasi perjalanan INDRACO 1996"
-               loading="lazy" class="w-100 h-auto">
-         </div>
-      </div>
-      <div class="section-body">
-         <div class="container py-lg-5">
-            <div class="section-caption">
-               <header class="d-flex gap-3 align-items-center mb-3">
-                  <h3 id="journey-1996-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">1996 <span
-                        class="visually-hidden">pindah ke Gresik</span></h3>
-                  <p class="caption-text mb-0">
-                     <span class="fs-4 fw-semibold">Pindah ke Gresik</span>
-                     <br>
-                     Ruang baru untuk bertumbuh.
-                  </p>
-               </header>
-               <p>Seiring meningkatnya kepercayaan dan permintaan, kami membutuhkan rumah yang
-                  lebih besar. Perjalanan ini pun berlanjut ke Gresik, ke Pabrik Indraco Driyorejo--tempat di mana
-                  inovasi semakin berkembang dan produk kami naik level demi menjawab kebutuhan pasar.</p>
-            </div>
-         </div>
-      </div>
-   </section>
-
-   <section class="section-content" aria-labelledby="journey-2000-title" data-timeline="true" data-year="2000">
-      <div class="section-header">
-         <div class="container">
-            <img src="{{ asset('template/assets/images/about-2000-sketch.png') }}" alt="Ilustrasi perjalanan INDRACO 2000"
-               loading="lazy" class="w-100 h-auto">
-         </div>
-      </div>
-      <div class="section-body">
-         <div class="container py-lg-5">
-            <div class="section-caption">
-               <header class="d-flex gap-3 align-items-center mb-3">
-                  <h3 id="journey-2000-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">2000 <span
-                        class="visually-hidden">integrasi dengan ASIATERRA</span></h3>
-                  <p class="caption-text mb-0">
-                     <span class="fs-4 fw-semibold">Integrasi</span>
-                     <br>
-                     Mendistribusikan produk ke seluruh Indonesia.
-                  </p>
-               </header>
-               <p>Memahami pentingnya koneksi dengan konsumen di seluruh Indonesia, kami
-                  mendirikan Asiaterra. Disinilah perjalanan distribusi kami diperkuat, memastikan setiap produk
-                  INDRACO hadir dengan mutu terbaik di berbagai daerah.</p>
-            </div>
-         </div>
-      </div>
-   </section>
-
-   <section class="section-content" aria-labelledby="journey-2018-title" data-timeline="true" data-year="2018">
-      <div class="section-header">
-         <div class="container">
-            <img src="{{ asset('template/assets/images/about-2018-sketch.png') }}" alt="Ilustrasi perjalanan INDRACO 2018"
-               loading="lazy" class="w-100 h-auto">
-         </div>
-      </div>
-      <div class="section-body">
-         <div class="container py-lg-5">
-            <div class="section-caption">
-               <header class="d-flex gap-3 align-items-center mb-3">
-                  <h3 id="journey-2018-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">2018 <span
-                        class="visually-hidden">merambah ke pasar internasional</span></h3>
-                  <p class="caption-text mb-0">
-                     <span class="fs-4 fw-semibold">Ke pasar internasional</span>
-                     <br>
-                     Membawa Indonesia ke dunia.
-                  </p>
-               </header>
-               <p>Dengan keyakinan yang sama sejak awal, kami melangkah ke kancah internasional
-                  melalui Supresso International di Singapura dan Malaysia. Bukan hanya untuk memperkenalkan produk,
-                  tetapi untuk membawa cita rasa, kualitas, dan nilai yang kami bangun selama puluhan tahun kepada
-                  dunia.</p>
-            </div>
-         </div>
-      </div>
-   </section>
+      </section>
+   @endforeach
 
    <section class="section-content" aria-labelledby="vision-mission-title">
-      <h2 id="vision-mission-title" class="visually-hidden">Visi dan Misi INDRACO</h2>
+      <h2 id="vision-mission-title" class="visually-hidden">{{ __('ui.about.vision_mission_sr') }}</h2>
       <div class="section-header">
          <div class="container">
             <img src="{{ asset('template/assets/images/about-vision-mission-sketch.png') }}"
-               alt="background visi misi INDRACO" loading="lazy" class="w-100 h-auto">
+               alt="" aria-hidden="true" loading="lazy" class="w-100 h-auto">
          </div>
       </div>
       <div class="section-body">
          <div class="container py-lg-5">
             <div class="section-caption mb-5">
                <header class="d-flex gap-3 align-items-center mb-3">
-                  <h3 class="caption-title mb-0 display-2 fw-bold text-capitalize">visi</h3>
+                  <h3 class="caption-title mb-0 display-2 fw-bold text-capitalize">{{ __('ui.about.vision_title') }}</h3>
                </header>
-               <p>Dengan keyakinan yang sama sejak awal, kami melangkah ke kancah internasional
-                  melalui Supresso International di Singapura dan Malaysia. Bukan hanya untuk memperkenalkan produk,
-                  tetapi untuk membawa cita rasa, kualitas, dan nilai yang kami bangun selama puluhan tahun kepada
-                  dunia.</p>
+               <p>{{ __('ui.about.vision_text') }}</p>
             </div>
             <div class="section-caption">
                <header class="d-flex gap-3 align-items-center mb-3">
-                  <h3 class="caption-title mb-0 display-2 fw-bold text-capitalize">misi</h3>
+                  <h3 class="caption-title mb-0 display-2 fw-bold text-capitalize">{{ __('ui.about.mission_title') }}</h3>
                </header>
-               <p>Menyediakan produk-produk berkelas, berkualitas top dengan harga yang
-                  kompetitif, yang sesuai bahkan melebihi apa yang dibutuhkan konsumen.</p>
+               <p>{{ __('ui.about.mission_text') }}</p>
             </div>
          </div>
       </div>
@@ -311,7 +201,7 @@
       <div class="section-header">
          <div class="container">
             <img src="{{ asset('template/assets/images/about-value-sketch.png') }}"
-               alt="background nilai-nilai INDRACO" loading="lazy" class="w-100 h-auto">
+               alt="" aria-hidden="true" loading="lazy" class="w-100 h-auto">
          </div>
       </div>
       <div class="section-body">
@@ -320,42 +210,14 @@
                <div class="col order-lg-2">
                   <div class="section-caption">
                      <header class="d-flex gap-3 align-items-center mb-3">
-                        <h2 id="value-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">nilai kami
-                        </h2>
+                        <h2 id="value-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">{{ __('ui.about.values_title') }}</h2>
                      </header>
-                     <p>Menyediakan produk-produk berkelas, berkualitas top dengan harga yang
-                        kompetitif, yang sesuai bahkan melebihi apa yang dibutuhkan konsumen.</p>
+                     <p>{{ __('ui.about.values_intro') }}</p>
                   </div>
                </div>
                <div class="col order-lg-1">
                   <ul class="list-unstyled row row-cols-1 row-gap-5 row-cols-md-2 gx-md-5 row-cols-xl-3">
-                     @foreach ([
-                        [
-                           'image' => 'about-customer-focus',
-                           'title' => 'fokus pada konsumen',
-                           'text' => 'Kami bekerja lebih untuk memuaskan konsumen-konsumen kami, sekaligus membangun hubungan baik dalam jangka panjang. Kami mengedepankan rasa percaya, kredibilitas dan loyalitas.',
-                        ],
-                        [
-                           'image' => 'about-teamwork',
-                           'title' => 'kerja sama',
-                           'text' => 'Kami bersemangat untuk bekerja sama, menciptakan harmoni dan menyamakan visi. Kami saling mendorong potensi, menyebarkan empati dan menciptakan budaya kerja yang dicintai.',
-                        ],
-                        [
-                           'image' => 'about-innovation',
-                           'title' => 'inovasi',
-                           'text' => 'Kami menanamkan mindset tumbuhnya ide-ide baru, bekerja sekuat tenaga dan menjadi lebih baik. Kami proaktif terhadap perubahan-perubahan dan senantiasa menanamkan semangat untuk maju.',
-                        ],
-                        [
-                           'image' => 'about-integrity',
-                           'title' => 'integritas',
-                           'text' => 'Kami menjunjung tinggi nilai-nilai moral dan etika yang berlaku. Kami menanamkan rasa saling percaya dan menghormati dengan pelanggan dan rekan kerja, bersikap transparan, jujur dan menghargai martabat sesama.',
-                        ],
-                        [
-                           'image' => 'about-resources',
-                           'title' => 'sumber daya',
-                           'text' => 'Kami mengembangkan kapasitas sebaik mungkin dengan mengoptimalkan sumber daya yang ada, teguh karya demi pencapaian cita-cita. Kami menghadapi setiap tantangan dengan rasa saling percaya.',
-                        ],
-                     ] as $value)
+                     @foreach (__('ui.about.values') as $value)
                         <li class="col">
                            <article class="d-flex gap-4 align-items-start">
                               <div class="ratio ratio-1x1 w-25">
@@ -381,7 +243,7 @@
    <section class="section-content mb-5" aria-labelledby="factory-title">
       <div class="section-header">
          <div class="container">
-            <img src="{{ asset('template/assets/images/about-factory-sketch.png') }}" alt="background pabrik INDRACO"
+            <img src="{{ asset('template/assets/images/about-factory-sketch.png') }}" alt="" aria-hidden="true"
                loading="lazy" class="w-100 h-auto">
          </div>
       </div>
@@ -391,11 +253,9 @@
                <div class="col order-lg-2">
                   <div class="section-caption">
                      <header class="d-flex gap-3 align-items-center mb-3">
-                        <h2 id="factory-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">pabrik
-                           kami</h2>
+                        <h2 id="factory-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">{{ __('ui.about.factories_title') }}</h2>
                      </header>
-                     <p>Menyediakan produk-produk berkelas, berkualitas top dengan harga yang
-                        kompetitif, yang sesuai bahkan melebihi apa yang dibutuhkan konsumen.</p>
+                     <p>{{ __('ui.about.factories_intro') }}</p>
                   </div>
                </div>
                <div class="col order-lg-1">
@@ -417,9 +277,9 @@
                                  @if ($factory->maps_url)
                                     <a href="{{ $factory->maps_url }}" target="_blank" rel="noopener noreferrer"
                                        class="text-capitalize link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover"
-                                       aria-label="Lihat lokasi {{ $factory->translated('subtitle') }} di peta">
+                                       aria-label="{{ __('ui.about.take_me_there') }} — {{ $factory->translated('subtitle') }}">
                                        <i class="bi bi-geo-alt-fill me-2" aria-hidden="true"></i>
-                                       <span>antar saya kesana</span>
+                                       <span>{{ __('ui.about.take_me_there') }}</span>
                                     </a>
                                  @endif
                               </div>

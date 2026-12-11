@@ -9,6 +9,7 @@ use App\Models\EquipmentItem;
 use App\Models\FactoryLocation;
 use App\Models\FoodserviceItem;
 use App\Models\OnlineStore;
+use App\Models\Page;
 use App\Models\ProductCategory;
 use App\Models\SiteSetting;
 use App\Models\SocialLink;
@@ -45,6 +46,7 @@ class SiteData
             'foodservice_items',
             'equipment_categories',
             'equipment_items',
+            'pages',
         ];
 
         foreach ($suffixes as $suffix) {
@@ -371,6 +373,33 @@ class SiteData
         }
 
         return self::$memo['equipment_categories'] = $categories;
+    }
+
+    /**
+     * Retrieve an active CMS page by slug (plain-array cached, hydrated safely).
+     */
+    public static function page(string $slug): ?Page
+    {
+        if (! isset(self::$memo['pages'])) {
+            $rows = Cache::remember(self::CACHE_KEY_PREFIX.'pages', 3600, static function (): array {
+                if (! Schema::hasTable('pages')) {
+                    return [];
+                }
+
+                return Page::query()
+                    ->where('is_active', true)
+                    ->get()
+                    ->map(static fn (Page $model): array => $model->getAttributes())
+                    ->all();
+            });
+
+            self::$memo['pages'] = Page::hydrate($rows)->keyBy('slug');
+        }
+
+        /** @var Collection<string, Page> $pages */
+        $pages = self::$memo['pages'];
+
+        return $pages->get($slug);
     }
 
     /**

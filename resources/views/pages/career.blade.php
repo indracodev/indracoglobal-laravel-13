@@ -2,7 +2,16 @@
 
 @use('App\Support\SiteData')
 
-@section('title', 'Karir')
+@php
+   $cmsPage = SiteData::page('career');
+   $pageTitle = $cmsPage?->translated('title') ?: __('ui.career.title');
+   $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
+@endphp
+
+@section('title', $pageTitle)
+@if ($pageMetaDescription !== '')
+   @section('meta_description', $pageMetaDescription)
+@endif
 
 @push('styles')
    <style>
@@ -27,11 +36,8 @@
             <div class="row g-0 row-cols-1 row-cols-lg-2 align-items-lg-center">
                <div class="col">
                   <div class="p-4 p-xl-5">
-                     <h1 class="fw-bold display-6">Berkarir di INDRACO</h1>
-                     <p class="lead m-0">
-                        Ketahui alur proses rekrutmen di INDRACO mulai dari mengirimkan lamaran sampai tahap
-                        penerimaan karyawan. Ayo bergabung dan jadilah bagian dari kami!
-                     </p>
+                     <h1 class="fw-bold display-6">{{ __('ui.career.hero_heading') }}</h1>
+                     <p class="lead m-0">{{ __('ui.career.hero_lead') }}</p>
                   </div>
                </div><!-- end col -->
                <div class="col">
@@ -40,21 +46,11 @@
             </div><!-- end row -->
          </div>
 
-         <p class="mb-5">
-            Kami mencari talenta-talenta untuk pekerjaan yang sesuai dalam berbagai tingkatan organisasi. Proses
-            rekrutmen dilakukan secara selektif agar mendapat calon karyawan terbaik. Berikut alur proses rekrutmen
-            di INDRACO GLOBAL INDONESIA mulai dari mengirimkan lamaran sampai ke tahap penerimaan karyawan.
-         </p>
+         <p class="mb-5">{{ __('ui.career.intro') }}</p>
 
          <ul id="recruitment-stage"
             class="list-unstyled mb-5 row row-gap-5 row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 text-center align-items-baseline">
-            @foreach ([
-               1 => 'Lamaran Diterima',
-               2 => 'Tes Tulis & Tes Keahlian',
-               3 => 'Wawancara',
-               4 => 'Pemeriksaan kesehatan',
-               5 => 'Selamat Bergabung',
-            ] as $stageNumber => $stageLabel)
+            @foreach (__('ui.career.stages') as $stageNumber => $stageLabel)
                <li class="col">
                   <figure class="figure">
                      <img src="{{ asset('template/assets/images/career-stage-'.$stageNumber.'.png') }}"
@@ -67,7 +63,7 @@
             @endforeach
          </ul>
 
-         <h2 class="fs-5 fw-bold text-center mb-5">Cari tahu lebih lanjut di:</h2>
+         <h2 class="fs-5 fw-bold text-center mb-5">{{ __('ui.career.find_more') }}</h2>
 
          <ul id="job-list" class="list-unstyled mb-5 d-flex flex-wrap justify-content-center gap-3 column-gap-lg-5">
             @foreach (($siteCareerPortals ?? collect()) as $portal)
@@ -80,14 +76,16 @@
                      <div class="ratio ratio-16x9 bg-body-tertiary rounded-4 overflow-hidden">
                         @if ($logoLight)
                            <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
-                              data-img-theme-dark="{{ $logoDark }}" alt=""
+                              data-img-theme-dark="{{ $logoDark }}" alt="{{ $portal->url ? '' : $portal->name }}"
                               class="object-fit-contain top-50 start-50 translate-middle w-75 h-auto">
                         @endif
                      </div>
-                     <a href="{{ $portal->url ?: '#' }}" target="_blank" rel="noopener noreferrer"
-                        class="stretched-link">
-                        <span class="visually-hidden">Temukan lowongan pekerjaan di {{ $portal->name }}</span>
-                     </a>
+                     @if ($portal->url)
+                        <a href="{{ $portal->url }}" target="_blank" rel="noopener noreferrer"
+                           class="stretched-link">
+                           <span class="visually-hidden">{{ __('ui.career.find_jobs', ['name' => $portal->name]) }}</span>
+                        </a>
+                     @endif
                   </article>
                </li>
             @endforeach

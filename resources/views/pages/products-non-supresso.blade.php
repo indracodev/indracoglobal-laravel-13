@@ -5,20 +5,20 @@
 @php
    $logoLight = SiteData::mediaUrl($brand->logo_light);
    $logoDark = SiteData::mediaUrl($brand->logo_dark);
-   $categoryLabel = $brand->category?->translated('name') ?: 'Konsumen';
+   $categoryLabel = $brand->category?->translated('name') ?: __('ui.nav.consumer_products');
    $brandDescription = $brand->translated('description');
 @endphp
 
-@section('title', 'Produk ' . $brand->name)
+@section('title', __('ui.products.product_prefix') . ' ' . $brand->name)
 
 @section('content')
    <!-- breadcrumb halaman -->
-   <nav aria-label="Jejak halaman" class="container py-3 mb-5 small">
+   <nav aria-label="{{ __('ui.common.breadcrumb_label') }}" class="container py-3 mb-5 small">
       <ol class="breadcrumb mb-0">
          <li class="breadcrumb-item">
             <a href="{{ route('products.index') }}"
                class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
-               Produk Kami
+               {{ __('ui.products.title') }}
             </a>
          </li>
          <li class="breadcrumb-item active" aria-current="page">
@@ -56,7 +56,7 @@
                @endif
             @endif
             <h1 class="display-5 order-md-1">
-               <span class="fw-thin small">Produk {{ $categoryLabel }}</span>
+               <span class="fw-thin small">{{ $categoryLabel }}</span>
                <br>
                <span class="fw-bold">{{ $brand->name }}</span>
             </h1>
@@ -100,7 +100,7 @@
                         @if ($product->buy_url)
                            <a href="{{ $product->buy_url }}" target="_blank" rel="noopener noreferrer"
                               class="stretched-link">
-                              <span class="visually-hidden">Beli {{ $product->translated('name') }}</span>
+                              <span class="visually-hidden">{{ __('ui.products.buy_item', ['name' => $product->translated('name')]) }}</span>
                            </a>
                         @endif
                      </article>
@@ -109,7 +109,7 @@
             </ul>
          @else
             <div class="text-center text-body-secondary py-5">
-               <p class="mb-0">Belum ada produk terdaftar untuk merek {{ $brand->name }}.</p>
+               <p class="mb-0">{{ __('ui.products.empty_products', ['brand' => $brand->name]) }}</p>
             </div>
          @endif
       </div><!-- end container -->

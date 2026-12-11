@@ -70,11 +70,12 @@ class Nav
             return route('home', ['locale' => $targetLocale]);
         }
 
-        $params = $route->parameters();
+        $uriParamNames = array_flip($route->parameterNames());
+        $params = array_intersect_key($route->parameters(), $uriParamNames);
         $params['locale'] = $targetLocale;
 
         $query = request()->query();
-        $safeQuery = is_array($query) ? array_diff_key($query, $params) : [];
+        $safeQuery = is_array($query) ? array_diff_key($query, $params, ['view' => true, 'status' => true, 'data' => true, 'headers' => true]) : [];
 
         return route($routeName, array_merge($safeQuery, $params));
     }

@@ -2,7 +2,16 @@
 
 @use('App\Support\SiteData')
 
-@section('title', 'Berita & Acara')
+@php
+   $cmsPage = SiteData::page('news');
+   $pageTitle = $cmsPage?->translated('title') ?: __('ui.news.title');
+   $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
+@endphp
+
+@section('title', $pageTitle)
+@if ($pageMetaDescription !== '')
+   @section('meta_description', $pageMetaDescription)
+@endif
 
 @push('styles')
    <style>
@@ -34,8 +43,6 @@
                      @if ($featured->image)
                         <img src="{{ SiteData::mediaUrl($featured->image) }}" alt="{{ $featured->translated('title') }}"
                            loading="lazy" decoding="async" class="img-slot object-fit-cover z-1">
-                     @else
-                        <img alt="" loading="lazy" decoding="async" class="img-slot object-fit-cover z-1">
                      @endif
                      <img src="{{ asset('template/assets/images/no-image.png') }}"
                         data-img-theme-light="{{ asset('template/assets/images/no-image.png') }}"
@@ -44,14 +51,14 @@
                         class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
                   </div>
                @else
-                  <h1 class="display-6 fw-bold">Berita &amp; Acara</h1>
-                  <p class="text-body-secondary">Belum ada berita atau acara yang diterbitkan.</p>
+                  <h1 class="display-6 fw-bold">{{ __('ui.news.title') }}</h1>
+                  <p class="text-body-secondary">{{ __('ui.news.empty') }}</p>
                @endif
             </div><!-- end col -->
 
             <div class="col-12 col-lg-auto">
                <div class="news-list-column sticky-lg-top" style="top: 1.5rem;">
-                  <h2 class="fs-5 fw-bold">KALENDER ACARA</h2>
+                  <h2 class="fs-5 fw-bold">{{ __('ui.news.calendar') }}</h2>
 
                   <hr class="opacity-100 mb-0">
 
@@ -62,11 +69,11 @@
                            <h3 class="fs-6 fw-bold">{{ $article->translated('title') }}</h3>
                            <small>{{ $article->published_at?->translatedFormat('d F Y') }}</small>
                            <a href="{{ route('news', ['slug' => $article->slug]) }}" class="stretched-link">
-                              <span class="visually-hidden">Selengkapnya: {{ $article->translated('title') }}</span>
+                              <span class="visually-hidden">{{ __('ui.news.read_more', ['title' => $article->translated('title')]) }}</span>
                            </a>
                         </li>
                      @empty
-                        <li class="list-group-item py-3 px-2 text-body-secondary small">Belum ada acara.</li>
+                        <li class="list-group-item py-3 px-2 text-body-secondary small">{{ __('ui.news.empty_list') }}</li>
                      @endforelse
                   </ul>
 

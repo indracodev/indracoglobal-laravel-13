@@ -2,9 +2,17 @@
 
 @use('App\Support\SiteData')
 
-@php $isIndonesian = app()->getLocale() === 'id'; @endphp
+@php
+   $cmsPage = SiteData::page('equipment');
+   $pageTitle = $cmsPage?->translated('title') ?: __('ui.nav.equipment');
+   $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
+   $isIndonesian = app()->getLocale() === 'id';
+@endphp
 
-@section('title', 'Mesin-mesin & Peralatan Khusus')
+@section('title', $pageTitle)
+@if ($pageMetaDescription !== '')
+   @section('meta_description', $pageMetaDescription)
+@endif
 
 @push('styles')
    <style>
@@ -15,7 +23,7 @@
 @endpush
 
 @section('content')
-   <h1 class="visually-hidden">Mesin-mesin &amp; Peralatan Khusus</h1>
+   <h1 class="visually-hidden">{{ __('ui.nav.equipment') }}</h1>
    <div class="container">
 
       @forelse ($categories as $category)
@@ -67,7 +75,7 @@
          @endif
       @empty
          <div class="py-5 text-center text-body-secondary">
-            <p class="mb-0">Belum ada data mesin &amp; peralatan khusus tersedia.</p>
+            <p class="mb-0">{{ __('ui.products.empty_equipment') }}</p>
          </div>
       @endforelse
 

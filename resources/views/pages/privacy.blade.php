@@ -2,7 +2,14 @@
 
 @use('App\Support\SiteData')
 
-@section('title', $page?->translated('title') ?: 'Kebijakan Privasi')
+@php
+   $pageMetaDescription = $page?->translated('meta_description') ?: '';
+@endphp
+
+@section('title', $page?->translated('title') ?: __('ui.nav.privacy'))
+@if ($pageMetaDescription !== '')
+   @section('meta_description', $pageMetaDescription)
+@endif
 
 @section('content')
    @php

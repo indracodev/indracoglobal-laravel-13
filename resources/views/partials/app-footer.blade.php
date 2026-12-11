@@ -24,7 +24,7 @@
             </div>
          </div>
          <div class="col-12 col-md-6 col-lg-auto order-lg-3">
-            <h2 class="fs-6 fw-bold mb-3">HUBUNGI KAMI</h2>
+            <h2 class="fs-6 fw-bold mb-3 text-uppercase">{{ __('ui.common.contact_us') }}</h2>
             <address class="mb-0">
                <ul class="list-unstyled mb-0">
                   <li class="mb-4">
@@ -34,25 +34,25 @@
                      </a>
                   </li>
                   <li>
-                     <abbr title="Telepon" class="text-decoration-none"><strong>T</strong></abbr>.
+                     <abbr title="{{ __('ui.common.phone_abbr') }}" class="text-decoration-none"><strong>T</strong></abbr>.
                      <a href="{{ Nav::telHref($phone1) }}"
                         class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
                         {{ $phone1 }}
                      </a>
                   </li>
                   <li>
-                     <abbr title="Telepon" class="text-decoration-none"><strong>T</strong></abbr>.
+                     <abbr title="{{ __('ui.common.phone_abbr') }}" class="text-decoration-none"><strong>T</strong></abbr>.
                      <a href="{{ Nav::telHref($phone2) }}"
                         class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
                         {{ $phone2 }}
                      </a>
                   </li>
                   <li>
-                     <abbr title="Faksimile" class="text-decoration-none"><strong>F</strong></abbr>.
+                     <abbr title="{{ __('ui.common.fax_abbr') }}" class="text-decoration-none"><strong>F</strong></abbr>.
                      <span>{{ SiteData::setting('fax') }}</span>
                   </li>
                   <li>
-                     <abbr title="Surel" class="text-decoration-none"><strong>E</strong></abbr>.
+                     <abbr title="{{ __('ui.common.email_abbr') }}" class="text-decoration-none"><strong>E</strong></abbr>.
                      <a href="mailto:{{ $email }}"
                         class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
                         {{ $email }}
@@ -62,8 +62,8 @@
             </address>
          </div>
          <div class="col-12 col-md-6 col-lg-auto order-lg-2">
-            <h2 class="fs-6 fw-bold mb-3">LAMAN PRODUK</h2>
-            <nav aria-label="Laman produk">
+            <h2 class="fs-6 fw-bold mb-3 text-uppercase">{{ __('ui.nav.product_pages') }}</h2>
+            <nav aria-label="{{ __('ui.nav.product_pages') }}">
                <ul class="nav row-gap-2 column-gap-3 d-lg-grid row-gap-lg-3 column-gap-lg-4 column-gap-xxl-5"
                   style="grid-template-columns: repeat(2, 1fr);">
                   @foreach (($siteBrands ?? collect()) as $brand)
@@ -90,12 +90,11 @@
       <div class="row g-3">
          <div class="col-12 col-lg-auto order-lg-2">
             <div class="text-body-secondary">
-               Hak cipta &copy; {{ SiteData::setting('copyright_year') }} <strong>{{ SiteData::setting('app_name') }}</strong>. Semua hak
-               dilindungi undang-undang.
+               {{ __('ui.common.copyright') }} &copy; {{ SiteData::setting('copyright_year') }} <strong>{{ SiteData::setting('app_name') }}</strong>. {{ __('ui.common.all_rights_reserved') }}
             </div>
          </div>
          <div class="col-12 col-lg order-lg-1">
-            <nav aria-label="Tautan kebijakan dan ketentuan">
+            <nav aria-label="{{ __('ui.nav.policy_links') }}">
                <ul class="nav text-capitalize last-vr-none">
                   <li>
                      <a href="{{ route('privacy') }}"

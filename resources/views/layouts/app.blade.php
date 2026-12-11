@@ -11,6 +11,9 @@
          @yield('title') | {{ SiteData::setting('app_name') }}@else{{ SiteData::setting('app_name') }}
       @endif
    </title>
+   @hasSection('meta_description')
+      <meta name="description" content="@yield('meta_description')">
+   @endif
    <link rel="alternate" hreflang="id" href="{{ Nav::localeUrl('id') }}">
    <link rel="alternate" hreflang="en" href="{{ Nav::localeUrl('en') }}">
    <link rel="alternate" hreflang="x-default" href="{{ Nav::localeUrl('id') }}">

@@ -27,7 +27,7 @@
             </button>
             <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                 <li>
-                    <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('home') }}">
+                    <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('home') }}" target="_blank">
                         <i class="bi bi-globe" aria-hidden="true"></i>
                         Halaman Publik
                     </a>

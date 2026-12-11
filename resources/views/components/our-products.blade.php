@@ -34,7 +34,7 @@
       ->all();
 
    if ($otherHeadings === []) {
-      $otherHeadings = ['Produk Lainnya'];
+      $otherHeadings = [__('ui.products.other_products')];
    }
 
    $brandGroups = [
@@ -53,7 +53,7 @@
    ];
 @endphp
 
-<h2 id="brands" class="fs-3 fw-bold mb-5 text-center">Produk Kami</h2>
+<h2 id="brands" class="fs-3 fw-bold mb-5 text-center">{{ __('ui.products.title') }}</h2>
 
 @foreach ($brandGroups as $group)
    @if ($group['brands']->isNotEmpty())
@@ -93,7 +93,7 @@
                         @endif
                      </div>
                      <a href="{{ $brandHref }}" class="stretched-link">
-                        <span class="visually-hidden">Lihat produk {{ $brand->name }}</span>
+                        <span class="visually-hidden">{{ __('ui.products.view_brand', ['brand' => $brand->name]) }}</span>
                      </a>
                   </article>
                </li><!-- end col -->

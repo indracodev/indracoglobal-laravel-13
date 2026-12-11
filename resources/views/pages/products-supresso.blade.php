@@ -9,7 +9,7 @@
    $englishCollectionSlugs = ['single-origin', 'gourmet', 'world-blend', 'the-collection'];
 @endphp
 
-@section('title', 'Merek ' . $brand->name)
+@section('title', __('ui.products.brand_prefix') . ' ' . $brand->name)
 
 @push('styles')
    <style>
@@ -93,19 +93,19 @@
 @endpush
 
 @section('content')
-   <h1 class="visually-hidden">Produk Merek {{ $brand->name }}</h1>
+   <h1 class="visually-hidden">{{ __('ui.products.product_prefix') }} {{ $brand->name }}</h1>
 
    <!-- breadcrumb halaman -->
-   <nav aria-label="Jejak halaman" class="container py-3 mb-5 small">
+   <nav aria-label="{{ __('ui.common.breadcrumb_label') }}" class="container py-3 mb-5 small">
       <ol class="breadcrumb mb-0">
          <li class="breadcrumb-item">
             <a href="{{ route('products.index') }}"
                class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
-               Produk Kami
+               {{ __('ui.products.title') }}
             </a>
          </li>
          <li class="breadcrumb-item active" aria-current="page">
-            Merek {{ $brand->name }}
+            {{ $brand->name }}
          </li>
       </ol>
    </nav>
@@ -158,7 +158,7 @@
             <div class="category-item tab-pane fade {{ $loop->first ? 'show active' : '' }}"
                id="brand-category-{{ $collection->slug }}" role="tabpanel"
                aria-labelledby="tab-{{ $collection->slug }}" tabindex="0">
-               <h2 class="visually-hidden">Kategori {{ $collection->translated('name') }}</h2>
+               <h2 class="visually-hidden">{{ __('ui.products.category_prefix') }} {{ $collection->translated('name') }}</h2>
 
                @if ($collection->variants->isNotEmpty())
                   <header id="nav-variant-{{ $collection->slug }}"
@@ -245,7 +245,7 @@
                                                 @endif
                                                 @if ($variant->acidity_score !== null)
                                                    <br>
-                                                   <span aria-label="{{ $variant->acidity_score }} dari 5">
+                                                   <span aria-label="{{ __('ui.products.out_of_five', ['score' => $variant->acidity_score]) }}">
                                                       {{ SiteData::ratingDots((float) $variant->acidity_score) }}
                                                    </span>
                                                 @endif
@@ -258,7 +258,7 @@
                                                 @endif
                                                 @if ($variant->body_score !== null)
                                                    <br>
-                                                   <span aria-label="{{ $variant->body_score }} dari 5">
+                                                   <span aria-label="{{ __('ui.products.out_of_five', ['score' => $variant->body_score]) }}">
                                                       {{ SiteData::ratingDots((float) $variant->body_score) }}
                                                    </span>
                                                 @endif
@@ -317,7 +317,7 @@
                                              @if ($product->buy_url)
                                                 <a href="{{ $product->buy_url }}" target="_blank" rel="noopener noreferrer"
                                                    class="stretched-link">
-                                                   <span class="visually-hidden">Beli {{ $product->translated('name') }}</span>
+                                                   <span class="visually-hidden">{{ __('ui.products.buy_item', ['name' => $product->translated('name')]) }}</span>
                                                 </a>
                                              @endif
                                           </article>
@@ -331,7 +331,7 @@
                   </ul>
                @else
                   <div class="container py-5 text-center text-body-secondary">
-                     <p class="mb-0">Belum ada varian pada koleksi {{ $collection->translated('name') }}.</p>
+                     <p class="mb-0">{{ __('ui.products.empty_variants', ['collection' => $collection->translated('name')]) }}</p>
                   </div>
                @endif
             </div>

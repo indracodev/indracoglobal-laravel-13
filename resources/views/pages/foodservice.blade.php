@@ -2,10 +2,19 @@
 
 @use('App\Support\SiteData')
 
-@section('title', 'Jasa Boga')
+@php
+   $cmsPage = SiteData::page('foodservice');
+   $pageTitle = $cmsPage?->translated('title') ?: __('ui.nav.foodservice');
+   $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
+@endphp
+
+@section('title', $pageTitle)
+@if ($pageMetaDescription !== '')
+   @section('meta_description', $pageMetaDescription)
+@endif
 
 @section('content')
-   <h1 class="visually-hidden">Jasa Boga</h1>
+   <h1 class="visually-hidden">{{ __('ui.nav.foodservice') }}</h1>
    <div class="container">
 
       @forelse ($items as $item)
@@ -48,7 +57,7 @@
          @endif
       @empty
          <div class="py-5 text-center text-body-secondary">
-            <p class="mb-0">Belum ada produk jasa boga tersedia.</p>
+            <p class="mb-0">{{ __('ui.products.empty_foodservice') }}</p>
          </div>
       @endforelse
 
