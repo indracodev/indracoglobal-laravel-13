@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@use('App\Support\SiteData')
+
 @section('title', 'Produk Kami')
 
 @push('styles')
@@ -96,19 +98,15 @@
          </a>
          <div class="mt-5 mb-3">Tersedia juga di:</div>
          <ul class="list-unstyled olshop-list justify-content-center column-gap-xl-5">
-            @foreach ([
-               ['label' => 'Tokopedia', 'image' => 'logo-tokopedia-invert.png'],
-               ['label' => 'Shopee', 'image' => 'logo-shopee-invert.png'],
-               ['label' => 'Lazada', 'image' => 'logo-lazada-invert.png'],
-               ['label' => 'Blibli', 'image' => 'logo-blibli-invert.png'],
-               ['label' => 'TikTok Shop', 'image' => 'logo-tiktok-shop-invert.png'],
-            ] as $shop)
+            @foreach (($siteMarketplaces ?? collect()) as $shop)
+               @php $logoInvert = SiteData::mediaUrl($shop->logo_dark) ?? SiteData::mediaUrl($shop->logo_light); @endphp
                <li>
-                  <a href="#" target="_blank" rel="noopener noreferrer"
+                  <a href="{{ $shop->url ?: '#' }}" target="_blank" rel="noopener noreferrer"
                      class="link-body-emphasis text-decoration-none"
-                     aria-label="Kunjungi toko resmi di {{ $shop['label'] }}">
-                     <img src="{{ asset('template/assets/images/'.$shop['image']) }}" alt="" loading="lazy"
-                        decoding="async">
+                     aria-label="Kunjungi toko resmi di {{ $shop->name }}">
+                     @if ($logoInvert)
+                        <img src="{{ $logoInvert }}" alt="" loading="lazy" decoding="async">
+                     @endif
                   </a>
                </li>
             @endforeach

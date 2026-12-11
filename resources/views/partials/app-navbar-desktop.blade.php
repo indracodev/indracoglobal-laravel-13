@@ -1,4 +1,5 @@
 @use('App\Support\Nav')
+@use('App\Support\SiteData')
 
 @php
    $consumerBrands = [
@@ -214,14 +215,6 @@
          'description' => 'Sentuhan artistik dalam penyajian kopi, semua dalam bentuk gelas unik ini.',
       ],
    ];
-
-   $marketplaces = [
-      ['key' => 'tokopedia', 'label' => 'Tokopedia', 'image' => 'logo-tokopedia'],
-      ['key' => 'shopee', 'label' => 'Shopee', 'image' => 'logo-shopee'],
-      ['key' => 'lazada', 'label' => 'Lazada', 'image' => 'logo-lazada'],
-      ['key' => 'blibli', 'label' => 'Blibli', 'image' => 'logo-blibli'],
-      ['key' => 'tiktok', 'label' => 'TikTok Shop', 'image' => 'logo-tiktok-shop'],
-   ];
 @endphp
 
 <nav class="navbar navbar-expand d-none d-lg-block" aria-label="Navigasi utama" style="--bs-navbar-padding-y: 2rem;">
@@ -386,10 +379,9 @@
                                     aria-controls="v-pills-product-tools-accessories" aria-selected="false">
                                     Aksesoris
                                  </a>
-                                 <a href="#" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
-                                    id="v-pills-product-tools-warranty-tab" data-mega-tab
-                                    data-bs-target="#v-pills-product-tools-warranty" role="tab"
-                                    aria-controls="v-pills-product-tools-warranty" aria-selected="false">
+                                 <a href="{{ SiteData::setting('warranty_url') }}" target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="nav-link link-body-emphasis link-opacity-50-hover px-0">
                                     Pendaftaran Garansi
                                  </a>
                               </div>
@@ -501,10 +493,6 @@
                                     </div>
 
                                  </div>
-                                 <div class="tab-pane fade h-100" id="v-pills-product-tools-warranty" role="tabpanel"
-                                    aria-labelledby="v-pills-product-tools-warranty-tab" tabindex="0">
-                                    <p class="fs-3">Pendaftaran Garansi</p>
-                                 </div>
                               </div>
                            </div>
 
@@ -550,46 +538,37 @@
 
                            <div class="d-flex h-100 last-vr-none">
                               <div class="nav flex-column" role="tablist" aria-orientation="vertical">
-                                 <a href="https://supresso.com/" target="_blank" rel="noopener noreferrer"
-                                    class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
-                                    id="v-pills-official-store-supresso-tab" data-mega-tab
-                                    data-bs-target="#v-pills-official-store-supresso" role="tab"
-                                    aria-controls="v-pills-official-store-supresso" aria-selected="true">
-                                    Supresso
-                                 </a>
-                                 <a href="{{ config('company.indraco_store_url') }}" target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="nav-link link-body-emphasis link-opacity-50-hover px-0"
-                                    id="v-pills-official-store-indracostore-tab" data-mega-tab
-                                    data-bs-target="#v-pills-official-store-indracostore" role="tab"
-                                    aria-controls="v-pills-official-store-indracostore" aria-selected="false">
-                                    INDRACO Store
-                                 </a>
+                                 @foreach (($siteOfficialStores ?? collect()) as $store)
+                                    <a href="{{ $store->url ?: '#' }}" target="_blank" rel="noopener noreferrer"
+                                       class="nav-link link-body-emphasis link-opacity-50-hover px-0 {{ $loop->first ? 'active' : '' }}"
+                                       id="v-pills-official-store-{{ $store->slug }}-tab" data-mega-tab
+                                       data-bs-target="#v-pills-official-store-{{ $store->slug }}" role="tab"
+                                       aria-controls="v-pills-official-store-{{ $store->slug }}"
+                                       aria-selected="{{ $loop->first ? 'true' : 'false' }}">
+                                       {{ $store->name }}
+                                    </a>
+                                 @endforeach
                               </div>
                               <div class="tab-content w-100">
-                                 <div class="tab-pane fade h-100 show active" id="v-pills-official-store-supresso"
-                                    role="tabpanel" aria-labelledby="v-pills-official-store-supresso-tab" tabindex="0">
-                                    <div class="container-fluid py-2 px-3">
-                                       <p class="small text-body-secondary">Gerai Resmi :</p>
-                                       <img src="{{ asset('template/assets/images/logo-supresso-typograph.png') }}"
-                                          data-img-theme-light="{{ asset('template/assets/images/logo-supresso-typograph.png') }}"
-                                          data-img-theme-dark="{{ asset('template/assets/images/logo-supresso-typograph-invert.png') }}"
-                                          alt="Logo Toko Daring Supresso" class="logo-brand-olshop" loading="lazy"
-                                          decoding="async">
+                                 @foreach (($siteOfficialStores ?? collect()) as $store)
+                                    @php
+                                       $logoLight = SiteData::mediaUrl($store->logo_light);
+                                       $logoDark = SiteData::mediaUrl($store->logo_dark) ?? $logoLight;
+                                    @endphp
+                                    <div class="tab-pane fade h-100 {{ $loop->first ? 'show active' : '' }}"
+                                       id="v-pills-official-store-{{ $store->slug }}" role="tabpanel"
+                                       aria-labelledby="v-pills-official-store-{{ $store->slug }}-tab" tabindex="0">
+                                       <div class="container-fluid py-2 px-3">
+                                          <p class="small text-body-secondary">Gerai Resmi :</p>
+                                          @if ($logoLight)
+                                             <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
+                                                data-img-theme-dark="{{ $logoDark }}"
+                                                alt="Logo Toko Daring {{ $store->name }}" class="logo-brand-olshop"
+                                                loading="lazy" decoding="async">
+                                          @endif
+                                       </div>
                                     </div>
-                                 </div>
-                                 <div class="tab-pane fade h-100" id="v-pills-official-store-indracostore"
-                                    role="tabpanel" aria-labelledby="v-pills-official-store-indracostore-tab"
-                                    tabindex="0">
-                                    <div class="container-fluid py-2 px-3">
-                                       <p class="small text-body-secondary">Gerai Resmi :</p>
-                                       <img src="{{ asset('template/assets/images/logo-indracostore.png') }}"
-                                          data-img-theme-light="{{ asset('template/assets/images/logo-indracostore.png') }}"
-                                          data-img-theme-dark="{{ asset('template/assets/images/logo-indracostore-invert.png') }}"
-                                          alt="Logo Toko Daring INDRACO Store" class="logo-brand-olshop" loading="lazy"
-                                          decoding="async">
-                                    </div>
-                                 </div>
+                                 @endforeach
                               </div>
                            </div>
 
@@ -599,31 +578,35 @@
 
                            <div class="d-flex h-100 last-vr-none">
                               <div class="nav flex-column" role="tablist" aria-orientation="vertical">
-                                 @foreach ($marketplaces as $marketplace)
-                                    <a href="#" target="_blank" rel="noopener noreferrer"
+                                 @foreach (($siteMarketplaces ?? collect()) as $marketplace)
+                                    <a href="{{ $marketplace->url ?: '#' }}" target="_blank" rel="noopener noreferrer"
                                        class="nav-link link-body-emphasis link-opacity-50-hover px-0 {{ $loop->first ? 'active' : '' }}"
-                                       id="v-pills-marketplace-{{ $marketplace['key'] }}-tab" data-mega-tab
-                                       data-bs-target="#v-pills-marketplace-{{ $marketplace['key'] }}" role="tab"
-                                       aria-controls="v-pills-marketplace-{{ $marketplace['key'] }}"
+                                       id="v-pills-marketplace-{{ $marketplace->slug }}-tab" data-mega-tab
+                                       data-bs-target="#v-pills-marketplace-{{ $marketplace->slug }}" role="tab"
+                                       aria-controls="v-pills-marketplace-{{ $marketplace->slug }}"
                                        aria-selected="{{ $loop->first ? 'true' : 'false' }}">
-                                       {{ $marketplace['label'] }}
+                                       {{ $marketplace->name }}
                                     </a>
                                  @endforeach
                               </div>
                               <div class="tab-content w-100">
-                                 @foreach ($marketplaces as $marketplace)
+                                 @foreach (($siteMarketplaces ?? collect()) as $marketplace)
+                                    @php
+                                       $logoLight = SiteData::mediaUrl($marketplace->logo_light);
+                                       $logoDark = SiteData::mediaUrl($marketplace->logo_dark) ?? $logoLight;
+                                    @endphp
                                     <div class="tab-pane fade h-100 {{ $loop->first ? 'show active' : '' }}"
-                                       id="v-pills-marketplace-{{ $marketplace['key'] }}" role="tabpanel"
-                                       aria-labelledby="v-pills-marketplace-{{ $marketplace['key'] }}-tab"
+                                       id="v-pills-marketplace-{{ $marketplace->slug }}" role="tabpanel"
+                                       aria-labelledby="v-pills-marketplace-{{ $marketplace->slug }}-tab"
                                        tabindex="0">
                                        <div class="container-fluid py-2 px-3">
                                           <p class="small text-body-secondary">Lokapasar :</p>
-                                          <img
-                                             src="{{ asset('template/assets/images/'.$marketplace['image'].'.png') }}"
-                                             data-img-theme-light="{{ asset('template/assets/images/'.$marketplace['image'].'.png') }}"
-                                             data-img-theme-dark="{{ asset('template/assets/images/'.$marketplace['image'].'-invert.png') }}"
-                                             alt="Logo Toko Daring {{ $marketplace['label'] }}"
-                                             class="logo-brand-olshop" loading="lazy" decoding="async">
+                                          @if ($logoLight)
+                                             <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
+                                                data-img-theme-dark="{{ $logoDark }}"
+                                                alt="Logo Toko Daring {{ $marketplace->name }}"
+                                                class="logo-brand-olshop" loading="lazy" decoding="async">
+                                          @endif
                                        </div>
                                     </div>
                                  @endforeach

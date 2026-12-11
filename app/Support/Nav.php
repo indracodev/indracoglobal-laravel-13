@@ -57,4 +57,25 @@ class Nav
 
         return 'tel:'.$sanitized;
     }
+
+    /**
+     * Generate the equivalent URL for the current public page in the requested locale.
+     */
+    public static function localeUrl(string $targetLocale): string
+    {
+        $route = request()->route();
+        $routeName = $route?->getName();
+
+        if (! is_string($routeName) || $route === null || ! $route->hasParameter('locale')) {
+            return route('home', ['locale' => $targetLocale]);
+        }
+
+        $params = $route->parameters();
+        $params['locale'] = $targetLocale;
+
+        $query = request()->query();
+        $safeQuery = is_array($query) ? array_diff_key($query, $params) : [];
+
+        return route($routeName, array_merge($safeQuery, $params));
+    }
 }

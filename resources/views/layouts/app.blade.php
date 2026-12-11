@@ -1,14 +1,19 @@
+@use('App\Support\Nav')
+@use('App\Support\SiteData')
 <!DOCTYPE html>
-<html lang="id">
+<html lang="{{ app()->getLocale() }}">
 
 <head>
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <title>
       @hasSection('title')
-         @yield('title') | {{ config('company.name') }}@else{{ config('company.name') }}
+         @yield('title') | {{ SiteData::setting('app_name') }}@else{{ SiteData::setting('app_name') }}
       @endif
    </title>
+   <link rel="alternate" hreflang="id" href="{{ Nav::localeUrl('id') }}">
+   <link rel="alternate" hreflang="en" href="{{ Nav::localeUrl('en') }}">
+   <link rel="alternate" hreflang="x-default" href="{{ Nav::localeUrl('id') }}">
    @include('partials.theme-init-script')
    <link rel="shortcut icon" href="{{ asset('template/assets/images/icon-indraco.ico') }}" type="image/x-icon">
    <link rel="stylesheet" href="{{ asset('template/assets/vendor/bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">
@@ -20,8 +25,7 @@
 </head>
 
 <body class="d-flex flex-column min-vh-100 bg-body">
-   <a href="#main-content" class="skip-link visually-hidden-focusable btn btn-primary btn-sm">Langsung ke konten
-      utama</a>
+   <a href="#main-content" class="skip-link visually-hidden-focusable btn btn-primary btn-sm">{{ __('ui.skip_to_content') }}</a>
 
    @include('partials.app-header')
    <main id="main-content" class="flex-grow-1" tabindex="-1">

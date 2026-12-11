@@ -23,7 +23,7 @@
             <button class="btn border btn-sm dropdown-toggle d-inline-flex align-items-center gap-1" type="button"
                 data-bs-toggle="dropdown" aria-expanded="false">
                 <i class="bi bi-person-circle" aria-hidden="true"></i>
-                <span class="d-none d-sm-inline">Admin</span>
+                <span class="d-none d-sm-inline">{{ auth()->user()?->name ?? 'Admin' }}</span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                 <li>
@@ -36,10 +36,13 @@
                     <hr class="dropdown-divider">
                 </li>
                 <li>
-                    <a class="dropdown-item text-danger d-flex align-items-center gap-2" href="{{ route('login') }}">
-                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
-                        Keluar
-                    </a>
+                    <form method="post" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="dropdown-item text-danger d-flex align-items-center gap-2">
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                            Keluar
+                        </button>
+                    </form>
                 </li>
             </ul>
         </div>

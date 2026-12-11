@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @use('App\Support\Nav')
+@use('App\Support\SiteData')
 
 @section('title', 'Perusahaan FMCG Terkemuka di Indonesia Sejak 1971')
 
@@ -41,8 +42,9 @@
       <div class="hero-banner position-relative overflow-hidden bg-secondary">
          <div class="videotron position-absolute top-50 start-50 translate-middle" style="aspect-ratio: 16/9;">
             <div class="ratio ratio-16x9 overflow-hidden pe-none">
+               @php $heroVideoId = SiteData::setting('youtube_hero_id', null, '3hBq81Sz_Vk'); @endphp
                <iframe class="position-absolute top-50 start-50 translate-middle w-100 h-100 border-0"
-                  src="https://www.youtube.com/embed/3hBq81Sz_Vk?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist=3hBq81Sz_Vk&amp;controls=0&amp;modestbranding=1&amp;rel=0&amp;playsinline=1"
+                  src="https://www.youtube.com/embed/{{ rawurlencode($heroVideoId) }}?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist={{ rawurlencode($heroVideoId) }}&amp;controls=0&amp;modestbranding=1&amp;rel=0&amp;playsinline=1"
                   loading="eager" aria-hidden="true" tabindex="-1" title="Video profil INDRACO"
                   allow="autoplay; fullscreen"></iframe>
             </div>
@@ -72,7 +74,7 @@
          <div class="py-lg-5">
             <div class="row row-gap-5 gx-md-5 justify-content-md-between align-items-md-center">
                <div class="col-12 col-md col-xl-7">
-                  <h2 class="fs-3 fw-bold mb-4">{{ config('company.company') }}</h2>
+                  <h2 class="fs-3 fw-bold mb-4">{{ SiteData::setting('company_name') }}</h2>
                   <p>
                      Kami INDRACO &ndash; Dimulai pada tahun 1971 dengan gudang di Sumatera oleh pendiri kami, kami
                      telah terus tumbuh dan berkembang menjadi beberapa fasilitas manufaktur canggih di seluruh
@@ -91,12 +93,20 @@
                            Buletin Kami
                         </h3>
                      </div>
-                     <form id="newsletter-form" method="post">
+                     <form id="newsletter-form" method="post" action="{{ route('newsletter.store') }}">
                         @csrf
+                        @if (session('newsletter_success'))
+                           <div class="alert alert-success py-2 px-3 small mb-2" role="alert">
+                              {{ session('newsletter_success') }}
+                           </div>
+                        @endif
+                        @error('email')
+                           <div class="text-danger small mb-2" role="alert">{{ $message }}</div>
+                        @enderror
                         <label for="newsletter-email" class="visually-hidden">Alamat surel untuk buletin</label>
                         <div class="input-group border-bottom">
-                           <input type="email" id="newsletter-email" name="email" required
-                              class="form-control rounded-0 px-0 border-0 shadow-none bg-transparent"
+                           <input type="email" id="newsletter-email" name="email" value="{{ old('email') }}" required
+                              class="form-control rounded-0 px-0 border-0 shadow-none bg-transparent @error('email') is-invalid @enderror"
                               placeholder="Surel Anda" autocomplete="email">
                            <button class="btn px-0" type="submit" aria-label="Berlangganan buletin">
                               <i class="bi bi-envelope-fill" aria-hidden="true"></i>
@@ -232,9 +242,9 @@
                         loading="lazy" style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
                      <h3 class="card-title fs-5 fw-bold text-capitalize my-3">kantor kami</h3>
                      <address class="card-text mb-0">
-                        <a href="{{ config('company.maps_url') }}" target="_blank" rel="noopener noreferrer"
+                        <a href="{{ SiteData::setting('maps_url') }}" target="_blank" rel="noopener noreferrer"
                            class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
-                           {{ config('company.address') }}
+                           {{ SiteData::setting('address') }}
                         </a>
                      </address>
                   </div>
@@ -244,21 +254,25 @@
                      <img src="{{ asset('template/assets/images/landing-icon-phone.png') }}" alt="" aria-hidden="true"
                         loading="lazy" style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
                      <h3 class="card-title fs-5 fw-bold text-capitalize my-3">telepon</h3>
+                     @php
+                        $homePhone1 = SiteData::setting('phone');
+                        $homePhone2 = SiteData::setting('phone_2');
+                     @endphp
                      <address class="card-text text-start d-inline-block mb-0">
                         <abbr title="Telepon" class="text-decoration-none"><strong>T</strong></abbr>.
-                        <a href="{{ Nav::telHref(config('company.phone')) }}"
+                        <a href="{{ Nav::telHref($homePhone1) }}"
                            class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
-                           {{ config('company.phone') }}
+                           {{ $homePhone1 }}
                         </a>
                         <br>
                         <abbr title="Telepon" class="text-decoration-none"><strong>T</strong></abbr>.
-                        <a href="{{ Nav::telHref(config('company.phone_2')) }}"
+                        <a href="{{ Nav::telHref($homePhone2) }}"
                            class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
-                           {{ config('company.phone_2') }}
+                           {{ $homePhone2 }}
                         </a>
                         <br>
                         <abbr title="Faksimile" class="text-decoration-none"><strong>F</strong></abbr>.
-                        <span>{{ config('company.fax') }}</span>
+                        <span>{{ SiteData::setting('fax') }}</span>
                      </address>
                   </div>
                </article>
@@ -270,7 +284,7 @@
                      <address class="card-text mb-0">
                         <a href="{{ route('contact') }}"
                            class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
-                           {{ config('company.email') }}
+                           {{ SiteData::setting('email') }}
                         </a>
                      </address>
                   </div>
@@ -280,21 +294,3 @@
       </section>
    </div>
 @endsection
-
-@push('scripts')
-   <script>
-      (function () {
-         'use strict';
-
-         const newsletterForm = document.getElementById('newsletter-form');
-         if (!newsletterForm) return;
-
-         newsletterForm.addEventListener('submit', function (event) {
-            event.preventDefault();
-            if (newsletterForm.reportValidity()) {
-               newsletterForm.reset();
-            }
-         });
-      })();
-   </script>
-@endpush

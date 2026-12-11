@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@use('App\Support\SiteData')
+
 @section('title', 'Karir')
 
 @push('styles')
@@ -68,32 +70,27 @@
          <h2 class="fs-5 fw-bold text-center mb-5">Cari tahu lebih lanjut di:</h2>
 
          <ul id="job-list" class="list-unstyled mb-5 d-flex flex-wrap justify-content-center gap-3 column-gap-lg-5">
-            <li>
-               <article class="position-relative">
-                  <div class="ratio ratio-16x9 bg-body-tertiary rounded-4 overflow-hidden">
-                     <img src="{{ asset('template/assets/images/JobS.png') }}"
-                        data-img-theme-light="{{ asset('template/assets/images/JobS.png') }}"
-                        data-img-theme-dark="{{ asset('template/assets/images/JobS-invert.png') }}" alt=""
-                        class="object-fit-contain top-50 start-50 translate-middle w-75 h-auto">
-                  </div>
-                  <a href="#" class="stretched-link">
-                     <span class="visually-hidden">Temukan lowongan pekerjaan di JobStreet</span>
-                  </a>
-               </article>
-            </li>
-            <li>
-               <article class="position-relative">
-                  <div class="ratio ratio-16x9 bg-body-tertiary rounded-4 overflow-hidden">
-                     <img src="{{ asset('template/assets/images/LinkedIn.png') }}"
-                        data-img-theme-light="{{ asset('template/assets/images/LinkedIn.png') }}"
-                        data-img-theme-dark="{{ asset('template/assets/images/LinkedIn-invert.png') }}" alt=""
-                        class="object-fit-contain top-50 start-50 translate-middle w-75 h-auto">
-                  </div>
-                  <a href="#" class="stretched-link">
-                     <span class="visually-hidden">Temukan lowongan pekerjaan di LinkedIn</span>
-                  </a>
-               </article>
-            </li>
+            @foreach (($siteCareerPortals ?? collect()) as $portal)
+               @php
+                  $logoLight = SiteData::mediaUrl($portal->logo_light);
+                  $logoDark = SiteData::mediaUrl($portal->logo_dark) ?? $logoLight;
+               @endphp
+               <li>
+                  <article class="position-relative">
+                     <div class="ratio ratio-16x9 bg-body-tertiary rounded-4 overflow-hidden">
+                        @if ($logoLight)
+                           <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
+                              data-img-theme-dark="{{ $logoDark }}" alt=""
+                              class="object-fit-contain top-50 start-50 translate-middle w-75 h-auto">
+                        @endif
+                     </div>
+                     <a href="{{ $portal->url ?: '#' }}" target="_blank" rel="noopener noreferrer"
+                        class="stretched-link">
+                        <span class="visually-hidden">Temukan lowongan pekerjaan di {{ $portal->name }}</span>
+                     </a>
+                  </article>
+               </li>
+            @endforeach
          </ul>
 
       </div><!-- end container -->

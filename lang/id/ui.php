@@ -1,0 +1,41 @@
+<?php
+
+return [
+    'skip_to_content' => 'Langsung ke konten utama',
+    'nav' => [
+        'about' => 'Tentang Kami',
+        'products' => 'Produk',
+        'all_products' => 'Semua Produk',
+        'consumer_products' => 'Produk Konsumen',
+        'foodservice' => 'Jasa Boga',
+        'equipment' => 'Mesin-mesin & Peralatan Khusus',
+        'warranty' => 'Pendaftaran Garansi',
+        'businesses' => 'Bisnis',
+        'store' => 'Toko Daring',
+        'official_store' => 'Gerai Resmi',
+        'marketplace' => 'Lokapasar',
+        'news' => 'Berita',
+        'downloads' => 'Unduhan',
+        'career' => 'Karir',
+        'contact' => 'Kontak',
+        'privacy' => 'Kebijakan Privasi',
+        'terms' => 'Syarat & Ketentuan',
+        'dashboard' => 'Dasbor',
+    ],
+    'search' => [
+        'title' => 'Pencarian Produk',
+        'placeholder' => 'Cari nama produk/ kemasan',
+        'results' => 'Hasil Pencarian:',
+        'cancel' => 'Batalkan Pencarian',
+        'empty' => 'Produk tidak ditemukan.',
+    ],
+    'auth' => [
+        'login' => 'Masuk',
+        'logout' => 'Keluar',
+        'email' => 'Surel',
+        'password' => 'Kata Sandi',
+        'remember' => 'Ingat saya',
+        'failed' => 'Surel atau kata sandi tidak sesuai.',
+        'throttle' => 'Terlalu banyak percobaan masuk. Coba lagi dalam :seconds detik.',
+    ],
+];

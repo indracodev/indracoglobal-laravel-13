@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@use('App\Support\SiteData')
+
 @section('title', 'Toko Daring')
 
 @push('styles')
@@ -19,33 +21,27 @@
       <section class="py-5">
          <h2 class="fs-2 fw-bold mb-3">Gerai Resmi</h2>
          <ul id="official-store-list" class="list-unstyled row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 g-xl-4">
-            <li class="col">
-               <article class="position-relative">
-                  <div class="ratio ratio-16x9 bg-body-tertiary rounded-4 overflow-hidden">
-                     <img src="{{ asset('template/assets/images/logo-supresso-typograph.png') }}"
-                        data-img-theme-light="{{ asset('template/assets/images/logo-supresso-typograph.png') }}"
-                        data-img-theme-dark="{{ asset('template/assets/images/logo-supresso-typograph-invert.png') }}"
-                        alt="" class="w-100 h-100 object-fit-contain p-5">
-                  </div>
-                  <a href="https://supresso.com/" class="stretched-link" target="_blank" rel="noopener noreferrer">
-                     <span class="visually-hidden">tautan ke gerai resmi www.supresso.com</span>
-                  </a>
-               </article>
-            </li><!-- end col -->
-            <li class="col">
-               <article class="position-relative">
-                  <div class="ratio ratio-16x9 bg-body-tertiary rounded-4 overflow-hidden">
-                     <img src="{{ asset('template/assets/images/logo-indracostore.png') }}"
-                        data-img-theme-light="{{ asset('template/assets/images/logo-indracostore.png') }}"
-                        data-img-theme-dark="{{ asset('template/assets/images/logo-indracostore-invert.png') }}" alt=""
-                        class="w-100 h-100 object-fit-contain p-5">
-                  </div>
-                  <a href="{{ config('company.indraco_store_url') }}" class="stretched-link" target="_blank"
-                     rel="noopener noreferrer">
-                     <span class="visually-hidden">tautan ke gerai resmi www.indracostore.com</span>
-                  </a>
-               </article>
-            </li><!-- end col -->
+            @foreach (($siteOfficialStores ?? collect()) as $store)
+               @php
+                  $logoLight = SiteData::mediaUrl($store->logo_light);
+                  $logoDark = SiteData::mediaUrl($store->logo_dark) ?? $logoLight;
+               @endphp
+               <li class="col">
+                  <article class="position-relative">
+                     <div class="ratio ratio-16x9 bg-body-tertiary rounded-4 overflow-hidden">
+                        @if ($logoLight)
+                           <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
+                              data-img-theme-dark="{{ $logoDark }}" alt=""
+                              class="w-100 h-100 object-fit-contain p-5">
+                        @endif
+                     </div>
+                     <a href="{{ $store->url ?: '#' }}" class="stretched-link" target="_blank"
+                        rel="noopener noreferrer">
+                        <span class="visually-hidden">Tautan ke gerai resmi {{ $store->name }}</span>
+                     </a>
+                  </article>
+               </li><!-- end col -->
+            @endforeach
          </ul><!-- end row -->
       </section>
 
@@ -54,23 +50,23 @@
       <section class="py-5 mb-5">
          <h2 class="fs-2 fw-bold mb-3">Lokapasar</h2>
          <ul id="marketplace-list" class="list-unstyled row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 g-xl-4">
-            @foreach ([
-               ['label' => 'tokopedia', 'image' => 'logo-tokopedia'],
-               ['label' => 'shopee', 'image' => 'logo-shopee'],
-               ['label' => 'lazada', 'image' => 'logo-lazada'],
-               ['label' => 'blibli', 'image' => 'logo-blibli'],
-               ['label' => 'tiktok shop', 'image' => 'logo-tiktok-shop'],
-            ] as $shop)
+            @foreach (($siteMarketplaces ?? collect()) as $shop)
+               @php
+                  $logoLight = SiteData::mediaUrl($shop->logo_light);
+                  $logoDark = SiteData::mediaUrl($shop->logo_dark) ?? $logoLight;
+               @endphp
                <li class="col marketplace-item">
                   <article class="position-relative">
                      <div class="ratio ratio-16x9 bg-body-tertiary rounded-4 overflow-hidden">
-                        <img src="{{ asset('template/assets/images/'.$shop['image'].'.png') }}"
-                           data-img-theme-light="{{ asset('template/assets/images/'.$shop['image'].'.png') }}"
-                           data-img-theme-dark="{{ asset('template/assets/images/'.$shop['image'].'-invert.png') }}"
-                           alt="" loading="lazy" decoding="async" class="w-100 h-100 object-fit-contain p-5">
+                        @if ($logoLight)
+                           <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
+                              data-img-theme-dark="{{ $logoDark }}" alt="" loading="lazy" decoding="async"
+                              class="w-100 h-100 object-fit-contain p-5">
+                        @endif
                      </div>
-                     <a href="#" class="stretched-link" target="_blank" rel="noopener noreferrer">
-                        <span class="visually-hidden">tautan ke lokapasar {{ $shop['label'] }}</span>
+                     <a href="{{ $shop->url ?: '#' }}" class="stretched-link" target="_blank"
+                        rel="noopener noreferrer">
+                        <span class="visually-hidden">Tautan ke lokapasar {{ $shop->name }}</span>
                      </a>
                   </article>
                </li><!-- end col -->

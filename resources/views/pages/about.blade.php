@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@use('App\Support\SiteData')
+
 @section('title', 'Tentang Kami')
 
 @push('styles')
@@ -398,45 +400,32 @@
                </div>
                <div class="col order-lg-1">
                   <ul class="list-unstyled factory-list row row-cols-1 row-gap-5">
-                     <li class="col factory-item">
-                        <article class="d-flex flex-column gap-3 flex-md-row align-items-md-center column-gap-md-5">
-                           <div class="factory-header ratio ratio-16x9 order-md-2">
-                              <img src="{{ asset('template/assets/images/factory-bambe.jpg') }}"
-                                 alt="Pabrik INDRACO Bambe, Gresik" loading="lazy" class="object-fit-cover">
-                           </div>
-                           <div class="factory-body order-md-1">
-                              <h3 class="fs-5 fw-bold text-uppercase mb-2">{{ config('company.company') }}</h3>
-                              <p class="small mb-2">Fasilitas Produksi Driyorejo, Gresik</p>
-                              <p>{{ config('company.address') }}</p>
-                              <a href="{{ config('company.maps_url') }}" target="_blank" rel="noopener noreferrer"
-                                 class="text-capitalize link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover"
-                                 aria-label="Lihat lokasi Pabrik Bambe di peta">
-                                 <i class="bi bi-geo-alt-fill me-2" aria-hidden="true"></i>
-                                 <span>antar saya kesana</span>
-                              </a>
-                           </div>
-                        </article>
-                     </li>
-                     <li class="col factory-item ms-md-auto">
-                        <article class="d-flex flex-column gap-3 flex-md-row align-items-md-center column-gap-md-5">
-                           <div class="factory-header ratio ratio-16x9 order-md-2">
-                              <img src="{{ asset('template/assets/images/factory-dumai.jpg') }}"
-                                 alt="Pabrik INDRACO Dumai" loading="lazy" class="object-fit-cover">
-                           </div>
-                           <div class="factory-body order-md-1">
-                              <h3 class="fs-5 fw-bold text-uppercase mb-2">{{ config('company.company') }}</h3>
-                              <p class="small mb-2">Fasilitas Produksi Dumai</p>
-                              <p>Jl. Pemuda Darat No. 11, Kel. Pangkalan Sesai, Dumai Barat 28824 - Riau</p>
-                              <a href="https://maps.app.goo.gl/tmydyGwYoZvcbBVv5" target="_blank"
-                                 rel="noopener noreferrer"
-                                 class="text-capitalize link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover"
-                                 aria-label="Lihat lokasi Pabrik Dumai di peta">
-                                 <i class="bi bi-geo-alt-fill me-2" aria-hidden="true"></i>
-                                 <span>antar saya kesana</span>
-                              </a>
-                           </div>
-                        </article>
-                     </li>
+                     @foreach (($siteFactories ?? collect()) as $factory)
+                        <li class="col factory-item {{ $loop->even ? 'ms-md-auto' : '' }}">
+                           <article class="d-flex flex-column gap-3 flex-md-row align-items-md-center column-gap-md-5">
+                              <div class="factory-header ratio ratio-16x9 order-md-2">
+                                 @if ($factory->image)
+                                    <img src="{{ SiteData::mediaUrl($factory->image) }}"
+                                       alt="{{ $factory->translated('subtitle') }}" loading="lazy"
+                                       class="object-fit-cover">
+                                 @endif
+                              </div>
+                              <div class="factory-body order-md-1">
+                                 <h3 class="fs-5 fw-bold text-uppercase mb-2">{{ $factory->company_name }}</h3>
+                                 <p class="small mb-2">{{ $factory->translated('subtitle') }}</p>
+                                 <p>{{ $factory->translated('address') }}</p>
+                                 @if ($factory->maps_url)
+                                    <a href="{{ $factory->maps_url }}" target="_blank" rel="noopener noreferrer"
+                                       class="text-capitalize link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover"
+                                       aria-label="Lihat lokasi {{ $factory->translated('subtitle') }} di peta">
+                                       <i class="bi bi-geo-alt-fill me-2" aria-hidden="true"></i>
+                                       <span>antar saya kesana</span>
+                                    </a>
+                                 @endif
+                              </div>
+                           </article>
+                        </li>
+                     @endforeach
                   </ul>
                </div>
             </div>

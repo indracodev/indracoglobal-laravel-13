@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'supported_locales' => ['id', 'en'],
+    'default_locale' => env('APP_LOCALE', 'id'),
     'name' => env('COMPANY_APP_NAME', 'INDRACO GLOBAL INDONESIA'),
     'company' => env('COMPANY_LEGAL_NAME', 'PT INDRACO GLOBAL INDONESIA'),
     'domain' => env('COMPANY_DOMAIN', 'www.indracoglobal.com'),
@@ -22,4 +24,11 @@ return [
     'admin_title' => env('COMPANY_ADMIN_TITLE', 'Panel Admin INDRACO'),
     'year' => env('COMPANY_YEAR', '2026'),
     'indraco_store_url' => env('COMPANY_INDRACO_STORE_URL', 'https://www.indracostore.com/'),
+    'supresso_url' => env('COMPANY_SUPRESSO_URL', 'https://supresso.com/'),
+    'warranty_url' => env('COMPANY_WARRANTY_URL', 'https://supresso.co.id/login'),
+    'youtube_hero_id' => env('COMPANY_YOUTUBE_HERO_ID', '3hBq81Sz_Vk'),
+    'admin_seed' => [
+        'email' => env('ADMIN_SEED_EMAIL', 'admin@indracoglobal.com'),
+        'password' => env('ADMIN_SEED_PASSWORD', 'password'),
+    ],
 ];

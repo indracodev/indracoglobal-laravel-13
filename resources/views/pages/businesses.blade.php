@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@use('App\Support\SiteData')
+
 @section('title', 'Bisnis Kami')
 
 @push('styles')
@@ -158,26 +160,22 @@
                      semua pengguna maupun komunitas pecinta kopi pada umumnya.
                   </p>
                   <ul class="olshop-list list-unstyled">
-                     <li>
-                        <a href="https://supresso.com/" target="_blank" rel="noopener noreferrer"
-                           class="link-body-emphasis text-decoration-none"
-                           aria-label="Kunjungi gerai resmi Supresso">
-                           <img src="{{ asset('template/assets/images/logo-supresso-typograph.png') }}"
-                              data-img-theme-light="{{ asset('template/assets/images/logo-supresso-typograph.png') }}"
-                              data-img-theme-dark="{{ asset('template/assets/images/logo-supresso-typograph-invert.png') }}"
-                              alt="" loading="lazy" decoding="async">
-                        </a>
-                     </li>
-                     <li>
-                        <a href="{{ config('company.indraco_store_url') }}" target="_blank" rel="noopener noreferrer"
-                           class="link-body-emphasis text-decoration-none"
-                           aria-label="Kunjungi gerai resmi INDRACO Store">
-                           <img src="{{ asset('template/assets/images/logo-indracostore.png') }}"
-                              data-img-theme-light="{{ asset('template/assets/images/logo-indracostore.png') }}"
-                              data-img-theme-dark="{{ asset('template/assets/images/logo-indracostore-invert.png') }}"
-                              alt="" loading="lazy" decoding="async">
-                        </a>
-                     </li>
+                     @foreach (($siteOfficialStores ?? collect()) as $store)
+                        @php
+                           $logoLight = SiteData::mediaUrl($store->logo_light);
+                           $logoDark = SiteData::mediaUrl($store->logo_dark) ?? $logoLight;
+                        @endphp
+                        <li>
+                           <a href="{{ $store->url ?: '#' }}" target="_blank" rel="noopener noreferrer"
+                              class="link-body-emphasis text-decoration-none"
+                              aria-label="Kunjungi gerai resmi {{ $store->name }}">
+                              @if ($logoLight)
+                                 <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
+                                    data-img-theme-dark="{{ $logoDark }}" alt="" loading="lazy" decoding="async">
+                              @endif
+                           </a>
+                        </li>
+                     @endforeach
                   </ul>
                </article>
             </li>
@@ -194,21 +192,19 @@
                      Temukan produk unggulan kami yang tersedia sekarang di pasar terkemuka di dekat Anda.
                   </p>
                   <ul class="olshop-list list-unstyled">
-                     @foreach ([
-                        ['label' => 'Tokopedia', 'image' => 'logo-tokopedia'],
-                        ['label' => 'Shopee', 'image' => 'logo-shopee'],
-                        ['label' => 'Lazada', 'image' => 'logo-lazada'],
-                        ['label' => 'Blibli', 'image' => 'logo-blibli'],
-                        ['label' => 'TikTok Shop', 'image' => 'logo-tiktok-shop'],
-                     ] as $shop)
+                     @foreach (($siteMarketplaces ?? collect()) as $shop)
+                        @php
+                           $logoLight = SiteData::mediaUrl($shop->logo_light);
+                           $logoDark = SiteData::mediaUrl($shop->logo_dark) ?? $logoLight;
+                        @endphp
                         <li>
-                           <a href="#" target="_blank" rel="noopener noreferrer"
+                           <a href="{{ $shop->url ?: '#' }}" target="_blank" rel="noopener noreferrer"
                               class="link-body-emphasis text-decoration-none"
-                              aria-label="Kunjungi toko resmi di {{ $shop['label'] }}">
-                              <img src="{{ asset('template/assets/images/'.$shop['image'].'.png') }}"
-                                 data-img-theme-light="{{ asset('template/assets/images/'.$shop['image'].'.png') }}"
-                                 data-img-theme-dark="{{ asset('template/assets/images/'.$shop['image'].'-invert.png') }}"
-                                 alt="" loading="lazy" decoding="async">
+                              aria-label="Kunjungi toko resmi di {{ $shop->name }}">
+                              @if ($logoLight)
+                                 <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
+                                    data-img-theme-dark="{{ $logoDark }}" alt="" loading="lazy" decoding="async">
+                              @endif
                            </a>
                         </li>
                      @endforeach

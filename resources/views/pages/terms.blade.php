@@ -1,10 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'Syarat dan Ketentuan')
+@use('App\Support\SiteData')
+
+@section('title', $page?->translated('title') ?: 'Syarat dan Ketentuan')
 
 @section('content')
+   @php
+      $customContent = $page?->translated('content') ?? '';
+   @endphp
    <section class="py-5 mb-5">
       <div class="container">
+         @if ($customContent !== '')
+            <h1 class="display-5 fw-bold mb-4">{{ $page->translated('title') }}</h1>
+            <div style="white-space: pre-line;">{{ $customContent }}</div>
+         @else
          <h1 class="display-5 fw-bold mb-2">Syarat dan Ketentuan</h1>
          <p class="text-body-secondary mb-4">Terakhir diperbaharui: 23 Februari 2022.</p>
          <p>Mohon baca baik-baik Syarat dan Ketentuan ini sebelum menggunakan Layanan Kami.</p>
@@ -29,7 +38,7 @@
             </li>
             <li>
                <p><strong>Perusahaan</strong> (ditulis sebagai “Perusahaan” atau “Kami” dalam Perjanjian ini) merujuk
-                  pada {{ config('company.company') }}, {{ config('company.address') }}.</p>
+                  pada {{ SiteData::setting('company_name') }}, {{ SiteData::setting('address') }}.</p>
             </li>
             <li>
                <p><strong>Perangkat</strong> berarti perangkat apa saja yang dapat mengakses Layanan ini, seperti
@@ -49,8 +58,8 @@
             </li>
             <li>
                <p><strong>Situs Web</strong> merujuk pada INDRACO, bisa diakses lewat
-                  <a class="text-break" href="{{ config('company.url') }}" rel="external nofollow noopener noreferrer"
-                     target="_blank">{{ config('company.domain') }}</a>.
+                  <a class="text-break" href="{{ SiteData::setting('url') }}" rel="external nofollow noopener noreferrer"
+                     target="_blank">{{ SiteData::setting('domain') }}</a>.
                </p>
             </li>
             <li>
@@ -197,9 +206,10 @@
          <p>Jika Anda punya pertanyaan terkait Syarat dan Ketentuan ini, maka Anda dapat menghubungi kami:</p>
          <ul>
             <li>Dengan surel:
-               <a href="mailto:{{ config('company.email') }}">{{ config('company.email') }}</a>
+               <a href="mailto:{{ SiteData::setting('email') }}">{{ SiteData::setting('email') }}</a>
             </li>
          </ul>
+         @endif
       </div>
    </section>
 @endsection

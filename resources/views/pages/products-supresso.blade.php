@@ -102,7 +102,6 @@
          ['id' => 'brand-category-world-blend', 'tab' => 'tab-world-blend', 'heading' => 'Kategori World Blend'],
          ['id' => 'brand-category-the-collection', 'tab' => 'tab-the-collection', 'heading' => 'Kategori The Collection'],
          ['id' => 'brand-category-kraton', 'tab' => 'tab-kraton', 'heading' => 'Kategori Kraton'],
-         ['id' => 'brand-category-accessories', 'tab' => 'tab-accessories', 'heading' => 'Kategori Aksesoris'],
       ];
    @endphp
 
@@ -162,10 +161,6 @@
                class="menu-category-item nav-link link-body-emphasis link-opacity-50-hover text-capitalize border-0"
                data-bs-toggle="tab" data-bs-target="#brand-category-kraton"
                aria-controls="brand-category-kraton" aria-selected="false">kraton</button>
-            <button type="button" id="tab-accessories" role="tab"
-               class="menu-category-item nav-link link-body-emphasis link-opacity-50-hover text-capitalize border-0"
-               data-bs-toggle="tab" data-bs-target="#brand-category-accessories"
-               aria-controls="brand-category-accessories" aria-selected="false">aksesoris</button>
          </div>
       </div>
    </div>

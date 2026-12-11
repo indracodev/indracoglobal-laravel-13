@@ -390,13 +390,150 @@
          closeAllMegaDropdowns(null);
       });
 
-      // Modal pencarian: auto-focus input saat terbuka
+      // Modal pencarian produk: auto-focus & live search via JSON endpoint
+      let searchDebounceTimer = null;
+      let searchAbortController = null;
+
+      function renderProductSearchResults(modal, items) {
+         const list = modal.querySelector('#modal-search-results');
+         if (!list) return;
+
+         list.replaceChildren();
+
+         if (!Array.isArray(items) || items.length === 0) {
+            const emptyLi = document.createElement('li');
+            emptyLi.className = 'list-group-item text-body-secondary small py-3';
+            emptyLi.textContent = modal.getAttribute('data-empty-text') || 'Produk tidak ditemukan.';
+            list.appendChild(emptyLi);
+            return;
+         }
+
+         const noImgLight = modal.getAttribute('data-no-image-light') || '';
+         const noImgDark = modal.getAttribute('data-no-image-dark') || noImgLight;
+         const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+
+         items.forEach(function (item) {
+            const li = document.createElement('li');
+            li.className = 'list-group-item list-group-item-action p-0 hstack position-relative';
+
+            const thumbWrap = document.createElement('div');
+            thumbWrap.className = 'w-20';
+            const ratio = document.createElement('div');
+            ratio.className = 'ratio ratio-1x1 w-100';
+
+            if (item.image) {
+               const prodImg = document.createElement('img');
+               prodImg.src = item.image;
+               prodImg.alt = '';
+               prodImg.loading = 'lazy';
+               prodImg.decoding = 'async';
+               prodImg.className = 'img-slot object-fit-contain bg-body z-1';
+               ratio.appendChild(prodImg);
+            }
+
+            const fallbackImg = document.createElement('img');
+            fallbackImg.src = isDark ? noImgDark : noImgLight;
+            fallbackImg.setAttribute('data-img-theme-light', noImgLight);
+            fallbackImg.setAttribute('data-img-theme-dark', noImgDark);
+            fallbackImg.alt = '';
+            fallbackImg.setAttribute('aria-hidden', 'true');
+            fallbackImg.loading = 'lazy';
+            fallbackImg.decoding = 'async';
+            fallbackImg.className = 'object-fit-contain top-50 start-50 translate-middle w-50 z-0';
+            ratio.appendChild(fallbackImg);
+
+            thumbWrap.appendChild(ratio);
+
+            const bodyWrap = document.createElement('div');
+            bodyWrap.className = 'w-80 ps-3 py-2';
+
+            const link = document.createElement('a');
+            const rawUrl = typeof item.url === 'string' ? item.url.trim() : '';
+            link.href = /^(https?:\/\/|\/)/i.test(rawUrl) ? rawUrl : '#';
+            link.className = 'stretched-link link-body-emphasis text-decoration-none fw-medium d-block';
+            if (item.external) {
+               link.target = '_blank';
+               link.rel = 'noopener noreferrer';
+            }
+            link.textContent = item.name || '';
+            bodyWrap.appendChild(link);
+
+            const metaParts = [item.brand, item.pack].filter(Boolean);
+            if (metaParts.length > 0) {
+               const meta = document.createElement('small');
+               meta.className = 'text-body-secondary';
+               meta.textContent = metaParts.join(' · ');
+               bodyWrap.appendChild(meta);
+            }
+
+            li.appendChild(thumbWrap);
+            li.appendChild(bodyWrap);
+            list.appendChild(li);
+         });
+      }
+
+      function executeProductSearch(modal, query) {
+         const endpoint = modal.getAttribute('data-search-url');
+         if (!endpoint) return;
+
+         if (searchAbortController) {
+            searchAbortController.abort();
+         }
+         searchAbortController = new AbortController();
+
+         const url = new URL(endpoint, window.location.href);
+         if (query) {
+            url.searchParams.set('q', query);
+         }
+
+         fetch(url.toString(), {
+            headers: { Accept: 'application/json' },
+            signal: searchAbortController.signal
+         })
+            .then(function (response) {
+               if (!response.ok) throw new Error('Search request failed');
+               return response.json();
+            })
+            .then(function (payload) {
+               renderProductSearchResults(modal, payload.data || []);
+            })
+            .catch(function (err) {
+               if (err && err.name === 'AbortError') return;
+               renderProductSearchResults(modal, []);
+            });
+      }
+
       document.addEventListener('shown.bs.modal', function (event) {
          const modal = event.target;
          if (modal instanceof Element && modal.id === 'modal-search') {
             const input = modal.querySelector('#search');
-            if (input) input.focus();
+            if (input) {
+               input.focus();
+               executeProductSearch(modal, input.value.trim());
+            }
          }
+      });
+
+      document.addEventListener('input', function (event) {
+         const input = event.target;
+         if (!(input instanceof HTMLInputElement) || input.id !== 'search') return;
+         const modal = input.closest('#modal-search');
+         if (!modal) return;
+
+         clearTimeout(searchDebounceTimer);
+         searchDebounceTimer = setTimeout(function () {
+            executeProductSearch(modal, input.value.trim());
+         }, 250);
+      });
+
+      document.addEventListener('submit', function (event) {
+         const form = event.target;
+         if (!(form instanceof HTMLFormElement) || form.id !== 'modal-search-form') return;
+         const modal = form.closest('#modal-search');
+         if (!modal) return;
+         event.preventDefault();
+         const input = form.querySelector('#search');
+         executeProductSearch(modal, input ? input.value.trim() : '');
       });
    }
 

@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@use('App\Support\SiteData')
+
 @section('title', 'Unduhan')
 
 @push('styles')
@@ -25,29 +27,39 @@
 
       <div class="container">
          <ul id="download-list" class="list-unstyled row row-cols-1 row-cols-lg-2 row-gap-5 gx-xl-5">
-            @foreach ([
-               ['title' => 'INDRACO', 'subtitle' => 'Profil Perusahaan', 'image' => 'brochure-cp.jpg', 'lazy' => false],
-               ['title' => 'SUPRESSO', 'subtitle' => 'Spesifikasi Produk', 'image' => 'brochure-supresso.jpg', 'lazy' => false],
-               ['title' => 'UCAFÉ', 'subtitle' => 'Spesifikasi Produk', 'image' => 'brochure-products.jpg', 'lazy' => true],
-               ['title' => 'BROCHOCO', 'subtitle' => 'Spesifikasi Produk', 'image' => 'brochure-products.jpg', 'lazy' => true],
-               ['title' => 'Jaheku', 'subtitle' => 'Spesifikasi Produk', 'image' => 'brochure-products.jpg', 'lazy' => true],
-            ] as $brochure)
+            @forelse ($downloads as $brochure)
                <li class="col">
                   <article>
                      <div class="ratio ratio-1x1 bg-body-tertiary">
-                        <img src="{{ asset('template/assets/images/'.$brochure['image']) }}" alt=""
-                           @if ($brochure['lazy']) loading="lazy" decoding="async" @endif class="object-fit-contain">
+                        @if ($brochure->cover_image)
+                           <img src="{{ SiteData::mediaUrl($brochure->cover_image) }}" alt="{{ $brochure->title }}"
+                              loading="lazy" decoding="async" class="object-fit-contain">
+                        @else
+                           <img src="{{ asset('template/assets/images/no-image.png') }}"
+                              data-img-theme-light="{{ asset('template/assets/images/no-image.png') }}"
+                              data-img-theme-dark="{{ asset('template/assets/images/no-image-invert.png') }}" alt=""
+                              aria-hidden="true" loading="lazy" decoding="async" class="object-fit-contain p-5">
+                        @endif
                      </div>
                      <div>
-                        <h2 class="fs-4 fw-bold">{{ $brochure['title'] }}</h2>
-                        <p>{{ $brochure['subtitle'] }}</p>
-                        <a href="#" class="btn btn-outline rounded-0 w-100 w-lg-auto px-4">
-                           <i class="bi bi-download me-2" aria-hidden="true"></i> Unduh
-                        </a>
+                        <h2 class="fs-4 fw-bold">{{ $brochure->title }}</h2>
+                        <p>{{ $brochure->translated('subtitle') }}</p>
+                        @if ($brochure->file_path)
+                           <a href="{{ route('downloads.file', $brochure) }}"
+                              class="btn btn-outline rounded-0 w-100 w-lg-auto px-4">
+                              <i class="bi bi-download me-2" aria-hidden="true"></i> Unduh
+                           </a>
+                        @else
+                           <button type="button" class="btn btn-outline rounded-0 w-100 w-lg-auto px-4" disabled>
+                              <i class="bi bi-download me-2" aria-hidden="true"></i> Segera Tersedia
+                           </button>
+                        @endif
                      </div>
                   </article>
                </li><!-- end col -->
-            @endforeach
+            @empty
+               <li class="col-12 text-center text-body-secondary py-5">Belum ada berkas unduhan.</li>
+            @endforelse
          </ul>
       </div><!-- end container -->
    </section>

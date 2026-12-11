@@ -1,0 +1,41 @@
+<?php
+
+return [
+    'skip_to_content' => 'Skip to main content',
+    'nav' => [
+        'about' => 'About Us',
+        'products' => 'Products',
+        'all_products' => 'All Products',
+        'consumer_products' => 'Consumer Products',
+        'foodservice' => 'Food Service',
+        'equipment' => 'Machines & Specialty Equipment',
+        'warranty' => 'Warranty Registration',
+        'businesses' => 'Businesses',
+        'store' => 'Online Store',
+        'official_store' => 'Official Stores',
+        'marketplace' => 'Marketplaces',
+        'news' => 'News',
+        'downloads' => 'Downloads',
+        'career' => 'Career',
+        'contact' => 'Contact',
+        'privacy' => 'Privacy Policy',
+        'terms' => 'Terms & Conditions',
+        'dashboard' => 'Dashboard',
+    ],
+    'search' => [
+        'title' => 'Product Search',
+        'placeholder' => 'Search product name or packaging',
+        'results' => 'Search Results:',
+        'cancel' => 'Cancel Search',
+        'empty' => 'No products found.',
+    ],
+    'auth' => [
+        'login' => 'Sign In',
+        'logout' => 'Sign Out',
+        'email' => 'Email',
+        'password' => 'Password',
+        'remember' => 'Remember me',
+        'failed' => 'These credentials do not match our records.',
+        'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
+    ],
+];

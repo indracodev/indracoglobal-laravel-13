@@ -4,115 +4,108 @@
 @section('page-title', 'Dasbor')
 
 @section('content')
-    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-4">
-        <div>
-            <h1 class="h4 fw-semibold mb-1">Dasbor</h1>
-            <p class="text-body-secondary mb-0 small">Area kerja utama panel admin. Ganti konten ini sesuai kebutuhan
-                modul produksi.</p>
-        </div>
-        <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#exampleActionModal">
-            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>
-            Tambah Data
-        </button>
-    </div>
+   @include('admin.partials.flash-alerts')
 
-    <section class="card shadow-sm" aria-labelledby="recentDataHeading">
-        <div class="card-header bg-body d-flex align-items-center justify-content-between">
-            <h2 id="recentDataHeading" class="h6 mb-0 fw-semibold">Contoh Tabel Data</h2>
-            <span class="badge text-bg-secondary">3 baris</span>
-        </div>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead>
-                    <tr>
-                        <th scope="col">Nama</th>
-                        <th scope="col">Kategori</th>
-                        <th scope="col">Status</th>
-                        <th scope="col" class="text-end">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td class="fw-medium">Contoh Item Pertama</td>
-                        <td>Umum</td>
-                        <td><span class="badge text-bg-success">Aktif</span></td>
-                        <td class="text-end">
-                            <button type="button" class="btn btn-outline-secondary btn-sm">Detail</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="fw-medium">Contoh Item Kedua</td>
-                        <td>Operasional</td>
-                        <td><span class="badge text-bg-warning">Menunggu</span></td>
-                        <td class="text-end">
-                            <button type="button" class="btn btn-outline-secondary btn-sm">Detail</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="fw-medium">Contoh Item Ketiga</td>
-                        <td>Arsip</td>
-                        <td><span class="badge text-bg-secondary">Selesai</span></td>
-                        <td class="text-end">
-                            <button type="button" class="btn btn-outline-secondary btn-sm">Detail</button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
+   <div class="mb-4">
+      <h1 class="h4 fw-semibold mb-1">Dasbor</h1>
+      <p class="text-body-secondary mb-0 small">Ringkasan data situs dan pesan terbaru INDRACO Global.</p>
+   </div>
 
-    <!-- Modal contoh untuk memverifikasi komponen JS Bootstrap pada layout admin -->
-    <div class="modal fade" id="exampleActionModal" tabindex="-1" aria-labelledby="exampleActionModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h2 class="modal-title fs-5" id="exampleActionModalLabel">Tambah Data Contoh</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                </div>
-                <form id="exampleModalForm" method="post">
-                    @csrf
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label for="exampleItemName" class="form-label">Nama Item</label>
-                            <input type="text" class="form-control" id="exampleItemName" name="name"
-                                placeholder="Masukkan nama item" required>
-                        </div>
-                        <div>
-                            <label for="exampleItemCategory" class="form-label">Kategori</label>
-                            <select class="form-select" id="exampleItemCategory" name="category">
-                                <option value="Umum">Umum</option>
-                                <option value="Operasional">Operasional</option>
-                                <option value="Arsip">Arsip</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary btn-sm"
-                            data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
-                    </div>
-                </form>
+   <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4">
+      <div class="col">
+         <div class="card shadow-sm h-100">
+            <div class="card-body">
+               <div class="text-body-secondary small">Merek</div>
+               <div class="fs-4 fw-semibold">{{ $stats['brands'] }}</div>
             </div>
-        </div>
-    </div>
+         </div>
+      </div>
+      <div class="col">
+         <div class="card shadow-sm h-100">
+            <div class="card-body">
+               <div class="text-body-secondary small">Produk</div>
+               <div class="fs-4 fw-semibold">{{ $stats['products'] }}</div>
+            </div>
+         </div>
+      </div>
+      <div class="col">
+         <div class="card shadow-sm h-100">
+            <div class="card-body">
+               <div class="text-body-secondary small">Berita</div>
+               <div class="fs-4 fw-semibold">{{ $stats['news'] }}</div>
+            </div>
+         </div>
+      </div>
+      <div class="col">
+         <div class="card shadow-sm h-100">
+            <div class="card-body">
+               <div class="text-body-secondary small">Brosur</div>
+               <div class="fs-4 fw-semibold">{{ $stats['downloads'] }}</div>
+            </div>
+         </div>
+      </div>
+      <div class="col">
+         <div class="card shadow-sm h-100">
+            <div class="card-body">
+               <div class="text-body-secondary small">Pesan Baru</div>
+               <div class="fs-4 fw-semibold">{{ $stats['unread_messages'] }}</div>
+            </div>
+         </div>
+      </div>
+      <div class="col">
+         <div class="card shadow-sm h-100">
+            <div class="card-body">
+               <div class="text-body-secondary small">Subscriber</div>
+               <div class="fs-4 fw-semibold">{{ $stats['subscribers'] }}</div>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <section class="card shadow-sm" aria-labelledby="recentMessagesHeading">
+      <div class="card-header bg-body d-flex align-items-center justify-content-between">
+         <h2 id="recentMessagesHeading" class="h6 mb-0 fw-semibold">Pesan Kontak Terbaru</h2>
+         <a href="{{ route('admin.contact-messages.index') }}" class="btn btn-outline-secondary btn-sm">Lihat Semua</a>
+      </div>
+      <div class="table-responsive">
+         <table class="table table-hover align-middle mb-0">
+            <thead>
+               <tr>
+                  <th scope="col">Pengirim</th>
+                  <th scope="col">Judul</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Tanggal</th>
+                  <th scope="col" class="text-end">Aksi</th>
+               </tr>
+            </thead>
+            <tbody>
+               @forelse ($recentMessages as $msg)
+                  <tr>
+                     <td>
+                        <div class="fw-medium">{{ $msg->name }}</div>
+                        <div class="small text-body-secondary">{{ $msg->email }}</div>
+                     </td>
+                     <td>{{ $msg->title }}</td>
+                     <td>
+                        @if ($msg->is_read)
+                           <span class="badge text-bg-secondary">Dibaca</span>
+                        @else
+                           <span class="badge text-bg-danger">Baru</span>
+                        @endif
+                     </td>
+                     <td class="small text-body-secondary">{{ $msg->created_at?->format('d/m/Y H:i') }}</td>
+                     <td class="text-end">
+                        <a href="{{ route('admin.contact-messages.show', $msg) }}"
+                           class="btn btn-outline-secondary btn-sm">Baca</a>
+                     </td>
+                  </tr>
+               @empty
+                  <tr>
+                     <td colspan="5" class="text-center text-body-secondary py-4">Belum ada pesan kontak masuk.</td>
+                  </tr>
+               @endforelse
+            </tbody>
+         </table>
+      </div>
+   </section>
 @endsection
-
-@push('scripts')
-    <script>
-        (function() {
-            'use strict';
-
-            const form = document.getElementById('exampleModalForm');
-            if (!form) return;
-
-            form.addEventListener('submit', function(event) {
-                event.preventDefault();
-                const modalEl = document.getElementById('exampleActionModal');
-                const modal = modalEl ? window.bootstrap.Modal.getInstance(modalEl) : null;
-                if (modal) modal.hide();
-                form.reset();
-            });
-        })();
-    </script>
-@endpush

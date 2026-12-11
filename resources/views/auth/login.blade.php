@@ -8,30 +8,46 @@
          <h1 class="h4 fw-semibold mb-1">Masuk</h1>
          <p class="text-body-secondary small mb-4">Gunakan akun Anda untuk mengakses dasbor.</p>
 
-         <form id="loginForm" method="post" class="needs-validation" novalidate>
+         <form id="loginForm" method="post" action="{{ route('login.store') }}" class="needs-validation" novalidate>
             @csrf
             <div class="mb-3">
                <label for="loginEmail" class="form-label">Surel</label>
-               <input type="email" class="form-control" id="loginEmail" name="email" placeholder="nama@contoh.com"
-                  autocomplete="email" required>
-               <div class="invalid-feedback">Masukkan alamat surel yang valid.</div>
+               <input type="email" class="form-control @error('email') is-invalid @enderror" id="loginEmail"
+                  name="email" value="{{ old('email') }}" placeholder="nama@contoh.com" autocomplete="email"
+                  @error('email') aria-invalid="true" aria-describedby="loginEmailError" @enderror required autofocus>
+               <div id="loginEmailError" class="invalid-feedback">
+                  @error('email')
+                     {{ $message }}
+                  @else
+                     Masukkan alamat surel yang valid.
+                  @enderror
+               </div>
             </div>
 
             <div class="mb-3">
                <label for="loginPassword" class="form-label">Kata Sandi</label>
-               <div class="input-group">
-                  <input type="password" class="form-control" id="loginPassword" name="password"
-                     placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+               <div class="input-group has-validation">
+                  <input type="password" class="form-control @error('password') is-invalid @enderror"
+                     id="loginPassword" name="password" placeholder="Masukkan kata sandi"
+                     autocomplete="current-password"
+                     @error('password') aria-invalid="true" aria-describedby="loginPasswordError" @enderror required>
                   <button class="btn border rounded-end border-start-0" type="button" id="togglePasswordBtn"
                      aria-label="Tampilkan kata sandi" aria-pressed="false">
                      <i class="bi bi-eye" aria-hidden="true"></i>
                   </button>
-                  <div class="invalid-feedback">Kata sandi wajib diisi.</div>
+                  <div id="loginPasswordError" class="invalid-feedback">
+                     @error('password')
+                        {{ $message }}
+                     @else
+                        Kata sandi wajib diisi.
+                     @enderror
+                  </div>
                </div>
             </div>
 
             <div class="form-check mb-4">
-               <input class="form-check-input" type="checkbox" id="rememberMe" name="remember" value="1">
+               <input class="form-check-input" type="checkbox" id="rememberMe" name="remember" value="1"
+                  @checked(old('remember'))>
                <label class="form-check-label small" for="rememberMe">Ingat saya</label>
             </div>
 
@@ -50,7 +66,6 @@
       (function () {
          'use strict';
 
-         const dashboardUrl = @js(route('admin.dashboard'));
          const form = document.getElementById('loginForm');
          const passwordInput = document.getElementById('loginPassword');
          const toggleBtn = document.getElementById('togglePasswordBtn');
@@ -71,12 +86,11 @@
 
          if (form) {
             form.addEventListener('submit', function (event) {
-               event.preventDefault();
-               form.classList.add('was-validated');
-
-               if (form.checkValidity()) {
-                  window.location.href = dashboardUrl;
+               if (!form.checkValidity()) {
+                  event.preventDefault();
+                  event.stopPropagation();
                }
+               form.classList.add('was-validated');
             });
          }
       })();
