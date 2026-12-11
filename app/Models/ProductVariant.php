@@ -81,4 +81,14 @@ class ProductVariant extends Model
     {
         return $query->where('is_active', true)->orderBy('sort_order');
     }
+
+    /**
+     * Return a strictly validated #RRGGBB hex color for safe inline CSS usage.
+     */
+    public function safeColorHex(string $fallback = '#0c86ad'): string
+    {
+        $hex = is_string($this->color_hex) ? trim($this->color_hex) : '';
+
+        return preg_match('/^#[0-9a-fA-F]{6}$/', $hex) === 1 ? $hex : $fallback;
+    }
 }

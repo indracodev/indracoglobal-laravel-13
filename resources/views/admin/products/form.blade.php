@@ -1,0 +1,175 @@
+@extends('layouts.admin')
+
+@use('App\Support\SiteData')
+
+@php $isEdit = $product->exists; @endphp
+
+@section('title', $isEdit ? 'Ubah Produk' : 'Tambah Produk')
+@section('page-title', $isEdit ? 'Ubah Produk' : 'Tambah Produk')
+
+@section('content')
+   @include('admin.partials.flash-alerts')
+
+   <div class="d-flex justify-content-between align-items-center mb-4">
+      <h1 class="h4 fw-semibold mb-0">{{ $isEdit ? 'Ubah Produk Konsumen' : 'Tambah Produk Konsumen' }}</h1>
+      <a href="{{ route('admin.products.index', array_filter(['brand_id' => $product->brand_id])) }}"
+         class="btn btn-outline-secondary btn-sm">Kembali</a>
+   </div>
+
+   <div class="card shadow-sm">
+      <div class="card-body">
+         <form method="post" enctype="multipart/form-data"
+            action="{{ $isEdit ? route('admin.products.update', $product) : route('admin.products.store') }}">
+            @csrf
+            @if ($isEdit)
+               @method('PUT')
+            @endif
+
+            <div class="row g-3 mb-3">
+               <div class="col-md-4">
+                  <label for="brand_id" class="form-label">Merek*</label>
+                  <select id="brand_id" name="brand_id" class="form-select" required>
+                     <option value="">— Pilih Merek —</option>
+                     @foreach ($brands as $brand)
+                        <option value="{{ $brand->id }}" @selected((string) old('brand_id', $product->brand_id) === (string) $brand->id)>
+                           {{ $brand->name }}
+                        </option>
+                     @endforeach
+                  </select>
+               </div>
+               <div class="col-md-4">
+                  <label for="product_variant_id" class="form-label">Varian (opsional)</label>
+                  <select id="product_variant_id" name="product_variant_id" class="form-select">
+                     <option value="">— Tanpa Varian —</option>
+                     @foreach ($variants as $variant)
+                        <option value="{{ $variant->id }}" data-brand-id="{{ $variant->brand_id }}"
+                           @selected((string) old('product_variant_id', $product->product_variant_id) === (string) $variant->id)>
+                           {{ $variant->brand?->name }} — {{ $variant->translated('name', 'id') }}
+                        </option>
+                     @endforeach
+                  </select>
+               </div>
+               <div class="col-md-4">
+                  <label for="slug" class="form-label">Slug (opsional)</label>
+                  <input type="text" id="slug" name="slug" class="form-control"
+                     value="{{ old('slug', $product->slug) }}" placeholder="Otomatis dari nama ID">
+               </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+               <div class="col-md-6">
+                  <label for="name_id" class="form-label">Nama Produk (ID)*</label>
+                  <input type="text" id="name_id" name="name_id" class="form-control"
+                     value="{{ old('name_id', $product->rawTranslation('name', 'id')) }}" required>
+               </div>
+               <div class="col-md-6">
+                  <label for="name_en" class="form-label">Nama Produk (EN)</label>
+                  <input type="text" id="name_en" name="name_en" class="form-control"
+                     value="{{ old('name_en', $product->rawTranslation('name', 'en')) }}">
+               </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+               <div class="col-md-4">
+                  <label for="packaging_type_id" class="form-label">Jenis Kemasan</label>
+                  <select id="packaging_type_id" name="packaging_type_id" class="form-select">
+                     <option value="">— Pilih Kemasan —</option>
+                     @foreach ($packagings as $pack)
+                        <option value="{{ $pack->id }}" @selected((string) old('packaging_type_id', $product->packaging_type_id) === (string) $pack->id)>
+                           {{ $pack->translated('name', 'id') }}
+                        </option>
+                     @endforeach
+                  </select>
+               </div>
+               <div class="col-md-4">
+                  <label for="grammage_id" class="form-label">Gramatur</label>
+                  <select id="grammage_id" name="grammage_id" class="form-select">
+                     <option value="">— Pilih Gramatur —</option>
+                     @foreach ($grammages as $gram)
+                        <option value="{{ $gram->id }}" @selected((string) old('grammage_id', $product->grammage_id) === (string) $gram->id)>
+                           {{ $gram->label }}
+                        </option>
+                     @endforeach
+                  </select>
+               </div>
+               <div class="col-md-4">
+                  <label for="sort_order" class="form-label">Urutan</label>
+                  <input type="number" id="sort_order" name="sort_order" class="form-control" min="0"
+                     value="{{ old('sort_order', $product->sort_order) }}">
+               </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+               <div class="col-md-6">
+                  <label for="pack_label_id" class="form-label">Label Kemasan Tampilan (ID, opsional)</label>
+                  <input type="text" id="pack_label_id" name="pack_label_id" class="form-control"
+                     value="{{ old('pack_label_id', $product->rawTranslation('pack_label', 'id')) }}"
+                     placeholder="mis. Can 200 g atau Drip Box 10x10 g">
+               </div>
+               <div class="col-md-6">
+                  <label for="pack_label_en" class="form-label">Label Kemasan Tampilan (EN, opsional)</label>
+                  <input type="text" id="pack_label_en" name="pack_label_en" class="form-control"
+                     value="{{ old('pack_label_en', $product->rawTranslation('pack_label', 'en')) }}">
+               </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+               <div class="col-md-6">
+                  <label for="image" class="form-label">Foto Produk (JPG/PNG/WebP, maks 4MB)</label>
+                  <input type="file" id="image" name="image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
+                  @if ($product->image)
+                     <div class="mt-2 p-2 border rounded bg-body-tertiary d-inline-block">
+                        <img src="{{ SiteData::mediaUrl($product->image) }}" alt="{{ $product->translated('name', 'id') }}"
+                           style="max-height: 96px; object-fit: contain;">
+                     </div>
+                  @endif
+               </div>
+               <div class="col-md-6">
+                  <label for="buy_url" class="form-label">URL Beli Produk (opsional)</label>
+                  <input type="url" id="buy_url" name="buy_url" class="form-control"
+                     value="{{ old('buy_url', $product->buy_url) }}" placeholder="https://www.indracostore.com/...">
+                  <div class="form-text">Kosongkan bila tautan pembelian belum tersedia.</div>
+               </div>
+            </div>
+
+            <div class="form-check mb-4">
+               <input type="hidden" name="is_active" value="0">
+               <input type="checkbox" class="form-check-input" id="is_active" name="is_active" value="1"
+                  @checked(old('is_active', $product->is_active))>
+               <label for="is_active" class="form-check-label">Aktif</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary">{{ $isEdit ? 'Simpan Perubahan' : 'Simpan' }}</button>
+         </form>
+      </div>
+   </div>
+@endsection
+
+@push('scripts')
+   <script>
+      (function () {
+         'use strict';
+
+         const brandSelect = document.getElementById('brand_id');
+         const variantSelect = document.getElementById('product_variant_id');
+         if (!brandSelect || !variantSelect) return;
+
+         const syncVariants = () => {
+            const brandId = brandSelect.value;
+            Array.from(variantSelect.options).forEach((option) => {
+               if (!option.value) return;
+               const matches = !brandId || option.dataset.brandId === brandId;
+               option.hidden = !matches;
+               option.disabled = !matches;
+            });
+            const selected = variantSelect.options[variantSelect.selectedIndex];
+            if (selected && selected.disabled) {
+               variantSelect.value = '';
+            }
+         };
+
+         brandSelect.addEventListener('change', syncVariants);
+         syncVariants();
+      })();
+   </script>
+@endpush

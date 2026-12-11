@@ -1,6 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Merek Supresso')
+@use('App\Support\SiteData')
+
+@php
+   $brandLogoLight = SiteData::mediaUrl($brand->logo_light) ?? asset('template/assets/images/logo-supresso.png');
+   $brandLogoDark = SiteData::mediaUrl($brand->logo_dark);
+   $isIndonesian = app()->getLocale() === 'id';
+   $englishCollectionSlugs = ['single-origin', 'gourmet', 'world-blend', 'the-collection'];
+@endphp
+
+@section('title', 'Merek ' . $brand->name)
 
 @push('styles')
    <style>
@@ -84,28 +93,7 @@
 @endpush
 
 @section('content')
-   @php
-      $singleOriginVariants = [
-         ['id' => 'variant-aceh-gayo', 'name' => 'aceh gayo', 'color' => '#0c86ad'],
-         ['id' => 'variant-sumatra-mandheling', 'name' => 'sumatra mandheling', 'color' => '#b64935'],
-         ['id' => 'variant-lampung', 'name' => 'lampung', 'color' => '#d23666'],
-         ['id' => 'variant-manglayang', 'name' => 'manglayang', 'color' => '#fe7678'],
-         ['id' => 'variant-west-java', 'name' => 'west java', 'color' => '#308158'],
-         ['id' => 'variant-java', 'name' => 'java', 'color' => '#8cc43d'],
-         ['id' => 'variant-bali-kintamani', 'name' => 'bali kintamani', 'color' => '#d8303f'],
-         ['id' => 'variant-flores-bajawa', 'name' => 'flores bajawa', 'color' => '#d949bb'],
-         ['id' => 'variant-toraja-kalosi', 'name' => 'toraja kalosi', 'color' => '#f5c644'],
-      ];
-
-      $placeholderCategories = [
-         ['id' => 'brand-category-gourmet', 'tab' => 'tab-gourmet', 'heading' => 'Kategori Gourmet'],
-         ['id' => 'brand-category-world-blend', 'tab' => 'tab-world-blend', 'heading' => 'Kategori World Blend'],
-         ['id' => 'brand-category-the-collection', 'tab' => 'tab-the-collection', 'heading' => 'Kategori The Collection'],
-         ['id' => 'brand-category-kraton', 'tab' => 'tab-kraton', 'heading' => 'Kategori Kraton'],
-      ];
-   @endphp
-
-   <h1 class="visually-hidden">Produk Merek Supresso</h1>
+   <h1 class="visually-hidden">Produk Merek {{ $brand->name }}</h1>
 
    <!-- breadcrumb halaman -->
    <nav aria-label="Jejak halaman" class="container py-3 mb-5 small">
@@ -117,190 +105,239 @@
             </a>
          </li>
          <li class="breadcrumb-item active" aria-current="page">
-            Merek Supresso
+            Merek {{ $brand->name }}
          </li>
       </ol>
    </nav>
 
    <div class="text-center container mb-5">
-      <a href="https://indracostore.com/produk/supresso" target="_blank" rel="noopener noreferrer"
-         class="text-decoration-none">
-         <img src="{{ asset('template/assets/images/logo-supresso.png') }}"
-            alt="Logo SUPRESSO — Kunjungi toko resmi Supresso" loading="lazy" class="img-fluid mb-3"
-            style="max-width: 210px;">
-      </a>
-      <p class="lead">
-         Dengan biji-biji kopi yang berasal dari timur hingga barat Indonesia, koleksi kopi single-origin Supresso
-         menghasilkan profil rasa yang premium, mewah sekaligus unik. Dengan sepenuh hati, kami fokus menyajikan
-         kopi kualitas tinggi untuk penikmat kopi di seluruh dunia dalam bentuk biji, bubuk, drip, dan kapsul. Nikmati
-         pengalaman kopi Indonesia dalam kualitas dan kemurniannya, bersama Supresso.
-      </p>
+      @if ($brand->store_url)
+         <a href="{{ $brand->store_url }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+            <img src="{{ $brandLogoLight }}"
+               @if ($brandLogoDark)
+                  data-img-theme-light="{{ $brandLogoLight }}"
+                  data-img-theme-dark="{{ $brandLogoDark }}"
+               @endif
+               alt="Logo {{ $brand->name }} — Kunjungi toko resmi {{ $brand->name }}" loading="lazy"
+               class="img-fluid mb-3" style="max-width: 210px;">
+         </a>
+      @else
+         <img src="{{ $brandLogoLight }}"
+            @if ($brandLogoDark)
+               data-img-theme-light="{{ $brandLogoLight }}"
+               data-img-theme-dark="{{ $brandLogoDark }}"
+            @endif
+            alt="Logo {{ $brand->name }}" loading="lazy" class="img-fluid mb-3" style="max-width: 210px;">
+      @endif
+      @if ($brand->translated('description') !== '')
+         <p class="lead">{{ $brand->translated('description') }}</p>
+      @endif
    </div>
 
-   <div class="overflow-auto">
-      <div class="d-flex">
-         <div class="menu-category nav nav-tabs flex-nowrap text-nowrap mx-auto border-0" role="tablist"
-            aria-label="Kategori produk Supresso">
-            <button type="button" id="tab-single-origin" role="tab" lang="en"
-               class="menu-category-item nav-link link-body-emphasis link-opacity-50-hover text-capitalize border-0 active"
-               data-bs-toggle="tab" data-bs-target="#brand-category-single-origin"
-               aria-controls="brand-category-single-origin" aria-selected="true">single origin</button>
-            <button type="button" id="tab-gourmet" role="tab" lang="en"
-               class="menu-category-item nav-link link-body-emphasis link-opacity-50-hover text-capitalize border-0"
-               data-bs-toggle="tab" data-bs-target="#brand-category-gourmet"
-               aria-controls="brand-category-gourmet" aria-selected="false">gourmet</button>
-            <button type="button" id="tab-world-blend" role="tab" lang="en"
-               class="menu-category-item nav-link link-body-emphasis link-opacity-50-hover text-capitalize border-0"
-               data-bs-toggle="tab" data-bs-target="#brand-category-world-blend"
-               aria-controls="brand-category-world-blend" aria-selected="false">world blend</button>
-            <button type="button" id="tab-the-collection" role="tab" lang="en"
-               class="menu-category-item nav-link link-body-emphasis link-opacity-50-hover text-capitalize border-0"
-               data-bs-toggle="tab" data-bs-target="#brand-category-the-collection"
-               aria-controls="brand-category-the-collection" aria-selected="false">the collection</button>
-            <button type="button" id="tab-kraton" role="tab"
-               class="menu-category-item nav-link link-body-emphasis link-opacity-50-hover text-capitalize border-0"
-               data-bs-toggle="tab" data-bs-target="#brand-category-kraton"
-               aria-controls="brand-category-kraton" aria-selected="false">kraton</button>
-         </div>
-      </div>
-   </div>
-
-   <div class="category tab-content">
-
-      <div class="category-item tab-pane fade show active" id="brand-category-single-origin" role="tabpanel"
-         aria-labelledby="tab-single-origin" tabindex="0">
-         <h2 class="visually-hidden">Kategori Single Origin</h2>
-
-         <header id="nav-variant-single-origin" class="header-tab-pane sticky-top overflow-auto bg-body-secondary">
-            <ol class="menu-variant list-unstyled d-flex gap-4 p-4 mb-0 justify-content-lg-center column-gap-xxl-5">
-               @foreach ($singleOriginVariants as $variant)
-                  <li class="menu-variant-item">
-                     <a href="#{{ $variant['id'] }}" class="text-decoration-none">
-                        <figure class="figure mb-0">
-                           <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
-                              style="background-color: {{ $variant['color'] }};">
-                              <img src="{{ asset('template/assets/images/contoh-produk.webp') }}" alt=""
-                                 class="img-slot z-1">
-                              <img src="{{ asset('template/assets/images/no-image.png') }}"
-                                 data-img-theme-light="{{ asset('template/assets/images/no-image.png') }}"
-                                 data-img-theme-dark="{{ asset('template/assets/images/no-image-invert.png') }}" alt=""
-                                 aria-hidden="true" class="object-fit-contain p-3 z-0">
-                           </div>
-                           <figcaption class="figure-caption text-capitalize text-center">
-                              <small class="small">{{ $variant['name'] }}</small>
-                           </figcaption>
-                        </figure>
-                     </a>
-                  </li>
+   @if ($brand->collections->isNotEmpty())
+      <div class="overflow-auto">
+         <div class="d-flex">
+            <div class="menu-category nav nav-tabs flex-nowrap text-nowrap mx-auto border-0" role="tablist"
+               aria-label="Kategori produk {{ $brand->name }}">
+               @foreach ($brand->collections as $collection)
+                  <button type="button" id="tab-{{ $collection->slug }}" role="tab"
+                     @if ($isIndonesian && in_array($collection->slug, $englishCollectionSlugs, true)) lang="en" @endif
+                     class="menu-category-item nav-link link-body-emphasis link-opacity-50-hover text-capitalize border-0 {{ $loop->first ? 'active' : '' }}"
+                     data-bs-toggle="tab" data-bs-target="#brand-category-{{ $collection->slug }}"
+                     aria-controls="brand-category-{{ $collection->slug }}"
+                     aria-selected="{{ $loop->first ? 'true' : 'false' }}">
+                     {{ $collection->translated('name') }}
+                  </button>
                @endforeach
-            </ol>
-         </header>
-
-         <ul class="variant-list list-unstyled pb-5">
-            @foreach ($singleOriginVariants as $variant)
-               <li class="variant-item" id="{{ $variant['id'] }}">
-                  <header class="variant-header overflow-hidden text-white position-relative"
-                     style="background-color: {{ $variant['color'] }};">
-                     <div class="container">
-                        <div class="row align-items-lg-end">
-                           <div class="col-12">
-                              <img src="{{ asset('template/assets/images/map-aceh.png') }}" alt="" loading="lazy"
-                                 aria-hidden="true" class="map-img w-100 h-auto">
-                           </div>
-                           <div class="col-12 col-lg-5">
-                              <h3 class="product-title display-5 fw-bold text-capitalize">{{ $variant['name'] }}</h3>
-                              <p class="product-description">Kopi Aceh Gayo sering dipakai sebagai bahan utama café
-                                 latté. Rasa naturalnya yang khas dengan tekstur yang halus sangat pas dengan nuansa
-                                 cokelat dan rempah di dalamnya. Keasamannya yang sedang juga menghasilkan sentuhan
-                                 karamel, menjadi kombinasi rasa rempah dan manis. Rasa unik yang selalu dinantikan.
-                              </p>
-                              <p class="product-taste text-capitalize">Nuansa rempah - Karamel &amp; Cokelat - Buah
-                                 segar - Natural</p>
-                           </div>
-                           <div class="col-12 col-lg-auto ms-lg-auto">
-                              <p class="product-acidity text-capitalize"><span lang="en">medium acidity</span> <br>
-                                 <span aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
-                              <p class="product-viscosity text-capitalize"><span lang="en">mild body</span> <br> <span
-                                    aria-label="3,5 dari 5">● ● ● ◐ ○</span></p>
-                              <p class="product-process text-uppercase" lang="en">FULL CITY ROAST</p>
-                              <p class="product-ingredient text-capitalize">100% Kopi Arabica</p>
-                           </div>
-                        </div>
-                     </div>
-                  </header>
-                  <div class="variant-body container">
-                     <ul
-                        class="product-list list-unstyled row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 py-4 g-3">
-                        @for ($i = 0; $i < 4; $i++)
-                           <li class="product-item col">
-                              <a href="https://indracostore.com/product/Supresso-Aceh-Gayo-Coffee-Beans-1-Can-x-200g"
-                                 target="_blank" rel="noopener noreferrer" class="text-decoration-none">
-                                 <article class="card border-0 bg-body-tertiary">
-                                    <div class="card-header p-0 bg-transparent border-0 rounded-0">
-                                       <div class="card-img ratio ratio-1x1">
-                                          <img src="{{ asset('template/assets/images/contoh-produk.webp') }}" alt=""
-                                             loading="lazy" decoding="async" class="img-slot z-1">
-                                          <img src="{{ asset('template/assets/images/no-image.png') }}"
-                                             data-img-theme-light="{{ asset('template/assets/images/no-image.png') }}"
-                                             data-img-theme-dark="{{ asset('template/assets/images/no-image-invert.png') }}"
-                                             alt="" aria-hidden="true" loading="lazy" decoding="async"
-                                             class="object-fit-contain p-5 z-0">
-                                       </div>
-                                    </div>
-                                    <div class="card-body text-center">
-                                       <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">aceh gayo coffee beans
-                                       </h4>
-                                       <p class="card-text small">200g</p>
-                                    </div>
-                                 </article>
-                              </a>
-                           </li>
-                        @endfor
-                     </ul>
-                  </div>
-               </li>
-            @endforeach
-         </ul>
-      </div>
-
-      @foreach ($placeholderCategories as $category)
-         <div class="category-item tab-pane fade" id="{{ $category['id'] }}" role="tabpanel"
-            aria-labelledby="{{ $category['tab'] }}" tabindex="0">
-            <h2 class="visually-hidden">{{ $category['heading'] }}</h2>
-
-            <header class="header-tab-pane sticky-top overflow-auto bg-body-secondary">
-               <ol class="menu-variant list-unstyled d-flex gap-4 p-4 mb-0 justify-content-lg-center column-gap-xxl-5">
-                  @for ($i = 0; $i < 5; $i++)
-                     <li class="menu-variant-item">
-                        <a href="#" class="text-decoration-none">
-                           <figure class="figure mb-0">
-                              <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
-                                 style="background-color: #0c86ad;">
-                                 <img src="{{ asset('template/assets/images/contoh-produk.webp') }}" alt=""
-                                    loading="lazy" decoding="async" class="img-slot z-1">
-                                 <img src="{{ asset('template/assets/images/no-image.png') }}"
-                                    data-img-theme-light="{{ asset('template/assets/images/no-image.png') }}"
-                                    data-img-theme-dark="{{ asset('template/assets/images/no-image-invert.png') }}"
-                                    alt="" aria-hidden="true" loading="lazy" decoding="async"
-                                    class="object-fit-contain p-3 z-0">
-                              </div>
-                              <figcaption class="figure-caption text-capitalize text-center">
-                                 <small class="small">aceh gayo</small>
-                              </figcaption>
-                           </figure>
-                        </a>
-                     </li>
-                  @endfor
-               </ol>
-            </header>
-
-            <div class="variant-list">
-               <div class="variant-item"></div>
             </div>
          </div>
-      @endforeach
+      </div>
 
-   </div>
+      <div class="category tab-content">
+         @foreach ($brand->collections as $collection)
+            <div class="category-item tab-pane fade {{ $loop->first ? 'show active' : '' }}"
+               id="brand-category-{{ $collection->slug }}" role="tabpanel"
+               aria-labelledby="tab-{{ $collection->slug }}" tabindex="0">
+               <h2 class="visually-hidden">Kategori {{ $collection->translated('name') }}</h2>
+
+               @if ($collection->variants->isNotEmpty())
+                  <header id="nav-variant-{{ $collection->slug }}"
+                     class="header-tab-pane sticky-top overflow-auto bg-body-secondary">
+                     <ol class="menu-variant list-unstyled d-flex gap-4 p-4 mb-0 justify-content-lg-center column-gap-xxl-5">
+                        @foreach ($collection->variants as $variant)
+                           @php
+                              $variantAnchor = 'variant-' . $collection->slug . '-' . $variant->slug;
+                              $variantColor = $variant->safeColorHex();
+                              $circleImg = SiteData::mediaUrl($variant->circle_image)
+                                 ?? SiteData::mediaUrl($variant->products->first()?->image);
+                           @endphp
+                           <li class="menu-variant-item">
+                              <a href="#{{ $variantAnchor }}" class="text-decoration-none">
+                                 <figure class="figure mb-0">
+                                    <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
+                                       style="background-color: {{ $variantColor }};">
+                                       @if ($circleImg)
+                                          <img src="{{ $circleImg }}" alt="" loading="lazy" decoding="async"
+                                             class="img-slot z-1">
+                                       @endif
+                                       <img src="{{ asset('template/assets/images/no-image.png') }}"
+                                          data-img-theme-light="{{ asset('template/assets/images/no-image.png') }}"
+                                          data-img-theme-dark="{{ asset('template/assets/images/no-image-invert.png') }}"
+                                          alt="" aria-hidden="true" loading="lazy" decoding="async"
+                                          class="object-fit-contain p-3 z-0">
+                                    </div>
+                                    <figcaption class="figure-caption text-capitalize text-center">
+                                       <small class="small">{{ $variant->translated('name') }}</small>
+                                    </figcaption>
+                                 </figure>
+                              </a>
+                           </li>
+                        @endforeach
+                     </ol>
+                  </header>
+
+                  <ul class="variant-list list-unstyled pb-5">
+                     @foreach ($collection->variants as $variant)
+                        @php
+                           $variantAnchor = 'variant-' . $collection->slug . '-' . $variant->slug;
+                           $variantColor = $variant->safeColorHex();
+                           $mapImage = SiteData::mediaUrl($variant->map_image);
+                           $description = $variant->translated('description');
+                           $tasteNotes = $variant->translated('taste_notes');
+                           $acidityLabel = $variant->translated('acidity_label');
+                           $bodyLabel = $variant->translated('body_label');
+                           $ingredient = $variant->translated('ingredient');
+                           $hasProfileMeta = $acidityLabel !== ''
+                              || $variant->acidity_score !== null
+                              || $bodyLabel !== ''
+                              || $variant->body_score !== null
+                              || ! empty($variant->roast_level)
+                              || $ingredient !== '';
+                        @endphp
+                        <li class="variant-item" id="{{ $variantAnchor }}">
+                           <header class="variant-header overflow-hidden text-white position-relative"
+                              style="background-color: {{ $variantColor }};">
+                              <div class="container">
+                                 <div class="row align-items-lg-end">
+                                    @if ($mapImage)
+                                       <div class="col-12">
+                                          <img src="{{ $mapImage }}" alt="" loading="lazy" aria-hidden="true"
+                                             class="map-img w-100 h-auto">
+                                       </div>
+                                    @endif
+                                    <div class="col-12 col-lg-5">
+                                       <h3 class="product-title display-5 fw-bold text-capitalize">
+                                          {{ $variant->translated('name') }}
+                                       </h3>
+                                       @if ($description !== '')
+                                          <p class="product-description">{{ $description }}</p>
+                                       @endif
+                                       @if ($tasteNotes !== '')
+                                          <p class="product-taste text-capitalize">{{ $tasteNotes }}</p>
+                                       @endif
+                                    </div>
+                                    @if ($hasProfileMeta)
+                                       <div class="col-12 col-lg-auto ms-lg-auto">
+                                          @if ($acidityLabel !== '' || $variant->acidity_score !== null)
+                                             <p class="product-acidity text-capitalize">
+                                                @if ($acidityLabel !== '')
+                                                   <span>{{ $acidityLabel }}</span>
+                                                @endif
+                                                @if ($variant->acidity_score !== null)
+                                                   <br>
+                                                   <span aria-label="{{ $variant->acidity_score }} dari 5">
+                                                      {{ SiteData::ratingDots((float) $variant->acidity_score) }}
+                                                   </span>
+                                                @endif
+                                             </p>
+                                          @endif
+                                          @if ($bodyLabel !== '' || $variant->body_score !== null)
+                                             <p class="product-viscosity text-capitalize">
+                                                @if ($bodyLabel !== '')
+                                                   <span>{{ $bodyLabel }}</span>
+                                                @endif
+                                                @if ($variant->body_score !== null)
+                                                   <br>
+                                                   <span aria-label="{{ $variant->body_score }} dari 5">
+                                                      {{ SiteData::ratingDots((float) $variant->body_score) }}
+                                                   </span>
+                                                @endif
+                                             </p>
+                                          @endif
+                                          @if (! empty($variant->roast_level))
+                                             <p class="product-process text-uppercase" lang="en">{{ $variant->roast_level }}</p>
+                                          @endif
+                                          @if ($ingredient !== '')
+                                             <p class="product-ingredient text-capitalize">{{ $ingredient }}</p>
+                                          @endif
+                                       </div>
+                                    @endif
+                                 </div>
+                              </div>
+                           </header>
+
+                           @if ($variant->products->isNotEmpty())
+                              <div class="variant-body container">
+                                 <ul
+                                    class="product-list list-unstyled row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 py-4 g-3">
+                                    @foreach ($variant->products as $product)
+                                       @php
+                                          $productImg = SiteData::mediaUrl($product->image);
+                                          $packText = $product->translated('pack_label');
+                                          if ($packText === '') {
+                                             $packText = collect([
+                                                $product->packagingType?->translated('name'),
+                                                $product->grammage?->label,
+                                             ])->filter()->implode(' ');
+                                          }
+                                       @endphp
+                                       <li class="product-item col">
+                                          <article class="card border-0 bg-body-tertiary h-100 position-relative">
+                                             <div class="card-header p-0 bg-transparent border-0 rounded-0">
+                                                <div class="card-img ratio ratio-1x1">
+                                                   @if ($productImg)
+                                                      <img src="{{ $productImg }}" alt="" loading="lazy"
+                                                         decoding="async" class="img-slot z-1">
+                                                   @endif
+                                                   <img src="{{ asset('template/assets/images/no-image.png') }}"
+                                                      data-img-theme-light="{{ asset('template/assets/images/no-image.png') }}"
+                                                      data-img-theme-dark="{{ asset('template/assets/images/no-image-invert.png') }}"
+                                                      alt="" aria-hidden="true" loading="lazy" decoding="async"
+                                                      class="object-fit-contain p-5 z-0">
+                                                </div>
+                                             </div>
+                                             <div class="card-body text-center">
+                                                <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">
+                                                   {{ $product->translated('name') }}
+                                                </h4>
+                                                @if ($packText !== '')
+                                                   <p class="card-text small mb-0">{{ $packText }}</p>
+                                                @endif
+                                             </div>
+                                             @if ($product->buy_url)
+                                                <a href="{{ $product->buy_url }}" target="_blank" rel="noopener noreferrer"
+                                                   class="stretched-link">
+                                                   <span class="visually-hidden">Beli {{ $product->translated('name') }}</span>
+                                                </a>
+                                             @endif
+                                          </article>
+                                       </li>
+                                    @endforeach
+                                 </ul>
+                              </div>
+                           @endif
+                        </li>
+                     @endforeach
+                  </ul>
+               @else
+                  <div class="container py-5 text-center text-body-secondary">
+                     <p class="mb-0">Belum ada varian pada koleksi {{ $collection->translated('name') }}.</p>
+                  </div>
+               @endif
+            </div>
+         @endforeach
+      </div>
+   @endif
 @endsection
 
 @push('scripts')

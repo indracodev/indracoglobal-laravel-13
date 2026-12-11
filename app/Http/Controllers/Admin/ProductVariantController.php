@@ -1,0 +1,174 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Brand;
+use App\Models\BrandCollection;
+use App\Models\ProductVariant;
+use App\Support\MediaUploader;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class ProductVariantController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $brandId = $request->integer('brand_id');
+
+        $query = ProductVariant::query()
+            ->with(['brand', 'collection'])
+            ->withCount('products')
+            ->orderBy('brand_id')
+            ->orderBy('brand_collection_id')
+            ->orderBy('sort_order')
+            ->orderBy('id');
+
+        if ($brandId > 0) {
+            $query->where('brand_id', $brandId);
+        }
+
+        return view('admin.product-variants.index', [
+            'variants' => $query->paginate(25)->withQueryString(),
+            'brands' => Brand::query()->orderBy('sort_order')->get(),
+            'selectedBrandId' => $brandId > 0 ? $brandId : null,
+        ]);
+    }
+
+    public function create(Request $request): View
+    {
+        $defaultBrandId = $request->integer('brand_id') ?: Brand::query()->orderBy('sort_order')->value('id');
+
+        return view('admin.product-variants.form', [
+            'variant' => new ProductVariant([
+                'brand_id' => $defaultBrandId,
+                'color_hex' => '#0c86ad',
+                'is_active' => true,
+                'sort_order' => 0,
+            ]),
+            'brands' => Brand::query()->orderBy('sort_order')->get(),
+            'collections' => BrandCollection::query()->with('brand')->orderBy('sort_order')->get(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $this->validateData($request);
+        $validated['circle_image'] = MediaUploader::replace($request->file('circle_image'), 'variants/circles');
+        $validated['map_image'] = MediaUploader::replace($request->file('map_image'), 'variants/maps');
+
+        ProductVariant::query()->create($validated);
+
+        return redirect()
+            ->route('admin.product-variants.index', ['brand_id' => $validated['brand_id']])
+            ->with('success', 'Varian produk berhasil ditambahkan.');
+    }
+
+    public function edit(ProductVariant $productVariant): View
+    {
+        return view('admin.product-variants.form', [
+            'variant' => $productVariant,
+            'brands' => Brand::query()->orderBy('sort_order')->get(),
+            'collections' => BrandCollection::query()->with('brand')->orderBy('sort_order')->get(),
+        ]);
+    }
+
+    public function update(Request $request, ProductVariant $productVariant): RedirectResponse
+    {
+        $validated = $this->validateData($request, $productVariant);
+        $validated['circle_image'] = MediaUploader::replace($request->file('circle_image'), 'variants/circles', $productVariant->circle_image);
+        $validated['map_image'] = MediaUploader::replace($request->file('map_image'), 'variants/maps', $productVariant->map_image);
+
+        $productVariant->update($validated);
+
+        return redirect()
+            ->route('admin.product-variants.index', ['brand_id' => $validated['brand_id']])
+            ->with('success', 'Varian produk berhasil diperbarui.');
+    }
+
+    public function destroy(ProductVariant $productVariant): RedirectResponse
+    {
+        $circleImage = $productVariant->circle_image;
+        $mapImage = $productVariant->map_image;
+        $productVariant->delete();
+
+        MediaUploader::deleteIfManaged($circleImage);
+        MediaUploader::deleteIfManaged($mapImage);
+
+        return redirect()
+            ->route('admin.product-variants.index')
+            ->with('success', 'Varian produk berhasil dihapus.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validateData(Request $request, ?ProductVariant $variant = null): array
+    {
+        $slugInput = trim($request->string('slug')->toString());
+        $nameId = trim($request->string('name_id')->toString());
+        $computedSlug = $slugInput !== ''
+            ? Str::slug($slugInput)
+            : rtrim(Str::substr(Str::slug($nameId), 0, 120), '-');
+        $request->merge(['slug' => $computedSlug]);
+
+        $brandId = $request->integer('brand_id');
+
+        $validated = $request->validate([
+            'brand_id' => ['required', 'exists:brands,id'],
+            'brand_collection_id' => [
+                'nullable',
+                Rule::exists('brand_collections', 'id')->where(static fn ($q) => $q->where('brand_id', $brandId)),
+            ],
+            'slug' => [
+                'required',
+                'string',
+                'max:120',
+                Rule::unique('product_variants', 'slug')
+                    ->where(static fn ($q) => $q->where('brand_id', $brandId))
+                    ->ignore($variant?->id),
+            ],
+            'name_id' => ['required', 'string', 'max:160'],
+            'name_en' => ['nullable', 'string', 'max:160'],
+            'color_hex' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'circle_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'map_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'description_id' => ['nullable', 'string', 'max:4000'],
+            'description_en' => ['nullable', 'string', 'max:4000'],
+            'taste_notes_id' => ['nullable', 'string', 'max:500'],
+            'taste_notes_en' => ['nullable', 'string', 'max:500'],
+            'acidity_label_id' => ['nullable', 'string', 'max:120'],
+            'acidity_label_en' => ['nullable', 'string', 'max:120'],
+            'acidity_score' => ['nullable', 'numeric', 'min:0', 'max:5'],
+            'body_label_id' => ['nullable', 'string', 'max:120'],
+            'body_label_en' => ['nullable', 'string', 'max:120'],
+            'body_score' => ['nullable', 'numeric', 'min:0', 'max:5'],
+            'roast_level' => ['nullable', 'string', 'max:100'],
+            'ingredient_id' => ['nullable', 'string', 'max:255'],
+            'ingredient_en' => ['nullable', 'string', 'max:255'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        return [
+            'brand_id' => (int) $validated['brand_id'],
+            'brand_collection_id' => ($validated['brand_collection_id'] ?? null) ?: null,
+            'slug' => $validated['slug'],
+            'name' => ['id' => $validated['name_id'], 'en' => $validated['name_en'] ?? ''],
+            'color_hex' => $validated['color_hex'] ?? null,
+            'description' => ['id' => $validated['description_id'] ?? '', 'en' => $validated['description_en'] ?? ''],
+            'taste_notes' => ['id' => $validated['taste_notes_id'] ?? '', 'en' => $validated['taste_notes_en'] ?? ''],
+            'acidity_label' => ['id' => $validated['acidity_label_id'] ?? '', 'en' => $validated['acidity_label_en'] ?? ''],
+            'acidity_score' => isset($validated['acidity_score']) ? round((float) $validated['acidity_score'], 1) : null,
+            'body_label' => ['id' => $validated['body_label_id'] ?? '', 'en' => $validated['body_label_en'] ?? ''],
+            'body_score' => isset($validated['body_score']) ? round((float) $validated['body_score'], 1) : null,
+            'roast_level' => $validated['roast_level'] ?? null,
+            'ingredient' => ['id' => $validated['ingredient_id'] ?? '', 'en' => $validated['ingredient_en'] ?? ''],
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+            'is_active' => $request->boolean('is_active'),
+        ];
+    }
+}

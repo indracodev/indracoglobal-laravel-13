@@ -1,220 +1,13 @@
+@use('App\Models\Brand')
 @use('App\Support\Nav')
 @use('App\Support\SiteData')
 
 @php
-   $consumerBrands = [
-      [
-         'key' => 'supresso',
-         'label' => 'Supresso',
-         'category' => 'kopi',
-         'href' => route('products.supresso'),
-         'ariaCurrent' => Nav::ariaCurrent('products.supresso'),
-         'description' => 'Dengan biji-biji kopi yang berasal dari timur hingga barat Indonesia, koleksi kopi single-origin Supresso menghasilkan profil rasa yang premium, mewah sekaligus unik. Dengan sepenuh hati, kami fokus menyajikan kopi kualitas tinggi untuk penikmat kopi di seluruh dunia dalam bentuk biji, bubuk, drip, dan kapsul. Nikmati pengalaman kopi Indonesia dalam kualitas dan kemurniannya, bersama Supresso.',
-      ],
-      [
-         'key' => 'balicafe',
-         'label' => 'BaliCafé',
-         'category' => 'kopi',
-         'href' => route('products.non-supresso', ['brand' => 'balicafe']),
-         'ariaCurrent' => Nav::ariaCurrent('products.non-supresso', ['brand' => 'balicafe']),
-         'description' => 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Tempore non aliquam veniam rerum voluptatum excepturi earum numquam officiis aliquid fugiat! Deleniti in maiores rem molestias eos aspernatur consectetur corrupti cumque.',
-      ],
-      [
-         'key' => 'ucafe',
-         'label' => 'UCAFÉ',
-         'category' => 'kopi',
-         'href' => route('products.non-supresso', ['brand' => 'ucafe']),
-         'ariaCurrent' => Nav::ariaCurrent('products.non-supresso', ['brand' => 'ucafe']),
-         'description' => 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Tempore non aliquam veniam rerum voluptatum excepturi earum numquam officiis aliquid fugiat! Deleniti in maiores rem molestias eos aspernatur consectetur corrupti cumque.',
-      ],
-      [
-         'key' => 'rs',
-         'label' => 'Rasa Sayang',
-         'category' => 'kopi',
-         'href' => route('products.non-supresso', ['brand' => 'rasa-sayang']),
-         'ariaCurrent' => Nav::ariaCurrent('products.non-supresso', ['brand' => 'rasa-sayang']),
-         'description' => 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Tempore non aliquam veniam rerum voluptatum excepturi earum numquam officiis aliquid fugiat! Deleniti in maiores rem molestias eos aspernatur consectetur corrupti cumque.',
-      ],
-      [
-         'key' => 'tb',
-         'label' => 'Tugu Buaya',
-         'category' => 'kopi',
-         'href' => route('products.non-supresso', ['brand' => 'tugu-buaya']),
-         'ariaCurrent' => Nav::ariaCurrent('products.non-supresso', ['brand' => 'tugu-buaya']),
-         'description' => 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Tempore non aliquam veniam rerum voluptatum excepturi earum numquam officiis aliquid fugiat! Deleniti in maiores rem molestias eos aspernatur consectetur corrupti cumque.',
-      ],
-      [
-         'key' => 'ue',
-         'label' => 'Uang Emas',
-         'category' => 'kopi',
-         'href' => route('products.non-supresso', ['brand' => 'uang-emas']),
-         'ariaCurrent' => Nav::ariaCurrent('products.non-supresso', ['brand' => 'uang-emas']),
-         'description' => 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Tempore non aliquam veniam rerum voluptatum excepturi earum numquam officiis aliquid fugiat! Deleniti in maiores rem molestias eos aspernatur consectetur corrupti cumque.',
-      ],
-      [
-         'key' => 'brochoco',
-         'label' => 'BROCHOCO',
-         'category' => 'Cokelat',
-         'href' => route('products.non-supresso', ['brand' => 'brochoco']),
-         'ariaCurrent' => Nav::ariaCurrent('products.non-supresso', ['brand' => 'brochoco']),
-         'description' => 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Tempore non aliquam veniam rerum voluptatum excepturi earum numquam officiis aliquid fugiat! Deleniti in maiores rem molestias eos aspernatur consectetur corrupti cumque.',
-      ],
-      [
-         'key' => 'jaheku',
-         'label' => 'Jaheku',
-         'category' => 'Jahe',
-         'href' => route('products.non-supresso', ['brand' => 'jaheku']),
-         'ariaCurrent' => Nav::ariaCurrent('products.non-supresso', ['brand' => 'jaheku']),
-         'description' => 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Tempore non aliquam veniam rerum voluptatum excepturi earum numquam officiis aliquid fugiat! Deleniti in maiores rem molestias eos aspernatur consectetur corrupti cumque.',
-      ],
-      [
-         'key' => 'intirasa',
-         'label' => 'intiRasa',
-         'category' => 'Santan',
-         'href' => route('products.non-supresso', ['brand' => 'intirasa']),
-         'ariaCurrent' => Nav::ariaCurrent('products.non-supresso', ['brand' => 'intirasa']),
-         'description' => 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Tempore non aliquam veniam rerum voluptatum excepturi earum numquam officiis aliquid fugiat! Deleniti in maiores rem molestias eos aspernatur consectetur corrupti cumque.',
-      ],
-      [
-         'key' => 'hc',
-         'label' => 'Hao Cafe',
-         'category' => 'kopi',
-         'href' => route('products.non-supresso', ['brand' => 'hao-cafe']),
-         'ariaCurrent' => Nav::ariaCurrent('products.non-supresso', ['brand' => 'hao-cafe']),
-         'description' => 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Tempore non aliquam veniam rerum voluptatum excepturi earum numquam officiis aliquid fugiat! Deleniti in maiores rem molestias eos aspernatur consectetur corrupti cumque.',
-      ],
-   ];
-
-   $foodserviceItems = [
-      [
-         'key' => 'coffee',
-         'anchor' => 'kopi',
-         'label' => 'Kopi',
-         'heading' => 'kopi',
-         'description' => 'Dari biji kopi Sumatra hingga Papua, serangkaian kopi spesial Indonesia yang terkenal di seluruh dunia.',
-      ],
-      [
-         'key' => 'creamer',
-         'anchor' => 'krimer',
-         'label' => 'Krimer',
-         'heading' => 'krimer',
-         'description' => 'Krimer berkualitas dengan standar produksi dan penjaminan mutu yang tinggi, untuk skala konsumsi rumah ataupun industri.',
-      ],
-      [
-         'key' => 'tea',
-         'anchor' => 'teh',
-         'label' => 'Teh',
-         'heading' => 'teh',
-         'description' => 'Teh autentik Indonesia dengan pengalaman tradisi ngeteh yang kaya. Rasa yang kuat dengan tekstur yang lembut.',
-      ],
-      [
-         'key' => 'ginger',
-         'anchor' => 'jahe',
-         'label' => 'Jahe',
-         'heading' => 'jahe',
-         'description' => 'Minuman jahe premium yang diracik untuk memberikan kehangatan yang seimbang sempurna, dalam berbagai varian yang istimewa.',
-      ],
-      [
-         'key' => 'cocoa',
-         'anchor' => 'cokelat',
-         'label' => 'Cokelat',
-         'heading' => 'Cokelat',
-         'description' => 'Dipetik dari kebun kakao asli Indonesia, lini produk cokelat kami mengutamakan rasa yang asli dengan tekstur yang lembut, kaya dan mewah.',
-      ],
-      [
-         'key' => 'sugar',
-         'anchor' => 'gula',
-         'label' => 'Gula',
-         'heading' => 'gula',
-         'description' => 'Gula dan berbagai produk pemanis lainnya juga tersedia dalam berbagai tipe, ukuran dan skala produksi/bisnis.',
-      ],
-   ];
-
-   $coffeeMachines = [
-      [
-         'key' => 'full-auto',
-         'label' => 'Mesin Kopi Full-Otomatis',
-         'heading' => 'mesin kopi full-otomatis',
-         'description' => 'Siapkan kopi dalam hitungan menit, dengan hanya tap pada mesin yang mudah penggunaannya. Bentuknya ergonomis dan bisa diandalkan setiap hari.',
-      ],
-      [
-         'key' => 'semi-auto',
-         'label' => 'Mesin Kopi Semi-Otomatis',
-         'heading' => 'mesin kopi semi-otomatis',
-         'description' => 'Sajikan kopi dengan mudah, memanfaatkan mesin semi-otomatis yang terpercaya. Mudah digunakan, siap dalam hitungan menit.',
-      ],
-      [
-         'key' => 'brewing-systems',
-         'label' => 'Sistem Seduh Kopi',
-         'heading' => 'sistem seduh kopi',
-         'description' => 'Dengan pengetahuan pakar kopi, kami mempersembahkan sistem penyeduhan kopi yang sesuai untuk berbagai keperluan dan metode penyajian. Semua demi kualitas dan rasa kopi terbaik.',
-      ],
-      [
-         'key' => 'coffee-capsules',
-         'label' => 'Mesin Kapsul Kopi',
-         'heading' => 'Mesin Kapsul Kopi',
-         'description' => 'Menyajikan kopi dengan lebih mudah. Mesin kapsul kopi yang mudah digunakan, hemat energi demi pengalaman kopi terbaik.',
-      ],
-      [
-         'key' => 'grinders',
-         'label' => 'Alat Penggiling',
-         'heading' => 'alat penggiling',
-         'description' => 'Untuk penggunaan pribadi dan profesional, dapatkan manfaat terbaik dari mesin giling kopi kami, cara lebih baik dalam menyajikan aslinya rasa kopi.',
-      ],
-   ];
-
-   $beverageDispensers = [
-      [
-         'key' => 'instant-machines',
-         'label' => 'Mesin Minuman Instan',
-         'heading' => 'mesin minuman instan',
-         'description' => 'Jaga kualitas minuman tetap paling baik, dan sajikan lebih baik menggunakan mesin minuman instan kami.',
-      ],
-      [
-         'key' => 'cold-drink',
-         'label' => 'Mesin Minuman Dingin',
-         'heading' => 'mesin minuman dingin',
-         'description' => 'Untuk berbagai jenis minuman segar! Dispenser minuman dingin kami telah siap untuk berbagai kegunaan, semua untuk kelancaran aktivitas Anda.',
-      ],
-   ];
-
-   $accessories = [
-      [
-         'key' => 'milk-frothers',
-         'label' => 'Pembuih Susu',
-         'heading' => 'pembuih susu',
-         'lang' => null,
-         'description' => 'Menjaga kualitas produk susu Anda pada tingkat kesegaran paling tinggi. Koleksi alat pengaduk susu kami memudahkan Anda menikmati susu segar setiap hari.',
-      ],
-      [
-         'key' => 'electric-kettles',
-         'label' => 'Ketel Elektrik',
-         'heading' => 'ketel elektrik',
-         'lang' => null,
-         'description' => 'Menjaga kopi dan teh pada suhu optimum memerlukan dedikasi khusus. Ketel elektrik membuat suhu terjaga dalam waktu yang lebih lama, memastikan hasil seduhan tetap prima.',
-      ],
-      [
-         'key' => 'french-press',
-         'label' => 'French Press',
-         'heading' => 'french press',
-         'lang' => 'en',
-         'description' => 'Sentuhan artistik dari alat French Press kini lebih dekat dengan keseharian Anda.',
-      ],
-      [
-         'key' => 'moka-pot',
-         'label' => 'Moka Pot',
-         'heading' => 'moka pot',
-         'lang' => null,
-         'description' => 'Menggunakan sistem aliran moka pot yang legendaris, metode seduh favorit kami menghasilkan produk dan pengalaman kopi yang nyata.',
-      ],
-      [
-         'key' => 'double-wall-glass-cups',
-         'label' => 'Gelas Dua Lapis',
-         'heading' => 'gelas dua lapis',
-         'lang' => null,
-         'description' => 'Sentuhan artistik dalam penyajian kopi, semua dalam bentuk gelas unik ini.',
-      ],
-   ];
+   $consumerBrands = $siteBrands ?? collect();
+   $foodserviceItems = $siteFoodservices ?? collect();
+   $equipmentCategories = $siteEquipmentCategories ?? collect();
+   $warrantyUrl = SiteData::setting('warranty_url');
+   $isIndonesian = app()->getLocale() === 'id';
 @endphp
 
 <nav class="navbar navbar-expand d-none d-lg-block" aria-label="Navigasi utama" style="--bs-navbar-padding-y: 2rem;">
@@ -254,7 +47,7 @@
                   <hr class="border-body">
                   <div class="d-flex h-100 last-vr-none">
                      <div class="nav flex-column" role="tablist" aria-orientation="vertical">
-                        <a href="#" class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
+                        <a href="{{ route('products.index') }}" class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
                            id="v-pills-product-consumen-tab" data-mega-tab data-bs-target="#v-pills-product-consumen"
                            role="tab" aria-controls="v-pills-product-consumen" aria-selected="true">
                            Produk Konsumen
@@ -280,32 +73,49 @@
                            <div class="d-flex h-100 last-vr-none">
                               <div class="nav flex-column" role="tablist" aria-orientation="vertical">
                                  @foreach ($consumerBrands as $brand)
-                                    <a href="{{ $brand['href'] }}" {{ $brand['ariaCurrent'] }}
+                                    @php
+                                       $isSupresso = $brand->layout_type === Brand::LAYOUT_SUPRESSO;
+                                       $brandHref = $isSupresso
+                                          ? route('products.supresso')
+                                          : route('products.non-supresso', ['brand' => $brand->slug]);
+                                       $brandAriaCurrent = $isSupresso
+                                          ? Nav::ariaCurrent('products.supresso')
+                                          : Nav::ariaCurrent('products.non-supresso', ['brand' => $brand->slug]);
+                                    @endphp
+                                    <a href="{{ $brandHref }}" {{ $brandAriaCurrent }}
                                        class="nav-link link-body-emphasis link-opacity-50-hover px-0 {{ $loop->first ? 'active' : '' }}"
-                                       id="v-pills-product-consumen-{{ $brand['key'] }}-tab" data-mega-tab
-                                       data-bs-target="#v-pills-product-consumen-{{ $brand['key'] }}" role="tab"
-                                       aria-controls="v-pills-product-consumen-{{ $brand['key'] }}"
+                                       id="v-pills-product-consumen-{{ $brand->slug }}-tab" data-mega-tab
+                                       data-bs-target="#v-pills-product-consumen-{{ $brand->slug }}" role="tab"
+                                       aria-controls="v-pills-product-consumen-{{ $brand->slug }}"
                                        aria-selected="{{ $loop->first ? 'true' : 'false' }}">
-                                       {{ $brand['label'] }}
+                                       {{ $brand->name }}
                                     </a>
                                  @endforeach
                               </div>
                               <div class="tab-content w-100">
                                  @foreach ($consumerBrands as $brand)
+                                    @php
+                                       $thumbs = is_array($brand->mega_menu_thumbnails) ? $brand->mega_menu_thumbnails : [];
+                                    @endphp
                                     <div class="tab-pane fade h-100 {{ $loop->first ? 'show active' : '' }}"
-                                       id="v-pills-product-consumen-{{ $brand['key'] }}" role="tabpanel"
-                                       aria-labelledby="v-pills-product-consumen-{{ $brand['key'] }}-tab" tabindex="0">
+                                       id="v-pills-product-consumen-{{ $brand->slug }}" role="tabpanel"
+                                       aria-labelledby="v-pills-product-consumen-{{ $brand->slug }}-tab" tabindex="0">
                                        <div class="vstack h-100">
                                           <p class="fs-3 text-capitalize">
-                                             <span class="fw-bold">{{ $brand['label'] }}</span>
-                                             <span class="fw-thin">{{ $brand['category'] }}</span>
+                                             <span class="fw-bold">{{ $brand->name }}</span>
+                                             @if ($brand->category)
+                                                <span class="fw-thin">{{ $brand->category->translated('name') }}</span>
+                                             @endif
                                           </p>
-                                          <p>{{ $brand['description'] }}</p>
+                                          <p>{{ $brand->translated('description') }}</p>
                                           <div class="brand-thumbnails mt-auto">
                                              @for ($i = 0; $i < 3; $i++)
+                                                @php $thumbUrl = SiteData::mediaUrl($thumbs[$i] ?? null); @endphp
                                                 <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
-                                                   <img alt="" loading="lazy" decoding="async"
-                                                      class="img-slot object-fit-cover bg-body z-1">
+                                                   @if ($thumbUrl)
+                                                      <img src="{{ $thumbUrl }}" alt="" loading="lazy" decoding="async"
+                                                         class="img-slot object-fit-cover bg-body z-1">
+                                                   @endif
                                                    <img src="{{ asset('template/assets/images/no-image.png') }}"
                                                       data-img-theme-light="{{ asset('template/assets/images/no-image.png') }}"
                                                       data-img-theme-dark="{{ asset('template/assets/images/no-image-invert.png') }}"
@@ -327,26 +137,26 @@
                            <div class="d-flex h-100 last-vr-none">
                               <div class="nav flex-column" role="tablist" aria-orientation="vertical">
                                  @foreach ($foodserviceItems as $item)
-                                    <a href="{{ route('foodservice') }}#{{ $item['anchor'] }}"
+                                    <a href="{{ route('foodservice') }}#{{ $item->slug }}"
                                        class="nav-link link-body-emphasis link-opacity-50-hover px-0 {{ $loop->first ? 'active' : '' }}"
-                                       id="v-pills-product-foodservice-{{ $item['key'] }}-tab" data-mega-tab
-                                       data-bs-target="#v-pills-product-foodservice-{{ $item['key'] }}" role="tab"
-                                       aria-controls="v-pills-product-foodservice-{{ $item['key'] }}"
+                                       id="v-pills-product-foodservice-{{ $item->slug }}-tab" data-mega-tab
+                                       data-bs-target="#v-pills-product-foodservice-{{ $item->slug }}" role="tab"
+                                       aria-controls="v-pills-product-foodservice-{{ $item->slug }}"
                                        aria-selected="{{ $loop->first ? 'true' : 'false' }}">
-                                       {{ $item['label'] }}
+                                       {{ $item->translated('name') }}
                                     </a>
                                  @endforeach
                               </div>
                               <div class="tab-content w-100">
                                  @foreach ($foodserviceItems as $item)
                                     <div class="tab-pane fade h-100 {{ $loop->first ? 'show active' : '' }}"
-                                       id="v-pills-product-foodservice-{{ $item['key'] }}" role="tabpanel"
-                                       aria-labelledby="v-pills-product-foodservice-{{ $item['key'] }}-tab"
+                                       id="v-pills-product-foodservice-{{ $item->slug }}" role="tabpanel"
+                                       aria-labelledby="v-pills-product-foodservice-{{ $item->slug }}-tab"
                                        tabindex="0">
                                        <p class="fs-3 text-capitalize">
-                                          <span class="fw-bold">{{ $item['heading'] }}</span>
+                                          <span class="fw-bold">{{ $item->translated('name') }}</span>
                                        </p>
-                                       <p>{{ $item['description'] }}</p>
+                                       <p>{{ $item->translated('description') }}</p>
                                     </div>
                                  @endforeach
                               </div>
@@ -357,142 +167,67 @@
                            aria-labelledby="v-pills-product-machines-tab" tabindex="0">
 
                            <div class="d-flex h-100 last-vr-none">
-                              <div class="nav flex-column" role="tablist" aria-orientation="vertical">
-                                 <a href="{{ route('equipment') }}#mesin-kopi"
-                                    class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
-                                    id="v-pills-product-tools-machines-tab" data-mega-tab
-                                    data-bs-target="#v-pills-product-tools-machines" role="tab"
-                                    aria-controls="v-pills-product-tools-machines" aria-selected="true">
-                                    Mesin Kopi
-                                 </a>
-                                 <a href="{{ route('equipment') }}#dispenser-minuman"
-                                    class="nav-link link-body-emphasis link-opacity-50-hover px-0"
-                                    id="v-pills-product-tools-beverage-tab" data-mega-tab
-                                    data-bs-target="#v-pills-product-tools-beverage" role="tab"
-                                    aria-controls="v-pills-product-tools-beverage" aria-selected="false">
-                                    Dispenser Minuman
-                                 </a>
-                                 <a href="{{ route('equipment') }}#aksesoris"
-                                    class="nav-link link-body-emphasis link-opacity-50-hover px-0"
-                                    id="v-pills-product-tools-accessories-tab" data-mega-tab
-                                    data-bs-target="#v-pills-product-tools-accessories" role="tab"
-                                    aria-controls="v-pills-product-tools-accessories" aria-selected="false">
-                                    Aksesoris
-                                 </a>
-                                 <a href="{{ SiteData::setting('warranty_url') }}" target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="nav-link link-body-emphasis link-opacity-50-hover px-0">
-                                    Pendaftaran Garansi
-                                 </a>
+                              <div class="d-flex flex-column">
+                                 <div class="nav flex-column" role="tablist" aria-orientation="vertical">
+                                    @foreach ($equipmentCategories as $category)
+                                       <a href="{{ route('equipment') }}#{{ $category->slug }}"
+                                          class="nav-link link-body-emphasis link-opacity-50-hover px-0 {{ $loop->first ? 'active' : '' }}"
+                                          id="v-pills-product-tools-{{ $category->slug }}-tab" data-mega-tab
+                                          data-bs-target="#v-pills-product-tools-{{ $category->slug }}" role="tab"
+                                          aria-controls="v-pills-product-tools-{{ $category->slug }}"
+                                          aria-selected="{{ $loop->first ? 'true' : 'false' }}">
+                                          {{ $category->translated('name') }}
+                                       </a>
+                                    @endforeach
+                                 </div>
+                                 @if ($warrantyUrl !== '')
+                                    <a href="{{ $warrantyUrl }}" target="_blank" rel="noopener noreferrer"
+                                       class="nav-link link-body-emphasis link-opacity-50-hover px-0">
+                                       Pendaftaran Garansi
+                                    </a>
+                                 @endif
                               </div>
                               <div class="tab-content w-100">
-                                 <div class="tab-pane fade h-100 show active" id="v-pills-product-tools-machines"
-                                    role="tabpanel" aria-labelledby="v-pills-product-tools-machines-tab" tabindex="0">
+                                 @foreach ($equipmentCategories as $category)
+                                    <div class="tab-pane fade h-100 {{ $loop->first ? 'show active' : '' }}"
+                                       id="v-pills-product-tools-{{ $category->slug }}" role="tabpanel"
+                                       aria-labelledby="v-pills-product-tools-{{ $category->slug }}-tab" tabindex="0">
 
-                                    <div class="d-flex h-100 last-vr-none">
-                                       <div class="nav flex-column" role="tablist" aria-orientation="vertical">
-                                          @foreach ($coffeeMachines as $machine)
-                                             <a href="#"
-                                                class="nav-link link-body-emphasis link-opacity-50-hover px-0 {{ $loop->first ? 'active' : '' }}"
-                                                id="v-pills-product-tools-machines-{{ $machine['key'] }}-tab"
-                                                data-mega-tab
-                                                data-bs-target="#v-pills-product-tools-machines-{{ $machine['key'] }}"
-                                                role="tab"
-                                                aria-controls="v-pills-product-tools-machines-{{ $machine['key'] }}"
-                                                aria-selected="{{ $loop->first ? 'true' : 'false' }}">
-                                                {{ $machine['label'] }}
-                                             </a>
-                                          @endforeach
+                                       <div class="d-flex h-100 last-vr-none">
+                                          <div class="nav flex-column" role="tablist" aria-orientation="vertical">
+                                             @foreach ($category->items as $item)
+                                                <a href="{{ route('equipment') }}#item-{{ $item->slug }}"
+                                                   class="nav-link link-body-emphasis link-opacity-50-hover px-0 {{ $loop->first ? 'active' : '' }}"
+                                                   id="v-pills-product-tools-{{ $category->slug }}-{{ $item->slug }}-tab"
+                                                   data-mega-tab
+                                                   data-bs-target="#v-pills-product-tools-{{ $category->slug }}-{{ $item->slug }}"
+                                                   role="tab"
+                                                   aria-controls="v-pills-product-tools-{{ $category->slug }}-{{ $item->slug }}"
+                                                   aria-selected="{{ $loop->first ? 'true' : 'false' }}"
+                                                   @if ($item->is_foreign_term && $isIndonesian) lang="en" @endif>
+                                                   {{ $item->translated('name') }}
+                                                </a>
+                                             @endforeach
+                                          </div>
+                                          <div class="tab-content w-100">
+                                             @foreach ($category->items as $item)
+                                                <div class="tab-pane fade h-100 {{ $loop->first ? 'show active' : '' }}"
+                                                   id="v-pills-product-tools-{{ $category->slug }}-{{ $item->slug }}"
+                                                   role="tabpanel"
+                                                   aria-labelledby="v-pills-product-tools-{{ $category->slug }}-{{ $item->slug }}-tab"
+                                                   tabindex="0">
+                                                   <p class="fs-3 text-capitalize">
+                                                      <span class="fw-bold"
+                                                         @if ($item->is_foreign_term && $isIndonesian) lang="en" @endif>{{ $item->translated('name') }}</span>
+                                                   </p>
+                                                   <p>{{ $item->translated('description') }}</p>
+                                                </div>
+                                             @endforeach
+                                          </div>
                                        </div>
-                                       <div class="tab-content w-100">
-                                          @foreach ($coffeeMachines as $machine)
-                                             <div class="tab-pane fade h-100 {{ $loop->first ? 'show active' : '' }}"
-                                                id="v-pills-product-tools-machines-{{ $machine['key'] }}"
-                                                role="tabpanel"
-                                                aria-labelledby="v-pills-product-tools-machines-{{ $machine['key'] }}-tab"
-                                                tabindex="0">
-                                                <p class="fs-3 text-capitalize">
-                                                   <span class="fw-bold">{{ $machine['heading'] }}</span>
-                                                </p>
-                                                <p>{{ $machine['description'] }}</p>
-                                             </div>
-                                          @endforeach
-                                       </div>
+
                                     </div>
-
-                                 </div>
-                                 <div class="tab-pane fade h-100" id="v-pills-product-tools-beverage" role="tabpanel"
-                                    aria-labelledby="v-pills-product-tools-beverage-tab" tabindex="0">
-
-                                    <div class="d-flex h-100 last-vr-none">
-                                       <div class="nav flex-column" role="tablist" aria-orientation="vertical">
-                                          @foreach ($beverageDispensers as $dispenser)
-                                             <a href="#"
-                                                class="nav-link link-body-emphasis link-opacity-50-hover px-0 {{ $loop->first ? 'active' : '' }}"
-                                                id="v-pills-product-tools-beverage-{{ $dispenser['key'] }}-tab"
-                                                data-mega-tab
-                                                data-bs-target="#v-pills-product-tools-beverage-{{ $dispenser['key'] }}"
-                                                role="tab"
-                                                aria-controls="v-pills-product-tools-beverage-{{ $dispenser['key'] }}"
-                                                aria-selected="{{ $loop->first ? 'true' : 'false' }}">
-                                                {{ $dispenser['label'] }}
-                                             </a>
-                                          @endforeach
-                                       </div>
-                                       <div class="tab-content w-100">
-                                          @foreach ($beverageDispensers as $dispenser)
-                                             <div class="tab-pane fade h-100 {{ $loop->first ? 'show active' : '' }}"
-                                                id="v-pills-product-tools-beverage-{{ $dispenser['key'] }}"
-                                                role="tabpanel"
-                                                aria-labelledby="v-pills-product-tools-beverage-{{ $dispenser['key'] }}-tab"
-                                                tabindex="0">
-                                                <p class="fs-3 text-capitalize">
-                                                   <span class="fw-bold">{{ $dispenser['heading'] }}</span>
-                                                </p>
-                                                <p>{{ $dispenser['description'] }}</p>
-                                             </div>
-                                          @endforeach
-                                       </div>
-                                    </div>
-
-                                 </div>
-                                 <div class="tab-pane fade h-100" id="v-pills-product-tools-accessories" role="tabpanel"
-                                    aria-labelledby="v-pills-product-tools-accessories-tab" tabindex="0">
-
-                                    <div class="d-flex h-100 last-vr-none">
-                                       <div class="nav flex-column" role="tablist" aria-orientation="vertical">
-                                          @foreach ($accessories as $accessory)
-                                             <a href="#"
-                                                class="nav-link link-body-emphasis link-opacity-50-hover px-0 {{ $loop->first ? 'active' : '' }}"
-                                                id="v-pills-product-tools-accessories-{{ $accessory['key'] }}-tab"
-                                                data-mega-tab
-                                                data-bs-target="#v-pills-product-tools-accessories-{{ $accessory['key'] }}"
-                                                role="tab"
-                                                aria-controls="v-pills-product-tools-accessories-{{ $accessory['key'] }}"
-                                                aria-selected="{{ $loop->first ? 'true' : 'false' }}"
-                                                @if ($accessory['lang']) lang="{{ $accessory['lang'] }}" @endif>
-                                                {{ $accessory['label'] }}
-                                             </a>
-                                          @endforeach
-                                       </div>
-                                       <div class="tab-content w-100">
-                                          @foreach ($accessories as $accessory)
-                                             <div class="tab-pane fade h-100 {{ $loop->first ? 'show active' : '' }}"
-                                                id="v-pills-product-tools-accessories-{{ $accessory['key'] }}"
-                                                role="tabpanel"
-                                                aria-labelledby="v-pills-product-tools-accessories-{{ $accessory['key'] }}-tab"
-                                                tabindex="0">
-                                                <p class="fs-3 text-capitalize">
-                                                   <span class="fw-bold"
-                                                      @if ($accessory['lang']) lang="{{ $accessory['lang'] }}" @endif>{{ $accessory['heading'] }}</span>
-                                                </p>
-                                                <p>{{ $accessory['description'] }}</p>
-                                             </div>
-                                          @endforeach
-                                       </div>
-                                    </div>
-
-                                 </div>
+                                 @endforeach
                               </div>
                            </div>
 
@@ -521,12 +256,12 @@
                   <hr class="border-body">
                   <div class="d-flex h-100 last-vr-none">
                      <div class="nav flex-column" role="tablist" aria-orientation="vertical">
-                        <a href="#" class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
+                        <a href="{{ route('store') }}" class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
                            id="v-pills-official-store-tab" data-mega-tab data-bs-target="#v-pills-official-store"
                            role="tab" aria-controls="v-pills-official-store" aria-selected="true">
                            Gerai Resmi
                         </a>
-                        <a href="#" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
+                        <a href="{{ route('store') }}" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
                            id="v-pills-marketplace-tab" data-mega-tab data-bs-target="#v-pills-marketplace" role="tab"
                            aria-controls="v-pills-marketplace" aria-selected="false">
                            Lokapasar
@@ -539,7 +274,8 @@
                            <div class="d-flex h-100 last-vr-none">
                               <div class="nav flex-column" role="tablist" aria-orientation="vertical">
                                  @foreach (($siteOfficialStores ?? collect()) as $store)
-                                    <a href="{{ $store->url ?: '#' }}" target="_blank" rel="noopener noreferrer"
+                                    <a href="{{ $store->url ?: '#' }}"
+                                       @if ($store->url) target="_blank" rel="noopener noreferrer" @endif
                                        class="nav-link link-body-emphasis link-opacity-50-hover px-0 {{ $loop->first ? 'active' : '' }}"
                                        id="v-pills-official-store-{{ $store->slug }}-tab" data-mega-tab
                                        data-bs-target="#v-pills-official-store-{{ $store->slug }}" role="tab"
@@ -579,7 +315,8 @@
                            <div class="d-flex h-100 last-vr-none">
                               <div class="nav flex-column" role="tablist" aria-orientation="vertical">
                                  @foreach (($siteMarketplaces ?? collect()) as $marketplace)
-                                    <a href="{{ $marketplace->url ?: '#' }}" target="_blank" rel="noopener noreferrer"
+                                    <a href="{{ $marketplace->url ?: '#' }}"
+                                       @if ($marketplace->url) target="_blank" rel="noopener noreferrer" @endif
                                        class="nav-link link-body-emphasis link-opacity-50-hover px-0 {{ $loop->first ? 'active' : '' }}"
                                        id="v-pills-marketplace-{{ $marketplace->slug }}-tab" data-mega-tab
                                        data-bs-target="#v-pills-marketplace-{{ $marketplace->slug }}" role="tab"

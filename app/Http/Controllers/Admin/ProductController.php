@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Brand;
+use App\Models\Grammage;
+use App\Models\PackagingType;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Support\MediaUploader;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class ProductController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $brandId = $request->integer('brand_id');
+
+        $query = Product::query()
+            ->with(['brand', 'variant', 'packagingType', 'grammage'])
+            ->orderBy('brand_id')
+            ->orderBy('sort_order')
+            ->orderBy('id');
+
+        if ($brandId > 0) {
+            $query->where('brand_id', $brandId);
+        }
+
+        return view('admin.products.index', [
+            'products' => $query->paginate(25)->withQueryString(),
+            'brands' => Brand::query()->orderBy('sort_order')->get(),
+            'selectedBrandId' => $brandId > 0 ? $brandId : null,
+        ]);
+    }
+
+    public function create(Request $request): View
+    {
+        $defaultBrandId = $request->integer('brand_id') ?: Brand::query()->orderBy('sort_order')->value('id');
+
+        return view('admin.products.form', [
+            'product' => new Product([
+                'brand_id' => $defaultBrandId,
+                'is_active' => true,
+                'sort_order' => 0,
+            ]),
+            'brands' => Brand::query()->orderBy('sort_order')->get(),
+            'variants' => ProductVariant::query()->with('brand')->orderBy('brand_id')->orderBy('sort_order')->get(),
+            'packagings' => PackagingType::query()->orderBy('sort_order')->get(),
+            'grammages' => Grammage::query()->orderBy('sort_order')->get(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $this->validateData($request);
+        $validated['image'] = MediaUploader::replace($request->file('image'), 'products');
+
+        Product::query()->create($validated);
+
+        return redirect()
+            ->route('admin.products.index', ['brand_id' => $validated['brand_id']])
+            ->with('success', 'Produk berhasil ditambahkan.');
+    }
+
+    public function edit(Product $product): View
+    {
+        return view('admin.products.form', [
+            'product' => $product,
+            'brands' => Brand::query()->orderBy('sort_order')->get(),
+            'variants' => ProductVariant::query()->with('brand')->orderBy('brand_id')->orderBy('sort_order')->get(),
+            'packagings' => PackagingType::query()->orderBy('sort_order')->get(),
+            'grammages' => Grammage::query()->orderBy('sort_order')->get(),
+        ]);
+    }
+
+    public function update(Request $request, Product $product): RedirectResponse
+    {
+        $validated = $this->validateData($request, $product);
+        $validated['image'] = MediaUploader::replace($request->file('image'), 'products', $product->image);
+
+        $product->update($validated);
+
+        return redirect()
+            ->route('admin.products.index', ['brand_id' => $validated['brand_id']])
+            ->with('success', 'Produk berhasil diperbarui.');
+    }
+
+    public function destroy(Product $product): RedirectResponse
+    {
+        $imagePath = $product->image;
+        $product->delete();
+        MediaUploader::deleteIfManaged($imagePath);
+
+        return redirect()
+            ->route('admin.products.index')
+            ->with('success', 'Produk berhasil dihapus.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validateData(Request $request, ?Product $product = null): array
+    {
+        $slugInput = trim($request->string('slug')->toString());
+        $nameId = trim($request->string('name_id')->toString());
+        $computedSlug = $slugInput !== ''
+            ? Str::slug($slugInput)
+            : rtrim(Str::substr(Str::slug($nameId), 0, 160), '-');
+        $request->merge(['slug' => $computedSlug]);
+
+        $brandId = $request->integer('brand_id');
+
+        $validated = $request->validate([
+            'brand_id' => ['required', 'exists:brands,id'],
+            'product_variant_id' => [
+                'nullable',
+                Rule::exists('product_variants', 'id')->where(static fn ($q) => $q->where('brand_id', $brandId)),
+            ],
+            'packaging_type_id' => ['nullable', 'exists:packaging_types,id'],
+            'grammage_id' => ['nullable', 'exists:grammages,id'],
+            'slug' => [
+                'required',
+                'string',
+                'max:160',
+                Rule::unique('products', 'slug')
+                    ->where(static fn ($q) => $q->where('brand_id', $brandId))
+                    ->ignore($product?->id),
+            ],
+            'name_id' => ['required', 'string', 'max:200'],
+            'name_en' => ['nullable', 'string', 'max:200'],
+            'pack_label_id' => ['nullable', 'string', 'max:160'],
+            'pack_label_en' => ['nullable', 'string', 'max:160'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'buy_url' => ['nullable', 'url:http,https', 'max:255'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        return [
+            'brand_id' => (int) $validated['brand_id'],
+            'product_variant_id' => ($validated['product_variant_id'] ?? null) ?: null,
+            'packaging_type_id' => ($validated['packaging_type_id'] ?? null) ?: null,
+            'grammage_id' => ($validated['grammage_id'] ?? null) ?: null,
+            'slug' => $validated['slug'],
+            'name' => ['id' => $validated['name_id'], 'en' => $validated['name_en'] ?? ''],
+            'pack_label' => ['id' => $validated['pack_label_id'] ?? '', 'en' => $validated['pack_label_en'] ?? ''],
+            'buy_url' => $validated['buy_url'] ?? null,
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+            'is_active' => $request->boolean('is_active'),
+        ];
+    }
+}

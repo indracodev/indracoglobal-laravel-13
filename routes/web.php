@@ -1,14 +1,25 @@
 <?php
 
+use App\Http\Controllers\Admin\BrandCollectionController as AdminBrandCollectionController;
+use App\Http\Controllers\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Admin\CareerPortalController as AdminCareerPortalController;
 use App\Http\Controllers\Admin\ContactMessageController as AdminContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DownloadController as AdminDownloadController;
+use App\Http\Controllers\Admin\EquipmentCategoryController as AdminEquipmentCategoryController;
+use App\Http\Controllers\Admin\EquipmentItemController as AdminEquipmentItemController;
 use App\Http\Controllers\Admin\FactoryLocationController as AdminFactoryLocationController;
+use App\Http\Controllers\Admin\FoodserviceItemController as AdminFoodserviceItemController;
+use App\Http\Controllers\Admin\GrammageController as AdminGrammageController;
 use App\Http\Controllers\Admin\NewsArticleController as AdminNewsArticleController;
 use App\Http\Controllers\Admin\NewsletterSubscriberController as AdminNewsletterSubscriberController;
 use App\Http\Controllers\Admin\OnlineStoreController as AdminOnlineStoreController;
+use App\Http\Controllers\Admin\PackagingTypeController as AdminPackagingTypeController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
+use App\Http\Controllers\Admin\ProductBannerController as AdminProductBannerController;
+use App\Http\Controllers\Admin\ProductCategoryController as AdminProductCategoryController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\ProductVariantController as AdminProductVariantController;
 use App\Http\Controllers\Admin\SiteSettingController as AdminSiteSettingController;
 use App\Http\Controllers\Admin\SocialLinkController as AdminSocialLinkController;
 use App\Http\Controllers\Auth\LoginController;
@@ -16,6 +27,7 @@ use App\Http\Controllers\ContactSubmissionController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewsletterSubscriptionController;
+use App\Http\Controllers\ProductCatalogController;
 use App\Http\Controllers\ProductSearchController;
 use App\Http\Controllers\StaticPageController;
 use App\Support\LocaleDetector;
@@ -35,11 +47,11 @@ Route::prefix('{locale}')
     ->group(function (): void {
         Route::view('/', 'pages.home')->name('home');
         Route::view('/about', 'pages.about')->name('about');
-        Route::view('/products', 'pages.products')->name('products.index');
-        Route::view('/products/supresso', 'pages.products-supresso')->name('products.supresso');
-        Route::view('/products/non-supresso', 'pages.products-non-supresso')->name('products.non-supresso');
-        Route::view('/foodservice', 'pages.foodservice')->name('foodservice');
-        Route::view('/equipment', 'pages.equipment')->name('equipment');
+        Route::get('/products', [ProductCatalogController::class, 'index'])->name('products.index');
+        Route::get('/products/supresso', [ProductCatalogController::class, 'supresso'])->name('products.supresso');
+        Route::get('/products/non-supresso', [ProductCatalogController::class, 'nonSupresso'])->name('products.non-supresso');
+        Route::get('/foodservice', [ProductCatalogController::class, 'foodservice'])->name('foodservice');
+        Route::get('/equipment', [ProductCatalogController::class, 'equipment'])->name('equipment');
         Route::view('/businesses', 'pages.businesses')->name('businesses');
         Route::view('/store', 'pages.store')->name('store');
         Route::get('/news/{slug?}', [NewsController::class, 'index'])->name('news');
@@ -87,6 +99,19 @@ Route::prefix('admin')
         Route::resource('online-stores', AdminOnlineStoreController::class)->except(['show']);
         Route::resource('career-portals', AdminCareerPortalController::class)->except(['show']);
         Route::resource('factories', AdminFactoryLocationController::class)->except(['show']);
+
+        // Katalog Produk
+        Route::resource('product-categories', AdminProductCategoryController::class)->except(['show']);
+        Route::resource('packaging-types', AdminPackagingTypeController::class)->except(['show']);
+        Route::resource('grammages', AdminGrammageController::class)->except(['show']);
+        Route::resource('brands', AdminBrandController::class)->except(['show']);
+        Route::resource('brand-collections', AdminBrandCollectionController::class)->except(['show']);
+        Route::resource('product-variants', AdminProductVariantController::class)->except(['show']);
+        Route::resource('products', AdminProductController::class)->except(['show']);
+        Route::resource('product-banners', AdminProductBannerController::class)->except(['show']);
+        Route::resource('foodservices', AdminFoodserviceItemController::class)->except(['show']);
+        Route::resource('equipment-categories', AdminEquipmentCategoryController::class)->except(['show']);
+        Route::resource('equipment-items', AdminEquipmentItemController::class)->except(['show']);
 
         // Konten & Publikasi
         Route::get('/pages', [AdminPageController::class, 'index'])->name('pages.index');

@@ -57,7 +57,10 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer([
             'components.sosmed',
+            'components.our-products',
             'partials.app-navbar-desktop',
+            'partials.app-sidebar-mobile',
+            'partials.app-footer',
             'pages.store',
             'pages.career',
             'pages.about',
@@ -70,6 +73,10 @@ class AppServiceProvider extends ServiceProvider
                 'siteMarketplaces' => SiteData::onlineStores(OnlineStore::TYPE_MARKETPLACE),
                 'siteCareerPortals' => SiteData::careerPortals(),
                 'siteFactories' => SiteData::factories(),
+                'siteBrands' => SiteData::brands(),
+                'siteProductCategories' => SiteData::productCategories(),
+                'siteFoodservices' => SiteData::foodserviceItems(),
+                'siteEquipmentCategories' => SiteData::equipmentCategories(),
             ]);
         });
 

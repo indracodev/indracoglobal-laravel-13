@@ -2,9 +2,14 @@
 
 namespace App\Support;
 
+use App\Models\Brand;
 use App\Models\CareerPortal;
+use App\Models\EquipmentCategory;
+use App\Models\EquipmentItem;
 use App\Models\FactoryLocation;
+use App\Models\FoodserviceItem;
 use App\Models\OnlineStore;
+use App\Models\ProductCategory;
 use App\Models\SiteSetting;
 use App\Models\SocialLink;
 use Illuminate\Database\Eloquent\Collection;
@@ -23,13 +28,26 @@ class SiteData
     private static array $memo = [];
 
     /**
-     * Clear all cached structural site data after an admin update.
+     * Clear all cached structural & catalog navigation data after an admin update.
      */
     public static function clearCache(): void
     {
         self::$memo = [];
 
-        foreach (['settings', 'social_links', 'online_stores', 'career_portals', 'factories'] as $suffix) {
+        $suffixes = [
+            'settings',
+            'social_links',
+            'online_stores',
+            'career_portals',
+            'factories',
+            'product_categories',
+            'brands',
+            'foodservice_items',
+            'equipment_categories',
+            'equipment_items',
+        ];
+
+        foreach ($suffixes as $suffix) {
             Cache::forget(self::CACHE_KEY_PREFIX.$suffix);
         }
     }
@@ -220,6 +238,160 @@ class SiteData
         $collection = FactoryLocation::hydrate($rows);
 
         return self::$memo['factories'] = $collection;
+    }
+
+    /**
+     * @return Collection<int, ProductCategory>
+     */
+    public static function productCategories(): Collection
+    {
+        if (isset(self::$memo['product_categories'])) {
+            /** @var Collection<int, ProductCategory> */
+            return self::$memo['product_categories'];
+        }
+
+        $rows = Cache::remember(self::CACHE_KEY_PREFIX.'product_categories', 3600, static function (): array {
+            if (! Schema::hasTable('product_categories')) {
+                return [];
+            }
+
+            return ProductCategory::active()
+                ->get()
+                ->map(static fn (ProductCategory $model): array => $model->getAttributes())
+                ->all();
+        });
+
+        /** @var Collection<int, ProductCategory> $collection */
+        $collection = ProductCategory::hydrate($rows);
+
+        return self::$memo['product_categories'] = $collection;
+    }
+
+    /**
+     * Active brands with hydrated category relation (no N+1 queries, plain-array cached).
+     *
+     * @return Collection<int, Brand>
+     */
+    public static function brands(): Collection
+    {
+        if (isset(self::$memo['brands'])) {
+            /** @var Collection<int, Brand> */
+            return self::$memo['brands'];
+        }
+
+        $rows = Cache::remember(self::CACHE_KEY_PREFIX.'brands', 3600, static function (): array {
+            if (! Schema::hasTable('brands')) {
+                return [];
+            }
+
+            return Brand::active()
+                ->get()
+                ->map(static fn (Brand $model): array => $model->getAttributes())
+                ->all();
+        });
+
+        $categoriesById = self::productCategories()->keyBy('id');
+
+        /** @var Collection<int, Brand> $collection */
+        $collection = Brand::hydrate($rows);
+        foreach ($collection as $brand) {
+            $brand->setRelation('category', $categoriesById->get($brand->product_category_id));
+        }
+
+        return self::$memo['brands'] = $collection;
+    }
+
+    /**
+     * @return Collection<int, FoodserviceItem>
+     */
+    public static function foodserviceItems(): Collection
+    {
+        if (isset(self::$memo['foodservice_items'])) {
+            /** @var Collection<int, FoodserviceItem> */
+            return self::$memo['foodservice_items'];
+        }
+
+        $rows = Cache::remember(self::CACHE_KEY_PREFIX.'foodservice_items', 3600, static function (): array {
+            if (! Schema::hasTable('foodservice_items')) {
+                return [];
+            }
+
+            return FoodserviceItem::active()
+                ->get()
+                ->map(static fn (FoodserviceItem $model): array => $model->getAttributes())
+                ->all();
+        });
+
+        /** @var Collection<int, FoodserviceItem> $collection */
+        $collection = FoodserviceItem::hydrate($rows);
+
+        return self::$memo['foodservice_items'] = $collection;
+    }
+
+    /**
+     * Active equipment categories with hydrated active items relation (no N+1, plain-array cached).
+     *
+     * @return Collection<int, EquipmentCategory>
+     */
+    public static function equipmentCategories(): Collection
+    {
+        if (isset(self::$memo['equipment_categories'])) {
+            /** @var Collection<int, EquipmentCategory> */
+            return self::$memo['equipment_categories'];
+        }
+
+        $catRows = Cache::remember(self::CACHE_KEY_PREFIX.'equipment_categories', 3600, static function (): array {
+            if (! Schema::hasTable('equipment_categories')) {
+                return [];
+            }
+
+            return EquipmentCategory::active()
+                ->get()
+                ->map(static fn (EquipmentCategory $model): array => $model->getAttributes())
+                ->all();
+        });
+
+        $itemRows = Cache::remember(self::CACHE_KEY_PREFIX.'equipment_items', 3600, static function (): array {
+            if (! Schema::hasTable('equipment_items')) {
+                return [];
+            }
+
+            return EquipmentItem::active()
+                ->get()
+                ->map(static fn (EquipmentItem $model): array => $model->getAttributes())
+                ->all();
+        });
+
+        $itemsByCategory = EquipmentItem::hydrate($itemRows)->groupBy('equipment_category_id');
+
+        /** @var Collection<int, EquipmentCategory> $categories */
+        $categories = EquipmentCategory::hydrate($catRows);
+        foreach ($categories as $category) {
+            $category->setRelation('items', $itemsByCategory->get($category->id, new Collection));
+        }
+
+        return self::$memo['equipment_categories'] = $categories;
+    }
+
+    /**
+     * Render a 5-dot visual rating scale (e.g. 3.5 -> "● ● ● ◐ ○") for Supresso coffee profiles.
+     */
+    public static function ratingDots(?float $score): string
+    {
+        $clamped = max(0.0, min(5.0, (float) ($score ?? 0)));
+        $dots = [];
+
+        for ($i = 1; $i <= 5; $i++) {
+            if ($clamped >= $i) {
+                $dots[] = '●';
+            } elseif ($clamped >= ($i - 0.5)) {
+                $dots[] = '◐';
+            } else {
+                $dots[] = '○';
+            }
+        }
+
+        return implode(' ', $dots);
     }
 
     /**

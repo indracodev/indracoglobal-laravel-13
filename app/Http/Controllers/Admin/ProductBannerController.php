@@ -1,0 +1,94 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\ProductBanner;
+use App\Support\MediaUploader;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class ProductBannerController extends Controller
+{
+    public function index(): View
+    {
+        return view('admin.product-banners.index', [
+            'banners' => ProductBanner::query()->orderBy('sort_order')->orderBy('id')->get(),
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('admin.product-banners.form', [
+            'banner' => new ProductBanner(['is_active' => true, 'sort_order' => 0]),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $this->validateData($request);
+        $validated['image'] = MediaUploader::replace($request->file('image'), 'banners');
+
+        ProductBanner::query()->create($validated);
+
+        return redirect()
+            ->route('admin.product-banners.index')
+            ->with('success', 'Hero banner produk berhasil ditambahkan.');
+    }
+
+    public function edit(ProductBanner $productBanner): View
+    {
+        return view('admin.product-banners.form', [
+            'banner' => $productBanner,
+        ]);
+    }
+
+    public function update(Request $request, ProductBanner $productBanner): RedirectResponse
+    {
+        $validated = $this->validateData($request);
+        $validated['image'] = MediaUploader::replace($request->file('image'), 'banners', $productBanner->image);
+
+        $productBanner->update($validated);
+
+        return redirect()
+            ->route('admin.product-banners.index')
+            ->with('success', 'Hero banner produk berhasil diperbarui.');
+    }
+
+    public function destroy(ProductBanner $productBanner): RedirectResponse
+    {
+        $imagePath = $productBanner->image;
+        $productBanner->delete();
+        MediaUploader::deleteIfManaged($imagePath);
+
+        return redirect()
+            ->route('admin.product-banners.index')
+            ->with('success', 'Hero banner produk berhasil dihapus.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validateData(Request $request): array
+    {
+        $validated = $request->validate([
+            'title_id' => ['required', 'string', 'max:255'],
+            'title_en' => ['nullable', 'string', 'max:255'],
+            'description_id' => ['nullable', 'string', 'max:1000'],
+            'description_en' => ['nullable', 'string', 'max:1000'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'buy_url' => ['nullable', 'url:http,https', 'max:255'],
+            'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
+            'is_active' => ['nullable', 'boolean'],
+        ]);
+
+        return [
+            'title' => ['id' => $validated['title_id'], 'en' => $validated['title_en'] ?? ''],
+            'description' => ['id' => $validated['description_id'] ?? '', 'en' => $validated['description_en'] ?? ''],
+            'buy_url' => $validated['buy_url'] ?? null,
+            'sort_order' => (int) ($validated['sort_order'] ?? 0),
+            'is_active' => $request->boolean('is_active'),
+        ];
+    }
+}

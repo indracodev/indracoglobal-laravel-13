@@ -1,4 +1,8 @@
+@use('App\Models\Brand')
 @use('App\Support\Nav')
+@use('App\Support\SiteData')
+
+@php $warrantyUrl = SiteData::setting('warranty_url'); @endphp
 
 <aside class="d-lg-none">
    <div id="sidebar" class="offcanvas offcanvas-start" tabindex="-1" aria-label="Menu navigasi seluler">
@@ -38,29 +42,23 @@
                            </a>
                            <div id="collapseProductConsument" class="collapse">
                               <ul class="list-unstyled vstack ps-3 pb-3">
-                                 <li>
-                                    <a href="{{ route('products.supresso') }}" data-nav
-                                       {{ Nav::ariaCurrent('products.supresso') }}
-                                       class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2 {{ Nav::activeClass('products.supresso') }}">
-                                       Supresso
-                                    </a>
-                                 </li>
-                                 @foreach ([
-                                    'balicafe' => 'BaliCafé',
-                                    'ucafe' => 'UCAFÉ',
-                                    'rasa-sayang' => 'Rasa Sayang',
-                                    'tugu-buaya' => 'Tugu Buaya',
-                                    'uang-emas' => 'Uang Emas',
-                                    'brochoco' => 'BROCHOCO',
-                                    'jaheku' => 'Jaheku',
-                                    'intirasa' => 'intiRasa',
-                                    'hao-cafe' => 'Hao Cafe',
-                                 ] as $brandSlug => $brandLabel)
+                                 @foreach (($siteBrands ?? collect()) as $brand)
+                                    @php
+                                       $isSupresso = $brand->layout_type === Brand::LAYOUT_SUPRESSO;
+                                       $brandHref = $isSupresso
+                                          ? route('products.supresso')
+                                          : route('products.non-supresso', ['brand' => $brand->slug]);
+                                       $brandAriaCurrent = $isSupresso
+                                          ? Nav::ariaCurrent('products.supresso')
+                                          : Nav::ariaCurrent('products.non-supresso', ['brand' => $brand->slug]);
+                                       $brandActiveClass = $isSupresso
+                                          ? Nav::activeClass('products.supresso')
+                                          : Nav::activeClass('products.non-supresso', ['brand' => $brand->slug]);
+                                    @endphp
                                     <li>
-                                       <a href="{{ route('products.non-supresso', ['brand' => $brandSlug]) }}" data-nav
-                                          {{ Nav::ariaCurrent('products.non-supresso', ['brand' => $brandSlug]) }}
-                                          class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2 {{ Nav::activeClass('products.non-supresso', ['brand' => $brandSlug]) }}">
-                                          {{ $brandLabel }}
+                                       <a href="{{ $brandHref }}" data-nav {{ $brandAriaCurrent }}
+                                          class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2 {{ $brandActiveClass }}">
+                                          {{ $brand->name }}
                                        </a>
                                     </li>
                                  @endforeach
@@ -79,6 +77,14 @@
                               Mesin-mesin &amp; Peralatan Khusus
                            </a>
                         </li>
+                        @if ($warrantyUrl !== '')
+                           <li>
+                              <a href="{{ $warrantyUrl }}" target="_blank" rel="noopener noreferrer"
+                                 class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2">
+                                 Pendaftaran Garansi
+                              </a>
+                           </li>
+                        @endif
                      </ul>
                   </div>
                </li>

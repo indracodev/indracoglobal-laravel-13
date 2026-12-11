@@ -1,0 +1,64 @@
+@extends('layouts.admin')
+
+@section('title', 'Gramatur')
+@section('page-title', 'Gramatur')
+
+@section('content')
+   @include('admin.partials.flash-alerts')
+
+   <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+         <h1 class="h4 fw-semibold mb-1">Gramatur Produk</h1>
+         <p class="text-body-secondary small mb-0">Master ukuran berat bersih (200 g, 500 g, 1000 g, dll.).</p>
+      </div>
+      <a href="{{ route('admin.grammages.create') }}" class="btn btn-primary btn-sm">
+         <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah Gramatur
+      </a>
+   </div>
+
+   <div class="card shadow-sm">
+      <div class="table-responsive">
+         <table class="table table-hover align-middle mb-0">
+            <thead>
+               <tr>
+                  <th scope="col">Urutan</th>
+                  <th scope="col">Label</th>
+                  <th scope="col">Berat (gram)</th>
+                  <th scope="col">Dipakai Produk</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="text-end">Aksi</th>
+               </tr>
+            </thead>
+            <tbody>
+               @forelse ($grammages as $grammage)
+                  <tr>
+                     <td>{{ $grammage->sort_order }}</td>
+                     <td class="fw-medium">{{ $grammage->label }}</td>
+                     <td>{{ $grammage->grams ?? '—' }}</td>
+                     <td>{{ $grammage->products_count }}</td>
+                     <td>
+                        <span class="badge {{ $grammage->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">
+                           {{ $grammage->is_active ? 'Aktif' : 'Nonaktif' }}
+                        </span>
+                     </td>
+                     <td class="text-end text-nowrap">
+                        <a href="{{ route('admin.grammages.edit', $grammage) }}"
+                           class="btn btn-outline-secondary btn-sm">Ubah</a>
+                        <form method="post" action="{{ route('admin.grammages.destroy', $grammage) }}" class="d-inline"
+                           onsubmit="return confirm('Hapus gramatur ini?')">
+                           @csrf
+                           @method('DELETE')
+                           <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
+                        </form>
+                     </td>
+                  </tr>
+               @empty
+                  <tr>
+                     <td colspan="6" class="text-center text-body-secondary py-4">Belum ada data gramatur.</td>
+                  </tr>
+               @endforelse
+            </tbody>
+         </table>
+      </div>
+   </div>
+@endsection

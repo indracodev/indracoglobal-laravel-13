@@ -16,7 +16,7 @@ class ProductSearchController extends Controller
         $locale = app()->getLocale();
 
         $builder = Product::active()
-            ->with(['brand', 'variant', 'grammage'])
+            ->with(['brand', 'variant.collection', 'grammage'])
             ->whereHas('brand', static fn ($q) => $q->where('is_active', true));
 
         if ($query !== '') {
@@ -37,8 +37,16 @@ class ProductSearchController extends Controller
 
         $results = $products->map(static function (Product $product) use ($locale): array {
             $brand = $product->brand;
+            $supressoAnchor = '';
+            if ($product->variant !== null) {
+                $collectionSlug = $product->variant->collection?->slug;
+                $supressoAnchor = $collectionSlug !== null && $collectionSlug !== ''
+                    ? '#variant-'.$collectionSlug.'-'.$product->variant->slug
+                    : '#variant-'.$product->variant->slug;
+            }
+
             $url = $brand !== null && $brand->layout_type === Brand::LAYOUT_SUPRESSO
-                ? route('products.supresso').($product->variant ? '#variant-'.$product->variant->slug : '')
+                ? route('products.supresso').$supressoAnchor
                 : route('products.non-supresso', ['brand' => $brand?->slug ?? '']);
 
             $pack = $product->translated('pack_label', $locale);

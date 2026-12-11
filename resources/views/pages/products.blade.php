@@ -2,6 +2,11 @@
 
 @use('App\Support\SiteData')
 
+@php
+   $indracoStoreUrl = ($siteOfficialStores ?? collect())->firstWhere('slug', 'indraco-store')?->url
+      ?: config('company.indraco_store_url');
+@endphp
+
 @section('title', 'Produk Kami')
 
 @push('styles')
@@ -30,54 +35,69 @@
 @section('content')
    <h1 class="visually-hidden">Produk Kami</h1>
 
-   <div id="bannerProducts" class="carousel slide carousel-fade bg-black" data-bs-ride="carousel"
-      data-bs-touch="false" data-bs-theme="light">
-      <div class="carousel-indicators">
-         <button type="button" data-bs-target="#bannerProducts" data-bs-slide-to="0" class="active"
-            aria-current="true" aria-label="Slide 1"></button>
-         <button type="button" data-bs-target="#bannerProducts" data-bs-slide-to="1" aria-label="Slide 2"></button>
-         <button type="button" data-bs-target="#bannerProducts" data-bs-slide-to="2" aria-label="Slide 3"></button>
-      </div>
-      <div class="carousel-inner">
-         @for ($i = 0; $i < 3; $i++)
-            <div class="carousel-item {{ $i === 0 ? 'active' : '' }}">
-               <div
-                  class="carousel-caption d-flex flex-column row-gap-5 flex-lg-row column-gap-lg-5 align-items-lg-center justify-content-lg-evenly">
-                  <div class="banner-img-ratio ratio ratio-1x1 w-100 order-lg-2">
-                     <img alt="" class="img-slot object-fit-contain z-1">
-                     <img src="{{ asset('template/assets/images/no-image-invert.png') }}" alt="" aria-hidden="true"
-                        class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
-                  </div>
-                  <div class="text-start order-lg-1">
-                     <h2 class="banner-title p-2-clamp fs-1 fw-bold">
-                        Lorem ipsum dolor sit amet, consectetur adipisicing elit.
-                     </h2>
-                     <hr class="opacity-50 w-50">
-                     <p class="banner-text p-2-clamp lead mb-4">
-                        Lorem ipsum dolor sit amet, consectetur adipisicing elit. Asperiores, adipisci nobis. Saepe
-                        minus quisquam exercitationem magnam, voluptatem animi, in ratione, amet eveniet itaque
-                        quibusdam placeat aliquam ipsam repudiandae! Numquam, cupiditate?
-                     </p>
-                     <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline rounded-0 px-3">
-                        <i class="bi bi-cart-fill me-2" aria-hidden="true"></i>
-                        <span>Beli Sekarang</span>
-                     </a>
+   @if ($banners->isNotEmpty())
+      <div id="bannerProducts" class="carousel slide carousel-fade bg-black" data-bs-ride="carousel"
+         data-bs-touch="false" data-bs-theme="light">
+         @if ($banners->count() > 1)
+            <div class="carousel-indicators">
+               @foreach ($banners as $banner)
+                  <button type="button" data-bs-target="#bannerProducts" data-bs-slide-to="{{ $loop->index }}"
+                     class="{{ $loop->first ? 'active' : '' }}"
+                     @if ($loop->first) aria-current="true" @endif
+                     aria-label="Banner {{ $loop->iteration }}"></button>
+               @endforeach
+            </div>
+         @endif
+         <div class="carousel-inner">
+            @foreach ($banners as $banner)
+               @php $bannerImage = SiteData::mediaUrl($banner->image); @endphp
+               <div class="carousel-item {{ $loop->first ? 'active' : '' }}">
+                  <div
+                     class="carousel-caption d-flex flex-column row-gap-5 flex-lg-row column-gap-lg-5 align-items-lg-center justify-content-lg-evenly">
+                     <div class="banner-img-ratio ratio ratio-1x1 w-100 order-lg-2">
+                        @if ($bannerImage)
+                           <img src="{{ $bannerImage }}" alt="{{ $banner->translated('title') }}"
+                              class="img-slot object-fit-contain z-1">
+                        @endif
+                        <img src="{{ asset('template/assets/images/no-image-invert.png') }}" alt="" aria-hidden="true"
+                           class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                     </div>
+                     <div class="text-start order-lg-1">
+                        <h2 class="banner-title p-2-clamp fs-1 fw-bold">
+                           {{ $banner->translated('title') }}
+                        </h2>
+                        <hr class="opacity-50 w-50">
+                        @if ($banner->translated('description') !== '')
+                           <p class="banner-text p-2-clamp lead mb-4">
+                              {{ $banner->translated('description') }}
+                           </p>
+                        @endif
+                        @if ($banner->buy_url)
+                           <a href="{{ $banner->buy_url }}" target="_blank" rel="noopener noreferrer"
+                              class="btn btn-outline rounded-0 px-3">
+                              <i class="bi bi-cart-fill me-2" aria-hidden="true"></i>
+                              <span>Beli Sekarang</span>
+                           </a>
+                        @endif
+                     </div>
                   </div>
                </div>
-            </div>
-         @endfor
+            @endforeach
+         </div>
+         @if ($banners->count() > 1)
+            <button class="carousel-control carousel-control-prev" type="button" data-bs-target="#bannerProducts"
+               data-bs-slide="prev">
+               <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+               <span class="visually-hidden">Sebelumnya</span>
+            </button>
+            <button class="carousel-control carousel-control-next" type="button" data-bs-target="#bannerProducts"
+               data-bs-slide="next">
+               <span class="carousel-control-next-icon" aria-hidden="true"></span>
+               <span class="visually-hidden">Berikutnya</span>
+            </button>
+         @endif
       </div>
-      <button class="carousel-control carousel-control-prev" type="button" data-bs-target="#bannerProducts"
-         data-bs-slide="prev">
-         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-         <span class="visually-hidden">Sebelumnya</span>
-      </button>
-      <button class="carousel-control carousel-control-next" type="button" data-bs-target="#bannerProducts"
-         data-bs-slide="next">
-         <span class="carousel-control-next-icon" aria-hidden="true"></span>
-         <span class="visually-hidden">Berikutnya</span>
-      </button>
-   </div>
+   @endif
 
    <section class="py-5" aria-labelledby="brands">
       <div class="container py-5">
@@ -91,23 +111,34 @@
             Pesan produk kami
          </h2>
          <div>Situs Web INDRACO Store:</div>
-         <a href="{{ config('company.indraco_store_url') }}" target="_blank" rel="noopener noreferrer"
-            class="link-body-emphasis text-decoration-none" aria-label="Kunjungi situs web INDRACO Store">
-            <img src="{{ asset('template/assets/images/logo-indracostore-invert.png') }}" alt="" loading="lazy"
-               decoding="async" class="w-100 h-auto" style="max-width: 360px;">
-         </a>
+         @if ($indracoStoreUrl)
+            <a href="{{ $indracoStoreUrl }}" target="_blank" rel="noopener noreferrer"
+               class="link-body-emphasis text-decoration-none" aria-label="Kunjungi situs web INDRACO Store">
+               <img src="{{ asset('template/assets/images/logo-indracostore-invert.png') }}" alt="" loading="lazy"
+                  decoding="async" class="w-100 h-auto" style="max-width: 360px;">
+            </a>
+         @else
+            <img src="{{ asset('template/assets/images/logo-indracostore-invert.png') }}" alt="Logo INDRACO Store"
+               loading="lazy" decoding="async" class="w-100 h-auto" style="max-width: 360px;">
+         @endif
          <div class="mt-5 mb-3">Tersedia juga di:</div>
          <ul class="list-unstyled olshop-list justify-content-center column-gap-xl-5">
             @foreach (($siteMarketplaces ?? collect()) as $shop)
                @php $logoInvert = SiteData::mediaUrl($shop->logo_dark) ?? SiteData::mediaUrl($shop->logo_light); @endphp
                <li>
-                  <a href="{{ $shop->url ?: '#' }}" target="_blank" rel="noopener noreferrer"
-                     class="link-body-emphasis text-decoration-none"
-                     aria-label="Kunjungi toko resmi di {{ $shop->name }}">
-                     @if ($logoInvert)
-                        <img src="{{ $logoInvert }}" alt="" loading="lazy" decoding="async">
-                     @endif
-                  </a>
+                  @if ($shop->url)
+                     <a href="{{ $shop->url }}" target="_blank" rel="noopener noreferrer"
+                        class="link-body-emphasis text-decoration-none"
+                        aria-label="Kunjungi toko resmi di {{ $shop->name }}">
+                        @if ($logoInvert)
+                           <img src="{{ $logoInvert }}" alt="" loading="lazy" decoding="async">
+                        @endif
+                     </a>
+                  @elseif ($logoInvert)
+                     <span class="d-inline-flex align-items-center">
+                        <img src="{{ $logoInvert }}" alt="Logo {{ $shop->name }}" loading="lazy" decoding="async">
+                     </span>
+                  @endif
                </li>
             @endforeach
          </ul>

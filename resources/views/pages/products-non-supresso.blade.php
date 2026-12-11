@@ -1,6 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Merek Selain Supresso')
+@use('App\Support\SiteData')
+
+@php
+   $logoLight = SiteData::mediaUrl($brand->logo_light);
+   $logoDark = SiteData::mediaUrl($brand->logo_dark);
+   $categoryLabel = $brand->category?->translated('name') ?: 'Konsumen';
+   $brandDescription = $brand->translated('description');
+@endphp
+
+@section('title', 'Produk ' . $brand->name)
 
 @section('content')
    <!-- breadcrumb halaman -->
@@ -13,7 +22,7 @@
             </a>
          </li>
          <li class="breadcrumb-item active" aria-current="page">
-            Merek Selain Supresso
+            {{ $brand->name }}
          </li>
       </ol>
    </nav>
@@ -21,44 +30,88 @@
    <section class="py-5">
       <div class="container">
          <div
-            class="d-flex flex-column row-gap-3 align-items-center flex-md-row justify-content-md-between column-gap-md-5 mb-5">
-            <a href="https://www.indracostore.com/produk/uangemas" target="_blank" rel="noopener noreferrer"
-               aria-label="Kunjungi halaman produk Uang Emas di INDRACO Store" class="d-block order-md-2">
-               <img src="{{ asset('template/assets/images/logo-uang-emas.png') }}"
-                  data-img-theme-light="{{ asset('template/assets/images/logo-uang-emas.png') }}"
-                  data-img-theme-dark="{{ asset('template/assets/images/logo-uang-emas-invert.png') }}" alt=""
-                  class="object-fit-contain" style="max-height: 210px; max-width: 320px;">
-            </a>
+            class="d-flex flex-column row-gap-3 align-items-center flex-md-row justify-content-md-between column-gap-md-5 mb-4">
+            @if ($logoLight)
+               @if ($brand->store_url)
+                  <a href="{{ $brand->store_url }}" target="_blank" rel="noopener noreferrer"
+                     aria-label="Kunjungi halaman produk {{ $brand->name }} di INDRACO Store"
+                     class="d-block order-md-2">
+                     <img src="{{ $logoLight }}"
+                        @if ($logoDark)
+                           data-img-theme-light="{{ $logoLight }}"
+                           data-img-theme-dark="{{ $logoDark }}"
+                        @endif
+                        alt="" class="object-fit-contain" style="max-height: 210px; max-width: 320px;">
+                  </a>
+               @else
+                  <div class="d-block order-md-2">
+                     <img src="{{ $logoLight }}"
+                        @if ($logoDark)
+                           data-img-theme-light="{{ $logoLight }}"
+                           data-img-theme-dark="{{ $logoDark }}"
+                        @endif
+                        alt="Logo {{ $brand->name }}" class="object-fit-contain"
+                        style="max-height: 210px; max-width: 320px;">
+                  </div>
+               @endif
+            @endif
             <h1 class="display-5 order-md-1">
-               <span class="fw-thin small">Produk Kopi</span>
+               <span class="fw-thin small">Produk {{ $categoryLabel }}</span>
                <br>
-               <span class="fw-bold">Uang Emas</span>
+               <span class="fw-bold">{{ $brand->name }}</span>
             </h1>
          </div>
 
-         <ul class="list-unstyled product-list text-center d-grid gap-5 mb-5"
-            style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
-            @for ($i = 0; $i < 11; $i++)
-               <li class="product-item">
-                  <article class="product-card position-relative">
-                     <div class="ratio ratio-1x1">
-                        <img src="{{ asset('template/assets/images/contoh-produk.webp') }}" alt="" loading="lazy"
-                           decoding="async" class="img-slot object-fit-contain bg-body z-1">
-                        <img src="{{ asset('template/assets/images/no-image.png') }}"
-                           data-img-theme-light="{{ asset('template/assets/images/no-image.png') }}"
-                           data-img-theme-dark="{{ asset('template/assets/images/no-image-invert.png') }}" alt=""
-                           aria-hidden="true" loading="lazy" decoding="async"
-                           class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
-                     </div>
-                     <h2 class="fw-bold fs-5">Uang Emas Kopi Bro Kopi Gula Aren</h2>
-                     <p>Renceng (10 saset &times; 23g)</p>
-                     <a href="#" target="_blank" rel="noopener noreferrer" class="stretched-link">
-                        <span class="visually-hidden">Beli Uang Emas Kopi Bro Kopi Gula Aren</span>
-                     </a>
-                  </article>
-               </li>
-            @endfor
-         </ul>
+         @if ($brandDescription !== '')
+            <p class="lead text-body-secondary mb-5" style="max-width: 72ch;">{{ $brandDescription }}</p>
+         @endif
+
+         @if ($brand->products->isNotEmpty())
+            <ul class="list-unstyled product-list text-center d-grid gap-5 mb-5"
+               style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));">
+               @foreach ($brand->products as $product)
+                  @php
+                     $productImg = SiteData::mediaUrl($product->image);
+                     $packText = $product->translated('pack_label');
+                     if ($packText === '') {
+                        $packText = collect([
+                           $product->packagingType?->translated('name'),
+                           $product->grammage?->label,
+                        ])->filter()->implode(' ');
+                     }
+                  @endphp
+                  <li class="product-item">
+                     <article class="product-card position-relative">
+                        <div class="ratio ratio-1x1">
+                           @if ($productImg)
+                              <img src="{{ $productImg }}" alt="" loading="lazy" decoding="async"
+                                 class="img-slot object-fit-contain bg-body z-1">
+                           @endif
+                           <img src="{{ asset('template/assets/images/no-image.png') }}"
+                              data-img-theme-light="{{ asset('template/assets/images/no-image.png') }}"
+                              data-img-theme-dark="{{ asset('template/assets/images/no-image-invert.png') }}" alt=""
+                              aria-hidden="true" loading="lazy" decoding="async"
+                              class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                        </div>
+                        <h2 class="fw-bold fs-5 mt-3">{{ $product->translated('name') }}</h2>
+                        @if ($packText !== '')
+                           <p>{{ $packText }}</p>
+                        @endif
+                        @if ($product->buy_url)
+                           <a href="{{ $product->buy_url }}" target="_blank" rel="noopener noreferrer"
+                              class="stretched-link">
+                              <span class="visually-hidden">Beli {{ $product->translated('name') }}</span>
+                           </a>
+                        @endif
+                     </article>
+                  </li>
+               @endforeach
+            </ul>
+         @else
+            <div class="text-center text-body-secondary py-5">
+               <p class="mb-0">Belum ada produk terdaftar untuk merek {{ $brand->name }}.</p>
+            </div>
+         @endif
       </div><!-- end container -->
    </section>
 @endsection

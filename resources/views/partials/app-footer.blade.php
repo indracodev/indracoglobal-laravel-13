@@ -1,3 +1,4 @@
+@use('App\Models\Brand')
 @use('App\Support\Nav')
 @use('App\Support\SiteData')
 
@@ -65,29 +66,17 @@
             <nav aria-label="Laman produk">
                <ul class="nav row-gap-2 column-gap-3 d-lg-grid row-gap-lg-3 column-gap-lg-4 column-gap-xxl-5"
                   style="grid-template-columns: repeat(2, 1fr);">
-                  <li>
-                     <a href="{{ route('products.supresso') }}"
-                        class="link-body-emphasis text-decoration-none link-opacity-50-hover">
-                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                        <span>Supresso</span>
-                     </a>
-                  </li>
-                  @foreach ([
-                     'balicafe' => 'BaliCafé',
-                     'ucafe' => 'UCAFÉ',
-                     'rasa-sayang' => 'Rasa Sayang',
-                     'tugu-buaya' => 'Tugu Buaya',
-                     'uang-emas' => 'Uang Emas',
-                     'brochoco' => 'BROCHOCO',
-                     'jaheku' => 'Jaheku',
-                     'intirasa' => 'intiRasa',
-                     'hao-cafe' => 'Hao Cafe',
-                  ] as $brandSlug => $brandLabel)
+                  @foreach (($siteBrands ?? collect()) as $brand)
+                     @php
+                        $brandHref = $brand->layout_type === Brand::LAYOUT_SUPRESSO
+                           ? route('products.supresso')
+                           : route('products.non-supresso', ['brand' => $brand->slug]);
+                     @endphp
                      <li>
-                        <a href="{{ route('products.non-supresso', ['brand' => $brandSlug]) }}"
+                        <a href="{{ $brandHref }}"
                            class="link-body-emphasis text-decoration-none link-opacity-50-hover">
                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                           <span>{{ $brandLabel }}</span>
+                           <span>{{ $brand->name }}</span>
                         </a>
                      </li>
                   @endforeach

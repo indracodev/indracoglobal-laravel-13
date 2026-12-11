@@ -1,0 +1,82 @@
+@extends('layouts.admin')
+
+@use('App\Support\SiteData')
+
+@section('title', 'Item Peralatan')
+@section('page-title', 'Item Peralatan')
+
+@section('content')
+   @include('admin.partials.flash-alerts')
+
+   <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+         <h1 class="h4 fw-semibold mb-1">Item Mesin &amp; Peralatan Khusus</h1>
+         <p class="text-body-secondary small mb-0">Kelola daftar mesin kopi, dispenser minuman, serta aksesoris penyeduhan.</p>
+      </div>
+      <a href="{{ route('admin.equipment-items.create') }}" class="btn btn-primary btn-sm">+ Tambah Item</a>
+   </div>
+
+   <div class="card shadow-sm">
+      <div class="table-responsive">
+         <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+               <tr>
+                  <th scope="col">Kategori</th>
+                  <th scope="col">Item (ID / EN)</th>
+                  <th scope="col">Slug</th>
+                  <th scope="col">Urutan</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="text-end">Aksi</th>
+               </tr>
+            </thead>
+            <tbody>
+               @forelse ($items as $item)
+                  <tr>
+                     <td class="fw-medium">{{ $item->category?->translated('name', 'id') ?? '—' }}</td>
+                     <td>
+                        <div class="d-flex align-items-center gap-2">
+                           @if ($item->image)
+                              <img src="{{ SiteData::mediaUrl($item->image) }}"
+                                 alt="{{ $item->translated('name', 'id') }}"
+                                 class="rounded border" style="width: 40px; height: 40px; object-fit: cover;">
+                           @endif
+                           <div>
+                              <div class="fw-medium">
+                                 {{ $item->rawTranslation('name', 'id') }}
+                                 @if ($item->is_foreign_term)
+                                    <span class="badge text-bg-light border ms-1">EN</span>
+                                 @endif
+                              </div>
+                              @if ($item->rawTranslation('name', 'en') !== '')
+                                 <div class="small text-body-secondary">{{ $item->rawTranslation('name', 'en') }}</div>
+                              @endif
+                           </div>
+                        </div>
+                     </td>
+                     <td><code>{{ $item->slug }}</code></td>
+                     <td>{{ $item->sort_order }}</td>
+                     <td>
+                        <span class="badge text-bg-{{ $item->is_active ? 'success' : 'secondary' }}">
+                           {{ $item->is_active ? 'Aktif' : 'Nonaktif' }}
+                        </span>
+                     </td>
+                     <td class="text-end text-nowrap">
+                        <a href="{{ route('admin.equipment-items.edit', $item) }}" class="btn btn-outline-primary btn-sm">Ubah</a>
+                        <form method="post" action="{{ route('admin.equipment-items.destroy', $item) }}"
+                           class="d-inline" onsubmit="return confirm('Hapus item peralatan ini?');">
+                           @csrf
+                           @method('DELETE')
+                           <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
+                        </form>
+                     </td>
+                  </tr>
+               @empty
+                  <tr>
+                     <td colspan="6" class="text-center text-body-secondary py-4">Belum ada item peralatan.</td>
+                  </tr>
+               @endforelse
+            </tbody>
+         </table>
+      </div>
+   </div>
+@endsection

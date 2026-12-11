@@ -1,79 +1,56 @@
 @extends('layouts.app')
 
+@use('App\Support\SiteData')
+
 @section('title', 'Jasa Boga')
 
 @section('content')
    <h1 class="visually-hidden">Jasa Boga</h1>
    <div class="container">
 
-      <section id="kopi" class="py-5" aria-labelledby="foodservice-kopi-title">
-         <h2 id="foodservice-kopi-title" class="display-5 fw-bold">
-            Kopi
-         </h2>
-         <p class="lead mb-0">
-            Dari biji kopi Sumatra hingga Papua, serangkaian kopi spesial Indonesia yang terkenal di seluruh dunia.
-         </p>
-      </section>
+      @forelse ($items as $item)
+         @php $itemImage = SiteData::mediaUrl($item->image); @endphp
+         <section id="{{ $item->slug }}" class="py-5 {{ $loop->last ? 'mb-5' : '' }}"
+            aria-labelledby="foodservice-{{ $item->slug }}-title">
+            @if ($itemImage)
+               <div class="row g-4 align-items-center">
+                  <div class="col-12 col-md-4 col-lg-3">
+                     <div class="ratio ratio-4x3 rounded-3 overflow-hidden bg-body-tertiary">
+                        <img src="{{ $itemImage }}" alt="{{ $item->translated('name') }}" loading="lazy"
+                           decoding="async" class="w-100 h-100 object-fit-cover">
+                     </div>
+                  </div>
+                  <div class="col-12 col-md-8 col-lg-9">
+                     <h2 id="foodservice-{{ $item->slug }}-title" class="display-5 fw-bold">
+                        {{ $item->translated('name') }}
+                     </h2>
+                     @if ($item->translated('description') !== '')
+                        <p class="lead mb-0">
+                           {{ $item->translated('description') }}
+                        </p>
+                     @endif
+                  </div>
+               </div>
+            @else
+               <h2 id="foodservice-{{ $item->slug }}-title" class="display-5 fw-bold">
+                  {{ $item->translated('name') }}
+               </h2>
+               @if ($item->translated('description') !== '')
+                  <p class="lead mb-0">
+                     {{ $item->translated('description') }}
+                  </p>
+               @endif
+            @endif
+         </section>
 
-      <hr class="my-5">
-
-      <section id="krimer" class="py-5" aria-labelledby="foodservice-krimer-title">
-         <h2 id="foodservice-krimer-title" class="display-5 fw-bold">
-            Krimer
-         </h2>
-         <p class="lead mb-0">
-            Krimer berkualitas dengan standar produksi dan penjaminan mutu yang tinggi, untuk skala konsumsi rumah
-            ataupun industri.
-         </p>
-      </section>
-
-      <hr class="my-5">
-
-      <section id="teh" class="py-5" aria-labelledby="foodservice-teh-title">
-         <h2 id="foodservice-teh-title" class="display-5 fw-bold">
-            Teh
-         </h2>
-         <p class="lead mb-0">
-            Teh autentik Indonesia dengan pengalaman tradisi ngeteh yang kaya. Rasa yang kuat dengan tekstur yang
-            lembut.
-         </p>
-      </section>
-
-      <hr class="my-5">
-
-      <section id="jahe" class="py-5" aria-labelledby="foodservice-jahe-title">
-         <h2 id="foodservice-jahe-title" class="display-5 fw-bold">
-            Jahe
-         </h2>
-         <p class="lead mb-0">
-            Minuman jahe premium yang diracik untuk memberikan kehangatan yang seimbang sempurna, dalam berbagai
-            varian yang istimewa.
-         </p>
-      </section>
-
-      <hr class="my-5">
-
-      <section id="cokelat" class="py-5" aria-labelledby="foodservice-cokelat-title">
-         <h2 id="foodservice-cokelat-title" class="display-5 fw-bold">
-            Cokelat
-         </h2>
-         <p class="lead mb-0">
-            Dipetik dari kebun kakao asli Indonesia, lini produk cokelat kami mengutamakan rasa yang asli dengan
-            tekstur yang lembut, kaya dan mewah.
-         </p>
-      </section>
-
-      <hr class="my-5">
-
-      <section id="gula" class="py-5 mb-5" aria-labelledby="foodservice-gula-title">
-         <h2 id="foodservice-gula-title" class="display-5 fw-bold">
-            Gula
-         </h2>
-         <p class="lead mb-0">
-            Gula dan berbagai produk pemanis lainnya juga tersedia dalam berbagai tipe, ukuran dan skala
-            produksi/bisnis.
-         </p>
-      </section>
+         @if (! $loop->last)
+            <hr class="my-5">
+         @endif
+      @empty
+         <div class="py-5 text-center text-body-secondary">
+            <p class="mb-0">Belum ada produk jasa boga tersedia.</p>
+         </div>
+      @endforelse
 
    </div><!-- end container -->
 @endsection

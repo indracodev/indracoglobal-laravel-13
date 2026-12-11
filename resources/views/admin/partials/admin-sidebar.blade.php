@@ -1,4 +1,5 @@
 @use('App\Support\Nav')
+@use('App\Support\SiteData')
 
 <aside class="admin-sidebar offcanvas-lg offcanvas-start bg-body border-end d-flex flex-column" tabindex="-1"
     id="adminSidebar" aria-labelledby="adminSidebarLabel">
@@ -9,7 +10,7 @@
                 data-img-theme-light="{{ asset('template/assets/images/logo-indraco.png') }}"
                 data-img-theme-dark="{{ asset('template/assets/images/logo-indraco-invert.png') }}" alt="Logo INDRACO"
                 class="h-auto" style="max-width: 120px;">
-            <span class="visually-hidden">{{ config('company.admin_title') }}</span>
+            <span class="visually-hidden">{{ SiteData::setting('admin_title') }}</span>
         </a>
         <button type="button" class="btn-close rounded-0 border-0 shadow-none d-lg-none" data-bs-dismiss="offcanvas"
             data-bs-target="#adminSidebar" aria-label="Tutup menu samping"></button>
@@ -25,6 +26,89 @@
                     href="{{ route('admin.dashboard') }}" {{ Nav::ariaCurrent('admin.dashboard') }}>
                     <i class="bi bi-speedometer2" aria-hidden="true"></i>
                     <span>Dasbor</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="admin-sidebar-section text-uppercase text-body-secondary fw-semibold px-2 mb-2">
+            Katalog Produk
+        </div>
+        <ul class="nav flex-column gap-1 mb-4">
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.brands.*') }}"
+                    href="{{ route('admin.brands.index') }}" {{ Nav::ariaCurrent('admin.brands.*') }}>
+                    <i class="bi bi-award" aria-hidden="true"></i>
+                    <span>Merek Konsumen</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.brand-collections.*') }}"
+                    href="{{ route('admin.brand-collections.index') }}" {{ Nav::ariaCurrent('admin.brand-collections.*') }}>
+                    <i class="bi bi-collection" aria-hidden="true"></i>
+                    <span>Koleksi Supresso</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.product-variants.*') }}"
+                    href="{{ route('admin.product-variants.index') }}" {{ Nav::ariaCurrent('admin.product-variants.*') }}>
+                    <i class="bi bi-palette" aria-hidden="true"></i>
+                    <span>Varian Produk</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.products.*') }}"
+                    href="{{ route('admin.products.index') }}" {{ Nav::ariaCurrent('admin.products.*') }}>
+                    <i class="bi bi-box-seam" aria-hidden="true"></i>
+                    <span>SKU / Produk</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.product-banners.*') }}"
+                    href="{{ route('admin.product-banners.index') }}" {{ Nav::ariaCurrent('admin.product-banners.*') }}>
+                    <i class="bi bi-images" aria-hidden="true"></i>
+                    <span>Banner Produk</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.foodservices.*') }}"
+                    href="{{ route('admin.foodservices.index') }}" {{ Nav::ariaCurrent('admin.foodservices.*') }}>
+                    <i class="bi bi-cup-hot" aria-hidden="true"></i>
+                    <span>Jasa Boga</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.equipment-categories.*') }}"
+                    href="{{ route('admin.equipment-categories.index') }}" {{ Nav::ariaCurrent('admin.equipment-categories.*') }}>
+                    <i class="bi bi-diagram-3" aria-hidden="true"></i>
+                    <span>Kategori Peralatan</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.equipment-items.*') }}"
+                    href="{{ route('admin.equipment-items.index') }}" {{ Nav::ariaCurrent('admin.equipment-items.*') }}>
+                    <i class="bi bi-cpu" aria-hidden="true"></i>
+                    <span>Mesin &amp; Peralatan</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.product-categories.*') }}"
+                    href="{{ route('admin.product-categories.index') }}" {{ Nav::ariaCurrent('admin.product-categories.*') }}>
+                    <i class="bi bi-tags" aria-hidden="true"></i>
+                    <span>Kategori Konsumen</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.packaging-types.*') }}"
+                    href="{{ route('admin.packaging-types.index') }}" {{ Nav::ariaCurrent('admin.packaging-types.*') }}>
+                    <i class="bi bi-bag" aria-hidden="true"></i>
+                    <span>Jenis Kemasan</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.grammages.*') }}"
+                    href="{{ route('admin.grammages.index') }}" {{ Nav::ariaCurrent('admin.grammages.*') }}>
+                    <i class="bi bi-rulers" aria-hidden="true"></i>
+                    <span>Gramatur</span>
                 </a>
             </li>
         </ul>
