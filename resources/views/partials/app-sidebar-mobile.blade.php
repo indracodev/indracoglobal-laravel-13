@@ -1,0 +1,134 @@
+@use('App\Support\Nav')
+
+<aside class="d-lg-none">
+   <div id="sidebar" class="offcanvas offcanvas-start" tabindex="-1" aria-label="Menu navigasi seluler">
+      <div class="offcanvas-header">
+         <button type="button" class="btn-close rounded-0 border-0 shadow-none" data-bs-dismiss="offcanvas"
+            aria-label="Tutup menu navigasi"></button>
+      </div>
+      <div class="offcanvas-body p-0 vstack">
+
+         <nav aria-label="Navigasi pada tampilan seluler" class="flex-grow-1 px-3">
+            <ul class="list-unstyled vstack">
+               <li>
+                  <a href="{{ route('about') }}" data-nav {{ Nav::ariaCurrent('about') }}
+                     class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2 {{ Nav::activeClass('about') }}">
+                     Tentang Kami
+                  </a>
+               </li>
+               <li>
+                  <a data-bs-toggle="collapse" href="#collapseProduct" role="button" aria-expanded="false"
+                     aria-controls="collapseProduct"
+                     class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2 collapse-toggle collapsed">
+                     Produk
+                  </a>
+                  <div id="collapseProduct" class="collapse">
+                     <ul class="list-unstyled vstack ps-3 pb-3">
+                        <li>
+                           <a href="{{ route('products.index') }}" data-nav {{ Nav::ariaCurrent('products.index') }}
+                              class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2 {{ Nav::activeClass('products.index') }}">
+                              Semua Produk
+                           </a>
+                        </li>
+                        <li>
+                           <a data-bs-toggle="collapse" href="#collapseProductConsument" role="button"
+                              aria-expanded="false" aria-controls="collapseProductConsument"
+                              class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2 collapse-toggle collapsed">
+                              Produk Konsumen
+                           </a>
+                           <div id="collapseProductConsument" class="collapse">
+                              <ul class="list-unstyled vstack ps-3 pb-3">
+                                 <li>
+                                    <a href="{{ route('products.supresso') }}" data-nav
+                                       {{ Nav::ariaCurrent('products.supresso') }}
+                                       class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2 {{ Nav::activeClass('products.supresso') }}">
+                                       Supresso
+                                    </a>
+                                 </li>
+                                 @foreach ([
+                                    'balicafe' => 'BaliCafé',
+                                    'ucafe' => 'UCAFÉ',
+                                    'rasa-sayang' => 'Rasa Sayang',
+                                    'tugu-buaya' => 'Tugu Buaya',
+                                    'uang-emas' => 'Uang Emas',
+                                    'brochoco' => 'BROCHOCO',
+                                    'jaheku' => 'Jaheku',
+                                    'intirasa' => 'intiRasa',
+                                    'hao-cafe' => 'Hao Cafe',
+                                 ] as $brandSlug => $brandLabel)
+                                    <li>
+                                       <a href="{{ route('products.non-supresso', ['brand' => $brandSlug]) }}" data-nav
+                                          {{ Nav::ariaCurrent('products.non-supresso', ['brand' => $brandSlug]) }}
+                                          class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2 {{ Nav::activeClass('products.non-supresso', ['brand' => $brandSlug]) }}">
+                                          {{ $brandLabel }}
+                                       </a>
+                                    </li>
+                                 @endforeach
+                              </ul>
+                           </div>
+                        </li>
+                        <li>
+                           <a href="{{ route('foodservice') }}" data-nav {{ Nav::ariaCurrent('foodservice') }}
+                              class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2 {{ Nav::activeClass('foodservice') }}">
+                              Jasa Boga
+                           </a>
+                        </li>
+                        <li>
+                           <a href="{{ route('equipment') }}" data-nav {{ Nav::ariaCurrent('equipment') }}
+                              class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2 {{ Nav::activeClass('equipment') }}">
+                              Mesin-mesin &amp; Peralatan Khusus
+                           </a>
+                        </li>
+                     </ul>
+                  </div>
+               </li>
+               <li>
+                  <a href="{{ route('businesses') }}" data-nav {{ Nav::ariaCurrent('businesses') }}
+                     class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2 {{ Nav::activeClass('businesses') }}">
+                     Bisnis
+                  </a>
+               </li>
+               <li>
+                  <a href="{{ route('store') }}" data-nav {{ Nav::ariaCurrent('store') }}
+                     class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2 {{ Nav::activeClass('store') }}">
+                     Toko Daring
+                  </a>
+               </li>
+               <li>
+                  <a href="{{ route('news') }}" data-nav {{ Nav::ariaCurrent('news') }}
+                     class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2 {{ Nav::activeClass('news') }}">
+                     Berita
+                  </a>
+               </li>
+               <li>
+                  <a href="{{ route('downloads') }}" data-nav {{ Nav::ariaCurrent('downloads') }}
+                     class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2 {{ Nav::activeClass('downloads') }}">
+                     Unduhan
+                  </a>
+               </li>
+               <li>
+                  <a href="{{ route('career') }}" data-nav {{ Nav::ariaCurrent('career') }}
+                     class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2 {{ Nav::activeClass('career') }}">
+                     Karir
+                  </a>
+               </li>
+               <li>
+                  <a href="{{ route('contact') }}" data-nav {{ Nav::ariaCurrent('contact') }}
+                     class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2 {{ Nav::activeClass('contact') }}">
+                     Kontak
+                  </a>
+               </li>
+            </ul>
+         </nav>
+
+         <div class="bg-body px-3 pb-3 sticky-bottom">
+            <hr class="mt-0">
+            <div class="vstack align-items-start row-gap-3">
+               <x-link-indracostore />
+               <x-en-sub-toggle />
+               <x-id-sub-toggle />
+            </div>
+         </div>
+      </div>
+   </div>
+</aside>

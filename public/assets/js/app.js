@@ -1,0 +1,413 @@
+/**
+ * Script utama area publik (produksi Laravel Blade)
+ */
+(function () {
+   'use strict';
+
+   const SCROLL_DELTA = 8;
+   const MEGA_CLOSE_DELAY_MS = 120;
+
+   let globalListenersBound = false;
+   let megaCloseTimer = null;
+   let lastScrollY = 0;
+   let scrollTicking = false;
+
+   function hideBrokenImageSlots() {
+      document.querySelectorAll('img.img-slot').forEach(function (img) {
+         const src = (img.getAttribute('src') || '').trim();
+         if (!src || src === '#' || (img.complete && img.naturalWidth === 0)) {
+            img.hidden = true;
+         }
+      });
+   }
+
+   function cancelMegaCloseTimer() {
+      if (megaCloseTimer !== null) {
+         clearTimeout(megaCloseTimer);
+         megaCloseTimer = null;
+      }
+   }
+
+   function getMegaMenuBackdrop() {
+      if (!document.querySelector('[data-mega-dropdown]')) return null;
+
+      let backdrop = document.querySelector('.mega-menu-backdrop');
+      if (!backdrop) {
+         backdrop = document.createElement('div');
+         backdrop.className = 'mega-menu-backdrop';
+         backdrop.setAttribute('aria-hidden', 'true');
+         document.body.appendChild(backdrop);
+      }
+      return backdrop;
+   }
+
+   function syncMegaMenuBackdrop() {
+      const backdrop = getMegaMenuBackdrop();
+      if (!backdrop) return;
+
+      const hasOpenDropdown = Boolean(document.querySelector('[data-mega-dropdown].is-open'));
+      backdrop.classList.toggle('show', hasOpenDropdown);
+   }
+
+   function setMegaDropdownState(dropdown, isOpen, skipBackdropSync) {
+      const toggle = dropdown.querySelector('[data-mega-toggle]');
+      const menu = dropdown.querySelector(':scope > .dropdown-menu');
+      if (!toggle || !menu) return;
+
+      dropdown.classList.toggle('is-open', isOpen);
+      menu.classList.toggle('show', isOpen);
+      toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+
+      if (!skipBackdropSync) {
+         syncMegaMenuBackdrop();
+      }
+   }
+
+   function closeAllMegaDropdowns(exceptDropdown, skipBackdropSync) {
+      document.querySelectorAll('[data-mega-dropdown].is-open').forEach(function (dropdown) {
+         if (dropdown !== exceptDropdown) {
+            setMegaDropdownState(dropdown, false, true);
+         }
+      });
+
+      if (!skipBackdropSync) {
+         syncMegaMenuBackdrop();
+      }
+   }
+
+   function setTabPairState(tablist, activeTab) {
+      const tabs = Array.from(tablist.querySelectorAll(':scope > [data-mega-tab]'));
+      tabs.forEach(function (tab) {
+         const isCurrent = tab === activeTab;
+         tab.classList.toggle('active', isCurrent);
+         tab.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+
+         const targetSelector = tab.getAttribute('data-bs-target');
+         if (!targetSelector) return;
+         const pane = document.querySelector(targetSelector);
+         if (pane) {
+            pane.classList.toggle('show', isCurrent);
+            pane.classList.toggle('active', isCurrent);
+         }
+      });
+   }
+
+   function syncMegaMenuTabs(dropdown) {
+      if (!dropdown) return;
+
+      const currentTab = dropdown.querySelector('[data-mega-tab][aria-current="page"]');
+      const ancestorTabs = [];
+
+      if (currentTab) {
+         let cursor = currentTab;
+         while (cursor) {
+            ancestorTabs.unshift(cursor);
+            const parentPane = cursor.closest('.tab-pane');
+            if (!parentPane || !parentPane.id) break;
+            cursor = dropdown.querySelector('[data-mega-tab][data-bs-target="#' + CSS.escape(parentPane.id) + '"]');
+         }
+      }
+
+      dropdown.querySelectorAll('[role="tablist"]').forEach(function (tablist) {
+         const tabs = Array.from(tablist.querySelectorAll(':scope > [data-mega-tab]'));
+         if (tabs.length === 0) return;
+
+         const matchedTab = tabs.find(function (tab) {
+            return ancestorTabs.includes(tab);
+         }) || tabs[0];
+
+         setTabPairState(tablist, matchedTab);
+      });
+
+      const toggle = dropdown.querySelector('[data-mega-toggle]');
+      if (toggle) {
+         toggle.toggleAttribute('data-has-active-child', Boolean(currentTab));
+      }
+   }
+
+   function syncAllMegaMenuTabs() {
+      document.querySelectorAll('[data-mega-dropdown]').forEach(function (dropdown) {
+         syncMegaMenuTabs(dropdown);
+      });
+   }
+
+   function syncMobileSidebarActive() {
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar) return;
+
+      const activeLink = sidebar.querySelector('a[data-nav][aria-current="page"]');
+      if (!activeLink) return;
+
+      let collapseEl = activeLink.closest('.collapse');
+      while (collapseEl && sidebar.contains(collapseEl)) {
+         collapseEl.classList.add('show');
+         if (collapseEl.id) {
+            const escapedId = CSS.escape(collapseEl.id);
+            const trigger = sidebar.querySelector('[data-bs-toggle="collapse"][href="#' + escapedId + '"], [data-bs-toggle="collapse"][data-bs-target="#' + escapedId + '"]');
+            if (trigger) {
+               trigger.classList.remove('collapsed');
+               trigger.setAttribute('aria-expanded', 'true');
+            }
+         }
+         collapseEl = collapseEl.parentElement ? collapseEl.parentElement.closest('.collapse') : null;
+      }
+   }
+
+   function openMegaDropdown(dropdown) {
+      cancelMegaCloseTimer();
+      const header = document.querySelector('.app-header');
+      if (header) {
+         header.classList.remove('is-hidden');
+      }
+      if (!dropdown.classList.contains('is-open')) {
+         syncMegaMenuTabs(dropdown);
+      }
+      closeAllMegaDropdowns(dropdown, true);
+      setMegaDropdownState(dropdown, true, false);
+   }
+
+   function showMegaTab(tabTrigger) {
+      if (typeof window.bootstrap === 'undefined') return;
+      window.bootstrap.Tab.getOrCreateInstance(tabTrigger).show();
+   }
+
+   function updateHeaderOnScroll() {
+      scrollTicking = false;
+      const header = document.querySelector('.app-header');
+      if (!header) return;
+
+      const currentScrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+      const headerHeight = header.offsetHeight || 0;
+      const delta = currentScrollY - lastScrollY;
+
+      if (currentScrollY <= Math.max(headerHeight, 10)) {
+         header.classList.remove('is-hidden');
+         lastScrollY = currentScrollY;
+         return;
+      }
+
+      if (Math.abs(delta) < SCROLL_DELTA) return;
+
+      if (delta > 0) {
+         cancelMegaCloseTimer();
+         closeAllMegaDropdowns(null);
+         header.classList.add('is-hidden');
+      } else {
+         header.classList.remove('is-hidden');
+      }
+
+      lastScrollY = currentScrollY;
+   }
+
+   function bindGlobalListeners() {
+      if (globalListenersBound) return;
+      globalListenersBound = true;
+
+      const hoverDevice = window.matchMedia('(hover: hover) and (pointer: fine)');
+      const desktopViewport = window.matchMedia('(min-width: 992px)');
+
+      // Fallback otomatis saat gambar slot backend gagal dimuat (404/broken)
+      document.addEventListener('error', function (event) {
+         const target = event.target;
+         if (target instanceof HTMLImageElement && target.classList.contains('img-slot')) {
+            target.hidden = true;
+         }
+      }, true);
+
+      // Slide-up header saat scroll down & slide-down saat scroll up
+      window.addEventListener('scroll', function () {
+         if (!scrollTicking) {
+            scrollTicking = true;
+            window.requestAnimationFrame(updateHeaderOnScroll);
+         }
+      }, { passive: true });
+
+      // Tutup mega-menu jika viewport mengecil ke mode mobile
+      desktopViewport.addEventListener('change', function (event) {
+         if (!event.matches) {
+            cancelMegaCloseTimer();
+            closeAllMegaDropdowns(null);
+         }
+      });
+
+      // Hover & mouseleave pada mega-menu desktop (sinkron dengan aria-expanded)
+      document.addEventListener('pointerover', function (event) {
+         if (!hoverDevice.matches || !desktopViewport.matches || !(event.target instanceof Element)) return;
+
+         const dropdown = event.target.closest('[data-mega-dropdown]');
+         if (dropdown) {
+            cancelMegaCloseTimer();
+            if (!dropdown.classList.contains('is-open')) {
+               openMegaDropdown(dropdown);
+            }
+         }
+
+         const tabTrigger = event.target.closest('header [data-mega-tab][data-bs-target]');
+         if (tabTrigger && !(event.relatedTarget instanceof Node && tabTrigger.contains(event.relatedTarget))) {
+            showMegaTab(tabTrigger);
+         }
+      });
+
+      document.addEventListener('pointerout', function (event) {
+         if (!hoverDevice.matches || !desktopViewport.matches || !(event.target instanceof Element)) return;
+
+         const dropdown = event.target.closest('[data-mega-dropdown]');
+         if (!dropdown) return;
+
+         const nextTarget = event.relatedTarget;
+         if (nextTarget instanceof Node && dropdown.contains(nextTarget)) return;
+
+         // Jika kursor langsung pindah ke dropdown mega-menu lain, biarkan pointerover menangani tanpa kedipan backdrop
+         if (nextTarget instanceof Element && nextTarget.closest('[data-mega-dropdown]')) return;
+
+         cancelMegaCloseTimer();
+         megaCloseTimer = setTimeout(function () {
+            megaCloseTimer = null;
+            setMegaDropdownState(dropdown, false);
+         }, MEGA_CLOSE_DELAY_MS);
+      });
+
+      // Klik pada pemicu mega-menu & tab (dukung layar sentuh serta navigasi URL asli)
+      document.addEventListener('click', function (event) {
+         if (!(event.target instanceof Element)) return;
+
+         const megaToggle = event.target.closest('[data-mega-toggle]');
+         if (megaToggle) {
+            const dropdown = megaToggle.closest('[data-mega-dropdown]');
+            const rawHref = (megaToggle.getAttribute('href') || '').trim();
+            const hasRealUrl = Boolean(rawHref && rawHref !== '#');
+
+            if (dropdown) {
+               if (!hasRealUrl) {
+                  event.preventDefault();
+                  const nextOpen = !dropdown.classList.contains('is-open');
+                  if (nextOpen) {
+                     openMegaDropdown(dropdown);
+                  } else {
+                     setMegaDropdownState(dropdown, false);
+                  }
+               } else if (!hoverDevice.matches && !dropdown.classList.contains('is-open')) {
+                  // Pada perangkat layar sentuh >= 992px, ketukan pertama membuka dropdown dan ketukan kedua mengikuti link
+                  event.preventDefault();
+                  openMegaDropdown(dropdown);
+               }
+            }
+            return;
+         }
+
+         const tabTrigger = event.target.closest('header [data-mega-tab][data-bs-target]');
+         if (tabTrigger) {
+            const rawHref = (tabTrigger.getAttribute('href') || '').trim();
+            const isCurrentPage = tabTrigger.getAttribute('aria-current') === 'page';
+            if (isCurrentPage || !rawHref || rawHref === '#') {
+               event.preventDefault();
+               showMegaTab(tabTrigger);
+            } else if (tabTrigger.hash && tabTrigger.pathname === window.location.pathname) {
+               cancelMegaCloseTimer();
+               closeAllMegaDropdowns(null);
+            }
+            return;
+         }
+
+         if (!event.target.closest('[data-mega-dropdown]')) {
+            cancelMegaCloseTimer();
+            closeAllMegaDropdowns(null);
+         }
+      });
+
+      // Navigasi keyboard pada header, mega-menu & tablist
+      document.addEventListener('focusin', function (event) {
+         if (!(event.target instanceof Element)) return;
+
+         if (event.target.closest('.app-header')) {
+            const header = document.querySelector('.app-header');
+            if (header) {
+               header.classList.remove('is-hidden');
+            }
+         }
+
+         const tabTrigger = event.target.closest('header [data-mega-tab][data-bs-target]');
+         if (tabTrigger) {
+            showMegaTab(tabTrigger);
+         }
+
+         const activeDropdown = event.target.closest('[data-mega-dropdown]');
+         closeAllMegaDropdowns(activeDropdown);
+      });
+
+      document.addEventListener('keydown', function (event) {
+         if (!(event.target instanceof Element)) return;
+
+         if (event.key === 'Escape') {
+            const openDropdown = event.target.closest('[data-mega-dropdown].is-open')
+               || document.querySelector('[data-mega-dropdown].is-open');
+            if (openDropdown) {
+               const toggle = openDropdown.querySelector('[data-mega-toggle]');
+               cancelMegaCloseTimer();
+               setMegaDropdownState(openDropdown, false);
+               if (toggle) toggle.focus();
+            }
+            return;
+         }
+
+         const megaToggle = event.target.closest('[data-mega-toggle]');
+         if (megaToggle && (event.key === 'ArrowDown' || event.key === ' ')) {
+            const dropdown = megaToggle.closest('[data-mega-dropdown]');
+            if (dropdown) {
+               event.preventDefault();
+               openMegaDropdown(dropdown);
+               const firstTab = dropdown.querySelector('[data-mega-tab]');
+               if (firstTab) firstTab.focus();
+            }
+            return;
+         }
+
+         const tabTrigger = event.target.closest('header [data-mega-tab][data-bs-target]');
+         if (tabTrigger && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+            const tablist = tabTrigger.closest('[role="tablist"]');
+            if (!tablist) return;
+
+            const tabs = Array.from(tablist.querySelectorAll(':scope > [data-mega-tab]'));
+            const currentIndex = tabs.indexOf(tabTrigger);
+            if (currentIndex === -1 || tabs.length < 2) return;
+
+            event.preventDefault();
+            const delta = event.key === 'ArrowDown' ? 1 : -1;
+            const nextTab = tabs[(currentIndex + delta + tabs.length) % tabs.length];
+            nextTab.focus();
+            showMegaTab(nextTab);
+         }
+      });
+
+      // Tutup mega-menu jika modal atau offcanvas dibuka agar backdrop tidak menumpuk
+      document.addEventListener('show.bs.modal', function () {
+         cancelMegaCloseTimer();
+         closeAllMegaDropdowns(null);
+      });
+
+      document.addEventListener('show.bs.offcanvas', function () {
+         cancelMegaCloseTimer();
+         closeAllMegaDropdowns(null);
+      });
+
+      // Modal pencarian: auto-focus input saat terbuka
+      document.addEventListener('shown.bs.modal', function (event) {
+         const modal = event.target;
+         if (modal instanceof Element && modal.id === 'modal-search') {
+            const input = modal.querySelector('#search');
+            if (input) input.focus();
+         }
+      });
+   }
+
+   function initApp() {
+      lastScrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
+      hideBrokenImageSlots();
+      getMegaMenuBackdrop();
+      syncAllMegaMenuTabs();
+      syncMobileSidebarActive();
+      bindGlobalListeners();
+   }
+
+   initApp();
+})();
