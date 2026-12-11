@@ -8,8 +8,8 @@
                <div class="small mb-lg-auto">
                   <img src="{{ asset('template/assets/images/logo-indraco-dark.png') }}"
                      data-img-theme-light="{{ asset('template/assets/images/logo-indraco-dark.png') }}"
-                     data-img-theme-dark="{{ asset('template/assets/images/logo-indraco-light.png') }}"
-                     alt="Logo INDRACO" loading="lazy" decoding="async" class="w-100 h-auto" style="max-width: 40ch;">
+                     data-img-theme-dark="{{ asset('template/assets/images/logo-indraco-light.png') }}" alt="Logo INDRACO"
+                     loading="lazy" decoding="async" class="w-100 h-auto" style="max-width: 40ch;">
                   <p lang="en">INDRACO roasting fine exquisite coffee since 1971.</p>
                </div>
                <x-sosmed />
@@ -66,16 +66,16 @@
                      </a>
                   </li>
                   @foreach ([
-                     'balicafe' => 'BaliCafé',
-                     'ucafe' => 'UCAFÉ',
-                     'rasa-sayang' => 'Rasa Sayang',
-                     'tugu-buaya' => 'Tugu Buaya',
-                     'uang-emas' => 'Uang Emas',
-                     'brochoco' => 'BROCHOCO',
-                     'jaheku' => 'Jaheku',
-                     'intirasa' => 'intiRasa',
-                     'hao-cafe' => 'Hao Cafe',
-                  ] as $brandSlug => $brandLabel)
+        'balicafe' => 'BaliCafé',
+        'ucafe' => 'UCAFÉ',
+        'rasa-sayang' => 'Rasa Sayang',
+        'tugu-buaya' => 'Tugu Buaya',
+        'uang-emas' => 'Uang Emas',
+        'brochoco' => 'BROCHOCO',
+        'jaheku' => 'Jaheku',
+        'intirasa' => 'intiRasa',
+        'hao-cafe' => 'Hao Cafe',
+    ] as $brandSlug => $brandLabel)
                      <li>
                         <a href="{{ route('products.non-supresso', ['brand' => $brandSlug]) }}"
                            class="link-body-emphasis text-decoration-none link-opacity-50-hover">
@@ -102,12 +102,14 @@
             <nav aria-label="Tautan kebijakan dan ketentuan">
                <ul class="nav text-capitalize last-vr-none">
                   <li>
-                     <a href="#" class="link-body-emphasis text-decoration-none link-opacity-50-hover">
+                     <a href="{{ route('privacy') }}"
+                        class="link-body-emphasis text-decoration-none link-opacity-50-hover">
                         kebijakan privasi
                      </a>
                   </li>
                   <li>
-                     <a href="#" class="link-body-emphasis text-decoration-none link-opacity-50-hover">
+                     <a href="{{ route('terms') }}"
+                        class="link-body-emphasis text-decoration-none link-opacity-50-hover">
                         syarat &amp; ketentuan
                      </a>
                   </li>

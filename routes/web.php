@@ -16,6 +16,8 @@ Route::view('/news', 'pages.news')->name('news');
 Route::view('/downloads', 'pages.downloads')->name('downloads');
 Route::view('/career', 'pages.career')->name('career');
 Route::view('/contact', 'pages.contact')->name('contact');
+Route::view('/privacy', 'pages.privacy')->name('privacy');
+Route::view('/terms', 'pages.terms')->name('terms');
 
 // Autentikasi
 Route::view('/login', 'auth.login')->name('login');
