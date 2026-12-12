@@ -47,12 +47,8 @@ class ProductCatalogController extends Controller
             ]);
 
         $brand = is_string($brandSlug) && trim($brandSlug) !== ''
-            ? (clone $query)->where('slug', trim($brandSlug))->first()
-            : null;
-
-        if ($brand === null) {
-            $brand = $query->firstOrFail();
-        }
+            ? (clone $query)->where('slug', trim($brandSlug))->firstOrFail()
+            : $query->firstOrFail();
 
         return view('pages.products-non-supresso', [
             'brand' => $brand,

@@ -122,7 +122,7 @@
       <div class="section-header">
          <div class="container">
             <img src="{{ asset('assets/images/about-us-sketch.png') }}"
-               alt="Ilustrasi tentang perjalanan dan perkembangan INDRACO" class="w-100 h-auto">
+               alt="{{ __('ui.a11y.about_illustration') }}" class="w-100 h-auto">
          </div>
       </div>
       <div class="section-body">
@@ -224,7 +224,7 @@
                                  <img src="{{ asset('assets/images/'.$value['image'].'.png') }}"
                                     data-img-theme-light="{{ asset('assets/images/'.$value['image'].'.png') }}"
                                     data-img-theme-dark="{{ asset('assets/images/'.$value['image'].'-invert.png') }}"
-                                    alt="" class="object-fit-contain" aria-hidden="true">
+                                    alt="" loading="lazy" decoding="async" class="object-fit-contain" aria-hidden="true">
                               </div>
                               <div class="w-75">
                                  <h3 class="fs-5 fw-bold text-uppercase">{{ $value['title'] }}</h3>

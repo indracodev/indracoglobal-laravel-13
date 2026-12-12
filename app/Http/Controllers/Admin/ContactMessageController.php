@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ContactMessage;
+use App\Support\SiteData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -25,6 +26,8 @@ class ContactMessageController extends Controller
                 'is_read' => true,
                 'read_at' => now(),
             ])->save();
+
+            SiteData::clearUnreadMessagesCache();
         }
 
         return view('admin.contact-messages.show', [
@@ -35,6 +38,7 @@ class ContactMessageController extends Controller
     public function destroy(ContactMessage $contactMessage): RedirectResponse
     {
         $contactMessage->delete();
+        SiteData::clearUnreadMessagesCache();
 
         return redirect()
             ->route('admin.contact-messages.index')

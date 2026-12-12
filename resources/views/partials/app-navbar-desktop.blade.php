@@ -299,7 +299,7 @@
                                           @if ($logoLight)
                                              <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
                                                 data-img-theme-dark="{{ $logoDark }}"
-                                                alt="Logo Toko Daring {{ $store->name }}" class="logo-brand-olshop"
+                                                alt="{{ __('ui.a11y.online_store_logo', ['name' => $store->name]) }}" class="logo-brand-olshop"
                                                 loading="lazy" decoding="async">
                                           @endif
                                        </div>
@@ -341,7 +341,7 @@
                                           @if ($logoLight)
                                              <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
                                                 data-img-theme-dark="{{ $logoDark }}"
-                                                alt="Logo Toko Daring {{ $marketplace->name }}"
+                                                alt="{{ __('ui.a11y.online_store_logo', ['name' => $marketplace->name]) }}"
                                                 class="logo-brand-olshop" loading="lazy" decoding="async">
                                           @endif
                                        </div>

@@ -66,7 +66,7 @@
                 <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.product-banners.*') }}"
                     href="{{ route('admin.product-banners.index') }}" {{ Nav::ariaCurrent('admin.product-banners.*') }}>
                     <i class="bi bi-images" aria-hidden="true"></i>
-                    <span>Banner Produk</span>
+                    <span>Spanduk Produk</span>
                 </a>
             </li>
             <li class="nav-item">
@@ -201,7 +201,7 @@
                 <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.subscribers.*') }}"
                     href="{{ route('admin.subscribers.index') }}" {{ Nav::ariaCurrent('admin.subscribers.*') }}>
                     <i class="bi bi-people" aria-hidden="true"></i>
-                    <span>Subscriber Buletin</span>
+                    <span>Pelanggan Buletin</span>
                 </a>
             </li>
         </ul>

@@ -216,7 +216,7 @@
                   <p>
                      {{ __('ui.home.store_text') }}
                   </p>
-                  <a href="{{ config('company.indraco_store_url') }}" target="_blank" rel="noopener noreferrer"
+                  <a href="{{ SiteData::indracoStoreUrl() }}" target="_blank" rel="noopener noreferrer"
                      class="btn btn-outline rounded-0">{{ __('ui.common.buy_now') }}</a>
                </div>
             </div>

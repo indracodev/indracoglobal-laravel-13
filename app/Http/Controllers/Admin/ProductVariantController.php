@@ -91,6 +91,7 @@ class ProductVariantController extends Controller
 
     public function destroy(ProductVariant $productVariant): RedirectResponse
     {
+        $brandId = $productVariant->brand_id;
         $circleImage = $productVariant->circle_image;
         $mapImage = $productVariant->map_image;
         $productVariant->delete();
@@ -99,7 +100,7 @@ class ProductVariantController extends Controller
         MediaUploader::deleteIfManaged($mapImage);
 
         return redirect()
-            ->route('admin.product-variants.index')
+            ->route('admin.product-variants.index', ['brand_id' => $brandId])
             ->with('success', 'Varian produk berhasil dihapus.');
     }
 

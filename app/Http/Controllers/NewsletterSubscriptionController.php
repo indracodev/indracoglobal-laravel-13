@@ -20,11 +20,6 @@ class NewsletterSubscriptionController extends Controller
             ],
         );
 
-        return back()->with(
-            'newsletter_success',
-            app()->getLocale() === 'en'
-                ? 'Thank you for subscribing to our newsletter.'
-                : 'Terima kasih telah berlangganan buletin kami.',
-        );
+        return back()->with('newsletter_success', __('ui.home.newsletter_success'));
     }
 }

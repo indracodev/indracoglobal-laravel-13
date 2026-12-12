@@ -122,7 +122,7 @@
                   data-img-theme-light="{{ $brandLogoLight }}"
                   data-img-theme-dark="{{ $brandLogoDark }}"
                @endif
-               alt="Logo {{ $brand->name }} — Kunjungi toko resmi {{ $brand->name }}" loading="lazy"
+               alt="{{ __('ui.a11y.brand_logo_visit', ['name' => $brand->name]) }}" decoding="async"
                class="img-fluid mb-3" style="max-width: 210px;">
          </a>
       @else
@@ -131,7 +131,7 @@
                data-img-theme-light="{{ $brandLogoLight }}"
                data-img-theme-dark="{{ $brandLogoDark }}"
             @endif
-            alt="Logo {{ $brand->name }}" loading="lazy" class="img-fluid mb-3" style="max-width: 210px;">
+            alt="Logo {{ $brand->name }}" decoding="async" class="img-fluid mb-3" style="max-width: 210px;">
       @endif
       @if ($brand->translated('description') !== '')
          <p class="lead">{{ $brand->translated('description') }}</p>
@@ -142,7 +142,7 @@
       <div class="overflow-auto">
          <div class="d-flex">
             <div class="menu-category nav nav-tabs flex-nowrap text-nowrap mx-auto border-0" role="tablist"
-               aria-label="Kategori produk {{ $brand->name }}">
+               aria-label="{{ __('ui.a11y.brand_categories', ['name' => $brand->name]) }}">
                @foreach ($brand->collections as $collection)
                   <button type="button" id="tab-{{ $collection->slug }}" role="tab"
                      @if ($isIndonesian && in_array($collection->slug, $englishCollectionSlugs, true)) lang="en" @endif

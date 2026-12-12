@@ -1,14 +1,14 @@
 @extends('layouts.admin')
 
-@section('title', 'Subscriber Buletin')
-@section('page-title', 'Subscriber Buletin')
+@section('title', 'Pelanggan Buletin')
+@section('page-title', 'Pelanggan Buletin')
 
 @section('content')
    @include('admin.partials.flash-alerts')
 
    <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
-         <h1 class="h4 fw-semibold mb-1">Subscriber Buletin</h1>
+         <h1 class="h4 fw-semibold mb-1">Pelanggan Buletin</h1>
          <p class="text-body-secondary small mb-0">Daftar alamat surel pelanggan buletin dari halaman Beranda.</p>
       </div>
       <a href="{{ route('admin.subscribers.export') }}" class="btn btn-outline-primary btn-sm">
@@ -36,7 +36,7 @@
                      <td class="small text-body-secondary">{{ $subscriber->subscribed_at?->format('d/m/Y H:i') }}</td>
                      <td class="text-end">
                         <form method="post" action="{{ route('admin.subscribers.destroy', $subscriber) }}" class="d-inline"
-                           onsubmit="return confirm('Hapus subscriber ini?')">
+                           onsubmit="return confirm('Hapus pelanggan buletin ini?')">
                            @csrf
                            @method('DELETE')
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
@@ -45,7 +45,7 @@
                   </tr>
                @empty
                   <tr>
-                     <td colspan="4" class="text-center text-body-secondary py-4">Belum ada subscriber buletin.</td>
+                     <td colspan="4" class="text-center text-body-secondary py-4">Belum ada pelanggan buletin.</td>
                   </tr>
                @endforelse
             </tbody>

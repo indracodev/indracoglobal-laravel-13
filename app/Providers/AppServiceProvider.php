@@ -2,14 +2,12 @@
 
 namespace App\Providers;
 
-use App\Models\ContactMessage;
 use App\Models\OnlineStore;
 use App\Support\SiteData;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -88,11 +86,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         View::composer('admin.partials.admin-sidebar', function (BladeView $view): void {
-            $unreadMessagesCount = Schema::hasTable('contact_messages')
-                ? ContactMessage::query()->where('is_read', false)->count()
-                : 0;
-
-            $view->with('unreadMessagesCount', $unreadMessagesCount);
+            $view->with('unreadMessagesCount', SiteData::unreadMessagesCount());
         });
     }
 }

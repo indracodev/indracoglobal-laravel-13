@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Models\ContactMessage;
 use App\Models\Download;
 use App\Models\NewsletterSubscriber;
+use App\Models\SiteSetting;
 use App\Models\SocialLink;
 use App\Models\User;
+use App\Support\SiteData;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -105,5 +108,49 @@ class AdminCrudAndExportTest extends TestCase
         $csv = $response->streamedContent();
 
         $this->assertStringContainsString("'=CMD|calc@example.com", $csv);
+    }
+
+    public function test_site_settings_rejects_invalid_youtube_hero_id(): void
+    {
+        SiteSetting::query()->create([
+            'group' => 'media',
+            'key' => 'youtube_hero_id',
+            'value' => ['value' => '3hBq81Sz_Vk'],
+            'is_translatable' => false,
+            'type' => 'text',
+            'sort_order' => 1,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.settings.update'), [
+                'settings' => [
+                    'youtube_hero_id' => 'https://youtube.com/watch?v=invalid',
+                ],
+            ])
+            ->assertSessionHasErrors('settings.youtube_hero_id');
+    }
+
+    public function test_unread_messages_counter_cache_updates_on_submit_and_read(): void
+    {
+        SiteData::clearCache();
+
+        $this->assertSame(0, SiteData::unreadMessagesCount());
+
+        $this->post('/id/contact', [
+            'name' => 'Sari',
+            'email' => 'sari@example.com',
+            'title' => 'Tanya Produk',
+            'message' => 'Halo tim INDRACO.',
+        ])->assertRedirect();
+
+        $this->assertSame(1, SiteData::unreadMessagesCount());
+
+        $message = ContactMessage::query()->firstOrFail();
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.contact-messages.show', $message))
+            ->assertOk();
+
+        $this->assertSame(0, SiteData::unreadMessagesCount());
     }
 }

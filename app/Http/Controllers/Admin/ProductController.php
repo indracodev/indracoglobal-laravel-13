@@ -92,12 +92,13 @@ class ProductController extends Controller
 
     public function destroy(Product $product): RedirectResponse
     {
+        $brandId = $product->brand_id;
         $imagePath = $product->image;
         $product->delete();
         MediaUploader::deleteIfManaged($imagePath);
 
         return redirect()
-            ->route('admin.products.index')
+            ->route('admin.products.index', ['brand_id' => $brandId])
             ->with('success', 'Produk berhasil dihapus.');
     }
 

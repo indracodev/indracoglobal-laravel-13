@@ -6,8 +6,7 @@
    $cmsPage = SiteData::page('products');
    $pageTitle = $cmsPage?->translated('title') ?: __('ui.products.title');
    $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
-   $indracoStoreUrl = ($siteOfficialStores ?? collect())->firstWhere('slug', 'indraco-store')?->url
-      ?: config('company.indraco_store_url');
+   $indracoStoreUrl = SiteData::indracoStoreUrl();
 @endphp
 
 @section('title', $pageTitle)
@@ -50,7 +49,7 @@
                   <button type="button" data-bs-target="#bannerProducts" data-bs-slide-to="{{ $loop->index }}"
                      class="{{ $loop->first ? 'active' : '' }}"
                      @if ($loop->first) aria-current="true" @endif
-                     aria-label="Banner {{ $loop->iteration }}"></button>
+                     aria-label="{{ __('ui.a11y.banner_slide', ['number' => $loop->iteration]) }}"></button>
                @endforeach
             </div>
          @endif

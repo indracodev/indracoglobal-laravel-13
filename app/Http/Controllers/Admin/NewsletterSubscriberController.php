@@ -59,7 +59,7 @@ class NewsletterSubscriberController extends Controller
 
         return redirect()
             ->route('admin.subscribers.index')
-            ->with('success', 'Subscriber buletin berhasil dihapus.');
+            ->with('success', 'Pelanggan buletin berhasil dihapus.');
     }
 
     private static function sanitizeCsvCell(string $value): string

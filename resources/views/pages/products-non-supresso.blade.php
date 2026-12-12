@@ -38,7 +38,7 @@
             @if ($logoLight)
                @if ($brand->store_url)
                   <a href="{{ $brand->store_url }}" target="_blank" rel="noopener noreferrer"
-                     aria-label="Kunjungi halaman produk {{ $brand->name }} di INDRACO Store"
+                     aria-label="{{ __('ui.a11y.visit_brand_store', ['name' => $brand->name]) }}"
                      class="d-block order-md-2">
                      <img src="{{ $logoLight }}"
                         @if ($logoDark)

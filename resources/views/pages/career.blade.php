@@ -56,7 +56,7 @@
                      <img src="{{ asset('assets/images/career-stage-'.$stageNumber.'.png') }}"
                         data-img-theme-light="{{ asset('assets/images/career-stage-'.$stageNumber.'.png') }}"
                         data-img-theme-dark="{{ asset('assets/images/career-stage-'.$stageNumber.'-invert.png') }}"
-                        alt="" class="figure-img img-fluid">
+                        alt="" loading="lazy" decoding="async" class="figure-img img-fluid">
                      <figcaption class="figure-caption">{{ $stageNumber }}. <br> {{ $stageLabel }}</figcaption>
                   </figure>
                </li>
@@ -77,7 +77,7 @@
                         @if ($logoLight)
                            <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
                               data-img-theme-dark="{{ $logoDark }}" alt="{{ $portal->url ? '' : $portal->name }}"
-                              class="object-fit-contain top-50 start-50 translate-middle w-75 h-auto">
+                              loading="lazy" decoding="async" class="object-fit-contain top-50 start-50 translate-middle w-75 h-auto">
                         @endif
                      </div>
                      @if ($portal->url)

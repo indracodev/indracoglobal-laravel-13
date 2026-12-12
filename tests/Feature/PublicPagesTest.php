@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\NewsArticle;
 use App\Support\SiteData;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -86,5 +87,26 @@ class PublicPagesTest extends TestCase
         $response->assertOk();
         $response->assertSee('<link rel="canonical" href="'.route('about', ['locale' => 'id']).'">', false);
         $response->assertDontSee('utm_source=test', false);
+    }
+
+    public function test_unknown_non_supresso_brand_query_returns_404(): void
+    {
+        $this->get('/id/products/non-supresso?brand=merek-tidak-ada')->assertNotFound();
+    }
+
+    public function test_future_dated_news_articles_are_hidden_from_public_news(): void
+    {
+        NewsArticle::query()->create([
+            'slug' => 'berita-masa-depan',
+            'title' => ['id' => 'Berita Terjadwal Masa Depan', 'en' => 'Future Scheduled News'],
+            'excerpt' => ['id' => 'Ringkasan', 'en' => 'Summary'],
+            'body' => ['id' => 'Isi berita', 'en' => 'News body'],
+            'published_at' => now()->addDays(7),
+            'is_published' => true,
+        ]);
+
+        $this->get('/id/news')
+            ->assertOk()
+            ->assertDontSee('Berita Terjadwal Masa Depan');
     }
 }

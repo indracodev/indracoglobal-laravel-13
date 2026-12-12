@@ -9,6 +9,7 @@ use App\Models\Download;
 use App\Models\NewsArticle;
 use App\Models\NewsletterSubscriber;
 use App\Models\Product;
+use App\Support\SiteData;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -21,7 +22,7 @@ class DashboardController extends Controller
                 'products' => Product::query()->count(),
                 'news' => NewsArticle::query()->count(),
                 'downloads' => Download::query()->count(),
-                'unread_messages' => ContactMessage::query()->where('is_read', false)->count(),
+                'unread_messages' => SiteData::unreadMessagesCount(),
                 'subscribers' => NewsletterSubscriber::query()->count(),
             ],
             'recentMessages' => ContactMessage::query()

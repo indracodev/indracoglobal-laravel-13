@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Brand;
 use App\Models\CareerPortal;
+use App\Models\ContactMessage;
 use App\Models\EquipmentCategory;
 use App\Models\EquipmentItem;
 use App\Models\FactoryLocation;
@@ -29,6 +30,14 @@ class SiteData
     private static array $memo = [];
 
     /**
+     * Reset in-memory request memoization (useful for multi-request tests or long-lived workers).
+     */
+    public static function resetMemo(): void
+    {
+        self::$memo = [];
+    }
+
+    /**
      * Clear all cached structural & catalog navigation data after an admin update.
      */
     public static function clearCache(): void
@@ -47,6 +56,7 @@ class SiteData
             'equipment_categories',
             'equipment_items',
             'pages',
+            'unread_messages',
         ];
 
         foreach ($suffixes as $suffix) {
@@ -54,6 +64,45 @@ class SiteData
         }
 
         Cache::forget('indraco.sitemap.xml');
+    }
+
+    /**
+     * Retrieve cached unread contact messages count for the admin sidebar & dashboard.
+     */
+    public static function unreadMessagesCount(): int
+    {
+        if (isset(self::$memo['unread_messages'])) {
+            return (int) self::$memo['unread_messages'];
+        }
+
+        $count = (int) Cache::remember(self::CACHE_KEY_PREFIX.'unread_messages', 300, static function (): int {
+            return ContactMessage::query()->where('is_read', false)->count();
+        });
+
+        return self::$memo['unread_messages'] = $count;
+    }
+
+    /**
+     * Clear cached unread contact messages counter after create, read, or delete.
+     */
+    public static function clearUnreadMessagesCache(): void
+    {
+        unset(self::$memo['unread_messages']);
+        Cache::forget(self::CACHE_KEY_PREFIX.'unread_messages');
+    }
+
+    /**
+     * Resolve the canonical INDRACO Store URL from OnlineStore records with config fallback.
+     */
+    public static function indracoStoreUrl(): string
+    {
+        $url = self::onlineStores(OnlineStore::TYPE_OFFICIAL)
+            ->firstWhere('slug', 'indraco-store')
+            ?->url;
+
+        return is_string($url) && trim($url) !== ''
+            ? $url
+            : (string) config('company.indraco_store_url', 'https://indracostore.com');
     }
 
     /**

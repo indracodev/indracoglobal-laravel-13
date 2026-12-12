@@ -55,7 +55,7 @@
       <div class="col">
          <div class="card shadow-sm h-100">
             <div class="card-body">
-               <div class="text-body-secondary small">Subscriber</div>
+               <div class="text-body-secondary small">Pelanggan Buletin</div>
                <div class="fs-4 fw-semibold">{{ $stats['subscribers'] }}</div>
             </div>
          </div>

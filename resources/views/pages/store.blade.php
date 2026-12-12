@@ -41,7 +41,7 @@
                         @if ($logoLight)
                            <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
                               data-img-theme-dark="{{ $logoDark }}" alt="{{ $store->url ? '' : $store->name }}"
-                              class="w-100 h-100 object-fit-contain p-5">
+                              loading="lazy" decoding="async" class="w-100 h-100 object-fit-contain p-5">
                         @endif
                      </div>
                      @if ($store->url)

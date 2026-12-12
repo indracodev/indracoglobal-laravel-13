@@ -2,18 +2,18 @@
 
 @use('App\Support\SiteData')
 
-@section('title', 'Hero Banner Produk')
-@section('page-title', 'Hero Banner Produk')
+@section('title', 'Spanduk Produk')
+@section('page-title', 'Spanduk Produk')
 
 @section('content')
    @include('admin.partials.flash-alerts')
 
    <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
-         <h1 class="h4 fw-semibold mb-1">Hero Banner Halaman Produk</h1>
-         <p class="text-body-secondary small mb-0">Kelola slide carousel yang tampil di bagian atas halaman Produk.</p>
+         <h1 class="h4 fw-semibold mb-1">Spanduk Halaman Produk</h1>
+         <p class="text-body-secondary small mb-0">Kelola slide spanduk yang tampil di bagian atas halaman Produk.</p>
       </div>
-      <a href="{{ route('admin.product-banners.create') }}" class="btn btn-primary btn-sm">+ Tambah Banner</a>
+      <a href="{{ route('admin.product-banners.create') }}" class="btn btn-primary btn-sm">+ Tambah Spanduk</a>
    </div>
 
    <div class="card shadow-sm">
@@ -65,7 +65,7 @@
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.product-banners.edit', $banner) }}" class="btn btn-outline-primary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.product-banners.destroy', $banner) }}"
-                           class="d-inline" onsubmit="return confirm('Hapus hero banner ini?');">
+                           class="d-inline" onsubmit="return confirm('Hapus spanduk produk ini?');">
                            @csrf
                            @method('DELETE')
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
@@ -74,7 +74,7 @@
                   </tr>
                @empty
                   <tr>
-                     <td colspan="6" class="text-center text-body-secondary py-4">Belum ada hero banner produk.</td>
+                     <td colspan="6" class="text-center text-body-secondary py-4">Belum ada spanduk produk.</td>
                   </tr>
                @endforelse
             </tbody>
