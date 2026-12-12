@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Throwable;
 
 class DownloadController extends Controller
 {
@@ -30,10 +31,27 @@ class DownloadController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateData($request);
-        $validated['cover_image'] = MediaUploader::replace($request->file('cover_image'), 'downloads/covers');
-        $validated['file_path'] = MediaUploader::replace($request->file('file'), 'downloads/files');
+        $newCoverPath = null;
+        $newFilePath = null;
 
-        Download::query()->create($validated);
+        try {
+            if ($request->hasFile('cover_image')) {
+                $newCoverPath = MediaUploader::store($request->file('cover_image'), 'downloads/covers', 'public');
+                $validated['cover_image'] = $newCoverPath;
+            }
+
+            if ($request->hasFile('file')) {
+                $newFilePath = MediaUploader::store($request->file('file'), 'downloads/files', 'local');
+                $validated['file_path'] = $newFilePath;
+            }
+
+            Download::query()->create($validated);
+        } catch (Throwable $exception) {
+            MediaUploader::deleteIfManaged($newCoverPath, 'public');
+            MediaUploader::deleteIfManaged($newFilePath, 'local');
+
+            throw $exception;
+        }
 
         return redirect()
             ->route('admin.downloads.index')
@@ -50,10 +68,38 @@ class DownloadController extends Controller
     public function update(Request $request, Download $download): RedirectResponse
     {
         $validated = $this->validateData($request, $download);
-        $validated['cover_image'] = MediaUploader::replace($request->file('cover_image'), 'downloads/covers', $download->cover_image);
-        $validated['file_path'] = MediaUploader::replace($request->file('file'), 'downloads/files', $download->file_path);
+        $previousCover = $download->cover_image;
+        $previousFile = $download->file_path;
+        $newCoverPath = null;
+        $newFilePath = null;
 
-        $download->update($validated);
+        try {
+            if ($request->hasFile('cover_image')) {
+                $newCoverPath = MediaUploader::store($request->file('cover_image'), 'downloads/covers', 'public');
+                $validated['cover_image'] = $newCoverPath;
+            }
+
+            if ($request->hasFile('file')) {
+                $newFilePath = MediaUploader::store($request->file('file'), 'downloads/files', 'local');
+                $validated['file_path'] = $newFilePath;
+            }
+
+            $download->update($validated);
+        } catch (Throwable $exception) {
+            MediaUploader::deleteIfManaged($newCoverPath, 'public');
+            MediaUploader::deleteIfManaged($newFilePath, 'local');
+
+            throw $exception;
+        }
+
+        if ($newCoverPath !== null) {
+            MediaUploader::deleteIfManaged($previousCover, 'public');
+        }
+
+        if ($newFilePath !== null) {
+            MediaUploader::deleteIfManaged($previousFile, 'local');
+            MediaUploader::deleteIfManaged($previousFile, 'public');
+        }
 
         return redirect()
             ->route('admin.downloads.index')
@@ -62,9 +108,14 @@ class DownloadController extends Controller
 
     public function destroy(Download $download): RedirectResponse
     {
-        MediaUploader::deleteIfManaged($download->cover_image);
-        MediaUploader::deleteIfManaged($download->file_path);
+        $coverPath = $download->cover_image;
+        $filePath = $download->file_path;
+
         $download->delete();
+
+        MediaUploader::deleteIfManaged($coverPath, 'public');
+        MediaUploader::deleteIfManaged($filePath, 'local');
+        MediaUploader::deleteIfManaged($filePath, 'public');
 
         return redirect()
             ->route('admin.downloads.index')

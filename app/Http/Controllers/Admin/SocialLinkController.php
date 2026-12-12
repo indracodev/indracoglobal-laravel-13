@@ -70,6 +70,10 @@ class SocialLinkController extends Controller
      */
     private function validateData(Request $request, ?SocialLink $socialLink = null): array
     {
+        $request->merge([
+            'platform' => strtolower(trim($request->string('platform')->toString())),
+        ]);
+
         $validated = $request->validate([
             'platform' => ['required', 'string', 'alpha_dash', 'max:50', Rule::unique('social_links', 'platform')->ignore($socialLink?->id)],
             'name' => ['required', 'string', 'max:100'],
@@ -79,7 +83,7 @@ class SocialLinkController extends Controller
         ]);
 
         return [
-            'platform' => strtolower($validated['platform']),
+            'platform' => $validated['platform'],
             'name' => $validated['name'],
             'url' => $validated['url'] ?? null,
             'sort_order' => (int) ($validated['sort_order'] ?? 0),

@@ -13,9 +13,9 @@
 <nav class="navbar navbar-expand d-none d-lg-block" aria-label="{{ __('ui.nav.main_label') }}" style="--bs-navbar-padding-y: 2rem;">
    <div class="container mb-3">
       <a href="{{ route('home') }}" class="navbar-brand d-flex p-0">
-         <img src="{{ asset('template/assets/images/logo-indraco-est.png') }}"
-            data-img-theme-light="{{ asset('template/assets/images/logo-indraco-est.png') }}"
-            data-img-theme-dark="{{ asset('template/assets/images/logo-indraco-est-invert.png') }}" alt="Logo INDRACO"
+         <img src="{{ asset('assets/images/logo-indraco-est.png') }}"
+            data-img-theme-light="{{ asset('assets/images/logo-indraco-est.png') }}"
+            data-img-theme-dark="{{ asset('assets/images/logo-indraco-est-invert.png') }}" alt="Logo INDRACO"
             class="w-100 h-auto" style="max-width: 320px;">
       </a>
       <div class="navbar-collapse">
@@ -116,9 +116,9 @@
                                                       <img src="{{ $thumbUrl }}" alt="" loading="lazy" decoding="async"
                                                          class="img-slot object-fit-cover bg-body z-1">
                                                    @endif
-                                                   <img src="{{ asset('template/assets/images/no-image.png') }}"
-                                                      data-img-theme-light="{{ asset('template/assets/images/no-image.png') }}"
-                                                      data-img-theme-dark="{{ asset('template/assets/images/no-image-invert.png') }}"
+                                                   <img src="{{ asset('assets/images/no-image.png') }}"
+                                                      data-img-theme-light="{{ asset('assets/images/no-image.png') }}"
+                                                      data-img-theme-dark="{{ asset('assets/images/no-image-invert.png') }}"
                                                       alt="" aria-hidden="true" loading="lazy" decoding="async"
                                                       class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
                                                 </div>

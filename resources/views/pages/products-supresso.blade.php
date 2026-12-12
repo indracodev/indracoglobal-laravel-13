@@ -3,13 +3,17 @@
 @use('App\Support\SiteData')
 
 @php
-   $brandLogoLight = SiteData::mediaUrl($brand->logo_light) ?? asset('template/assets/images/logo-supresso.png');
+   $brandLogoLight = SiteData::mediaUrl($brand->logo_light) ?? asset('assets/images/logo-supresso.png');
    $brandLogoDark = SiteData::mediaUrl($brand->logo_dark);
    $isIndonesian = app()->getLocale() === 'id';
    $englishCollectionSlugs = ['single-origin', 'gourmet', 'world-blend', 'the-collection'];
 @endphp
 
 @section('title', __('ui.products.brand_prefix') . ' ' . $brand->name)
+@php
+   $supressoMetaDesc = $brand->translated('description') ?: ($brand->name . ' — ' . __('ui.seo.default_description'));
+@endphp
+@section('meta_description', \Illuminate\Support\Str::limit(strip_tags($supressoMetaDesc), 160))
 
 @push('styles')
    <style>
@@ -180,9 +184,9 @@
                                           <img src="{{ $circleImg }}" alt="" loading="lazy" decoding="async"
                                              class="img-slot z-1">
                                        @endif
-                                       <img src="{{ asset('template/assets/images/no-image.png') }}"
-                                          data-img-theme-light="{{ asset('template/assets/images/no-image.png') }}"
-                                          data-img-theme-dark="{{ asset('template/assets/images/no-image-invert.png') }}"
+                                       <img src="{{ asset('assets/images/no-image.png') }}"
+                                          data-img-theme-light="{{ asset('assets/images/no-image.png') }}"
+                                          data-img-theme-dark="{{ asset('assets/images/no-image-invert.png') }}"
                                           alt="" aria-hidden="true" loading="lazy" decoding="async"
                                           class="object-fit-contain p-3 z-0">
                                     </div>
@@ -299,9 +303,9 @@
                                                       <img src="{{ $productImg }}" alt="" loading="lazy"
                                                          decoding="async" class="img-slot z-1">
                                                    @endif
-                                                   <img src="{{ asset('template/assets/images/no-image.png') }}"
-                                                      data-img-theme-light="{{ asset('template/assets/images/no-image.png') }}"
-                                                      data-img-theme-dark="{{ asset('template/assets/images/no-image-invert.png') }}"
+                                                   <img src="{{ asset('assets/images/no-image.png') }}"
+                                                      data-img-theme-light="{{ asset('assets/images/no-image.png') }}"
+                                                      data-img-theme-dark="{{ asset('assets/images/no-image-invert.png') }}"
                                                       alt="" aria-hidden="true" loading="lazy" decoding="async"
                                                       class="object-fit-contain p-5 z-0">
                                                 </div>

@@ -9,29 +9,39 @@ use RuntimeException;
 class MediaUploader
 {
     /**
-     * Store an uploaded file on the public disk and delete the previous uploaded file if it lived on the public disk.
+     * Store an uploaded file on the target storage disk without deleting any previous file yet.
      */
-    public static function replace(?UploadedFile $file, string $directory, ?string $previousPath = null): ?string
+    public static function store(UploadedFile $file, string $directory, string $disk = 'public'): string
     {
-        if ($file === null) {
-            return $previousPath;
-        }
-
-        $storedPath = $file->store($directory, 'public');
+        $storedPath = $file->store($directory, $disk);
 
         if ($storedPath === false) {
             throw new RuntimeException('Gagal menyimpan berkas yang diunggah ke penyimpanan.');
         }
 
-        self::deleteIfManaged($previousPath);
+        return $storedPath;
+    }
+
+    /**
+     * Store an uploaded file on the target disk and delete the previous managed upload if present.
+     */
+    public static function replace(?UploadedFile $file, string $directory, ?string $previousPath = null, string $disk = 'public'): ?string
+    {
+        if ($file === null) {
+            return $previousPath;
+        }
+
+        $storedPath = self::store($file, $directory, $disk);
+
+        self::deleteIfManaged($previousPath, $disk);
 
         return $storedPath;
     }
 
     /**
-     * Delete a file only if it is a managed upload inside the public storage disk (never touch template archive assets).
+     * Delete a file only if it is a managed upload inside the target storage disk (never touch static template/assets).
      */
-    public static function deleteIfManaged(?string $path): void
+    public static function deleteIfManaged(?string $path, string $disk = 'public'): void
     {
         if ($path === null || trim($path) === '') {
             return;
@@ -42,6 +52,7 @@ class MediaUploader
         if (
             preg_match('/^https?:\/\//i', $trimmed) === 1
             || str_contains($trimmed, '..')
+            || str_contains($trimmed, '\\')
             || str_contains($trimmed, "\0")
         ) {
             return;
@@ -57,8 +68,8 @@ class MediaUploader
             ? substr($normalized, strlen('storage/'))
             : $normalized;
 
-        if ($relative !== '' && Storage::disk('public')->exists($relative)) {
-            Storage::disk('public')->delete($relative);
+        if ($relative !== '' && Storage::disk($disk)->exists($relative)) {
+            Storage::disk($disk)->delete($relative);
         }
     }
 }

@@ -1,29 +1,61 @@
 @use('App\Support\Nav')
 @use('App\Support\SiteData')
+@php
+   $siteName = SiteData::setting('app_name');
+   $rawTitle = trim($__env->yieldContent('title'));
+   $fullTitle = $rawTitle !== '' ? $rawTitle . ' | ' . $siteName : $siteName;
+   $metaDescription = trim($__env->yieldContent('meta_description')) ?: __('ui.seo.default_description');
+   $canonicalUrl = Nav::canonicalUrl();
+   $ogType = trim($__env->yieldContent('og_type')) ?: 'website';
+   $ogImage = trim($__env->yieldContent('og_image')) ?: asset('assets/images/og-indraco.jpg');
+   $ogLocale = app()->getLocale() === 'en' ? 'en_US' : 'id_ID';
+   $organizationJsonLd = json_encode(
+       [
+           '@context' => 'https://schema.org',
+           '@type' => 'Organization',
+           'name' => SiteData::setting('company_name') ?: $siteName,
+           'url' => rtrim((string) config('app.url'), '/'),
+           'logo' => asset('assets/images/logo-indraco.png'),
+           'email' => SiteData::setting('email') ?: null,
+           'telephone' => SiteData::setting('phone') ?: null,
+       ],
+       JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT,
+   );
+@endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
 
 <head>
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <title>
-      @hasSection('title')
-         @yield('title') | {{ SiteData::setting('app_name') }}@else{{ SiteData::setting('app_name') }}
-      @endif
-   </title>
-   @hasSection('meta_description')
-      <meta name="description" content="@yield('meta_description')">
-   @endif
+   <title>{{ $fullTitle }}</title>
+   <meta name="description" content="{{ $metaDescription }}">
+   <link rel="canonical" href="{{ $canonicalUrl }}">
    <link rel="alternate" hreflang="id" href="{{ Nav::localeUrl('id') }}">
    <link rel="alternate" hreflang="en" href="{{ Nav::localeUrl('en') }}">
    <link rel="alternate" hreflang="x-default" href="{{ Nav::localeUrl('id') }}">
+   <meta property="og:type" content="{{ $ogType }}">
+   <meta property="og:site_name" content="{{ $siteName }}">
+   <meta property="og:locale" content="{{ $ogLocale }}">
+   <meta property="og:title" content="{{ $fullTitle }}">
+   <meta property="og:description" content="{{ $metaDescription }}">
+   <meta property="og:url" content="{{ $canonicalUrl }}">
+   <meta property="og:image" content="{{ $ogImage }}">
+   <meta name="twitter:card" content="summary_large_image">
+   <meta name="twitter:title" content="{{ $fullTitle }}">
+   <meta name="twitter:description" content="{{ $metaDescription }}">
+   <meta name="twitter:image" content="{{ $ogImage }}">
+   @if ($organizationJsonLd !== false)
+      <script type="application/ld+json">{!! $organizationJsonLd !!}</script>
+   @endif
+   @stack('structured_data')
    @include('partials.theme-init-script')
-   <link rel="shortcut icon" href="{{ asset('template/assets/images/icon-indraco.ico') }}" type="image/x-icon">
-   <link rel="stylesheet" href="{{ asset('template/assets/vendor/bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">
-   <link rel="stylesheet" href="{{ asset('template/assets/vendor/bootstrap-icons-1.13.1/bootstrap-icons.min.css') }}">
-   <link rel="stylesheet" href="{{ asset('template/assets/fonts/myFont.css') }}">
-   <link rel="stylesheet" href="{{ asset('template/assets/css/indraco.css') }}">
-   <link rel="stylesheet" href="{{ asset('template/assets/css/app.css') }}">
+   <link rel="shortcut icon" href="{{ asset('assets/images/icon-indraco.ico') }}" type="image/x-icon">
+   <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-icons-1.13.1/bootstrap-icons.min.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/fonts/myFont.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/css/indraco.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}">
    @stack('styles')
 </head>
 
@@ -38,8 +70,8 @@
    @include('partials.app-sidebar-mobile')
    @include('partials.app-modal-search')
 
-   <script src="{{ asset('template/assets/vendor/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js') }}"></script>
-   <script src="{{ asset('template/assets/js/theme-switcher.js') }}"></script>
+   <script src="{{ asset('assets/vendor/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js') }}"></script>
+   <script src="{{ asset('assets/js/theme-switcher.js') }}"></script>
    <script src="{{ asset('assets/js/app.js') }}"></script>
    @stack('scripts')
 </body>

@@ -121,7 +121,7 @@
    <section class="section-content" aria-labelledby="about-title">
       <div class="section-header">
          <div class="container">
-            <img src="{{ asset('template/assets/images/about-us-sketch.png') }}"
+            <img src="{{ asset('assets/images/about-us-sketch.png') }}"
                alt="Ilustrasi tentang perjalanan dan perkembangan INDRACO" class="w-100 h-auto">
          </div>
       </div>
@@ -147,7 +147,7 @@
       <section class="section-content" aria-labelledby="journey-{{ $year }}-title" data-timeline="true" data-year="{{ $year }}">
          <div class="section-header">
             <div class="container">
-               <img src="{{ asset('template/assets/images/about-'.$year.'-sketch.png') }}"
+               <img src="{{ asset('assets/images/about-'.$year.'-sketch.png') }}"
                   alt="INDRACO {{ $year }}" loading="lazy" class="w-100 h-auto">
             </div>
          </div>
@@ -175,7 +175,7 @@
       <h2 id="vision-mission-title" class="visually-hidden">{{ __('ui.about.vision_mission_sr') }}</h2>
       <div class="section-header">
          <div class="container">
-            <img src="{{ asset('template/assets/images/about-vision-mission-sketch.png') }}"
+            <img src="{{ asset('assets/images/about-vision-mission-sketch.png') }}"
                alt="" aria-hidden="true" loading="lazy" class="w-100 h-auto">
          </div>
       </div>
@@ -200,7 +200,7 @@
    <section class="section-content" aria-labelledby="value-title">
       <div class="section-header">
          <div class="container">
-            <img src="{{ asset('template/assets/images/about-value-sketch.png') }}"
+            <img src="{{ asset('assets/images/about-value-sketch.png') }}"
                alt="" aria-hidden="true" loading="lazy" class="w-100 h-auto">
          </div>
       </div>
@@ -221,9 +221,9 @@
                         <li class="col">
                            <article class="d-flex gap-4 align-items-start">
                               <div class="ratio ratio-1x1 w-25">
-                                 <img src="{{ asset('template/assets/images/'.$value['image'].'.png') }}"
-                                    data-img-theme-light="{{ asset('template/assets/images/'.$value['image'].'.png') }}"
-                                    data-img-theme-dark="{{ asset('template/assets/images/'.$value['image'].'-invert.png') }}"
+                                 <img src="{{ asset('assets/images/'.$value['image'].'.png') }}"
+                                    data-img-theme-light="{{ asset('assets/images/'.$value['image'].'.png') }}"
+                                    data-img-theme-dark="{{ asset('assets/images/'.$value['image'].'-invert.png') }}"
                                     alt="" class="object-fit-contain" aria-hidden="true">
                               </div>
                               <div class="w-75">
@@ -243,7 +243,7 @@
    <section class="section-content mb-5" aria-labelledby="factory-title">
       <div class="section-header">
          <div class="container">
-            <img src="{{ asset('template/assets/images/about-factory-sketch.png') }}" alt="" aria-hidden="true"
+            <img src="{{ asset('assets/images/about-factory-sketch.png') }}" alt="" aria-hidden="true"
                loading="lazy" class="w-100 h-auto">
          </div>
       </div>
@@ -295,8 +295,8 @@
 @endsection
 
 @push('scripts')
-   <script src="{{ asset('template/assets/js/gsap.min.js') }}"></script>
-   <script src="{{ asset('template/assets/js/ScrollTrigger.min.js') }}"></script>
+   <script src="{{ asset('assets/js/gsap.min.js') }}"></script>
+   <script src="{{ asset('assets/js/ScrollTrigger.min.js') }}"></script>
    <script>
       (function () {
          'use strict';

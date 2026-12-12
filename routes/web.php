@@ -29,11 +29,15 @@ use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewsletterSubscriptionController;
 use App\Http\Controllers\ProductCatalogController;
 use App\Http\Controllers\ProductSearchController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StaticPageController;
 use App\Support\LocaleDetector;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+// Sitemap XML Publik (Multi-Bahasa)
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 // Redirect root "/" otomatis ke "/id" atau "/en" berdasarkan preferensi / negara pengunjung
 Route::get('/', function (Request $request): RedirectResponse {
@@ -56,7 +60,9 @@ Route::prefix('{locale}')
         Route::view('/store', 'pages.store')->name('store');
         Route::get('/news/{slug?}', [NewsController::class, 'index'])->name('news');
         Route::get('/downloads', [DownloadController::class, 'index'])->name('downloads');
-        Route::get('/downloads/{download:slug}/file', [DownloadController::class, 'file'])->name('downloads.file');
+        Route::get('/downloads/{download:slug}/file', [DownloadController::class, 'file'])
+            ->middleware('throttle:downloads')
+            ->name('downloads.file');
         Route::view('/career', 'pages.career')->name('career');
         Route::view('/contact', 'pages.contact')->name('contact');
         Route::post('/contact', [ContactSubmissionController::class, 'store'])
@@ -84,10 +90,10 @@ Route::post('/logout', [LoginController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
-// Panel Admin (terproteksi autentikasi)
+// Panel Admin (terproteksi autentikasi & hak akses admin)
 Route::prefix('admin')
     ->name('admin.')
-    ->middleware('auth')
+    ->middleware(['auth', 'admin'])
     ->group(function (): void {
         Route::get('/', fn (): RedirectResponse => redirect()->route('admin.dashboard'))->name('index');
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');

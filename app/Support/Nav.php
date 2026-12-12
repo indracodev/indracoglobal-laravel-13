@@ -59,7 +59,8 @@ class Nav
     }
 
     /**
-     * Generate the equivalent URL for the current public page in the requested locale.
+     * Generate the equivalent URL for the current public page in the requested locale,
+     * preserving only content-defining query parameters.
      */
     public static function localeUrl(string $targetLocale): string
     {
@@ -74,9 +75,28 @@ class Nav
         $params = array_intersect_key($route->parameters(), $uriParamNames);
         $params['locale'] = $targetLocale;
 
-        $query = request()->query();
-        $safeQuery = is_array($query) ? array_diff_key($query, $params, ['view' => true, 'status' => true, 'data' => true, 'headers' => true]) : [];
+        $allowedQueryByRoute = [
+            'products.non-supresso' => ['brand'],
+        ];
+
+        $allowedKeys = $allowedQueryByRoute[$routeName] ?? [];
+        $safeQuery = [];
+
+        foreach ($allowedKeys as $key) {
+            $value = request()->query($key);
+            if (is_string($value) && $value !== '') {
+                $safeQuery[$key] = $value;
+            }
+        }
 
         return route($routeName, array_merge($safeQuery, $params));
+    }
+
+    /**
+     * Generate the clean canonical URL for the current public page.
+     */
+    public static function canonicalUrl(): string
+    {
+        return self::localeUrl(app()->getLocale());
     }
 }

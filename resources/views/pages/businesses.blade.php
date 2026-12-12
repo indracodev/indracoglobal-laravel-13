@@ -36,9 +36,9 @@
             <li>
                <article class="d-flex align-items-baseline gap-3 gap-sm-4">
                   <div class="article-thumbnail ratio ratio-1x1">
-                     <img src="{{ asset('template/assets/images/exim.png') }}"
-                        data-img-theme-light="{{ asset('template/assets/images/exim.png') }}"
-                        data-img-theme-dark="{{ asset('template/assets/images/exim-invert.png') }}" alt=""
+                     <img src="{{ asset('assets/images/exim.png') }}"
+                        data-img-theme-light="{{ asset('assets/images/exim.png') }}"
+                        data-img-theme-dark="{{ asset('assets/images/exim-invert.png') }}" alt=""
                         class="object-fit-contain">
                   </div>
                   <ul class="list-unstyled mb-0 vstack row-gap-1">
@@ -67,9 +67,9 @@
             <li>
                <article class="d-flex align-items-baseline gap-3 gap-sm-4">
                   <div class="article-thumbnail ratio ratio-1x1">
-                     <img src="{{ asset('template/assets/images/layanan-pengemasan.png') }}"
-                        data-img-theme-light="{{ asset('template/assets/images/layanan-pengemasan.png') }}"
-                        data-img-theme-dark="{{ asset('template/assets/images/layanan-pengemasan-invert.png') }}" alt=""
+                     <img src="{{ asset('assets/images/layanan-pengemasan.png') }}"
+                        data-img-theme-light="{{ asset('assets/images/layanan-pengemasan.png') }}"
+                        data-img-theme-dark="{{ asset('assets/images/layanan-pengemasan-invert.png') }}" alt=""
                         loading="lazy" decoding="async" class="object-fit-contain">
                   </div>
                   <ul class="list-unstyled mb-0 vstack row-gap-1">
@@ -98,9 +98,9 @@
             <li>
                <article>
                   <div class="article-thumbnail ratio ratio-1x1">
-                     <img src="{{ asset('template/assets/images/businesses-domestic.png') }}"
-                        data-img-theme-light="{{ asset('template/assets/images/businesses-domestic.png') }}"
-                        data-img-theme-dark="{{ asset('template/assets/images/businesses-domestic-invert.png') }}" alt=""
+                     <img src="{{ asset('assets/images/businesses-domestic.png') }}"
+                        data-img-theme-light="{{ asset('assets/images/businesses-domestic.png') }}"
+                        data-img-theme-dark="{{ asset('assets/images/businesses-domestic-invert.png') }}" alt=""
                         loading="lazy" decoding="async" class="object-fit-contain">
                   </div>
                   <h3 class="fs-4 fw-bold my-3">{{ __('ui.businesses.domestic_title') }}</h3>
@@ -110,9 +110,9 @@
             <li>
                <article>
                   <div class="article-thumbnail ratio ratio-1x1">
-                     <img src="{{ asset('template/assets/images/businesses-global.png') }}"
-                        data-img-theme-light="{{ asset('template/assets/images/businesses-global.png') }}"
-                        data-img-theme-dark="{{ asset('template/assets/images/businesses-global-invert.png') }}" alt=""
+                     <img src="{{ asset('assets/images/businesses-global.png') }}"
+                        data-img-theme-light="{{ asset('assets/images/businesses-global.png') }}"
+                        data-img-theme-dark="{{ asset('assets/images/businesses-global-invert.png') }}" alt=""
                         loading="lazy" decoding="async" class="object-fit-contain">
                   </div>
                   <h3 class="fs-4 fw-bold my-3">{{ __('ui.businesses.international_title') }}</h3>
@@ -135,9 +135,9 @@
             <li>
                <article>
                   <div class="article-thumbnail ratio ratio-1x1">
-                     <img src="{{ asset('template/assets/images/businesses-ecommerce.png') }}"
-                        data-img-theme-light="{{ asset('template/assets/images/businesses-ecommerce.png') }}"
-                        data-img-theme-dark="{{ asset('template/assets/images/businesses-ecommerce-invert.png') }}"
+                     <img src="{{ asset('assets/images/businesses-ecommerce.png') }}"
+                        data-img-theme-light="{{ asset('assets/images/businesses-ecommerce.png') }}"
+                        data-img-theme-dark="{{ asset('assets/images/businesses-ecommerce-invert.png') }}"
                         alt="" loading="lazy" decoding="async" class="object-fit-contain">
                   </div>
                   <h3 class="fs-4 fw-bold my-3">{{ __('ui.businesses.ecommerce_title') }}</h3>
@@ -170,9 +170,9 @@
             <li>
                <article>
                   <div class="article-thumbnail ratio ratio-1x1">
-                     <img src="{{ asset('template/assets/images/businesses-marketplace.png') }}"
-                        data-img-theme-light="{{ asset('template/assets/images/businesses-marketplace.png') }}"
-                        data-img-theme-dark="{{ asset('template/assets/images/businesses-marketplace-invert.png') }}"
+                     <img src="{{ asset('assets/images/businesses-marketplace.png') }}"
+                        data-img-theme-light="{{ asset('assets/images/businesses-marketplace.png') }}"
+                        data-img-theme-dark="{{ asset('assets/images/businesses-marketplace-invert.png') }}"
                         alt="" loading="lazy" decoding="async" class="object-fit-contain">
                   </div>
                   <h3 class="fs-4 fw-bold my-3">{{ __('ui.businesses.marketplace_title') }}</h3>

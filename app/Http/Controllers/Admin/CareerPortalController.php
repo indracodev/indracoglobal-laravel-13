@@ -65,9 +65,13 @@ class CareerPortalController extends Controller
 
     public function destroy(CareerPortal $careerPortal): RedirectResponse
     {
-        MediaUploader::deleteIfManaged($careerPortal->logo_light);
-        MediaUploader::deleteIfManaged($careerPortal->logo_dark);
+        $logoLight = $careerPortal->logo_light;
+        $logoDark = $careerPortal->logo_dark;
+
         $careerPortal->delete();
+
+        MediaUploader::deleteIfManaged($logoLight);
+        MediaUploader::deleteIfManaged($logoDark);
         SiteData::clearCache();
 
         return redirect()

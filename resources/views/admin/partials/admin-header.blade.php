@@ -21,13 +21,14 @@
 
         <div class="dropdown">
             <button class="btn border btn-sm dropdown-toggle d-inline-flex align-items-center gap-1" type="button"
-                data-bs-toggle="dropdown" aria-expanded="false">
+                data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu akun admin">
                 <i class="bi bi-person-circle" aria-hidden="true"></i>
                 <span class="d-none d-sm-inline">{{ auth()->user()?->name ?? 'Admin' }}</span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                 <li>
-                    <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('home') }}" target="_blank">
+                    <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('home') }}" target="_blank"
+                        rel="noopener noreferrer">
                         <i class="bi bi-globe" aria-hidden="true"></i>
                         Halaman Publik
                     </a>

@@ -27,16 +27,24 @@ class DownloadController extends Controller
             $download->is_active
             && is_string($path)
             && $path !== ''
+            && str_starts_with($path, 'downloads/files/')
             && ! str_contains($path, '..')
+            && ! str_contains($path, '\\')
             && ! str_contains($path, "\0"),
             404,
         );
 
-        abort_unless(Storage::disk('public')->exists($path), 404);
+        $disk = match (true) {
+            Storage::disk('local')->exists($path) => 'local',
+            Storage::disk('public')->exists($path) => 'public',
+            default => null,
+        };
+
+        abort_if($disk === null, 404);
 
         $extension = pathinfo($path, PATHINFO_EXTENSION) ?: 'pdf';
         $filename = Str::slug($download->title.'-'.$download->slug).'.'.$extension;
 
-        return Storage::disk('public')->download($path, $filename);
+        return Storage::disk($disk)->download($path, $filename);
     }
 }

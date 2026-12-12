@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Brand;
 use App\Models\Product;
 use App\Support\SiteData;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -20,16 +22,23 @@ class ProductSearchController extends Controller
             ->whereHas('brand', static fn ($q) => $q->where('is_active', true));
 
         if ($query !== '') {
-            $escaped = addcslashes($query, '%_\\');
-            $pattern = '%'.$escaped.'%';
+            $escaped = addcslashes(mb_strtolower($query, 'UTF-8'), '%_\\');
+            $lowerPattern = '%'.$escaped.'%';
 
-            $builder->where(function ($sub) use ($pattern): void {
-                $sub->where('name->id', 'like', $pattern)
-                    ->orWhere('name->en', 'like', $pattern)
-                    ->orWhere('pack_label->id', 'like', $pattern)
-                    ->orWhere('pack_label->en', 'like', $pattern)
-                    ->orWhereHas('brand', static fn ($b) => $b->where('name', 'like', $pattern))
-                    ->orWhereHas('variant', static fn ($v) => $v->where('name->id', 'like', $pattern)->orWhere('name->en', 'like', $pattern));
+            $builder->where(function (Builder $sub) use ($lowerPattern): void {
+                $this->whereJsonLikeInsensitive($sub, 'products.name', 'id', $lowerPattern, 'and');
+                $this->whereJsonLikeInsensitive($sub, 'products.name', 'en', $lowerPattern, 'or');
+                $this->whereJsonLikeInsensitive($sub, 'products.pack_label', 'id', $lowerPattern, 'or');
+                $this->whereJsonLikeInsensitive($sub, 'products.pack_label', 'en', $lowerPattern, 'or');
+
+                $sub->orWhereHas('brand', static function (Builder $b) use ($lowerPattern): void {
+                    $b->whereRaw('LOWER(brands.name) LIKE ?', [$lowerPattern]);
+                });
+
+                $sub->orWhereHas('variant', function (Builder $v) use ($lowerPattern): void {
+                    $this->whereJsonLikeInsensitive($v, 'product_variants.name', 'id', $lowerPattern, 'and');
+                    $this->whereJsonLikeInsensitive($v, 'product_variants.name', 'en', $lowerPattern, 'or');
+                });
             });
         }
 
@@ -70,5 +79,42 @@ class ProductSearchController extends Controller
             'count' => $results->count(),
             'data' => $results,
         ]);
+    }
+
+    /**
+     * Perform a case-insensitive LIKE lookup on a JSON translation key across MariaDB, MySQL, and SQLite.
+     *
+     * @param  Builder<Model>  $query
+     */
+    private function whereJsonLikeInsensitive(
+        Builder $query,
+        string $column,
+        string $localeKey,
+        string $lowerPattern,
+        string $boolean = 'and',
+    ): void {
+        $driver = $query->getConnection()->getDriverName();
+
+        if ($driver === 'mariadb' || $driver === 'mysql') {
+            $query->whereRaw(
+                "LOWER(JSON_UNQUOTE(JSON_EXTRACT({$column}, '$.\"{$localeKey}\"'))) LIKE ?",
+                [$lowerPattern],
+                $boolean,
+            );
+
+            return;
+        }
+
+        if ($driver === 'sqlite') {
+            $query->whereRaw(
+                "LOWER(json_extract({$column}, '$.{$localeKey}')) LIKE ?",
+                [$lowerPattern],
+                $boolean,
+            );
+
+            return;
+        }
+
+        $query->where("{$column}->{$localeKey}", 'like', $lowerPattern, $boolean);
     }
 }

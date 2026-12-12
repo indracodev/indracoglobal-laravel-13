@@ -14,9 +14,9 @@
          <div class="col-12 col-lg-auto order-lg-1">
             <div class="vstack h-100">
                <div class="small mb-lg-auto">
-                  <img src="{{ asset('template/assets/images/logo-indraco-dark.png') }}"
-                     data-img-theme-light="{{ asset('template/assets/images/logo-indraco-dark.png') }}"
-                     data-img-theme-dark="{{ asset('template/assets/images/logo-indraco-light.png') }}"
+                  <img src="{{ asset('assets/images/logo-indraco-dark.png') }}"
+                     data-img-theme-light="{{ asset('assets/images/logo-indraco-dark.png') }}"
+                     data-img-theme-dark="{{ asset('assets/images/logo-indraco-light.png') }}"
                      alt="Logo INDRACO" loading="lazy" decoding="async" class="w-100 h-auto" style="max-width: 40ch;">
                   <p lang="en">{{ SiteData::setting('footer_tagline', null, 'INDRACO roasting fine exquisite coffee since 1971.') }}</p>
                </div>

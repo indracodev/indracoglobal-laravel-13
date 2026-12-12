@@ -44,9 +44,9 @@
                            <img src="{{ SiteData::mediaUrl($brochure->cover_image) }}" alt="{{ $brochure->title }}"
                               loading="lazy" decoding="async" class="object-fit-contain">
                         @else
-                           <img src="{{ asset('template/assets/images/no-image.png') }}"
-                              data-img-theme-light="{{ asset('template/assets/images/no-image.png') }}"
-                              data-img-theme-dark="{{ asset('template/assets/images/no-image-invert.png') }}" alt=""
+                           <img src="{{ asset('assets/images/no-image.png') }}"
+                              data-img-theme-light="{{ asset('assets/images/no-image.png') }}"
+                              data-img-theme-dark="{{ asset('assets/images/no-image-invert.png') }}" alt=""
                               aria-hidden="true" loading="lazy" decoding="async" class="object-fit-contain p-5">
                         @endif
                      </div>

@@ -41,6 +41,17 @@ class LoginController extends Controller
                 ->onlyInput('email');
         }
 
+        if (! (bool) $request->user()?->is_admin) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            RateLimiter::hit($throttleKey, 60);
+
+            return back()
+                ->withErrors(['email' => __('ui.auth.failed')])
+                ->onlyInput('email');
+        }
+
         RateLimiter::clear($throttleKey);
         $request->session()->regenerate();
 

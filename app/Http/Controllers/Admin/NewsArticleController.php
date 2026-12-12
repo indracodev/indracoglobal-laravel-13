@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\NewsArticle;
 use App\Support\MediaUploader;
+use App\Support\SiteData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -39,6 +40,7 @@ class NewsArticleController extends Controller
         $validated['image'] = MediaUploader::replace($request->file('image'), 'news');
 
         NewsArticle::query()->create($validated);
+        SiteData::clearCache();
 
         return redirect()
             ->route('admin.news.index')
@@ -58,6 +60,7 @@ class NewsArticleController extends Controller
         $validated['image'] = MediaUploader::replace($request->file('image'), 'news', $news->image);
 
         $news->update($validated);
+        SiteData::clearCache();
 
         return redirect()
             ->route('admin.news.index')
@@ -66,8 +69,12 @@ class NewsArticleController extends Controller
 
     public function destroy(NewsArticle $news): RedirectResponse
     {
-        MediaUploader::deleteIfManaged($news->image);
+        $image = $news->image;
+
         $news->delete();
+
+        MediaUploader::deleteIfManaged($image);
+        SiteData::clearCache();
 
         return redirect()
             ->route('admin.news.index')

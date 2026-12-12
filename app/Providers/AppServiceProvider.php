@@ -37,10 +37,13 @@ class AppServiceProvider extends ServiceProvider
             'locale' => (string) config('company.default_locale', 'id'),
         ]);
 
-        RateLimiter::for('login', function (Request $request): Limit {
+        RateLimiter::for('login', function (Request $request): array {
             $email = Str::transliterate(Str::lower($request->string('email')->toString()));
 
-            return Limit::perMinute(15)->by($email.'|'.$request->ip());
+            return [
+                Limit::perMinute(10)->by($email.'|'.$request->ip()),
+                Limit::perMinute(30)->by($request->ip()),
+            ];
         });
 
         RateLimiter::for('contact', function (Request $request): Limit {
@@ -53,6 +56,10 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('search', function (Request $request): Limit {
             return Limit::perMinute(60)->by($request->ip());
+        });
+
+        RateLimiter::for('downloads', function (Request $request): Limit {
+            return Limit::perMinute(30)->by($request->ip());
         });
 
         View::composer([

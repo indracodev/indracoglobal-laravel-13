@@ -69,7 +69,8 @@
       </div>
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
-            <thead>
+            <caption class="visually-hidden">Daftar pesan kontak terbaru</caption>
+                        <thead>
                <tr>
                   <th scope="col">Pengirim</th>
                   <th scope="col">Judul</th>

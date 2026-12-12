@@ -49,9 +49,9 @@
                                  <img src="{{ $itemImage }}" alt="" loading="lazy" decoding="async"
                                     class="object-fit-contain">
                               @else
-                                 <img src="{{ asset('template/assets/images/no-image.png') }}"
-                                    data-img-theme-light="{{ asset('template/assets/images/no-image.png') }}"
-                                    data-img-theme-dark="{{ asset('template/assets/images/no-image-invert.png') }}"
+                                 <img src="{{ asset('assets/images/no-image.png') }}"
+                                    data-img-theme-light="{{ asset('assets/images/no-image.png') }}"
+                                    data-img-theme-dark="{{ asset('assets/images/no-image-invert.png') }}"
                                     alt="" aria-hidden="true" loading="lazy" decoding="async"
                                     class="object-fit-contain p-4">
                               @endif

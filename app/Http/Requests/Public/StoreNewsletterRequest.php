@@ -27,8 +27,8 @@ class StoreNewsletterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.required' => 'Alamat surel wajib diisi.',
-            'email.email' => 'Masukkan alamat surel yang valid.',
+            'email.required' => __('ui.validation.email_required'),
+            'email.email' => __('ui.validation.email_invalid'),
         ];
     }
 }

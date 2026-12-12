@@ -67,8 +67,11 @@ class FactoryLocationController extends Controller
 
     public function destroy(FactoryLocation $factory): RedirectResponse
     {
-        MediaUploader::deleteIfManaged($factory->image);
+        $image = $factory->image;
+
         $factory->delete();
+
+        MediaUploader::deleteIfManaged($image);
         SiteData::clearCache();
 
         return redirect()

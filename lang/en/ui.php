@@ -242,4 +242,25 @@ return [
         'failed' => 'These credentials do not match our records.',
         'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
     ],
+    'seo' => [
+        'default_description' => 'PT. INDRACO GLOBAL INDONESIA — Leading Indonesian FMCG company since 1971 offering specialty coffee, beverages, food service solutions, and coffee machines.',
+    ],
+    'validation' => [
+        'name_required' => 'Name is required.',
+        'email_required' => 'Email address is required.',
+        'email_invalid' => 'Please enter a valid email address.',
+        'title_required' => 'Message subject is required.',
+        'message_required' => 'Message content is required.',
+    ],
+    'a11y' => [
+        'mobile_nav' => 'Mobile navigation',
+        'open_nav' => 'Open navigation menu',
+        'open_search' => 'Open search',
+        'search_products' => 'Search products',
+        'switch_dark' => 'Switch to dark mode',
+        'switch_light' => 'Switch to light mode',
+        'social_media_nav' => 'INDRACO social media',
+        'visit_social' => 'Visit our social media on :name',
+        'profile_video_title' => 'INDRACO company profile video',
+    ],
 ];

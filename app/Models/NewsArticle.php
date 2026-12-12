@@ -30,6 +30,13 @@ class NewsArticle extends Model
     #[Scope]
     protected function published(Builder $query): Builder
     {
-        return $query->where('is_published', true)->orderByDesc('published_at')->orderByDesc('id');
+        return $query
+            ->where('is_published', true)
+            ->where(static function (Builder $sub): void {
+                $sub->whereNull('published_at')
+                    ->orWhereDate('published_at', '<=', today());
+            })
+            ->orderByDesc('published_at')
+            ->orderByDesc('id');
     }
 }

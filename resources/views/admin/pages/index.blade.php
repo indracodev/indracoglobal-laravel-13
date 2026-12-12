@@ -14,7 +14,8 @@
    <div class="card shadow-sm">
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
-            <thead>
+            <caption class="visually-hidden">Daftar halaman CMS statis</caption>
+                        <thead>
                <tr>
                   <th scope="col">Slug</th>
                   <th scope="col">Judul (ID)</th>

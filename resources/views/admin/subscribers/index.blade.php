@@ -19,7 +19,8 @@
    <div class="card shadow-sm">
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
-            <thead>
+            <caption class="visually-hidden">Daftar pelanggan buletin</caption>
+                        <thead>
                <tr>
                   <th scope="col">Surel</th>
                   <th scope="col">Bahasa</th>

@@ -1,0 +1,23 @@
+body {
+   background-image: url("../images/bg-bambe.jpg");
+   background-repeat: no-repeat;
+   background-position: center;
+   background-size: cover;
+
+   &::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(var(--bs-body-bg-rgb), 0), rgba(var(--bs-body-bg-rgb), .75), rgba(var(--bs-body-bg-rgb), 1));
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: cover;
+      backdrop-filter: blur(2px);
+      z-index: -1;
+   }
+}
+
+.auth-card {
+   width: 100%;
+   max-width: 420px;
+}

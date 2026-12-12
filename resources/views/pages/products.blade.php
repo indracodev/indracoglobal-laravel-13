@@ -65,7 +65,7 @@
                            <img src="{{ $bannerImage }}" alt="{{ $banner->translated('title') }}"
                               class="img-slot object-fit-contain z-1">
                         @endif
-                        <img src="{{ asset('template/assets/images/no-image-invert.png') }}" alt="" aria-hidden="true"
+                        <img src="{{ asset('assets/images/no-image-invert.png') }}" alt="" aria-hidden="true"
                            class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
                      </div>
                      <div class="text-start order-lg-1">
@@ -120,11 +120,11 @@
          @if ($indracoStoreUrl)
             <a href="{{ $indracoStoreUrl }}" target="_blank" rel="noopener noreferrer"
                class="link-body-emphasis text-decoration-none" aria-label="{{ __('ui.store.visit_official', ['name' => 'INDRACO Store']) }}">
-               <img src="{{ asset('template/assets/images/logo-indracostore-invert.png') }}" alt="" loading="lazy"
+               <img src="{{ asset('assets/images/logo-indracostore-invert.png') }}" alt="" loading="lazy"
                   decoding="async" class="w-100 h-auto" style="max-width: 360px;">
             </a>
          @else
-            <img src="{{ asset('template/assets/images/logo-indracostore-invert.png') }}" alt="Logo INDRACO Store"
+            <img src="{{ asset('assets/images/logo-indracostore-invert.png') }}" alt="Logo INDRACO Store"
                loading="lazy" decoding="async" class="w-100 h-auto" style="max-width: 360px;">
          @endif
          <div class="mt-5 mb-3">{{ __('ui.products.also_available') }}</div>

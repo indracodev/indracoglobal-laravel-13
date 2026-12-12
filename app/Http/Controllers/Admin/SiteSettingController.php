@@ -37,7 +37,9 @@ class SiteSettingController extends Controller
                 $fieldRule = match ($setting->type) {
                     'email' => ['nullable', 'email', 'max:255'],
                     'url' => ['nullable', 'url:http,https', 'max:500'],
-                    default => ['nullable', 'string', 'max:1000'],
+                    default => $key === 'youtube_hero_id'
+                        ? ['nullable', 'string', 'regex:/^[A-Za-z0-9_-]{11}$/']
+                        : ['nullable', 'string', 'max:1000'],
                 };
                 $rules["settings.{$key}"] = $fieldRule;
             }

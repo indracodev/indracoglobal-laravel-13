@@ -4,14 +4,15 @@
 <head>
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <meta name="robots" content="noindex, nofollow">
    <title>@hasSection('title')@yield('title') | {{ config('company.admin_title') }}@else{{ config('company.admin_title') }}@endif</title>
    @include('partials.theme-init-script')
-   <link rel="shortcut icon" href="{{ asset('template/assets/images/icon-indraco.ico') }}" type="image/x-icon">
-   <link rel="stylesheet" href="{{ asset('template/assets/vendor/bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">
-   <link rel="stylesheet" href="{{ asset('template/assets/vendor/bootstrap-icons-1.13.1/bootstrap-icons.min.css') }}">
-   <link rel="stylesheet" href="{{ asset('template/assets/fonts/myFont.css') }}">
-   <link rel="stylesheet" href="{{ asset('template/assets/css/indraco.css') }}">
-   <link rel="stylesheet" href="{{ asset('template/assets/css/admin.css') }}">
+   <link rel="shortcut icon" href="{{ asset('assets/images/icon-indraco.ico') }}" type="image/x-icon">
+   <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-icons-1.13.1/bootstrap-icons.min.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/fonts/myFont.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/css/indraco.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}">
    @stack('styles')
 </head>
 
@@ -33,9 +34,9 @@
       </div>
    </div>
 
-   <script src="{{ asset('template/assets/vendor/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js') }}"></script>
-   <script src="{{ asset('template/assets/js/theme-switcher.js') }}"></script>
-   <script src="{{ asset('template/assets/js/admin.js') }}"></script>
+   <script src="{{ asset('assets/vendor/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js') }}"></script>
+   <script src="{{ asset('assets/js/theme-switcher.js') }}"></script>
+   <script src="{{ asset('assets/js/admin.js') }}"></script>
    @stack('scripts')
 </body>
 

@@ -52,6 +52,8 @@ class SiteData
         foreach ($suffixes as $suffix) {
             Cache::forget(self::CACHE_KEY_PREFIX.$suffix);
         }
+
+        Cache::forget('indraco.sitemap.xml');
     }
 
     /**
@@ -444,7 +446,11 @@ class SiteData
 
         $normalized = ltrim($trimmed, '/');
 
-        if (str_starts_with($normalized, 'template/') || str_starts_with($normalized, 'assets/') || str_starts_with($normalized, 'storage/')) {
+        if (str_starts_with($normalized, 'template/assets/')) {
+            $normalized = 'assets/'.substr($normalized, strlen('template/assets/'));
+        }
+
+        if (str_starts_with($normalized, 'assets/') || str_starts_with($normalized, 'storage/')) {
             return asset($normalized);
         }
 

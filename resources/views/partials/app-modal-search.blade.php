@@ -1,7 +1,7 @@
 <div id="modal-search" class="modal fade" tabindex="-1" aria-labelledby="modal-search-title" aria-hidden="true"
    data-search-url="{{ route('search.products') }}"
-   data-no-image-light="{{ asset('template/assets/images/no-image.png') }}"
-   data-no-image-dark="{{ asset('template/assets/images/no-image-invert.png') }}"
+   data-no-image-light="{{ asset('assets/images/no-image.png') }}"
+   data-no-image-dark="{{ asset('assets/images/no-image-invert.png') }}"
    data-empty-text="{{ __('ui.search.empty') }}">
    <div class="modal-dialog modal-fullscreen-lg-down modal-dialog-scrollable">
       <form id="modal-search-form" class="modal-content" action="{{ route('search.products') }}" method="GET">

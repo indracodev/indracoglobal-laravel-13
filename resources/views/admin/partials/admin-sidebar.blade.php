@@ -6,9 +6,9 @@
     <div class="admin-header d-flex align-items-center justify-content-between px-3 justify-content-lg-center">
         <a href="{{ route('admin.dashboard') }}" id="adminSidebarLabel"
             class="text-decoration-none d-inline-flex align-items-center gap-2">
-            <img src="{{ asset('template/assets/images/logo-indraco.png') }}"
-                data-img-theme-light="{{ asset('template/assets/images/logo-indraco.png') }}"
-                data-img-theme-dark="{{ asset('template/assets/images/logo-indraco-invert.png') }}" alt="Logo INDRACO"
+            <img src="{{ asset('assets/images/logo-indraco.png') }}"
+                data-img-theme-light="{{ asset('assets/images/logo-indraco.png') }}"
+                data-img-theme-dark="{{ asset('assets/images/logo-indraco-invert.png') }}" alt="Logo INDRACO"
                 class="h-auto" style="max-width: 120px;">
             <span class="visually-hidden">{{ SiteData::setting('admin_title') }}</span>
         </a>

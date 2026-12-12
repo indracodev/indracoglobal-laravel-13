@@ -17,7 +17,8 @@
    <div class="card shadow-sm">
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
+            <caption class="visually-hidden">Daftar koleksi merek</caption>
+                        <thead>
                <tr>
                   <th scope="col">Merek</th>
                   <th scope="col">Nama (ID / EN)</th>

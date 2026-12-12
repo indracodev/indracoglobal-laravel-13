@@ -54,7 +54,7 @@
                @php $heroVideoId = SiteData::setting('youtube_hero_id', null, '3hBq81Sz_Vk'); @endphp
                <iframe class="position-absolute top-50 start-50 translate-middle w-100 h-100 border-0"
                   src="https://www.youtube.com/embed/{{ rawurlencode($heroVideoId) }}?autoplay=1&amp;mute=1&amp;loop=1&amp;playlist={{ rawurlencode($heroVideoId) }}&amp;controls=0&amp;modestbranding=1&amp;rel=0&amp;playsinline=1"
-                  loading="eager" aria-hidden="true" tabindex="-1" title="Video profil INDRACO"
+                  loading="eager" aria-hidden="true" tabindex="-1" title="{{ __('ui.a11y.profile_video_title') }}"
                   allow="autoplay; fullscreen"></iframe>
             </div>
          </div>
@@ -103,12 +103,13 @@
                            </div>
                         @endif
                         @error('email')
-                           <div class="text-danger small mb-2" role="alert">{{ $message }}</div>
+                           <div id="newsletter-email-error" class="text-danger small mb-2" role="alert">{{ $message }}</div>
                         @enderror
                         <label for="newsletter-email" class="visually-hidden">{{ __('ui.home.newsletter_label') }}</label>
                         <div class="input-group border-bottom">
                            <input type="email" id="newsletter-email" name="email" value="{{ old('email') }}" required
                               class="form-control rounded-0 px-0 border-0 shadow-none bg-transparent @error('email') is-invalid @enderror"
+                              @error('email') aria-invalid="true" aria-describedby="newsletter-email-error" @enderror
                               placeholder="{{ __('ui.home.newsletter_placeholder') }}" autocomplete="email">
                            <button class="btn px-0" type="submit" aria-label="{{ __('ui.home.newsletter_submit') }}">
                               <i class="bi bi-envelope-fill" aria-hidden="true"></i>
@@ -140,7 +141,7 @@
                <li>
                   <article class="card bg-body-tertiary rounded-4 border-0 h-100">
                      <div class="card-body p-5">
-                        <img src="{{ asset('template/assets/images/landing-icon-distribution.png') }}" alt=""
+                        <img src="{{ asset('assets/images/landing-icon-distribution.png') }}" alt=""
                            aria-hidden="true" loading="lazy"
                            style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
                         <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{{ __('ui.home.focus_distribution_title') }}</h3>
@@ -153,7 +154,7 @@
                <li>
                   <article class="card bg-body-tertiary rounded-4 border-0 h-100">
                      <div class="card-body p-5">
-                        <img src="{{ asset('template/assets/images/landing-icon-market.png') }}" alt=""
+                        <img src="{{ asset('assets/images/landing-icon-market.png') }}" alt=""
                            aria-hidden="true" loading="lazy"
                            style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
                         <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{{ __('ui.home.focus_ecommerce_title') }}</h3>
@@ -166,7 +167,7 @@
                <li>
                   <article class="card bg-body-tertiary rounded-4 border-0 h-100">
                      <div class="card-body p-5">
-                        <img src="{{ asset('template/assets/images/landing-icon-F&B.png') }}" alt="" aria-hidden="true"
+                        <img src="{{ asset('assets/images/landing-icon-F&B.png') }}" alt="" aria-hidden="true"
                            loading="lazy" style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
                         <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{{ __('ui.home.focus_fnb_title') }}</h3>
                         <p class="card-text">
@@ -208,7 +209,7 @@
          <div class="py-lg-5">
             <div class="row row-gap-5 gx-lg-5 align-items-lg-center justify-content-lg-between">
                <div class="col-12 col-lg-auto order-lg-2">
-                  <img src="{{ asset('template/assets/images/cart-indracostore.png') }}" alt="" aria-hidden="true"
+                  <img src="{{ asset('assets/images/cart-indracostore.png') }}" alt="" aria-hidden="true"
                      loading="lazy" class="w-100 h-auto" style="max-width: 450px;">
                </div>
                <div class="col-12 col-lg col-xl-6 order-lg-1">
@@ -231,7 +232,7 @@
                style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
                <article class="card bg-body-tertiary rounded-4 border-0">
                   <div class="card-body p-5">
-                     <img src="{{ asset('template/assets/images/landing-icon-office.png') }}" alt="" aria-hidden="true"
+                     <img src="{{ asset('assets/images/landing-icon-office.png') }}" alt="" aria-hidden="true"
                         loading="lazy" style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
                      <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{{ __('ui.home.office_title') }}</h3>
                      <address class="card-text mb-0">
@@ -244,7 +245,7 @@
                </article>
                <article class="card bg-body-tertiary rounded-4 border-0">
                   <div class="card-body p-5">
-                     <img src="{{ asset('template/assets/images/landing-icon-phone.png') }}" alt="" aria-hidden="true"
+                     <img src="{{ asset('assets/images/landing-icon-phone.png') }}" alt="" aria-hidden="true"
                         loading="lazy" style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
                      <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{{ __('ui.home.phone_title') }}</h3>
                      @php
@@ -271,7 +272,7 @@
                </article>
                <article class="card bg-body-tertiary rounded-4 border-0">
                   <div class="card-body p-5">
-                     <img src="{{ asset('template/assets/images/landing-icon-email.png') }}" alt="" aria-hidden="true"
+                     <img src="{{ asset('assets/images/landing-icon-email.png') }}" alt="" aria-hidden="true"
                         loading="lazy" style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
                      <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{{ __('ui.home.email_title') }}</h3>
                      <address class="card-text mb-0">

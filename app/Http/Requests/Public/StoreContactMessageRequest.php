@@ -31,11 +31,11 @@ class StoreContactMessageRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Nama wajib diisi.',
-            'email.required' => 'Alamat surel wajib diisi.',
-            'email.email' => 'Masukkan alamat surel yang valid.',
-            'title.required' => 'Judul pesan wajib diisi.',
-            'message.required' => 'Isi pesan wajib diisi.',
+            'name.required' => __('ui.validation.name_required'),
+            'email.required' => __('ui.validation.email_required'),
+            'email.email' => __('ui.validation.email_invalid'),
+            'title.required' => __('ui.validation.title_required'),
+            'message.required' => __('ui.validation.message_required'),
         ];
     }
 }

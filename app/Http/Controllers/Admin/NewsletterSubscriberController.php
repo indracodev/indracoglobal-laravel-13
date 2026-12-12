@@ -32,20 +32,20 @@ class NewsletterSubscriberController extends Controller
 
             fputcsv($handle, ['Email', 'Bahasa', 'Tanggal Berlangganan'], ',', '"', '');
 
-            NewsletterSubscriber::query()
-                ->orderByDesc('subscribed_at')
-                ->orderByDesc('id')
-                ->chunk(200, static function ($subscribers) use ($handle): void {
-                    foreach ($subscribers as $subscriber) {
-                        $row = [
-                            self::sanitizeCsvCell((string) $subscriber->email),
-                            self::sanitizeCsvCell(strtoupper((string) $subscriber->locale)),
-                            self::sanitizeCsvCell($subscriber->subscribed_at?->format('Y-m-d H:i:s') ?? ''),
-                        ];
+            foreach (
+                NewsletterSubscriber::query()
+                    ->orderByDesc('subscribed_at')
+                    ->orderByDesc('id')
+                    ->cursor() as $subscriber
+            ) {
+                $row = [
+                    self::sanitizeCsvCell((string) $subscriber->email),
+                    self::sanitizeCsvCell(strtoupper((string) $subscriber->locale)),
+                    self::sanitizeCsvCell($subscriber->subscribed_at?->format('Y-m-d H:i:s') ?? ''),
+                ];
 
-                        fputcsv($handle, $row, ',', '"', '');
-                    }
-                });
+                fputcsv($handle, $row, ',', '"', '');
+            }
 
             fclose($handle);
         }, $filename, [

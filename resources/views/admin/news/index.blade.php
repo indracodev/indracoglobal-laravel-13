@@ -19,7 +19,8 @@
    <div class="card shadow-sm">
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
-            <thead>
+            <caption class="visually-hidden">Daftar berita dan acara</caption>
+                        <thead>
                <tr>
                   <th scope="col">Tanggal</th>
                   <th scope="col">Judul (ID)</th>

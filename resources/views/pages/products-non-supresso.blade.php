@@ -10,6 +10,10 @@
 @endphp
 
 @section('title', __('ui.products.product_prefix') . ' ' . $brand->name)
+@php
+   $nonSupressoMetaDesc = $brandDescription !== '' ? $brandDescription : ($brand->name . ' — ' . $categoryLabel . ' | ' . SiteData::setting('app_name'));
+@endphp
+@section('meta_description', \Illuminate\Support\Str::limit(strip_tags($nonSupressoMetaDesc), 160))
 
 @section('content')
    <!-- breadcrumb halaman -->
@@ -87,9 +91,9 @@
                               <img src="{{ $productImg }}" alt="" loading="lazy" decoding="async"
                                  class="img-slot object-fit-contain bg-body z-1">
                            @endif
-                           <img src="{{ asset('template/assets/images/no-image.png') }}"
-                              data-img-theme-light="{{ asset('template/assets/images/no-image.png') }}"
-                              data-img-theme-dark="{{ asset('template/assets/images/no-image-invert.png') }}" alt=""
+                           <img src="{{ asset('assets/images/no-image.png') }}"
+                              data-img-theme-light="{{ asset('assets/images/no-image.png') }}"
+                              data-img-theme-dark="{{ asset('assets/images/no-image-invert.png') }}" alt=""
                               aria-hidden="true" loading="lazy" decoding="async"
                               class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
                         </div>

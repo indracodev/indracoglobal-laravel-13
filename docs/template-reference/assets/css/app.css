@@ -1,0 +1,184 @@
+.app-header {
+   position: sticky;
+   top: 0;
+   z-index: 1025;
+   transition: transform .3s ease;
+   will-change: transform;
+}
+
+.app-header.is-hidden {
+   transform: translateY(-100%);
+}
+
+[data-mega-dropdown] {
+   position: static;
+}
+
+[data-mega-dropdown]>.dropdown-menu {
+   position: absolute;
+   top: 100%;
+   left: 0;
+   right: 0;
+   margin-top: 0;
+   padding-top: 1.5rem;
+   padding-bottom: 2rem;
+}
+
+/* Jembatan hover setinggi padding bawah navbar agar kursor ke panel mega-menu tidak memutus hover */
+[data-mega-dropdown]>.dropdown-menu.show::before {
+   content: "";
+   position: absolute;
+   left: 0;
+   right: 0;
+   bottom: 100%;
+   height: var(--bs-navbar-padding-y, 2rem);
+}
+
+.mega-menu-backdrop {
+   position: fixed;
+   inset: 0;
+   z-index: 1022;
+   background-color: #000;
+   opacity: 0;
+   visibility: hidden;
+   pointer-events: none;
+   transition: opacity .15s linear, visibility .15s linear;
+}
+
+.mega-menu-backdrop.show {
+   opacity: .5;
+   visibility: visible;
+   pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+   .app-header,
+   .mega-menu-backdrop,
+   .collapse-toggle::after {
+      transition: none;
+   }
+}
+
+@media (max-width: 991.98px) {
+   .mega-menu-backdrop {
+      display: none;
+   }
+}
+
+.link-opacity-50-hover.active,
+[data-mega-dropdown].is-open>.link-body-emphasis,
+[data-mega-toggle][data-has-active-child] {
+   --bs-link-opacity: .5;
+}
+
+/* Nonaktifkan klik pada tautan/tombol aktif, kecuali tab mega-menu yang memiliki URL tujuan asli */
+.link-opacity-50-hover.active:not([data-mega-tab]),
+[data-mega-tab].active:is([href=""], [href="#"]) {
+   pointer-events: none;
+}
+
+/* Tab mega-menu untuk halaman yang sedang dibuka tetap dapat di-hover, namun kursor non-klik */
+[data-mega-tab][aria-current="page"] {
+   cursor: default;
+}
+
+.logo-brand-olshop {
+   object-fit: contain;
+   width: auto;
+   height: 100%;
+   max-width: 300px;
+   max-height: 50px;
+}
+
+.nav[role="tablist"] .link-body-emphasis {
+   white-space: nowrap;
+   min-width: 175px;
+}
+
+.brand-thumbnails {
+   display: grid;
+   grid-template-columns: repeat(3, 1fr);
+   width: 100%;
+   gap: 1rem;
+}
+
+.collapse-toggle {
+   position: relative;
+}
+
+.collapse-toggle::after {
+   content: "\f286";
+   font-family: "bootstrap-icons";
+   position: absolute;
+   top: 50%;
+   right: 0;
+   transform: translateY(-50%) rotate(180deg);
+   transition: .3s;
+}
+
+.collapse-toggle:not(.collapsed) {
+   --bs-link-opacity: .5;
+}
+
+.collapse-toggle:not(.collapsed)::after {
+   transform: translateY(-50%) rotate(0deg);
+}
+
+.container,
+.container-fluid {
+   --bs-gutter-x: 2rem;
+   width: 100%;
+}
+
+@media (min-width: 576px) {
+   .container {
+      width: 94%;
+      max-width: 1200px;
+   }
+}
+
+@media (min-width: 992px) {
+   footer address {
+      max-width: 25ch;
+   }
+}
+
+.olshop-list {
+   display: flex;
+   flex-wrap: wrap;
+   gap: 1.5rem 2rem;
+   margin: 0;
+   padding: 0;
+
+   & li {
+      display: flex;
+      align-items: center;
+   }
+
+   & a {
+      display: inline-flex;
+      align-items: center;
+      height: clamp(28px, 3vw, 36px);
+      width: auto;
+   }
+
+   & img {
+      height: 100%;
+      width: auto;
+      max-width: 180px;
+      object-fit: contain;
+      display: block;
+   }
+}
+
+.section-list {
+   display: grid;
+   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+   gap: 3rem;
+}
+
+.article-thumbnail {
+   width: calc(5rem + 1vw);
+   max-width: 120px;
+}

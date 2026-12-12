@@ -69,9 +69,13 @@ class OnlineStoreController extends Controller
 
     public function destroy(OnlineStore $onlineStore): RedirectResponse
     {
-        MediaUploader::deleteIfManaged($onlineStore->logo_light);
-        MediaUploader::deleteIfManaged($onlineStore->logo_dark);
+        $logoLight = $onlineStore->logo_light;
+        $logoDark = $onlineStore->logo_dark;
+
         $onlineStore->delete();
+
+        MediaUploader::deleteIfManaged($logoLight);
+        MediaUploader::deleteIfManaged($logoDark);
         SiteData::clearCache();
 
         return redirect()

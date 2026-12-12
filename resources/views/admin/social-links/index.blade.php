@@ -19,7 +19,8 @@
    <div class="card shadow-sm">
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
-            <thead>
+            <caption class="visually-hidden">Daftar tautan media sosial</caption>
+                        <thead>
                <tr>
                   <th scope="col">Urutan</th>
                   <th scope="col">Platform</th>

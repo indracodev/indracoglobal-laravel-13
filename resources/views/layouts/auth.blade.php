@@ -4,14 +4,15 @@
 <head>
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <meta name="robots" content="noindex, nofollow">
    <title>@hasSection('title')@yield('title') | {{ config('company.name') }}@else{{ config('company.name') }}@endif</title>
    @include('partials.theme-init-script')
-   <link rel="shortcut icon" href="{{ asset('template/assets/images/icon-indraco.ico') }}" type="image/x-icon">
-   <link rel="stylesheet" href="{{ asset('template/assets/vendor/bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">
-   <link rel="stylesheet" href="{{ asset('template/assets/vendor/bootstrap-icons-1.13.1/bootstrap-icons.min.css') }}">
-   <link rel="stylesheet" href="{{ asset('template/assets/fonts/myFont.css') }}">
-   <link rel="stylesheet" href="{{ asset('template/assets/css/indraco.css') }}">
-   <link rel="stylesheet" href="{{ asset('template/assets/css/auth.css') }}">
+   <link rel="shortcut icon" href="{{ asset('assets/images/icon-indraco.ico') }}" type="image/x-icon">
+   <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-icons-1.13.1/bootstrap-icons.min.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/fonts/myFont.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/css/indraco.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/css/auth.css') }}">
    @stack('styles')
 </head>
 
@@ -23,9 +24,9 @@
       <div class="container d-flex align-items-center justify-content-between">
          <a href="{{ route('home') }}" class="text-decoration-none d-inline-flex align-items-center"
             aria-label="Kembali ke beranda INDRACO">
-            <img src="{{ asset('template/assets/images/logo-indraco.png') }}"
-               data-img-theme-light="{{ asset('template/assets/images/logo-indraco.png') }}"
-               data-img-theme-dark="{{ asset('template/assets/images/logo-indraco-invert.png') }}" alt="Logo INDRACO"
+            <img src="{{ asset('assets/images/logo-indraco.png') }}"
+               data-img-theme-light="{{ asset('assets/images/logo-indraco.png') }}"
+               data-img-theme-dark="{{ asset('assets/images/logo-indraco-invert.png') }}" alt="Logo INDRACO"
                class="h-auto" style="max-width: 140px;">
          </a>
          <x-theme-toggle />
@@ -44,8 +45,8 @@
       </div>
    </footer>
 
-   <script src="{{ asset('template/assets/vendor/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js') }}"></script>
-   <script src="{{ asset('template/assets/js/theme-switcher.js') }}"></script>
+   <script src="{{ asset('assets/vendor/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js') }}"></script>
+   <script src="{{ asset('assets/js/theme-switcher.js') }}"></script>
    @stack('scripts')
 </body>
 

@@ -41,7 +41,7 @@
                   </div>
                </div><!-- end col -->
                <div class="col">
-                  <img src="{{ asset('template/assets/images/banner-karir.png') }}" alt="" class="img-fluid">
+                  <img src="{{ asset('assets/images/banner-karir.png') }}" alt="" class="img-fluid">
                </div><!-- end col -->
             </div><!-- end row -->
          </div>
@@ -53,9 +53,9 @@
             @foreach (__('ui.career.stages') as $stageNumber => $stageLabel)
                <li class="col">
                   <figure class="figure">
-                     <img src="{{ asset('template/assets/images/career-stage-'.$stageNumber.'.png') }}"
-                        data-img-theme-light="{{ asset('template/assets/images/career-stage-'.$stageNumber.'.png') }}"
-                        data-img-theme-dark="{{ asset('template/assets/images/career-stage-'.$stageNumber.'-invert.png') }}"
+                     <img src="{{ asset('assets/images/career-stage-'.$stageNumber.'.png') }}"
+                        data-img-theme-light="{{ asset('assets/images/career-stage-'.$stageNumber.'.png') }}"
+                        data-img-theme-dark="{{ asset('assets/images/career-stage-'.$stageNumber.'-invert.png') }}"
                         alt="" class="figure-img img-fluid">
                      <figcaption class="figure-caption">{{ $stageNumber }}. <br> {{ $stageLabel }}</figcaption>
                   </figure>

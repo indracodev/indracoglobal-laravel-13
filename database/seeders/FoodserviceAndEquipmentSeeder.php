@@ -92,7 +92,7 @@ class FoodserviceAndEquipmentSeeder extends Seeder
                             'id' => 'Mesin kopi full-otomatis - Siapkan kopi dalam hitungan menit, dengan hanya tap pada mesin yang mudah penggunaannya. Bentuknya ergonomis dan bisa diandalkan setiap hari.',
                             'en' => 'Prepare coffee in minutes with a single tap on an intuitive, ergonomic, and dependable daily coffee machine.',
                         ],
-                        'image' => 'template/assets/images/eq-coffee-machine-full-auto.png',
+                        'image' => 'assets/images/eq-coffee-machine-full-auto.png',
                         'is_foreign_term' => false,
                     ],
                     [
@@ -102,7 +102,7 @@ class FoodserviceAndEquipmentSeeder extends Seeder
                             'id' => 'Sajikan kopi dengan mudah, memanfaatkan mesin semi-otomatis yang terpercaya. Mudah digunakan, siap dalam hitungan menit.',
                             'en' => 'Serve coffee effortlessly with a reliable semi-automatic machine that is easy to use and ready in minutes.',
                         ],
-                        'image' => 'template/assets/images/eq-coffee-machine-semi-auto.png',
+                        'image' => 'assets/images/eq-coffee-machine-semi-auto.png',
                         'is_foreign_term' => false,
                     ],
                     [
@@ -112,7 +112,7 @@ class FoodserviceAndEquipmentSeeder extends Seeder
                             'id' => 'Dengan pengetahuan pakar kopi, kami mempersembahkan sistem penyeduhan kopi yang sesuai untuk berbagai keperluan dan metode penyajian. Semua demi kualitas dan rasa kopi terbaik.',
                             'en' => 'Backed by coffee expertise, our brewing systems adapt to diverse serving methods for the finest cup quality.',
                         ],
-                        'image' => 'template/assets/images/eq-seduh-kopi.png',
+                        'image' => 'assets/images/eq-seduh-kopi.png',
                         'is_foreign_term' => false,
                     ],
                     [
@@ -122,7 +122,7 @@ class FoodserviceAndEquipmentSeeder extends Seeder
                             'id' => 'Menyajikan kopi dengan lebih mudah. Mesin kapsul kopi yang mudah digunakan, hemat energi demi pengalaman kopi terbaik.',
                             'en' => 'Brew coffee effortlessly with easy-to-use, energy-efficient capsule machines for an exceptional coffee experience.',
                         ],
-                        'image' => 'template/assets/images/eq-capsules-machine.png',
+                        'image' => 'assets/images/eq-capsules-machine.png',
                         'is_foreign_term' => false,
                     ],
                     [
@@ -132,7 +132,7 @@ class FoodserviceAndEquipmentSeeder extends Seeder
                             'id' => 'Untuk penggunaan pribadi dan profesional, dapatkan manfaat terbaik dari mesin giling kopi kami, cara lebih baik dalam menyajikan aslinya rasa kopi.',
                             'en' => 'For both personal and professional use, get the best performance from our coffee grinders to bring out authentic coffee flavor.',
                         ],
-                        'image' => 'template/assets/images/eq-grinder.png',
+                        'image' => 'assets/images/eq-grinder.png',
                         'is_foreign_term' => false,
                     ],
                 ],
@@ -153,7 +153,7 @@ class FoodserviceAndEquipmentSeeder extends Seeder
                             'id' => 'Jaga kualitas minuman tetap paling baik, dan sajikan lebih baik menggunakan mesin minuman instan kami.',
                             'en' => 'Maintain top beverage quality and serve faster with our instant drink dispensers.',
                         ],
-                        'image' => 'template/assets/images/eq-instant-drink-machine.png',
+                        'image' => 'assets/images/eq-instant-drink-machine.png',
                         'is_foreign_term' => false,
                     ],
                     [
@@ -163,7 +163,7 @@ class FoodserviceAndEquipmentSeeder extends Seeder
                             'id' => 'Untuk berbagai jenis minuman segar! Dispenser minuman dingin kami telah siap untuk berbagai kegunaan, semua untuk kelancaran aktivitas Anda.',
                             'en' => 'Designed for a variety of refreshing chilled beverages to support smooth daily operations.',
                         ],
-                        'image' => 'template/assets/images/eq-dispenser-cold.png',
+                        'image' => 'assets/images/eq-dispenser-cold.png',
                         'is_foreign_term' => false,
                     ],
                 ],
@@ -184,7 +184,7 @@ class FoodserviceAndEquipmentSeeder extends Seeder
                             'id' => 'Menjaga kualitas produk susu Anda pada tingkat kesegaran paling tinggi. Koleksi alat pengaduk susu kami memudahkan Anda menikmati susu segar setiap hari.',
                             'en' => 'Keep your dairy at peak freshness and create creamy foam effortlessly every day.',
                         ],
-                        'image' => 'template/assets/images/eq-acc-milk-shake.png',
+                        'image' => 'assets/images/eq-acc-milk-shake.png',
                         'is_foreign_term' => false,
                     ],
                     [
@@ -194,7 +194,7 @@ class FoodserviceAndEquipmentSeeder extends Seeder
                             'id' => 'Menjaga kopi dan teh pada suhu optimum memerlukan dedikasi khusus. Ketel elektrik membuat suhu terjaga dalam waktu yang lebih lama, memastikan hasil seduhan tetap prima.',
                             'en' => 'Maintain optimal brewing temperatures longer for consistently excellent coffee and tea extractions.',
                         ],
-                        'image' => 'template/assets/images/eq-acc-electric-ketel.png',
+                        'image' => 'assets/images/eq-acc-electric-ketel.png',
                         'is_foreign_term' => false,
                     ],
                     [
@@ -204,7 +204,7 @@ class FoodserviceAndEquipmentSeeder extends Seeder
                             'id' => 'Sentuhan artistik dari alat French Press kini lebih dekat dengan keseharian Anda.',
                             'en' => 'Bring the classic artistry of French Press brewing closer to your everyday routine.',
                         ],
-                        'image' => 'template/assets/images/eq-acc-french-press.png',
+                        'image' => 'assets/images/eq-acc-french-press.png',
                         'is_foreign_term' => true,
                     ],
                     [
@@ -214,7 +214,7 @@ class FoodserviceAndEquipmentSeeder extends Seeder
                             'id' => 'Menggunakan sistem aliran moka pot yang legendaris, metode seduh favorit kami menghasilkan produk dan pengalaman kopi yang nyata.',
                             'en' => 'Using the legendary moka pot extraction method for rich, authentic coffee experiences.',
                         ],
-                        'image' => 'template/assets/images/eq-acc-moka-pot.png',
+                        'image' => 'assets/images/eq-acc-moka-pot.png',
                         'is_foreign_term' => false,
                     ],
                     [
@@ -224,7 +224,7 @@ class FoodserviceAndEquipmentSeeder extends Seeder
                             'id' => 'Sentuhan artistik dalam penyajian kopi, semua dalam bentuk gelas unik ini.',
                             'en' => 'An artistic touch to coffee presentation in uniquely crafted double-wall glassware.',
                         ],
-                        'image' => 'template/assets/images/eq-acc-2glass.png',
+                        'image' => 'assets/images/eq-acc-2glass.png',
                         'is_foreign_term' => false,
                     ],
                 ],

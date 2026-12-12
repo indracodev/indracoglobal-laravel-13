@@ -9,7 +9,7 @@
    $links = ($siteSocialLinks ?? collect());
 @endphp
 
-<nav aria-label="Media sosial INDRACO">
+<nav aria-label="{{ __('ui.a11y.social_media_nav') }}">
    <ul class="nav gap-3">
       @foreach ($links as $social)
          @if ($social->url)
@@ -23,7 +23,7 @@
                   @else
                      <i class="bi bi-globe fs-4" aria-hidden="true"></i>
                   @endif
-                  <span class="visually-hidden">Kunjungi media sosial kami di {{ $social->name }}</span>
+                  <span class="visually-hidden">{{ __('ui.a11y.visit_social', ['name' => $social->name]) }}</span>
                </a>
             </li>
          @endif

@@ -4,13 +4,52 @@
 
 @php
    $cmsPage = SiteData::page('news');
-   $pageTitle = $cmsPage?->translated('title') ?: __('ui.news.title');
-   $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
+   $isArticleSlug = request()->route('slug') !== null && $featured !== null;
+   $pageTitle = $isArticleSlug
+       ? $featured->translated('title')
+       : ($cmsPage?->translated('title') ?: __('ui.news.title'));
+   $pageMetaDescription = $isArticleSlug
+       ? ($featured->translated('excerpt') ?: \Illuminate\Support\Str::limit(strip_tags($featured->translated('body')), 160))
+       : ($cmsPage?->translated('meta_description') ?: '');
+   $articleImage = $featured && $featured->image ? SiteData::mediaUrl($featured->image) : null;
+   $articleJsonLd = $isArticleSlug
+       ? json_encode(
+           array_filter([
+               '@context' => 'https://schema.org',
+               '@type' => 'NewsArticle',
+               'headline' => $featured->translated('title'),
+               'description' => $pageMetaDescription,
+               'datePublished' => $featured->published_at?->toAtomString(),
+               'dateModified' => ($featured->updated_at ?? $featured->published_at)?->toAtomString(),
+               'image' => $articleImage ?: asset('assets/images/og-indraco.jpg'),
+               'publisher' => [
+                   '@type' => 'Organization',
+                   'name' => SiteData::setting('company_name') ?: SiteData::setting('app_name'),
+                   'logo' => [
+                       '@type' => 'ImageObject',
+                       'url' => asset('assets/images/logo-indraco.png'),
+                   ],
+               ],
+           ]),
+           JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT,
+       )
+       : false;
 @endphp
 
 @section('title', $pageTitle)
 @if ($pageMetaDescription !== '')
    @section('meta_description', $pageMetaDescription)
+@endif
+@if ($isArticleSlug)
+   @section('og_type', 'article')
+   @if ($articleImage)
+      @section('og_image', $articleImage)
+   @endif
+   @if ($articleJsonLd !== false)
+      @push('structured_data')
+         <script type="application/ld+json">{!! $articleJsonLd !!}</script>
+      @endpush
+   @endif
 @endif
 
 @push('styles')
@@ -42,11 +81,11 @@
                   <div class="ratio ratio-1x1 bg-body-tertiary">
                      @if ($featured->image)
                         <img src="{{ SiteData::mediaUrl($featured->image) }}" alt="{{ $featured->translated('title') }}"
-                           loading="lazy" decoding="async" class="img-slot object-fit-cover z-1">
+                           decoding="async" class="img-slot object-fit-cover z-1">
                      @endif
-                     <img src="{{ asset('template/assets/images/no-image.png') }}"
-                        data-img-theme-light="{{ asset('template/assets/images/no-image.png') }}"
-                        data-img-theme-dark="{{ asset('template/assets/images/no-image-invert.png') }}" alt=""
+                     <img src="{{ asset('assets/images/no-image.png') }}"
+                        data-img-theme-light="{{ asset('assets/images/no-image.png') }}"
+                        data-img-theme-dark="{{ asset('assets/images/no-image-invert.png') }}" alt=""
                         aria-hidden="true" loading="lazy" decoding="async"
                         class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
                   </div>

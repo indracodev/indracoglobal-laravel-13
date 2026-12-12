@@ -242,4 +242,25 @@ return [
         'failed' => 'Surel atau kata sandi tidak sesuai.',
         'throttle' => 'Terlalu banyak percobaan masuk. Coba lagi dalam :seconds detik.',
     ],
+    'seo' => [
+        'default_description' => 'PT. INDRACO GLOBAL INDONESIA — Perusahaan FMCG terkemuka di Indonesia sejak 1971 dengan rangkaian produk kopi, minuman, jasa boga, serta mesin dan peralatan kopi berkualitas.',
+    ],
+    'validation' => [
+        'name_required' => 'Nama wajib diisi.',
+        'email_required' => 'Alamat surel wajib diisi.',
+        'email_invalid' => 'Masukkan alamat surel yang valid.',
+        'title_required' => 'Judul pesan wajib diisi.',
+        'message_required' => 'Isi pesan wajib diisi.',
+    ],
+    'a11y' => [
+        'mobile_nav' => 'Navigasi seluler',
+        'open_nav' => 'Buka menu navigasi',
+        'open_search' => 'Buka pencarian',
+        'search_products' => 'Cari produk',
+        'switch_dark' => 'Ubah ke mode gelap',
+        'switch_light' => 'Ubah ke mode terang',
+        'social_media_nav' => 'Media sosial INDRACO',
+        'visit_social' => 'Kunjungi media sosial kami di :name',
+        'profile_video_title' => 'Video profil INDRACO',
+    ],
 ];

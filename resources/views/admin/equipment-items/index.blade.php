@@ -19,7 +19,8 @@
    <div class="card shadow-sm">
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
-            <thead class="table-light">
+            <caption class="visually-hidden">Daftar mesin dan peralatan khusus</caption>
+                        <thead>
                <tr>
                   <th scope="col">Kategori</th>
                   <th scope="col">Item (ID / EN)</th>
