@@ -132,6 +132,13 @@
                 </a>
             </li>
             <li class="nav-item">
+                <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.links.*') }}"
+                    href="{{ route('admin.links.index') }}" {{ Nav::ariaCurrent('admin.links.*') }}>
+                    <i class="bi bi-link-45deg" aria-hidden="true"></i>
+                    <span>Daftar Tautan</span>
+                </a>
+            </li>
+            <li class="nav-item">
                 <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.online-stores.*') }}"
                     href="{{ route('admin.online-stores.index') }}" {{ Nav::ariaCurrent('admin.online-stores.*') }}>
                     <i class="bi bi-shop" aria-hidden="true"></i>

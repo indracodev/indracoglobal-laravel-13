@@ -39,6 +39,8 @@ class PublicPagesTest extends TestCase
             '/id/contact',
             '/id/privacy',
             '/id/terms',
+            '/id/links',
+            '/en/links',
         ];
 
         foreach ($paths as $path) {
@@ -108,5 +110,26 @@ class PublicPagesTest extends TestCase
         $this->get('/id/news')
             ->assertOk()
             ->assertDontSee('Berita Terjadwal Masa Depan');
+    }
+
+    public function test_links_page_and_footer_navigation_render_seeded_links(): void
+    {
+        $this->get('/id')
+            ->assertOk()
+            ->assertSee(route('links', ['locale' => 'id']), false);
+
+        $this->get('/links')
+            ->assertRedirect(route('links', ['locale' => 'id']));
+
+        $this->get('/id/links')
+            ->assertOk()
+            ->assertSee('Website')
+            ->assertSee('INDRACO Store')
+            ->assertSee('Tokopedia')
+            ->assertSee('Shopee')
+            ->assertSee('Lazada')
+            ->assertSee('Blibli')
+            ->assertSee('TikTok Shop')
+            ->assertSee('INDONESIA');
     }
 }

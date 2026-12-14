@@ -7,10 +7,13 @@
    $isArticleSlug = request()->route('slug') !== null && $featured !== null;
    $pageTitle = $isArticleSlug
        ? $featured->translated('title')
-       : ($cmsPage?->translated('title') ?: __('ui.news.title'));
+       : ($cmsPage?->translated('title') ?:
+       __('ui.news.title'));
    $pageMetaDescription = $isArticleSlug
-       ? ($featured->translated('excerpt') ?: \Illuminate\Support\Str::limit(strip_tags($featured->translated('body')), 160))
-       : ($cmsPage?->translated('meta_description') ?: '');
+       ? ($featured->translated('excerpt') ?:
+       \Illuminate\Support\Str::limit(strip_tags($featured->translated('body')), 160))
+       : ($cmsPage?->translated('meta_description') ?:
+       '');
    $articleImage = $featured && $featured->image ? SiteData::mediaUrl($featured->image) : null;
    $articleJsonLd = $isArticleSlug
        ? json_encode(
@@ -31,7 +34,12 @@
                    ],
                ],
            ]),
-           JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT,
+           JSON_UNESCAPED_SLASHES |
+               JSON_UNESCAPED_UNICODE |
+               JSON_HEX_TAG |
+               JSON_HEX_AMP |
+               JSON_HEX_APOS |
+               JSON_HEX_QUOT,
        )
        : false;
 @endphp
@@ -54,6 +62,12 @@
 
 @push('styles')
    <style>
+      .list-group-item.active {
+         background-color: var(--indraco-color-secondary);
+         color: white;
+         pointer-events: none;
+      }
+
       @media (min-width: 992px) {
          .news-list-column {
             max-width: 320px;
@@ -108,11 +122,13 @@
                            <h3 class="fs-6 fw-bold">{{ $article->translated('title') }}</h3>
                            <small>{{ $article->published_at?->translatedFormat('d F Y') }}</small>
                            <a href="{{ route('news', ['slug' => $article->slug]) }}" class="stretched-link">
-                              <span class="visually-hidden">{{ __('ui.news.read_more', ['title' => $article->translated('title')]) }}</span>
+                              <span
+                                 class="visually-hidden">{{ __('ui.news.read_more', ['title' => $article->translated('title')]) }}</span>
                            </a>
                         </li>
                      @empty
-                        <li class="list-group-item py-3 px-2 text-body-secondary small">{{ __('ui.news.empty_list') }}</li>
+                        <li class="list-group-item py-3 px-2 text-body-secondary small">{{ __('ui.news.empty_list') }}
+                        </li>
                      @endforelse
                   </ul>
 

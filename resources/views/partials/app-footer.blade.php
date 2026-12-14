@@ -16,9 +16,11 @@
                <div class="small mb-lg-auto">
                   <img src="{{ asset('assets/images/logo-indraco-dark.png') }}"
                      data-img-theme-light="{{ asset('assets/images/logo-indraco-dark.png') }}"
-                     data-img-theme-dark="{{ asset('assets/images/logo-indraco-light.png') }}"
-                     alt="Logo INDRACO" loading="lazy" decoding="async" class="w-100 h-auto" style="max-width: 40ch;">
-                  <p lang="en">{{ SiteData::setting('footer_tagline', null, 'INDRACO roasting fine exquisite coffee since 1971.') }}</p>
+                     data-img-theme-dark="{{ asset('assets/images/logo-indraco-light.png') }}" alt="Logo INDRACO"
+                     loading="lazy" decoding="async" class="w-100 h-auto" style="max-width: 40ch;">
+                  <p lang="en">
+                     {{ SiteData::setting('footer_tagline', null, 'INDRACO roasting fine exquisite coffee since 1971.') }}
+                  </p>
                </div>
                <x-sosmed />
             </div>
@@ -34,25 +36,29 @@
                      </a>
                   </li>
                   <li>
-                     <abbr title="{{ __('ui.common.phone_abbr') }}" class="text-decoration-none"><strong>T</strong></abbr>.
+                     <abbr title="{{ __('ui.common.phone_abbr') }}"
+                        class="text-decoration-none"><strong>T</strong></abbr>.
                      <a href="{{ Nav::telHref($phone1) }}"
                         class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
                         {{ $phone1 }}
                      </a>
                   </li>
                   <li>
-                     <abbr title="{{ __('ui.common.phone_abbr') }}" class="text-decoration-none"><strong>T</strong></abbr>.
+                     <abbr title="{{ __('ui.common.phone_abbr') }}"
+                        class="text-decoration-none"><strong>T</strong></abbr>.
                      <a href="{{ Nav::telHref($phone2) }}"
                         class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
                         {{ $phone2 }}
                      </a>
                   </li>
                   <li>
-                     <abbr title="{{ __('ui.common.fax_abbr') }}" class="text-decoration-none"><strong>F</strong></abbr>.
+                     <abbr title="{{ __('ui.common.fax_abbr') }}"
+                        class="text-decoration-none"><strong>F</strong></abbr>.
                      <span>{{ SiteData::setting('fax') }}</span>
                   </li>
                   <li>
-                     <abbr title="{{ __('ui.common.email_abbr') }}" class="text-decoration-none"><strong>E</strong></abbr>.
+                     <abbr title="{{ __('ui.common.email_abbr') }}"
+                        class="text-decoration-none"><strong>E</strong></abbr>.
                      <a href="mailto:{{ $email }}"
                         class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
                         {{ $email }}
@@ -66,11 +72,12 @@
             <nav aria-label="{{ __('ui.nav.product_pages') }}">
                <ul class="nav row-gap-2 column-gap-3 d-lg-grid row-gap-lg-3 column-gap-lg-4 column-gap-xxl-5"
                   style="grid-template-columns: repeat(2, 1fr);">
-                  @foreach (($siteBrands ?? collect()) as $brand)
+                  @foreach ($siteBrands ?? collect() as $brand)
                      @php
-                        $brandHref = $brand->layout_type === Brand::LAYOUT_SUPRESSO
-                           ? route('products.supresso')
-                           : route('products.non-supresso', ['brand' => $brand->slug]);
+                        $brandHref =
+                            $brand->layout_type === Brand::LAYOUT_SUPRESSO
+                                ? route('products.supresso')
+                                : route('products.non-supresso', ['brand' => $brand->slug]);
                      @endphp
                      <li>
                         <a href="{{ $brandHref }}"
@@ -90,7 +97,8 @@
       <div class="row g-3">
          <div class="col-12 col-lg-auto order-lg-2">
             <div class="text-body-secondary">
-               {{ __('ui.common.copyright') }} &copy; {{ SiteData::setting('copyright_year') }} <strong>{{ SiteData::setting('app_name') }}</strong>. {{ __('ui.common.all_rights_reserved') }}
+               {{ __('ui.common.copyright') }} &copy; {{ SiteData::setting('copyright_year') }}
+               <strong>{{ SiteData::setting('app_name') }}</strong>. {{ __('ui.common.all_rights_reserved') }}
             </div>
          </div>
          <div class="col-12 col-lg order-lg-1">
@@ -112,6 +120,12 @@
                      <a href="{{ route('admin.dashboard') }}"
                         class="link-body-emphasis text-decoration-none link-opacity-50-hover">
                         {{ __('ui.nav.dashboard') }}
+                     </a>
+                  </li>
+                  <li>
+                     <a href="{{ route('links') }}" target="_blank"
+                        class="link-body-emphasis text-decoration-none link-opacity-50-hover">
+                        {{ __('ui.nav.links') }}
                      </a>
                   </li>
                </ul>

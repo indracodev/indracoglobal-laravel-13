@@ -56,6 +56,8 @@ class SiteStructureSeeder extends Seeder
             );
         }
 
+        $this->call(SiteLinkSeeder::class);
+
         $stores = [
             [
                 'type' => OnlineStore::TYPE_OFFICIAL,

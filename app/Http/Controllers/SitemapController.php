@@ -25,6 +25,7 @@ class SitemapController extends Controller
                 ['name' => 'downloads', 'priority' => '0.7', 'changefreq' => 'monthly'],
                 ['name' => 'career', 'priority' => '0.7', 'changefreq' => 'monthly'],
                 ['name' => 'contact', 'priority' => '0.7', 'changefreq' => 'monthly'],
+                ['name' => 'links', 'priority' => '0.7', 'changefreq' => 'monthly'],
                 ['name' => 'privacy', 'priority' => '0.3', 'changefreq' => 'yearly'],
                 ['name' => 'terms', 'priority' => '0.3', 'changefreq' => 'yearly'],
             ];

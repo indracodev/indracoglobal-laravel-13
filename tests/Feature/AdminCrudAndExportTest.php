@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\ContactMessage;
 use App\Models\Download;
 use App\Models\NewsletterSubscriber;
+use App\Models\SiteLink;
 use App\Models\SiteSetting;
 use App\Models\SocialLink;
 use App\Models\User;
@@ -152,5 +153,64 @@ class AdminCrudAndExportTest extends TestCase
             ->assertOk();
 
         $this->assertSame(0, SiteData::unreadMessagesCount());
+    }
+
+    public function test_admin_can_crud_site_links_and_updates_reflect_on_public_links_page(): void
+    {
+        SiteData::clearCache();
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.links.index'))
+            ->assertOk()
+            ->assertSee('Daftar Tautan');
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.links.store'), [
+                'title' => 'WhatsApp Resmi',
+                'url' => 'https://wa.me/6281234567890',
+                'icon' => 'bi-whatsapp',
+                'open_in_new_tab' => 1,
+                'sort_order' => 1,
+                'is_active' => 1,
+            ])
+            ->assertRedirect(route('admin.links.index'));
+
+        $link = SiteLink::query()->where('title', 'WhatsApp Resmi')->firstOrFail();
+
+        $this->get('/id/links')
+            ->assertOk()
+            ->assertSee('WhatsApp Resmi')
+            ->assertSee('https://wa.me/6281234567890', false)
+            ->assertSee('bi-whatsapp', false);
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.links.update', $link), [
+                'title' => 'WhatsApp Layanan Pelanggan',
+                'url' => 'https://wa.me/6281234567890',
+                'icon' => 'website',
+                'custom_icon' => '',
+                'open_in_new_tab' => 0,
+                'sort_order' => 2,
+                'is_active' => 0,
+            ])
+            ->assertRedirect(route('admin.links.index'));
+
+        $this->get('/id/links')
+            ->assertOk()
+            ->assertDontSee('WhatsApp Layanan Pelanggan');
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.links.store'), [
+                'title' => 'Ikon Tidak Valid',
+                'url' => 'https://example.com',
+                'custom_icon' => '<script>alert(1)</script>',
+            ])
+            ->assertSessionHasErrors('resolved_icon');
+
+        $this->actingAs($this->admin)
+            ->delete(route('admin.links.destroy', $link))
+            ->assertRedirect(route('admin.links.index'));
+
+        $this->assertDatabaseMissing('site_links', ['id' => $link->id]);
     }
 }

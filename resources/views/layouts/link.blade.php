@@ -1,0 +1,91 @@
+@use('App\Support\Nav')
+@use('App\Support\SiteData')
+@php
+   $siteName = SiteData::setting('app_name');
+   $rawTitle = trim($__env->yieldContent('title'));
+   $fullTitle = $rawTitle !== '' ? $rawTitle . ' | ' . $siteName : $siteName;
+   $metaDescription = trim($__env->yieldContent('meta_description')) ?: __('ui.seo.default_description');
+   $canonicalUrl = Nav::canonicalUrl();
+   $ogImage = trim($__env->yieldContent('og_image')) ?: asset('assets/images/og-indraco.jpg');
+   $ogLocale = app()->getLocale() === 'en' ? 'en_US' : 'id_ID';
+@endphp
+<!DOCTYPE html>
+<html lang="{{ app()->getLocale() }}">
+
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>{{ $fullTitle }}</title>
+   <meta name="description" content="{{ $metaDescription }}">
+   <link rel="canonical" href="{{ $canonicalUrl }}">
+   <link rel="alternate" hreflang="id" href="{{ Nav::localeUrl('id') }}">
+   <link rel="alternate" hreflang="en" href="{{ Nav::localeUrl('en') }}">
+   <link rel="alternate" hreflang="x-default" href="{{ Nav::localeUrl('id') }}">
+   <meta property="og:type" content="website">
+   <meta property="og:site_name" content="{{ $siteName }}">
+   <meta property="og:locale" content="{{ $ogLocale }}">
+   <meta property="og:title" content="{{ $fullTitle }}">
+   <meta property="og:description" content="{{ $metaDescription }}">
+   <meta property="og:url" content="{{ $canonicalUrl }}">
+   <meta property="og:image" content="{{ $ogImage }}">
+   <meta name="twitter:card" content="summary_large_image">
+   <meta name="twitter:title" content="{{ $fullTitle }}">
+   <meta name="twitter:description" content="{{ $metaDescription }}">
+   <meta name="twitter:image" content="{{ $ogImage }}">
+   @include('partials.theme-init-script')
+   <link rel="shortcut icon" href="{{ asset('assets/images/icon-indraco.ico') }}" type="image/x-icon">
+   <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-icons-1.13.1/bootstrap-icons.min.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/fonts/myFont.css') }}">
+   <link rel="stylesheet" href="{{ asset('assets/css/indraco.css') }}">
+   @stack('styles')
+</head>
+
+<body class="d-flex flex-column vh-100 overflow-hidden bg-body">
+   <a href="#main-content"
+      class="skip-link visually-hidden-focusable btn btn-primary btn-sm">{{ __('ui.skip_to_content') }}</a>
+
+   <header class="py-3 py-md-5">
+      <div class="container d-flex align-items-center justify-content-center">
+         <a href="{{ route('links') }}" class="text-decoration-none d-inline-flex align-items-center"
+            aria-label="{{ __('ui.a11y.back_to_home') }}">
+            <img src="{{ asset('assets/images/logo-indraco.png') }}"
+               data-img-theme-light="{{ asset('assets/images/logo-indraco.png') }}"
+               data-img-theme-dark="{{ asset('assets/images/logo-indraco-invert.png') }}" alt="Logo INDRACO"
+               class="h-auto" style="max-width: 140px;">
+         </a>
+      </div>
+   </header>
+
+   <main id="main-content" class="flex-grow-1 overflow-y-auto" tabindex="-1">
+      @yield('content')
+   </main>
+
+   <footer class="py-3 text-center text-body-secondary border-top">
+      <div class="container">
+         <div class="row row-gap-4 align-items-center">
+            <div class="col">
+               <div class="sosmed">
+                  <x-sosmed />
+               </div>
+            </div>
+            <div class="col-auto">
+               <div class="small">
+                  <span aria-hidden="true">&#x1F1EE;&#x1F1E9;</span> INDONESIA
+               </div>
+            </div>
+            <div class="col-12">
+               <div class="small">
+                  &copy; {{ SiteData::setting('copyright_year') }} {{ $siteName }}
+               </div>
+            </div>
+         </div>
+      </div>
+   </footer>
+
+   <script src="{{ asset('assets/vendor/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js') }}"></script>
+   <script src="{{ asset('assets/js/theme-switcher.js') }}"></script>
+   @stack('scripts')
+</body>
+
+</html>

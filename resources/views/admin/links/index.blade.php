@@ -1,0 +1,83 @@
+@extends('layouts.admin')
+
+@section('title', 'Daftar Tautan')
+@section('page-title', 'Daftar Tautan')
+
+@section('content')
+   @include('admin.partials.flash-alerts')
+
+   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+         <h1 class="h4 fw-semibold mb-1">Daftar Tautan</h1>
+         <p class="text-body-secondary small mb-0">Kelola daftar tautan resmi yang tampil di halaman Tautan (Linktree) INDRACO.</p>
+      </div>
+      <div class="d-flex gap-2">
+         <a href="{{ route('links') }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Lihat Halaman
+         </a>
+         <a href="{{ route('admin.links.create') }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah Tautan
+         </a>
+      </div>
+   </div>
+
+   <div class="card shadow-sm">
+      <div class="table-responsive">
+         <table class="table table-hover align-middle mb-0">
+            <caption class="visually-hidden">Daftar tautan resmi halaman Tautan INDRACO</caption>
+            <thead>
+               <tr>
+                  <th scope="col">Urutan</th>
+                  <th scope="col">Ikon</th>
+                  <th scope="col">Judul</th>
+                  <th scope="col">URL</th>
+                  <th scope="col">Target</th>
+                  <th scope="col">Status</th>
+                  <th scope="col" class="text-end">Aksi</th>
+               </tr>
+            </thead>
+            <tbody>
+               @forelse ($links as $link)
+                  <tr>
+                     <td>{{ $link->sort_order }}</td>
+                     <td>
+                        <span class="d-inline-flex align-items-center gap-2">
+                           <x-link-icon :icon="$link->icon" size="1.25rem" />
+                           @if ($link->icon)
+                              <code class="small">{{ $link->icon }}</code>
+                           @endif
+                        </span>
+                     </td>
+                     <td class="fw-medium">{{ $link->title }}</td>
+                     <td class="small">
+                        <a href="{{ $link->url }}" target="_blank" rel="noopener noreferrer">{{ $link->url }}</a>
+                     </td>
+                     <td class="small text-body-secondary">
+                        {{ $link->open_in_new_tab ? 'Tab baru' : 'Tab sama' }}
+                     </td>
+                     <td>
+                        <span class="badge {{ $link->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">
+                           {{ $link->is_active ? 'Aktif' : 'Nonaktif' }}
+                        </span>
+                     </td>
+                     <td class="text-end text-nowrap">
+                        <a href="{{ route('admin.links.edit', $link) }}"
+                           class="btn btn-outline-secondary btn-sm">Ubah</a>
+                        <form method="post" action="{{ route('admin.links.destroy', $link) }}" class="d-inline"
+                           onsubmit="return confirm('Hapus tautan ini?')">
+                           @csrf
+                           @method('DELETE')
+                           <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
+                        </form>
+                     </td>
+                  </tr>
+               @empty
+                  <tr>
+                     <td colspan="7" class="text-center text-body-secondary py-4">Belum ada data tautan.</td>
+                  </tr>
+               @endforelse
+            </tbody>
+         </table>
+      </div>
+   </div>
+@endsection

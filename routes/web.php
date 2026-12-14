@@ -20,11 +20,13 @@ use App\Http\Controllers\Admin\ProductBannerController as AdminProductBannerCont
 use App\Http\Controllers\Admin\ProductCategoryController as AdminProductCategoryController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductVariantController as AdminProductVariantController;
+use App\Http\Controllers\Admin\SiteLinkController as AdminSiteLinkController;
 use App\Http\Controllers\Admin\SiteSettingController as AdminSiteSettingController;
 use App\Http\Controllers\Admin\SocialLinkController as AdminSocialLinkController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\ContactSubmissionController;
 use App\Http\Controllers\DownloadController;
+use App\Http\Controllers\LinkPageController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewsletterSubscriptionController;
 use App\Http\Controllers\ProductCatalogController;
@@ -42,6 +44,10 @@ Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 // Redirect root "/" otomatis ke "/id" atau "/en" berdasarkan preferensi / negara pengunjung
 Route::get('/', function (Request $request): RedirectResponse {
     return redirect()->route('home', ['locale' => LocaleDetector::detect($request)]);
+});
+
+Route::get('/links', function (Request $request): RedirectResponse {
+    return redirect()->route('links', ['locale' => LocaleDetector::detect($request)]);
 });
 
 // Halaman Publik Multi-Bahasa SEO (/id/... dan /en/...)
@@ -76,6 +82,7 @@ Route::prefix('{locale}')
             ->name('search.products');
         Route::get('/privacy', [StaticPageController::class, 'privacy'])->name('privacy');
         Route::get('/terms', [StaticPageController::class, 'terms'])->name('terms');
+        Route::get('/links', LinkPageController::class)->name('links');
     });
 
 // Autentikasi Admin
@@ -102,6 +109,9 @@ Route::prefix('admin')
         Route::get('/settings', [AdminSiteSettingController::class, 'index'])->name('settings.index');
         Route::put('/settings', [AdminSiteSettingController::class, 'update'])->name('settings.update');
         Route::resource('social-links', AdminSocialLinkController::class)->except(['show']);
+        Route::resource('links', AdminSiteLinkController::class)
+            ->parameters(['links' => 'siteLink'])
+            ->except(['show']);
         Route::resource('online-stores', AdminOnlineStoreController::class)->except(['show']);
         Route::resource('career-portals', AdminCareerPortalController::class)->except(['show']);
         Route::resource('factories', AdminFactoryLocationController::class)->except(['show']);

@@ -12,6 +12,7 @@ use App\Models\FoodserviceItem;
 use App\Models\OnlineStore;
 use App\Models\Page;
 use App\Models\ProductCategory;
+use App\Models\SiteLink;
 use App\Models\SiteSetting;
 use App\Models\SocialLink;
 use Illuminate\Database\Eloquent\Collection;
@@ -47,6 +48,7 @@ class SiteData
         $suffixes = [
             'settings',
             'social_links',
+            'site_links',
             'online_stores',
             'career_portals',
             'factories',
@@ -207,6 +209,33 @@ class SiteData
         $collection = SocialLink::hydrate($rows);
 
         return self::$memo['social_links'] = $collection;
+    }
+
+    /**
+     * @return Collection<int, SiteLink>
+     */
+    public static function siteLinks(): Collection
+    {
+        if (isset(self::$memo['site_links'])) {
+            /** @var Collection<int, SiteLink> */
+            return self::$memo['site_links'];
+        }
+
+        $rows = Cache::remember(self::CACHE_KEY_PREFIX.'site_links', 3600, static function (): array {
+            if (! Schema::hasTable('site_links')) {
+                return [];
+            }
+
+            return SiteLink::active()
+                ->get()
+                ->map(static fn (SiteLink $model): array => $model->getAttributes())
+                ->all();
+        });
+
+        /** @var Collection<int, SiteLink> $collection */
+        $collection = SiteLink::hydrate($rows);
+
+        return self::$memo['site_links'] = $collection;
     }
 
     /**

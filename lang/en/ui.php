@@ -42,6 +42,7 @@ return [
         'privacy' => 'Privacy Policy',
         'terms' => 'Terms & Conditions',
         'dashboard' => 'Dashboard',
+        'links' => 'Links',
         'product_pages' => 'Product Pages',
         'policy_links' => 'Policy and terms links',
     ],
@@ -235,6 +236,13 @@ return [
         'domestic_sales' => 'Domestic Sales Contacts',
         'international_sales' => 'International Sales Contacts',
     ],
+    'links' => [
+        'title' => 'Links',
+        'heading' => 'Official INDRACO Links',
+        'nav_label' => 'List of official INDRACO links',
+        'empty' => 'No links available yet.',
+        'meta_description' => 'Official INDRACO links hub — website, INDRACO Store, official marketplaces, and social media.',
+    ],
     'auth' => [
         'login' => 'Sign In',
         'logout' => 'Sign Out',
@@ -255,6 +263,7 @@ return [
         'message_required' => 'Message content is required.',
     ],
     'a11y' => [
+        'back_to_home' => 'Back to INDRACO home',
         'mobile_nav' => 'Mobile navigation',
         'open_nav' => 'Open navigation menu',
         'open_search' => 'Open search',

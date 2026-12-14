@@ -42,6 +42,7 @@ return [
         'privacy' => 'Kebijakan Privasi',
         'terms' => 'Syarat & Ketentuan',
         'dashboard' => 'Dasbor',
+        'links' => 'Tautan',
         'product_pages' => 'Laman Produk',
         'policy_links' => 'Tautan kebijakan dan ketentuan',
     ],
@@ -235,6 +236,13 @@ return [
         'domestic_sales' => 'Kontak Penjualan Domestik',
         'international_sales' => 'Kontak Penjualan Internasional',
     ],
+    'links' => [
+        'title' => 'Tautan',
+        'heading' => 'Tautan Resmi INDRACO',
+        'nav_label' => 'Daftar tautan resmi INDRACO',
+        'empty' => 'Belum ada tautan yang tersedia.',
+        'meta_description' => 'Kumpulan tautan resmi INDRACO — situs web, INDRACO Store, lokapasar resmi, dan media sosial.',
+    ],
     'auth' => [
         'login' => 'Masuk',
         'logout' => 'Keluar',
@@ -255,6 +263,7 @@ return [
         'message_required' => 'Isi pesan wajib diisi.',
     ],
     'a11y' => [
+        'back_to_home' => 'Kembali ke beranda INDRACO',
         'mobile_nav' => 'Navigasi seluler',
         'open_nav' => 'Buka menu navigasi',
         'open_search' => 'Buka pencarian',
