@@ -11,7 +11,10 @@
 
 @section('title', __('ui.products.product_prefix') . ' ' . $brand->name)
 @php
-   $nonSupressoMetaDesc = $brandDescription !== '' ? $brandDescription : ($brand->name . ' — ' . $categoryLabel . ' | ' . SiteData::setting('app_name'));
+   $nonSupressoMetaDesc =
+       $brandDescription !== ''
+           ? $brandDescription
+           : $brand->name . ' — ' . $categoryLabel . ' | ' . SiteData::setting('app_name');
 @endphp
 @section('meta_description', \Illuminate\Support\Str::limit(strip_tags($nonSupressoMetaDesc), 160))
 
@@ -41,25 +44,21 @@
                      aria-label="{{ __('ui.a11y.visit_brand_store', ['name' => $brand->name]) }}"
                      class="d-block order-md-2">
                      <img src="{{ $logoLight }}"
-                        @if ($logoDark)
-                           data-img-theme-light="{{ $logoLight }}"
-                           data-img-theme-dark="{{ $logoDark }}"
-                        @endif
+                        @if ($logoDark) data-img-theme-light="{{ $logoLight }}"
+                           data-img-theme-dark="{{ $logoDark }}" @endif
                         alt="" class="object-fit-contain" style="max-height: 210px; max-width: 320px;">
                   </a>
                @else
                   <div class="d-block order-md-2">
                      <img src="{{ $logoLight }}"
-                        @if ($logoDark)
-                           data-img-theme-light="{{ $logoLight }}"
-                           data-img-theme-dark="{{ $logoDark }}"
-                        @endif
+                        @if ($logoDark) data-img-theme-light="{{ $logoLight }}"
+                           data-img-theme-dark="{{ $logoDark }}" @endif
                         alt="Logo {{ $brand->name }}" class="object-fit-contain"
                         style="max-height: 210px; max-width: 320px;">
                   </div>
                @endif
             @endif
-            <h1 class="display-5 order-md-1">
+            <h1 class="display-5 order-md-1 text-center text-md-start">
                <span class="fw-thin small">{{ $categoryLabel }}</span>
                <br>
                <span class="fw-bold">{{ $brand->name }}</span>
@@ -67,7 +66,8 @@
          </div>
 
          @if ($brandDescription !== '')
-            <p class="lead text-body-secondary mb-5" style="max-width: 72ch;">{{ $brandDescription }}</p>
+            <p class="lead text-body-secondary mb-5 text-center text-md-start" style="max-width: 72ch;">
+               {{ $brandDescription }}</p>
          @endif
 
          @if ($brand->products->isNotEmpty())
@@ -78,10 +78,9 @@
                      $productImg = SiteData::mediaUrl($product->image);
                      $packText = $product->translated('pack_label');
                      if ($packText === '') {
-                        $packText = collect([
-                           $product->packagingType?->translated('name'),
-                           $product->grammage?->label,
-                        ])->filter()->implode(' ');
+                         $packText = collect([$product->packagingType?->translated('name'), $product->grammage?->label])
+                             ->filter()
+                             ->implode(' ');
                      }
                   @endphp
                   <li class="product-item">
@@ -104,7 +103,8 @@
                         @if ($product->buy_url)
                            <a href="{{ $product->buy_url }}" target="_blank" rel="noopener noreferrer"
                               class="stretched-link">
-                              <span class="visually-hidden">{{ __('ui.products.buy_item', ['name' => $product->translated('name')]) }}</span>
+                              <span
+                                 class="visually-hidden">{{ __('ui.products.buy_item', ['name' => $product->translated('name')]) }}</span>
                            </a>
                         @endif
                      </article>
