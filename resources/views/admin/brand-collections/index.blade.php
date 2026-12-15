@@ -11,7 +11,7 @@
          <h1 class="h4 fw-semibold mb-1">Koleksi Merek (Tab Supresso)</h1>
          <p class="text-body-secondary small mb-0">Kelola tab koleksi pada halaman merek seperti <span lang="en">Single Origin</span>, <span lang="en">Gourmet</span>, <span lang="en">World Blend</span>, <span lang="en">The Collection</span>, dan Kraton.</p>
       </div>
-      <a href="{{ route('admin.brand-collections.create') }}" class="btn btn-primary btn-sm">+ Tambah Koleksi</a>
+      <a href="{{ route('admin.brand-collections.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah Koleksi</a>
    </div>
 
    <div class="card shadow-sm">
@@ -43,12 +43,12 @@
                      <td>{{ $collection->variants_count }}</td>
                      <td>{{ $collection->sort_order }}</td>
                      <td>
-                        <span class="badge text-bg-{{ $collection->is_active ? 'success' : 'secondary' }}">
+                        <x-admin.badge :tone="$collection->is_active ? 'success' : 'secondary'">
                            {{ $collection->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
-                        <a href="{{ route('admin.brand-collections.edit', $collection) }}" class="btn btn-outline-primary btn-sm">Ubah</a>
+                        <a href="{{ route('admin.brand-collections.edit', $collection) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.brand-collections.destroy', $collection) }}"
                            class="d-inline" onsubmit="return confirm('Hapus koleksi ini? Varian terkait akan dilepas dari koleksi ini.');">
                            @csrf

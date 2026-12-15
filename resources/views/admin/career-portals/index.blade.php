@@ -42,9 +42,9 @@
                         @endif
                      </td>
                      <td>
-                        <span class="badge {{ $portal->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">
+                        <x-admin.badge :tone="$portal->is_active ? 'success' : 'secondary'">
                            {{ $portal->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.career-portals.edit', $portal) }}"

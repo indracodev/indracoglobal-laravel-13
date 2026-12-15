@@ -37,9 +37,9 @@
                         <div class="small text-body-secondary"><code>{{ $article->slug }}</code></div>
                      </td>
                      <td>
-                        <span class="badge {{ $article->is_published ? 'text-bg-success' : 'text-bg-secondary' }}">
+                        <x-admin.badge :tone="$article->is_published ? 'success' : 'secondary'">
                            {{ $article->is_published ? 'Terbit' : 'Draf' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.news.edit', $article) }}"

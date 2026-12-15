@@ -39,15 +39,15 @@
                         <div class="small text-body-secondary">{{ $category->rawTranslation('name', 'en') ?: '—' }} &middot; <code>{{ $category->slug }}</code></div>
                      </td>
                      <td>
-                        <span class="badge {{ $category->display_group === 'coffee' ? 'text-bg-primary' : 'text-bg-info' }}">
+                        <x-admin.badge :tone="$category->display_group === 'coffee' ? 'primary' : 'info'">
                            {{ $category->display_group === 'coffee' ? 'Grup Kopi' : 'Grup Lainnya' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td>{{ $category->brands_count }}</td>
                      <td>
-                        <span class="badge {{ $category->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">
+                        <x-admin.badge :tone="$category->is_active ? 'success' : 'secondary'">
                            {{ $category->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.product-categories.edit', $category) }}"

@@ -32,7 +32,7 @@
                @forelse ($subscribers as $subscriber)
                   <tr>
                      <td class="fw-medium">{{ $subscriber->email }}</td>
-                     <td><span class="badge text-bg-secondary text-uppercase">{{ $subscriber->locale }}</span></td>
+                     <td><x-admin.badge tone="neutral" class="text-uppercase">{{ $subscriber->locale }}</x-admin.badge></td>
                      <td class="small text-body-secondary">{{ $subscriber->subscribed_at?->format('d/m/Y H:i') }}</td>
                      <td class="text-end">
                         <form method="post" action="{{ route('admin.subscribers.destroy', $subscriber) }}" class="d-inline"

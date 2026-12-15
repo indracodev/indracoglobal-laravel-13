@@ -33,9 +33,9 @@
                      </td>
                      <td>{{ $msg->title }}</td>
                      <td>
-                        <span class="badge {{ $msg->is_read ? 'text-bg-secondary' : 'text-bg-danger' }}">
+                        <x-admin.badge :tone="$msg->is_read ? 'secondary' : 'danger'">
                            {{ $msg->is_read ? 'Dibaca' : 'Baru' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="small text-body-secondary text-nowrap">{{ $msg->created_at?->format('d/m/Y H:i') }}</td>
                      <td class="text-end text-nowrap">

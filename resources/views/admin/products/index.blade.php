@@ -14,7 +14,7 @@
          <p class="text-body-secondary small mb-0">Kelola SKU produk konsumen, jenis produk, kemasan, gramatur, foto produk, serta tautan beli (opsional).</p>
       </div>
       <a href="{{ route('admin.products.create', array_filter(['brand_id' => $selectedBrandId])) }}"
-         class="btn btn-primary btn-sm">+ Tambah Produk</a>
+         class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah Produk</a>
    </div>
 
    <form method="get" action="{{ route('admin.products.index') }}" class="row g-2 align-items-end mb-3">
@@ -93,18 +93,18 @@
                      <td>
                         @if ($product->buy_url)
                            <a href="{{ $product->buy_url }}" target="_blank" rel="noopener noreferrer"
-                              class="badge text-bg-info text-decoration-none">Tersedia</a>
+                              class="badge fw-medium bg-info-subtle text-info-emphasis border border-info-subtle text-decoration-none">Tersedia</a>
                         @else
                            <span class="text-body-secondary small">Belum diisi</span>
                         @endif
                      </td>
                      <td>
-                        <span class="badge text-bg-{{ $product->is_active ? 'success' : 'secondary' }}">
+                        <x-admin.badge :tone="$product->is_active ? 'success' : 'secondary'">
                            {{ $product->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
-                        <a href="{{ route('admin.products.edit', $product) }}" class="btn btn-outline-primary btn-sm">Ubah</a>
+                        <a href="{{ route('admin.products.edit', $product) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.products.destroy', $product) }}"
                            class="d-inline" onsubmit="return confirm('Hapus produk ini?');">
                            @csrf

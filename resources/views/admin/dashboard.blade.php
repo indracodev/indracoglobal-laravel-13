@@ -11,55 +11,35 @@
       <p class="text-body-secondary mb-0 small">Ringkasan data situs dan pesan terbaru INDRACO Global.</p>
    </div>
 
+   @php
+      $statCards = [
+          ['label' => 'Merek', 'value' => $stats['brands'], 'icon' => 'bi-award', 'route' => route('admin.brands.index')],
+          ['label' => 'Produk', 'value' => $stats['products'], 'icon' => 'bi-box-seam', 'route' => route('admin.products.index')],
+          ['label' => 'Berita', 'value' => $stats['news'], 'icon' => 'bi-newspaper', 'route' => route('admin.news.index')],
+          ['label' => 'Brosur', 'value' => $stats['downloads'], 'icon' => 'bi-file-earmark-pdf', 'route' => route('admin.downloads.index')],
+          ['label' => 'Pesan Baru', 'value' => $stats['unread_messages'], 'icon' => 'bi-envelope', 'route' => route('admin.contact-messages.index')],
+          ['label' => 'Pelanggan Buletin', 'value' => $stats['subscribers'], 'icon' => 'bi-people', 'route' => route('admin.subscribers.index')],
+      ];
+   @endphp
+
    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4">
-      <div class="col">
-         <div class="card shadow-sm h-100">
-            <div class="card-body">
-               <div class="text-body-secondary small">Merek</div>
-               <div class="fs-4 fw-semibold">{{ $stats['brands'] }}</div>
+      @foreach ($statCards as $card)
+         <div class="col">
+            <div class="card admin-stat-card shadow-sm h-100 position-relative">
+               <div class="card-body">
+                  <div class="d-flex align-items-center justify-content-between text-body-secondary small mb-1">
+                     <span>{{ $card['label'] }}</span>
+                     <i class="bi {{ $card['icon'] }}" aria-hidden="true"></i>
+                  </div>
+                  <div class="fs-4 fw-semibold">
+                     <a href="{{ $card['route'] }}" class="stretched-link link-body-emphasis text-decoration-none">
+                        {{ $card['value'] }}
+                     </a>
+                  </div>
+               </div>
             </div>
          </div>
-      </div>
-      <div class="col">
-         <div class="card shadow-sm h-100">
-            <div class="card-body">
-               <div class="text-body-secondary small">Produk</div>
-               <div class="fs-4 fw-semibold">{{ $stats['products'] }}</div>
-            </div>
-         </div>
-      </div>
-      <div class="col">
-         <div class="card shadow-sm h-100">
-            <div class="card-body">
-               <div class="text-body-secondary small">Berita</div>
-               <div class="fs-4 fw-semibold">{{ $stats['news'] }}</div>
-            </div>
-         </div>
-      </div>
-      <div class="col">
-         <div class="card shadow-sm h-100">
-            <div class="card-body">
-               <div class="text-body-secondary small">Brosur</div>
-               <div class="fs-4 fw-semibold">{{ $stats['downloads'] }}</div>
-            </div>
-         </div>
-      </div>
-      <div class="col">
-         <div class="card shadow-sm h-100">
-            <div class="card-body">
-               <div class="text-body-secondary small">Pesan Baru</div>
-               <div class="fs-4 fw-semibold">{{ $stats['unread_messages'] }}</div>
-            </div>
-         </div>
-      </div>
-      <div class="col">
-         <div class="card shadow-sm h-100">
-            <div class="card-body">
-               <div class="text-body-secondary small">Pelanggan Buletin</div>
-               <div class="fs-4 fw-semibold">{{ $stats['subscribers'] }}</div>
-            </div>
-         </div>
-      </div>
+      @endforeach
    </div>
 
    <section class="card shadow-sm" aria-labelledby="recentMessagesHeading">
@@ -70,7 +50,7 @@
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar pesan kontak terbaru</caption>
-                        <thead>
+            <thead>
                <tr>
                   <th scope="col">Pengirim</th>
                   <th scope="col">Judul</th>
@@ -88,11 +68,9 @@
                      </td>
                      <td>{{ $msg->title }}</td>
                      <td>
-                        @if ($msg->is_read)
-                           <span class="badge text-bg-secondary">Dibaca</span>
-                        @else
-                           <span class="badge text-bg-danger">Baru</span>
-                        @endif
+                        <x-admin.badge :tone="$msg->is_read ? 'secondary' : 'danger'">
+                           {{ $msg->is_read ? 'Dibaca' : 'Baru' }}
+                        </x-admin.badge>
                      </td>
                      <td class="small text-body-secondary">{{ $msg->created_at?->format('d/m/Y H:i') }}</td>
                      <td class="text-end">

@@ -38,15 +38,15 @@
                      <td class="small">{{ $download->translated('subtitle', 'id') }}</td>
                      <td class="small">
                         @if ($download->file_path)
-                           <span class="badge text-bg-info">PDF Tersedia</span>
+                           <x-admin.badge tone="info">PDF Tersedia</x-admin.badge>
                         @else
                            <span class="text-body-secondary">Belum diunggah</span>
                         @endif
                      </td>
                      <td>
-                        <span class="badge {{ $download->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">
+                        <x-admin.badge :tone="$download->is_active ? 'success' : 'secondary'">
                            {{ $download->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.downloads.edit', $download) }}"

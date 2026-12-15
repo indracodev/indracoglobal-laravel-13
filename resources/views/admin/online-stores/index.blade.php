@@ -35,9 +35,9 @@
                   <tr>
                      <td>{{ $store->sort_order }}</td>
                      <td>
-                        <span class="badge {{ $store->type === 'official' ? 'text-bg-primary' : 'text-bg-info' }}">
+                        <x-admin.badge :tone="$store->type === 'official' ? 'primary' : 'info'">
                            {{ $store->type === 'official' ? 'Gerai Resmi' : 'Lokapasar' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="fw-medium">{{ $store->name }}</td>
                      <td class="small">
@@ -48,9 +48,9 @@
                         @endif
                      </td>
                      <td>
-                        <span class="badge {{ $store->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">
+                        <x-admin.badge :tone="$store->is_active ? 'success' : 'secondary'">
                            {{ $store->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.online-stores.edit', $store) }}"

@@ -38,9 +38,9 @@
                      <td>{{ $grammage->grams ?? '—' }}</td>
                      <td>{{ $grammage->products_count }}</td>
                      <td>
-                        <span class="badge {{ $grammage->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">
+                        <x-admin.badge :tone="$grammage->is_active ? 'success' : 'secondary'">
                            {{ $grammage->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.grammages.edit', $grammage) }}"

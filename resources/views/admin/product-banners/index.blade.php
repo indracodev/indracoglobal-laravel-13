@@ -13,7 +13,7 @@
          <h1 class="h4 fw-semibold mb-1">Spanduk Halaman Produk</h1>
          <p class="text-body-secondary small mb-0">Kelola slide spanduk yang tampil di bagian atas halaman Produk.</p>
       </div>
-      <a href="{{ route('admin.product-banners.create') }}" class="btn btn-primary btn-sm">+ Tambah Spanduk</a>
+      <a href="{{ route('admin.product-banners.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah Spanduk</a>
    </div>
 
    <div class="card shadow-sm">
@@ -51,19 +51,19 @@
                      <td>
                         @if ($banner->buy_url)
                            <a href="{{ $banner->buy_url }}" target="_blank" rel="noopener noreferrer"
-                              class="badge text-bg-info text-decoration-none">Tersedia</a>
+                              class="badge fw-medium bg-info-subtle text-info-emphasis border border-info-subtle text-decoration-none">Tersedia</a>
                         @else
                            <span class="text-body-secondary small">Belum diisi</span>
                         @endif
                      </td>
                      <td>{{ $banner->sort_order }}</td>
                      <td>
-                        <span class="badge text-bg-{{ $banner->is_active ? 'success' : 'secondary' }}">
+                        <x-admin.badge :tone="$banner->is_active ? 'success' : 'secondary'">
                            {{ $banner->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
-                        <a href="{{ route('admin.product-banners.edit', $banner) }}" class="btn btn-outline-primary btn-sm">Ubah</a>
+                        <a href="{{ route('admin.product-banners.edit', $banner) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.product-banners.destroy', $banner) }}"
                            class="d-inline" onsubmit="return confirm('Hapus spanduk produk ini?');">
                            @csrf

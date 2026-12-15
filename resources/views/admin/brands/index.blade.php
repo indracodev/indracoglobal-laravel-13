@@ -41,15 +41,15 @@
                      </td>
                      <td class="small">{{ $brand->category?->translated('name', 'id') ?? '—' }}</td>
                      <td>
-                        <span class="badge {{ $brand->layout_type === 'supresso' ? 'text-bg-primary' : 'text-bg-secondary' }}">
+                        <x-admin.badge :tone="$brand->layout_type === 'supresso' ? 'primary' : 'secondary'">
                            {{ $brand->layout_type === 'supresso' ? 'Supresso (Koleksi)' : 'Standar' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="small">{{ $brand->variants_count }} varian &middot; {{ $brand->products_count }} SKU</td>
                      <td>
-                        <span class="badge {{ $brand->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">
+                        <x-admin.badge :tone="$brand->is_active ? 'success' : 'secondary'">
                            {{ $brand->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.brands.edit', $brand) }}"

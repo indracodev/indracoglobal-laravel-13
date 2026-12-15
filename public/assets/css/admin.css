@@ -21,6 +21,31 @@
 
 .admin-header {
    min-height: var(--admin-header-height);
+   z-index: 1025;
+}
+
+.admin-breadcrumb {
+   --bs-breadcrumb-divider-color: var(--bs-secondary-color);
+}
+
+.admin-main .table > thead th {
+   background-color: var(--bs-tertiary-bg);
+   color: var(--bs-secondary-color);
+   font-size: 0.78rem;
+   font-weight: 600;
+   text-transform: uppercase;
+   letter-spacing: 0.03em;
+   white-space: nowrap;
+}
+
+.admin-stat-card {
+   transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.admin-stat-card:hover,
+.admin-stat-card:focus-within {
+   border-color: var(--bs-primary-border-subtle);
+   transform: translateY(-2px);
 }
 
 .admin-sidebar .nav-link {
@@ -59,8 +84,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-   .admin-sidebar {
+   .admin-sidebar,
+   .admin-stat-card {
       transition: none;
+   }
+
+   .admin-stat-card:hover,
+   .admin-stat-card:focus-within {
+      transform: none;
    }
 }
 

@@ -79,9 +79,9 @@
                         @endif
                      </td>
                      <td>
-                        <span class="badge {{ $section->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">
+                        <x-admin.badge :tone="$section->is_active ? 'success' : 'secondary'">
                            {{ $section->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.pages.sections.edit', [$page, $section]) }}"

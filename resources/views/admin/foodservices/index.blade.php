@@ -13,7 +13,7 @@
          <h1 class="h4 fw-semibold mb-1">Produk Jasa Boga (<span lang="en">Foodservice</span>)</h1>
          <p class="text-body-secondary small mb-0">Kelola kategori dan deskripsi produk untuk halaman Jasa Boga serta mega-menu.</p>
       </div>
-      <a href="{{ route('admin.foodservices.create') }}" class="btn btn-primary btn-sm">+ Tambah Item</a>
+      <a href="{{ route('admin.foodservices.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah Item</a>
    </div>
 
    <div class="card shadow-sm">
@@ -50,12 +50,12 @@
                      <td><code>{{ $item->slug }}</code></td>
                      <td>{{ $item->sort_order }}</td>
                      <td>
-                        <span class="badge text-bg-{{ $item->is_active ? 'success' : 'secondary' }}">
+                        <x-admin.badge :tone="$item->is_active ? 'success' : 'secondary'">
                            {{ $item->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
-                        <a href="{{ route('admin.foodservices.edit', $item) }}" class="btn btn-outline-primary btn-sm">Ubah</a>
+                        <a href="{{ route('admin.foodservices.edit', $item) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.foodservices.destroy', $item) }}"
                            class="d-inline" onsubmit="return confirm('Hapus item jasa boga ini?');">
                            @csrf

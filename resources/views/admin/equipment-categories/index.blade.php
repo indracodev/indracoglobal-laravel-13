@@ -11,7 +11,7 @@
          <h1 class="h4 fw-semibold mb-1">Kategori Mesin &amp; Peralatan</h1>
          <p class="text-body-secondary small mb-0">Kelola kelompok peralatan seperti Mesin Kopi, Dispenser Minuman, dan Aksesoris.</p>
       </div>
-      <a href="{{ route('admin.equipment-categories.create') }}" class="btn btn-primary btn-sm">+ Tambah Kategori</a>
+      <a href="{{ route('admin.equipment-categories.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah Kategori</a>
    </div>
 
    <div class="card shadow-sm">
@@ -41,12 +41,12 @@
                      <td>{{ $category->items_count }}</td>
                      <td>{{ $category->sort_order }}</td>
                      <td>
-                        <span class="badge text-bg-{{ $category->is_active ? 'success' : 'secondary' }}">
+                        <x-admin.badge :tone="$category->is_active ? 'success' : 'secondary'">
                            {{ $category->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
-                        <a href="{{ route('admin.equipment-categories.edit', $category) }}" class="btn btn-outline-primary btn-sm">Ubah</a>
+                        <a href="{{ route('admin.equipment-categories.edit', $category) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.equipment-categories.destroy', $category) }}"
                            class="d-inline" onsubmit="return confirm('Hapus kategori ini? Semua item peralatan di dalamnya juga akan terhapus.');">
                            @csrf

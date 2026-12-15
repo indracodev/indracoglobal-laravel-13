@@ -43,9 +43,9 @@
                      </td>
                      <td>{{ $type->products_count }}</td>
                      <td>
-                        <span class="badge {{ $type->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">
+                        <x-admin.badge :tone="$type->is_active ? 'success' : 'secondary'">
                            {{ $type->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.product-types.edit', $type) }}"

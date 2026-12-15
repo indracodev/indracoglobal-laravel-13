@@ -13,7 +13,7 @@
          <h1 class="h4 fw-semibold mb-1">Item Mesin &amp; Peralatan Khusus</h1>
          <p class="text-body-secondary small mb-0">Kelola daftar mesin kopi, dispenser minuman, serta aksesoris penyeduhan.</p>
       </div>
-      <a href="{{ route('admin.equipment-items.create') }}" class="btn btn-primary btn-sm">+ Tambah Item</a>
+      <a href="{{ route('admin.equipment-items.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah Item</a>
    </div>
 
    <div class="card shadow-sm">
@@ -45,7 +45,7 @@
                               <div class="fw-medium">
                                  {{ $item->rawTranslation('name', 'id') }}
                                  @if ($item->is_foreign_term)
-                                    <span class="badge text-bg-light border ms-1">EN</span>
+                                    <x-admin.badge tone="neutral" class="ms-1">EN</x-admin.badge>
                                  @endif
                               </div>
                               @if ($item->rawTranslation('name', 'en') !== '')
@@ -57,12 +57,12 @@
                      <td><code>{{ $item->slug }}</code></td>
                      <td>{{ $item->sort_order }}</td>
                      <td>
-                        <span class="badge text-bg-{{ $item->is_active ? 'success' : 'secondary' }}">
+                        <x-admin.badge :tone="$item->is_active ? 'success' : 'secondary'">
                            {{ $item->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
-                        <a href="{{ route('admin.equipment-items.edit', $item) }}" class="btn btn-outline-primary btn-sm">Ubah</a>
+                        <a href="{{ route('admin.equipment-items.edit', $item) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.equipment-items.destroy', $item) }}"
                            class="d-inline" onsubmit="return confirm('Hapus item peralatan ini?');">
                            @csrf

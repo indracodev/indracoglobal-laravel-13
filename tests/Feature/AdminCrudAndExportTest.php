@@ -417,4 +417,35 @@ class AdminCrudAndExportTest extends TestCase
         $this->assertSame('Supresso Aceh Gayo Coffee Capsules', $sku->displayName('en'));
         $this->assertSame('Box 10 capsules', $sku->displayPackLabel('en'));
     }
+
+    public function test_admin_header_renders_clickable_breadcrumb_trail_across_nested_pages(): void
+    {
+        $page = Page::query()->create([
+            'slug' => 'about',
+            'title' => ['id' => 'Tentang Kami', 'en' => 'About Us'],
+            'is_active' => true,
+        ]);
+
+        $section = PageSection::query()->create([
+            'page_id' => $page->id,
+            'section_key' => 'intro',
+            'title' => ['id' => 'Tentang Kami', 'en' => 'About Us'],
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('aria-label="Jejak halaman"', false)
+            ->assertSee('aria-current="page"', false);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.pages.sections.edit', [$page, $section]))
+            ->assertOk()
+            ->assertSee(route('admin.dashboard'), false)
+            ->assertSee(route('admin.pages.index'), false)
+            ->assertSee(route('admin.pages.edit', $page), false)
+            ->assertSee('Ubah Bagian (intro)');
+    }
 }

@@ -14,7 +14,7 @@
          <p class="text-body-secondary small mb-0">Kelola varian produk beserta warna tema, ikon lingkaran, peta asal, serta tingkat keasaman &amp; kekentalan (Supresso).</p>
       </div>
       <a href="{{ route('admin.product-variants.create', array_filter(['brand_id' => $selectedBrandId])) }}"
-         class="btn btn-primary btn-sm">+ Tambah Varian</a>
+         class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah Varian</a>
    </div>
 
    <form method="get" action="{{ route('admin.product-variants.index') }}" class="row g-2 align-items-end mb-3">
@@ -90,12 +90,12 @@
                      <td>{{ $variant->products_count }}</td>
                      <td>{{ $variant->sort_order }}</td>
                      <td>
-                        <span class="badge text-bg-{{ $variant->is_active ? 'success' : 'secondary' }}">
+                        <x-admin.badge :tone="$variant->is_active ? 'success' : 'secondary'">
                            {{ $variant->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
-                        <a href="{{ route('admin.product-variants.edit', $variant) }}" class="btn btn-outline-primary btn-sm">Ubah</a>
+                        <a href="{{ route('admin.product-variants.edit', $variant) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.product-variants.destroy', $variant) }}"
                            class="d-inline" onsubmit="return confirm('Hapus varian ini? Produk di bawahnya akan dilepas dari varian ini.');">
                            @csrf

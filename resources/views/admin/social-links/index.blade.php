@@ -44,9 +44,9 @@
                         @endif
                      </td>
                      <td>
-                        <span class="badge {{ $social->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">
+                        <x-admin.badge :tone="$social->is_active ? 'success' : 'secondary'">
                            {{ $social->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.social-links.edit', $social) }}"

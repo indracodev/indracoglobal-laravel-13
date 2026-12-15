@@ -33,15 +33,15 @@
                      <td class="small text-body-secondary">{{ $page->rawTranslation('title', 'en') ?: '—' }}</td>
                      <td class="small">
                         @if (($page->sections_count ?? 0) > 0)
-                           <span class="badge text-bg-light border text-body">{{ $page->sections_count }} bagian</span>
+                           <x-admin.badge tone="neutral">{{ $page->sections_count }} bagian</x-admin.badge>
                         @else
                            <span class="text-body-secondary">—</span>
                         @endif
                      </td>
                      <td>
-                        <span class="badge {{ $page->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">
+                        <x-admin.badge :tone="$page->is_active ? 'success' : 'secondary'">
                            {{ $page->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </span>
+                        </x-admin.badge>
                      </td>
                      <td class="text-end">
                         <a href="{{ route('admin.pages.edit', $page) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>
