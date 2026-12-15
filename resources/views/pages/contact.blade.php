@@ -1,12 +1,16 @@
 @extends('layouts.app')
 
 @use('App\Support\Nav')
+@use('App\Support\RichText')
 @use('App\Support\SiteData')
 
 @php
    $cmsPage = SiteData::page('contact');
    $pageTitle = $cmsPage?->translated('title') ?: __('ui.contact.title');
    $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
+   $secHeader = SiteData::pageSection('contact', 'header');
+   $secDomestic = SiteData::pageSection('contact', 'domestic_sales');
+   $secInternational = SiteData::pageSection('contact', 'international_sales');
 @endphp
 
 @section('title', $pageTitle)
@@ -29,8 +33,8 @@
 
    <section class="py-5 mb-5">
       <div class="container">
-         <h1 class="display-5 fw-bold">{{ __('ui.contact.heading') }}</h1>
-         <p class="lead mb-5">{{ __('ui.contact.lead') }}</p>
+         <h1 class="display-5 fw-bold">{!! RichText::inline($secHeader?->translated('title') ?: __('ui.contact.heading')) !!}</h1>
+         <p class="lead mb-5">{!! RichText::inline($secHeader?->translated('subtitle') ?: __('ui.contact.lead')) !!}</p>
 
          @if (session('contact_success'))
             <div class="alert alert-success alert-dismissible fade show mb-4" role="alert">
@@ -154,7 +158,7 @@
                <div class="vr h-100"></div>
             </div><!-- end col -->
             <div class="col-12 col-lg">
-               <h2 class="fs-5 fw-bold mb-4">{{ __('ui.contact.domestic_sales') }}</h2>
+               <h2 class="fs-5 fw-bold mb-4">{!! RichText::inline($secDomestic?->translated('title') ?: __('ui.contact.domestic_sales')) !!}</h2>
                <address class="mb-0">
                   <ul class="list-unstyled mb-0 vstack row-gap-2">
                      <li class="d-flex align-items-baseline gap-2">
@@ -189,7 +193,7 @@
                <div class="vr h-100"></div>
             </div><!-- end col -->
             <div class="col-12 col-lg">
-               <h2 class="fs-5 fw-bold mb-4">{{ __('ui.contact.international_sales') }}</h2>
+               <h2 class="fs-5 fw-bold mb-4">{!! RichText::inline($secInternational?->translated('title') ?: __('ui.contact.international_sales')) !!}</h2>
                <address class="mb-0">
                   <ul class="list-unstyled mb-0 vstack row-gap-2">
                      <li class="d-flex align-items-baseline gap-2">

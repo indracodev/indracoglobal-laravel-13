@@ -1,5 +1,6 @@
 @extends('layouts.app')
 
+@use('App\Support\RichText')
 @use('App\Support\SiteData')
 
 @php
@@ -19,7 +20,7 @@
       <div class="container">
          @if ($customContent !== '')
             <h1 class="display-5 fw-bold mb-4">{{ $page->translated('title') }}</h1>
-            <div style="white-space: pre-line;">{{ $customContent }}</div>
+            <div class="rich-content">{!! RichText::document($customContent) !!}</div>
          @elseif (app()->getLocale() === 'en')
             <h1 class="display-5 fw-bold mb-2">Terms and Conditions</h1>
             <p class="text-body-secondary mb-4">Last updated: February 23, 2022.</p>

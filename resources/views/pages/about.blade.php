@@ -1,11 +1,19 @@
 @extends('layouts.app')
 
+@use('App\Support\RichText')
 @use('App\Support\SiteData')
 
 @php
    $cmsPage = SiteData::page('about');
    $pageTitle = $cmsPage?->translated('title') ?: __('ui.about.title');
    $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
+   $secIntro = SiteData::pageSection('about', 'intro');
+   $secTimelines = SiteData::pageSectionsByPrefix('about', 'timeline_');
+   $secVision = SiteData::pageSection('about', 'vision');
+   $secMission = SiteData::pageSection('about', 'mission');
+   $secValuesHeader = SiteData::pageSection('about', 'values_header');
+   $secValues = SiteData::pageSectionsByPrefix('about', 'value_');
+   $secFactoriesHeader = SiteData::pageSection('about', 'factories_header');
 @endphp
 
 @section('title', $pageTitle)
@@ -121,7 +129,7 @@
    <section class="section-content" aria-labelledby="about-title">
       <div class="section-header">
          <div class="container">
-            <img src="{{ asset('assets/images/about-us-sketch.png') }}"
+            <img src="{{ SiteData::mediaUrl($secIntro?->image_light) ?? asset('assets/images/about-us-sketch.png') }}"
                alt="{{ __('ui.a11y.about_illustration') }}" class="w-100 h-auto">
          </div>
       </div>
@@ -129,53 +137,87 @@
          <div class="container py-lg-5">
             <div class="section-caption">
                <header class="d-flex gap-3 align-items-center mb-3">
-                  <h2 id="about-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">{{ __('ui.about.title') }}</h2>
+                  <h2 id="about-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">{!! RichText::inline($secIntro?->translated('title') ?: __('ui.about.title')) !!}</h2>
                </header>
-               <p>
-                  {{ __('ui.about.intro_p1') }}
-                  <br><br>
-                  {{ __('ui.about.intro_p2') }}
-                  <br><br>
-                  {{ __('ui.about.intro_p3') }}
-               </p>
+               <div class="rich-content">
+                  {!! RichText::block($secIntro?->translated('body') ?: (__('ui.about.intro_p1') . "\n\n" . __('ui.about.intro_p2') . "\n\n" . __('ui.about.intro_p3'))) !!}
+               </div>
             </div>
          </div>
       </div>
    </section>
 
-   @foreach (['1971', '1977', '1996', '2000', '2018'] as $year)
-      <section class="section-content" aria-labelledby="journey-{{ $year }}-title" data-timeline="true" data-year="{{ $year }}">
-         <div class="section-header">
-            <div class="container">
-               <img src="{{ asset('assets/images/about-'.$year.'-sketch.png') }}"
-                  alt="INDRACO {{ $year }}" loading="lazy" class="w-100 h-auto">
-            </div>
-         </div>
-         <div class="section-body">
-            <div class="container py-lg-5">
-               <div class="section-caption">
-                  <header class="d-flex gap-3 align-items-center mb-3">
-                     <h3 id="journey-{{ $year }}-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">
-                        {{ $year }} <span class="visually-hidden">{{ __('ui.about.timeline.'.$year.'.sr') }}</span>
-                     </h3>
-                     <p class="caption-text mb-0">
-                        <span class="fs-4 fw-semibold">{{ __('ui.about.timeline.'.$year.'.heading') }}</span>
-                        <br>
-                        {{ __('ui.about.timeline.'.$year.'.sub') }}
-                     </p>
-                  </header>
-                  <p>{{ __('ui.about.timeline.'.$year.'.text') }}</p>
+   @if ($secTimelines->isNotEmpty())
+      @foreach ($secTimelines as $timeline)
+         @php
+            $year = is_array($timeline->extra) && ! empty($timeline->extra['year'])
+                ? (string) $timeline->extra['year']
+                : preg_replace('/^timeline_/', '', $timeline->section_key);
+            $timelineImg = SiteData::mediaUrl($timeline->image_light) ?? asset('assets/images/about-'.$year.'-sketch.png');
+         @endphp
+         <section class="section-content" aria-labelledby="journey-{{ $timeline->section_key }}-title" data-timeline="true" data-year="{{ $year }}">
+            <div class="section-header">
+               <div class="container">
+                  <img src="{{ $timelineImg }}"
+                     alt="INDRACO {{ $year }}" loading="lazy" class="w-100 h-auto">
                </div>
             </div>
-         </div>
-      </section>
-   @endforeach
+            <div class="section-body">
+               <div class="container py-lg-5">
+                  <div class="section-caption">
+                     <header class="d-flex gap-3 align-items-center mb-3">
+                        <h3 id="journey-{{ $timeline->section_key }}-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">
+                           {{ $year }}
+                        </h3>
+                        <p class="caption-text mb-0">
+                           <span class="fs-4 fw-semibold">{!! RichText::inline($timeline->translated('title')) !!}</span>
+                           @if ($timeline->translated('subtitle') !== '')
+                              <br>
+                              {!! RichText::inline($timeline->translated('subtitle')) !!}
+                           @endif
+                        </p>
+                     </header>
+                     <div class="rich-content">{!! RichText::block($timeline->translated('body')) !!}</div>
+                  </div>
+               </div>
+            </div>
+         </section>
+      @endforeach
+   @else
+      @foreach (['1971', '1977', '1996', '2000', '2018'] as $year)
+         <section class="section-content" aria-labelledby="journey-{{ $year }}-title" data-timeline="true" data-year="{{ $year }}">
+            <div class="section-header">
+               <div class="container">
+                  <img src="{{ asset('assets/images/about-'.$year.'-sketch.png') }}"
+                     alt="INDRACO {{ $year }}" loading="lazy" class="w-100 h-auto">
+               </div>
+            </div>
+            <div class="section-body">
+               <div class="container py-lg-5">
+                  <div class="section-caption">
+                     <header class="d-flex gap-3 align-items-center mb-3">
+                        <h3 id="journey-{{ $year }}-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">
+                           {{ $year }} <span class="visually-hidden">{{ __('ui.about.timeline.'.$year.'.sr') }}</span>
+                        </h3>
+                        <p class="caption-text mb-0">
+                           <span class="fs-4 fw-semibold">{{ __('ui.about.timeline.'.$year.'.heading') }}</span>
+                           <br>
+                           {{ __('ui.about.timeline.'.$year.'.sub') }}
+                        </p>
+                     </header>
+                     <p>{{ __('ui.about.timeline.'.$year.'.text') }}</p>
+                  </div>
+               </div>
+            </div>
+         </section>
+      @endforeach
+   @endif
 
    <section class="section-content" aria-labelledby="vision-mission-title">
       <h2 id="vision-mission-title" class="visually-hidden">{{ __('ui.about.vision_mission_sr') }}</h2>
       <div class="section-header">
          <div class="container">
-            <img src="{{ asset('assets/images/about-vision-mission-sketch.png') }}"
+            <img src="{{ SiteData::mediaUrl($secVision?->image_light) ?? asset('assets/images/about-vision-mission-sketch.png') }}"
                alt="" aria-hidden="true" loading="lazy" class="w-100 h-auto">
          </div>
       </div>
@@ -183,15 +225,15 @@
          <div class="container py-lg-5">
             <div class="section-caption mb-5">
                <header class="d-flex gap-3 align-items-center mb-3">
-                  <h3 class="caption-title mb-0 display-2 fw-bold text-capitalize">{{ __('ui.about.vision_title') }}</h3>
+                  <h3 class="caption-title mb-0 display-2 fw-bold text-capitalize">{!! RichText::inline($secVision?->translated('title') ?: __('ui.about.vision_title')) !!}</h3>
                </header>
-               <p>{{ __('ui.about.vision_text') }}</p>
+               <div class="rich-content">{!! RichText::block($secVision?->translated('body') ?: __('ui.about.vision_text')) !!}</div>
             </div>
             <div class="section-caption">
                <header class="d-flex gap-3 align-items-center mb-3">
-                  <h3 class="caption-title mb-0 display-2 fw-bold text-capitalize">{{ __('ui.about.mission_title') }}</h3>
+                  <h3 class="caption-title mb-0 display-2 fw-bold text-capitalize">{!! RichText::inline($secMission?->translated('title') ?: __('ui.about.mission_title')) !!}</h3>
                </header>
-               <p>{{ __('ui.about.mission_text') }}</p>
+               <div class="rich-content">{!! RichText::block($secMission?->translated('body') ?: __('ui.about.mission_text')) !!}</div>
             </div>
          </div>
       </div>
@@ -200,7 +242,7 @@
    <section class="section-content" aria-labelledby="value-title">
       <div class="section-header">
          <div class="container">
-            <img src="{{ asset('assets/images/about-value-sketch.png') }}"
+            <img src="{{ SiteData::mediaUrl($secValuesHeader?->image_light) ?? asset('assets/images/about-value-sketch.png') }}"
                alt="" aria-hidden="true" loading="lazy" class="w-100 h-auto">
          </div>
       </div>
@@ -210,29 +252,54 @@
                <div class="col order-lg-2">
                   <div class="section-caption">
                      <header class="d-flex gap-3 align-items-center mb-3">
-                        <h2 id="value-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">{{ __('ui.about.values_title') }}</h2>
+                        <h2 id="value-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">{!! RichText::inline($secValuesHeader?->translated('title') ?: __('ui.about.values_title')) !!}</h2>
                      </header>
-                     <p>{{ __('ui.about.values_intro') }}</p>
+                     <div class="rich-content">{!! RichText::block($secValuesHeader?->translated('body') ?: __('ui.about.values_intro')) !!}</div>
                   </div>
                </div>
                <div class="col order-lg-1">
                   <ul class="list-unstyled row row-cols-1 row-gap-5 row-cols-md-2 gx-md-5 row-cols-xl-3">
-                     @foreach (__('ui.about.values') as $value)
-                        <li class="col">
-                           <article class="d-flex gap-4 align-items-start">
-                              <div class="ratio ratio-1x1 w-25">
-                                 <img src="{{ asset('assets/images/'.$value['image'].'.png') }}"
-                                    data-img-theme-light="{{ asset('assets/images/'.$value['image'].'.png') }}"
-                                    data-img-theme-dark="{{ asset('assets/images/'.$value['image'].'-invert.png') }}"
-                                    alt="" loading="lazy" decoding="async" class="object-fit-contain" aria-hidden="true">
-                              </div>
-                              <div class="w-75">
-                                 <h3 class="fs-5 fw-bold text-uppercase">{{ $value['title'] }}</h3>
-                                 <p class="small">{{ $value['text'] }}</p>
-                              </div>
-                           </article>
-                        </li>
-                     @endforeach
+                     @if ($secValues->isNotEmpty())
+                        @foreach ($secValues as $valSec)
+                           @php
+                              $valLight = SiteData::mediaUrl($valSec->image_light);
+                              $valDark = SiteData::mediaUrl($valSec->image_dark) ?? $valLight;
+                           @endphp
+                           <li class="col">
+                              <article class="d-flex gap-4 align-items-start">
+                                 @if ($valLight)
+                                    <div class="ratio ratio-1x1 w-25">
+                                       <img src="{{ $valLight }}"
+                                          data-img-theme-light="{{ $valLight }}"
+                                          data-img-theme-dark="{{ $valDark }}"
+                                          alt="" loading="lazy" decoding="async" class="object-fit-contain" aria-hidden="true">
+                                    </div>
+                                 @endif
+                                 <div class="{{ $valLight ? 'w-75' : 'w-100' }}">
+                                    <h3 class="fs-5 fw-bold text-uppercase">{!! RichText::inline($valSec->translated('title')) !!}</h3>
+                                    <div class="small rich-content">{!! RichText::block($valSec->translated('body')) !!}</div>
+                                 </div>
+                              </article>
+                           </li>
+                        @endforeach
+                     @else
+                        @foreach (__('ui.about.values') as $value)
+                           <li class="col">
+                              <article class="d-flex gap-4 align-items-start">
+                                 <div class="ratio ratio-1x1 w-25">
+                                    <img src="{{ asset('assets/images/'.$value['image'].'.png') }}"
+                                       data-img-theme-light="{{ asset('assets/images/'.$value['image'].'.png') }}"
+                                       data-img-theme-dark="{{ asset('assets/images/'.$value['image'].'-invert.png') }}"
+                                       alt="" loading="lazy" decoding="async" class="object-fit-contain" aria-hidden="true">
+                                 </div>
+                                 <div class="w-75">
+                                    <h3 class="fs-5 fw-bold text-uppercase">{{ $value['title'] }}</h3>
+                                    <p class="small">{{ $value['text'] }}</p>
+                                 </div>
+                              </article>
+                           </li>
+                        @endforeach
+                     @endif
                   </ul>
                </div>
             </div>
@@ -243,7 +310,7 @@
    <section class="section-content mb-5" aria-labelledby="factory-title">
       <div class="section-header">
          <div class="container">
-            <img src="{{ asset('assets/images/about-factory-sketch.png') }}" alt="" aria-hidden="true"
+            <img src="{{ SiteData::mediaUrl($secFactoriesHeader?->image_light) ?? asset('assets/images/about-factory-sketch.png') }}" alt="" aria-hidden="true"
                loading="lazy" class="w-100 h-auto">
          </div>
       </div>
@@ -253,9 +320,9 @@
                <div class="col order-lg-2">
                   <div class="section-caption">
                      <header class="d-flex gap-3 align-items-center mb-3">
-                        <h2 id="factory-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">{{ __('ui.about.factories_title') }}</h2>
+                        <h2 id="factory-title" class="caption-title mb-0 display-2 fw-bold text-capitalize">{!! RichText::inline($secFactoriesHeader?->translated('title') ?: __('ui.about.factories_title')) !!}</h2>
                      </header>
-                     <p>{{ __('ui.about.factories_intro') }}</p>
+                     <div class="rich-content">{!! RichText::block($secFactoriesHeader?->translated('body') ?: __('ui.about.factories_intro')) !!}</div>
                   </div>
                </div>
                <div class="col order-lg-1">

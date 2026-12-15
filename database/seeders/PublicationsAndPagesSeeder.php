@@ -164,5 +164,7 @@ class PublicationsAndPagesSeeder extends Seeder
                 'is_published' => true,
             ],
         );
+
+        $this->call(PageSectionSeeder::class);
     }
 }

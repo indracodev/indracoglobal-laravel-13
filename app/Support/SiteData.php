@@ -11,6 +11,7 @@ use App\Models\FactoryLocation;
 use App\Models\FoodserviceItem;
 use App\Models\OnlineStore;
 use App\Models\Page;
+use App\Models\PageSection;
 use App\Models\ProductCategory;
 use App\Models\SiteLink;
 use App\Models\SiteSetting;
@@ -58,6 +59,7 @@ class SiteData
             'equipment_categories',
             'equipment_items',
             'pages',
+            'page_sections',
             'unread_messages',
         ];
 
@@ -480,6 +482,63 @@ class SiteData
         $pages = self::$memo['pages'];
 
         return $pages->get($slug);
+    }
+
+    /**
+     * Retrieve all active sections for a CMS page keyed by section_key (plain-array cached).
+     *
+     * @return Collection<string, PageSection>
+     */
+    public static function pageSections(string $pageSlug): Collection
+    {
+        if (! isset(self::$memo['page_sections'])) {
+            $rows = Cache::remember(self::CACHE_KEY_PREFIX.'page_sections', 3600, static function (): array {
+                if (! Schema::hasTable('page_sections')) {
+                    return [];
+                }
+
+                return PageSection::active()
+                    ->orderBy('id')
+                    ->get()
+                    ->map(static fn (PageSection $model): array => $model->getAttributes())
+                    ->all();
+            });
+
+            self::$memo['page_sections'] = PageSection::hydrate($rows)->groupBy('page_id');
+        }
+
+        $page = self::page($pageSlug);
+        if (! $page instanceof Page) {
+            return new Collection;
+        }
+
+        /** @var Collection<int, Collection<int, PageSection>> $grouped */
+        $grouped = self::$memo['page_sections'];
+
+        /** @var Collection<int, PageSection> $forPage */
+        $forPage = $grouped->get($page->id, new Collection);
+
+        return $forPage->keyBy('section_key');
+    }
+
+    /**
+     * Retrieve a single active section for a CMS page by its section_key.
+     */
+    public static function pageSection(string $pageSlug, string $sectionKey): ?PageSection
+    {
+        return self::pageSections($pageSlug)->get($sectionKey);
+    }
+
+    /**
+     * Retrieve ordered active sections for a CMS page whose section_key starts with $prefix.
+     *
+     * @return Collection<int, PageSection>
+     */
+    public static function pageSectionsByPrefix(string $pageSlug, string $prefix): Collection
+    {
+        return self::pageSections($pageSlug)
+            ->filter(static fn (PageSection $section): bool => str_starts_with($section->section_key, $prefix))
+            ->values();
     }
 
     /**

@@ -20,6 +20,7 @@
                   <th scope="col">Slug</th>
                   <th scope="col">Judul (ID)</th>
                   <th scope="col">Judul (EN)</th>
+                  <th scope="col">Bagian</th>
                   <th scope="col">Status</th>
                   <th scope="col" class="text-end">Aksi</th>
                </tr>
@@ -30,6 +31,13 @@
                      <td><code>{{ $page->slug }}</code></td>
                      <td class="fw-medium">{{ $page->translated('title', 'id') }}</td>
                      <td class="small text-body-secondary">{{ $page->rawTranslation('title', 'en') ?: '—' }}</td>
+                     <td class="small">
+                        @if (($page->sections_count ?? 0) > 0)
+                           <span class="badge text-bg-light border text-body">{{ $page->sections_count }} bagian</span>
+                        @else
+                           <span class="text-body-secondary">—</span>
+                        @endif
+                     </td>
                      <td>
                         <span class="badge {{ $page->is_active ? 'text-bg-success' : 'text-bg-secondary' }}">
                            {{ $page->is_active ? 'Aktif' : 'Nonaktif' }}
@@ -41,7 +49,7 @@
                   </tr>
                @empty
                   <tr>
-                     <td colspan="5" class="text-center text-body-secondary py-4">Belum ada data halaman.</td>
+                     <td colspan="6" class="text-center text-body-secondary py-4">Belum ada data halaman.</td>
                   </tr>
                @endforelse
             </tbody>

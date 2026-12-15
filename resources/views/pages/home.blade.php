@@ -1,12 +1,43 @@
 @extends('layouts.app')
 
 @use('App\Support\Nav')
+@use('App\Support\RichText')
 @use('App\Support\SiteData')
 
 @php
    $cmsPage = SiteData::page('home');
    $pageTitle = $cmsPage?->translated('title') ?: __('ui.home.title');
    $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
+   $secHero = SiteData::pageSection('home', 'hero');
+   $secIntro = SiteData::pageSection('home', 'intro');
+   $secNewsletter = SiteData::pageSection('home', 'newsletter');
+   $secFocusHeader = SiteData::pageSection('home', 'focus_header');
+   $secFocusCards = [
+       [
+           'section' => SiteData::pageSection('home', 'focus_distribution'),
+           'fallback_title' => __('ui.home.focus_distribution_title'),
+           'fallback_body' => __('ui.home.focus_distribution_text'),
+           'fallback_img' => 'assets/images/landing-icon-distribution.png',
+       ],
+       [
+           'section' => SiteData::pageSection('home', 'focus_ecommerce'),
+           'fallback_title' => __('ui.home.focus_ecommerce_title'),
+           'fallback_body' => __('ui.home.focus_ecommerce_text'),
+           'fallback_img' => 'assets/images/landing-icon-market.png',
+       ],
+       [
+           'section' => SiteData::pageSection('home', 'focus_fnb'),
+           'fallback_title' => __('ui.home.focus_fnb_title'),
+           'fallback_body' => __('ui.home.focus_fnb_text'),
+           'fallback_img' => 'assets/images/landing-icon-F&B.png',
+       ],
+   ];
+   $secTrust = SiteData::pageSection('home', 'trust');
+   $secStorePromo = SiteData::pageSection('home', 'store_promo');
+   $secContactHeader = SiteData::pageSection('home', 'contact_header');
+   $secContactOffice = SiteData::pageSection('home', 'contact_office');
+   $secContactPhone = SiteData::pageSection('home', 'contact_phone');
+   $secContactEmail = SiteData::pageSection('home', 'contact_email');
 @endphp
 
 @section('title', $pageTitle)
@@ -63,9 +94,9 @@
          <div class="banner-caption z-2 position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center p-4">
             <div class="container">
                <div class="text-white" style="max-width: 660px;">
-                  <h1 id="hero-banner-title" class="visually-hidden">{{ __('ui.home.hero_sr') }}</h1>
-                  <h2 class="display-5 fw-bold">{{ __('ui.home.hero_heading') }}</h2>
-                  <p class="lead mb-4">{{ __('ui.home.hero_lead') }}</p>
+                  <h1 id="hero-banner-title" class="visually-hidden">{{ RichText::plainText($secHero?->translated('subtitle')) ?: __('ui.home.hero_sr') }}</h1>
+                  <h2 class="display-5 fw-bold">{!! RichText::inline($secHero?->translated('title') ?: __('ui.home.hero_heading')) !!}</h2>
+                  <div class="lead mb-4 rich-content">{!! RichText::block($secHero?->translated('body') ?: __('ui.home.hero_lead')) !!}</div>
                   <a href="{{ route('about') }}" class="btn btn-outline rounded-0">
                      {{ __('ui.common.learn_more') }} <i class="bi bi-chevron-right" aria-hidden="true"></i>
                   </a>
@@ -80,19 +111,17 @@
          <div class="py-lg-5">
             <div class="row row-gap-5 gx-md-5 justify-content-md-between align-items-md-center">
                <div class="col-12 col-md col-xl-7">
-                  <h2 class="fs-3 fw-bold mb-4">{{ SiteData::setting('company_name') }}</h2>
-                  <p>
-                     {{ __('ui.home.intro_p1') }}
-                     <br><br>
-                     {{ __('ui.home.intro_p2') }}
-                  </p>
+                  <h2 class="fs-3 fw-bold mb-4">{!! RichText::inline($secIntro?->translated('title') ?: SiteData::setting('company_name')) !!}</h2>
+                  <div class="rich-content">
+                     {!! RichText::block($secIntro?->translated('body') ?: (__('ui.home.intro_p1') . "\n\n" . __('ui.home.intro_p2'))) !!}
+                  </div>
                </div>
                <div class="col-12 col-md-auto">
                   <div class="card p-4 bg-body-tertiary rounded-4 border-0 d-flex flex-column"
                      style="aspect-ratio: 1/1; min-width: 240px; max-width: 300px;">
                      <div class="flex-grow-1">
-                        <h3 class="title-2-line" style="font-size: 2.25rem; max-width: 9ch;">
-                           {{ __('ui.home.newsletter_title') }}
+                        <h3 class="fw-bold lh-sm" style="font-size: 2.25rem;">
+                           {!! RichText::inline($secNewsletter?->translated('title') ?: __('ui.home.newsletter_title')) !!}
                         </h3>
                      </div>
                      <form id="newsletter-form" method="post" action="{{ route('newsletter.store') }}">
@@ -134,48 +163,29 @@
 
       <section class="py-5">
          <div class="py-lg-5">
-            <h2 class="fs-3 fw-bold mb-4 text-capitalize">{{ __('ui.home.focus_title') }}</h2>
+            <h2 class="fs-3 fw-bold mb-4 text-capitalize">{!! RichText::inline($secFocusHeader?->translated('title') ?: __('ui.home.focus_title')) !!}</h2>
             <ul aria-label="{{ __('ui.home.focus_aria') }}"
                class="list-unstyled d-grid gap-3 flex-lg-grow-1 gap-md-4 gap-xl-5"
                style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
-               <li>
-                  <article class="card bg-body-tertiary rounded-4 border-0 h-100">
-                     <div class="card-body p-5">
-                        <img src="{{ asset('assets/images/landing-icon-distribution.png') }}" alt=""
-                           aria-hidden="true" loading="lazy"
-                           style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
-                        <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{{ __('ui.home.focus_distribution_title') }}</h3>
-                        <p class="card-text">
-                           {{ __('ui.home.focus_distribution_text') }}
-                        </p>
-                     </div>
-                  </article>
-               </li>
-               <li>
-                  <article class="card bg-body-tertiary rounded-4 border-0 h-100">
-                     <div class="card-body p-5">
-                        <img src="{{ asset('assets/images/landing-icon-market.png') }}" alt=""
-                           aria-hidden="true" loading="lazy"
-                           style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
-                        <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{{ __('ui.home.focus_ecommerce_title') }}</h3>
-                        <p class="card-text">
-                           {{ __('ui.home.focus_ecommerce_text') }}
-                        </p>
-                     </div>
-                  </article>
-               </li>
-               <li>
-                  <article class="card bg-body-tertiary rounded-4 border-0 h-100">
-                     <div class="card-body p-5">
-                        <img src="{{ asset('assets/images/landing-icon-F&B.png') }}" alt="" aria-hidden="true"
-                           loading="lazy" style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
-                        <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{{ __('ui.home.focus_fnb_title') }}</h3>
-                        <p class="card-text">
-                           {{ __('ui.home.focus_fnb_text') }}
-                        </p>
-                     </div>
-                  </article>
-               </li>
+               @foreach ($secFocusCards as $card)
+                  @php
+                     $focusSec = $card['section'];
+                     $focusImg = SiteData::mediaUrl($focusSec?->image_light) ?? asset($card['fallback_img']);
+                  @endphp
+                  <li>
+                     <article class="card bg-body-tertiary rounded-4 border-0 h-100">
+                        <div class="card-body p-5">
+                           <img src="{{ $focusImg }}" alt=""
+                              aria-hidden="true" loading="lazy"
+                              style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
+                           <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{!! RichText::inline($focusSec?->translated('title') ?: $card['fallback_title']) !!}</h3>
+                           <div class="card-text rich-content">
+                              {!! RichText::block($focusSec?->translated('body') ?: $card['fallback_body']) !!}
+                           </div>
+                        </div>
+                     </article>
+                  </li>
+               @endforeach
             </ul>
          </div>
       </section>
@@ -190,13 +200,17 @@
                      <div class="bg-body-tertiary rounded-4 position-absolute top-0 end-0 h-100 z-0"
                         style="aspect-ratio: 1/1;"></div>
                      <h2 class="display-1 lh-1 fw-thin text-uppercase text-nowrap z-1 position-relative">
-                        <span>{{ __('ui.home.trust_prefix') }}</span> <br> <span class="fw-medium small">1.000.000 +</span>
+                        @if ($secTrust?->translated('title'))
+                           {!! RichText::inline($secTrust->translated('title')) !!}
+                        @else
+                           <span>{{ __('ui.home.trust_prefix') }}</span> <br> <span class="fw-medium small">1.000.000 +</span>
+                        @endif
                      </h2>
                   </div>
-                  <p class="fs-3 mb-0">{{ __('ui.home.trust_subtitle') }}</p>
+                  <p class="fs-3 mb-0">{!! RichText::inline($secTrust?->translated('subtitle') ?: __('ui.home.trust_subtitle')) !!}</p>
                </div>
                <div class="col-12 col-md col-xl-6">
-                  <p>{{ __('ui.home.trust_text') }}</p>
+                  <div class="mb-3 rich-content">{!! RichText::block($secTrust?->translated('body') ?: __('ui.home.trust_text')) !!}</div>
                   <a href="{{ route('contact') }}" class="btn btn-outline rounded-0">{{ __('ui.common.contact_us') }}</a>
                </div>
             </div>
@@ -209,13 +223,13 @@
          <div class="py-lg-5">
             <div class="row row-gap-5 gx-lg-5 align-items-lg-center justify-content-lg-between">
                <div class="col-12 col-lg-auto order-lg-2">
-                  <img src="{{ asset('assets/images/cart-indracostore.png') }}" alt="" aria-hidden="true"
+                  <img src="{{ SiteData::mediaUrl($secStorePromo?->image_light) ?? asset('assets/images/cart-indracostore.png') }}" alt="" aria-hidden="true"
                      loading="lazy" class="w-100 h-auto" style="max-width: 450px;">
                </div>
                <div class="col-12 col-lg col-xl-6 order-lg-1">
-                  <p>
-                     {{ __('ui.home.store_text') }}
-                  </p>
+                  <div class="mb-3 rich-content">
+                     {!! RichText::block($secStorePromo?->translated('body') ?: __('ui.home.store_text')) !!}
+                  </div>
                   <a href="{{ SiteData::indracoStoreUrl() }}" target="_blank" rel="noopener noreferrer"
                      class="btn btn-outline rounded-0">{{ __('ui.common.buy_now') }}</a>
                </div>
@@ -227,14 +241,14 @@
 
       <section class="py-5" aria-labelledby="contact-title">
          <div class="py-lg-5 text-md-center">
-            <h2 id="contact-title" class="fw-bold fs-3 mb-5 text-capitalize">{{ __('ui.home.contact_title') }}</h2>
+            <h2 id="contact-title" class="fw-bold fs-3 mb-5 text-capitalize">{!! RichText::inline($secContactHeader?->translated('title') ?: __('ui.home.contact_title')) !!}</h2>
             <div class="d-grid gap-3 gap-sm-4 column-gap-xl-5 flex-lg-grow-1 mx-auto"
                style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
                <article class="card bg-body-tertiary rounded-4 border-0">
                   <div class="card-body p-5">
-                     <img src="{{ asset('assets/images/landing-icon-office.png') }}" alt="" aria-hidden="true"
+                     <img src="{{ SiteData::mediaUrl($secContactOffice?->image_light) ?? asset('assets/images/landing-icon-office.png') }}" alt="" aria-hidden="true"
                         loading="lazy" style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
-                     <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{{ __('ui.home.office_title') }}</h3>
+                     <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{!! RichText::inline($secContactOffice?->translated('title') ?: __('ui.home.office_title')) !!}</h3>
                      <address class="card-text mb-0">
                         <a href="{{ SiteData::setting('maps_url') }}" target="_blank" rel="noopener noreferrer"
                            class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">
@@ -245,9 +259,9 @@
                </article>
                <article class="card bg-body-tertiary rounded-4 border-0">
                   <div class="card-body p-5">
-                     <img src="{{ asset('assets/images/landing-icon-phone.png') }}" alt="" aria-hidden="true"
+                     <img src="{{ SiteData::mediaUrl($secContactPhone?->image_light) ?? asset('assets/images/landing-icon-phone.png') }}" alt="" aria-hidden="true"
                         loading="lazy" style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
-                     <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{{ __('ui.home.phone_title') }}</h3>
+                     <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{!! RichText::inline($secContactPhone?->translated('title') ?: __('ui.home.phone_title')) !!}</h3>
                      @php
                         $homePhone1 = SiteData::setting('phone');
                         $homePhone2 = SiteData::setting('phone_2');
@@ -272,9 +286,9 @@
                </article>
                <article class="card bg-body-tertiary rounded-4 border-0">
                   <div class="card-body p-5">
-                     <img src="{{ asset('assets/images/landing-icon-email.png') }}" alt="" aria-hidden="true"
+                     <img src="{{ SiteData::mediaUrl($secContactEmail?->image_light) ?? asset('assets/images/landing-icon-email.png') }}" alt="" aria-hidden="true"
                         loading="lazy" style="aspect-ratio: 1/1; width: 30%; object-fit: contain;">
-                     <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{{ __('ui.home.email_title') }}</h3>
+                     <h3 class="card-title fs-5 fw-bold text-capitalize my-3">{!! RichText::inline($secContactEmail?->translated('title') ?: __('ui.home.email_title')) !!}</h3>
                      <address class="card-text mb-0">
                         <a href="{{ route('contact') }}"
                            class="link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">

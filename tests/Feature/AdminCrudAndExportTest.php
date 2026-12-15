@@ -6,6 +6,8 @@ use App\Models\Brand;
 use App\Models\ContactMessage;
 use App\Models\Download;
 use App\Models\NewsletterSubscriber;
+use App\Models\Page;
+use App\Models\PageSection;
 use App\Models\SiteLink;
 use App\Models\SiteSetting;
 use App\Models\SocialLink;
@@ -267,5 +269,69 @@ class AdminCrudAndExportTest extends TestCase
         Storage::disk('public')->assertExists($previousPath);
         $this->assertNotNull($capturedNewPath);
         Storage::disk('public')->assertMissing($capturedNewPath);
+    }
+
+    public function test_admin_can_manage_page_sections_with_rich_text_and_images(): void
+    {
+        Storage::fake('public');
+        SiteData::clearCache();
+
+        $businessesPage = Page::query()->create([
+            'slug' => 'businesses',
+            'title' => ['id' => 'Bisnis Kami', 'en' => 'Our Businesses'],
+            'is_active' => true,
+        ]);
+
+        $otherPage = Page::query()->create([
+            'slug' => 'about',
+            'title' => ['id' => 'Tentang Kami', 'en' => 'About Us'],
+            'is_active' => true,
+        ]);
+
+        $imageLight = UploadedFile::fake()->image('export-light.png');
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.pages.sections.store', $businessesPage), [
+                'section_key' => 'export',
+                'label' => 'Ekspor Produk F&B',
+                'title_id' => '<span class="fw-thin">Ekspor</span><br><strong>Global</strong><script>alert(1)</script>',
+                'title_en' => '<span class="fw-thin">Global</span><br><strong>Export</strong>',
+                'subtitle_id' => 'Layanan ekspor terbaik.',
+                'body_id' => '<ul><li>Formulasi Kustom</li><li>Logistik Global</li></ul>',
+                'image_light' => $imageLight,
+                'sort_order' => 1,
+                'is_active' => 1,
+            ])
+            ->assertRedirect(route('admin.pages.edit', $businessesPage));
+
+        $section = PageSection::query()
+            ->where('page_id', $businessesPage->id)
+            ->where('section_key', 'export')
+            ->firstOrFail();
+
+        $this->assertSame('<span class="fw-thin">Ekspor</span><br><strong>Global</strong>', $section->rawTranslation('title', 'id'));
+        $this->assertNotNull($section->image_light);
+        Storage::disk('public')->assertExists($section->image_light);
+
+        // Scoped route binding rejects accessing section through a different page
+        $this->actingAs($this->admin)
+            ->get(route('admin.pages.sections.edit', [$otherPage, $section]))
+            ->assertNotFound();
+
+        // Public page reflects sanitized rich title and list body
+        $this->get('/id/businesses')
+            ->assertOk()
+            ->assertSee('<span class="fw-thin">Ekspor</span><br><strong>Global</strong>', false)
+            ->assertSee('<li>Formulasi Kustom</li>', false)
+            ->assertDontSee('<script>alert(1)</script>', false);
+
+        // Deleting section removes managed uploaded image
+        $storedPath = $section->image_light;
+        $this->actingAs($this->admin)
+            ->delete(route('admin.pages.sections.destroy', [$businessesPage, $section]))
+            ->assertRedirect(route('admin.pages.edit', $businessesPage));
+
+        Storage::disk('public')->assertMissing($storedPath);
+        $this->assertDatabaseMissing('page_sections', ['id' => $section->id]);
     }
 }

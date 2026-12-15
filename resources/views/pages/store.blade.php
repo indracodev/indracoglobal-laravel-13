@@ -1,11 +1,14 @@
 @extends('layouts.app')
 
+@use('App\Support\RichText')
 @use('App\Support\SiteData')
 
 @php
    $cmsPage = SiteData::page('store');
    $pageTitle = $cmsPage?->translated('title') ?: __('ui.store.title');
    $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
+   $secOfficial = SiteData::pageSection('store', 'official_stores');
+   $secMarketplace = SiteData::pageSection('store', 'marketplaces');
 @endphp
 
 @section('title', $pageTitle)
@@ -28,7 +31,7 @@
    <div class="container">
 
       <section class="py-5">
-         <h2 class="fs-2 fw-bold mb-3">{{ __('ui.nav.official_store') }}</h2>
+         <h2 class="fs-2 fw-bold mb-3">{!! RichText::inline($secOfficial?->translated('title') ?: __('ui.nav.official_store')) !!}</h2>
          <ul id="official-store-list" class="list-unstyled row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 g-xl-4">
             @foreach (($siteOfficialStores ?? collect()) as $store)
                @php
@@ -59,7 +62,7 @@
       <hr class="my-5">
 
       <section class="py-5 mb-5">
-         <h2 class="fs-2 fw-bold mb-3">{{ __('ui.nav.marketplace') }}</h2>
+         <h2 class="fs-2 fw-bold mb-3">{!! RichText::inline($secMarketplace?->translated('title') ?: __('ui.nav.marketplace')) !!}</h2>
          <ul id="marketplace-list" class="list-unstyled row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3 g-xl-4">
             @foreach (($siteMarketplaces ?? collect()) as $shop)
                @php

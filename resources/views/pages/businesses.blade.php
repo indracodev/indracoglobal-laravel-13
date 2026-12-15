@@ -1,11 +1,34 @@
 @extends('layouts.app')
 
+@use('App\Support\RichText')
 @use('App\Support\SiteData')
 
 @php
    $cmsPage = SiteData::page('businesses');
    $pageTitle = $cmsPage?->translated('title') ?: __('ui.businesses.title');
    $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
+
+   $secExport = SiteData::pageSection('businesses', 'export');
+   $secOem = SiteData::pageSection('businesses', 'oem');
+   $secDistribution = SiteData::pageSection('businesses', 'distribution');
+   $secDomestic = SiteData::pageSection('businesses', 'distribution_domestic');
+   $secInternational = SiteData::pageSection('businesses', 'distribution_international');
+   $secOnline = SiteData::pageSection('businesses', 'online');
+   $secEcommerce = SiteData::pageSection('businesses', 'online_ecommerce');
+   $secMarketplace = SiteData::pageSection('businesses', 'online_marketplace');
+
+   $exportLight = SiteData::mediaUrl($secExport?->image_light) ?? asset('assets/images/exim.png');
+   $exportDark = SiteData::mediaUrl($secExport?->image_dark) ?? asset('assets/images/exim-invert.png');
+   $oemLight = SiteData::mediaUrl($secOem?->image_light) ?? asset('assets/images/layanan-pengemasan.png');
+   $oemDark = SiteData::mediaUrl($secOem?->image_dark) ?? asset('assets/images/layanan-pengemasan-invert.png');
+   $domesticLight = SiteData::mediaUrl($secDomestic?->image_light) ?? asset('assets/images/businesses-domestic.png');
+   $domesticDark = SiteData::mediaUrl($secDomestic?->image_dark) ?? asset('assets/images/businesses-domestic-invert.png');
+   $intlLight = SiteData::mediaUrl($secInternational?->image_light) ?? asset('assets/images/businesses-global.png');
+   $intlDark = SiteData::mediaUrl($secInternational?->image_dark) ?? asset('assets/images/businesses-global-invert.png');
+   $ecomLight = SiteData::mediaUrl($secEcommerce?->image_light) ?? asset('assets/images/businesses-ecommerce.png');
+   $ecomDark = SiteData::mediaUrl($secEcommerce?->image_dark) ?? asset('assets/images/businesses-ecommerce-invert.png');
+   $marketLight = SiteData::mediaUrl($secMarketplace?->image_light) ?? asset('assets/images/businesses-marketplace.png');
+   $marketDark = SiteData::mediaUrl($secMarketplace?->image_dark) ?? asset('assets/images/businesses-marketplace-invert.png');
 @endphp
 
 @section('title', $pageTitle)
@@ -22,33 +45,39 @@
 @endpush
 
 @section('content')
-   <h1 class="visually-hidden">{{ __('ui.businesses.title') }}</h1>
+   <h1 class="visually-hidden">{{ $pageTitle }}</h1>
    <div class="container">
 
       <section class="py-5">
-         <h2 class="display-5 title-2-line">
-            {{ __('ui.businesses.export_title') }}
+         <h2 class="display-5 fw-bold lh-sm">
+            {!! RichText::inline($secExport?->translated('title') ?: __('ui.businesses.export_title')) !!}
          </h2>
          <p class="lead mb-5">
-            {{ __('ui.businesses.export_lead') }}
+            {!! RichText::inline($secExport?->translated('subtitle') ?: __('ui.businesses.export_lead')) !!}
          </p>
          <ul class="list-unstyled section-list">
             <li>
                <article class="d-flex align-items-baseline gap-3 gap-sm-4">
                   <div class="article-thumbnail ratio ratio-1x1">
-                     <img src="{{ asset('assets/images/exim.png') }}"
-                        data-img-theme-light="{{ asset('assets/images/exim.png') }}"
-                        data-img-theme-dark="{{ asset('assets/images/exim-invert.png') }}" alt=""
+                     <img src="{{ $exportLight }}"
+                        data-img-theme-light="{{ $exportLight }}"
+                        data-img-theme-dark="{{ $exportDark }}" alt=""
                         class="object-fit-contain">
                   </div>
-                  <ul class="list-unstyled mb-0 vstack row-gap-1">
-                     @foreach (__('ui.businesses.export_points') as $point)
-                        <li class="d-flex align-items-baseline gap-2">
-                           <span class="p-1 bg-color rounded-circle flex-shrink-0" aria-hidden="true"></span>
-                           <span>{{ $point }}</span>
-                        </li>
-                     @endforeach
-                  </ul>
+                  @if ($secExport?->translated('body'))
+                     <div class="rich-content rich-bullet-list">
+                        {!! RichText::block($secExport->translated('body')) !!}
+                     </div>
+                  @else
+                     <ul class="list-unstyled mb-0 vstack row-gap-1">
+                        @foreach (__('ui.businesses.export_points') as $point)
+                           <li class="d-flex align-items-baseline gap-2">
+                              <span class="p-1 bg-color rounded-circle flex-shrink-0" aria-hidden="true"></span>
+                              <span>{{ $point }}</span>
+                           </li>
+                        @endforeach
+                     </ul>
+                  @endif
                </article>
             </li>
          </ul>
@@ -57,29 +86,35 @@
       <hr class="my-5">
 
       <section class="py-5">
-         <h2 class="display-5 title-2-line">
-            {{ __('ui.businesses.oem_title') }}
+         <h2 class="display-5 fw-bold lh-sm">
+            {!! RichText::inline($secOem?->translated('title') ?: __('ui.businesses.oem_title')) !!}
          </h2>
          <p class="lead mb-5">
-            {{ __('ui.businesses.oem_lead') }}
+            {!! RichText::inline($secOem?->translated('subtitle') ?: __('ui.businesses.oem_lead')) !!}
          </p>
          <ul class="list-unstyled section-list">
             <li>
                <article class="d-flex align-items-baseline gap-3 gap-sm-4">
                   <div class="article-thumbnail ratio ratio-1x1">
-                     <img src="{{ asset('assets/images/layanan-pengemasan.png') }}"
-                        data-img-theme-light="{{ asset('assets/images/layanan-pengemasan.png') }}"
-                        data-img-theme-dark="{{ asset('assets/images/layanan-pengemasan-invert.png') }}" alt=""
+                     <img src="{{ $oemLight }}"
+                        data-img-theme-light="{{ $oemLight }}"
+                        data-img-theme-dark="{{ $oemDark }}" alt=""
                         loading="lazy" decoding="async" class="object-fit-contain">
                   </div>
-                  <ul class="list-unstyled mb-0 vstack row-gap-1">
-                     @foreach (__('ui.businesses.oem_points') as $point)
-                        <li class="d-flex align-items-baseline gap-2">
-                           <span class="p-1 bg-color rounded-circle flex-shrink-0" aria-hidden="true"></span>
-                           <span>{{ $point }}</span>
-                        </li>
-                     @endforeach
-                  </ul>
+                  @if ($secOem?->translated('body'))
+                     <div class="rich-content rich-bullet-list">
+                        {!! RichText::block($secOem->translated('body')) !!}
+                     </div>
+                  @else
+                     <ul class="list-unstyled mb-0 vstack row-gap-1">
+                        @foreach (__('ui.businesses.oem_points') as $point)
+                           <li class="d-flex align-items-baseline gap-2">
+                              <span class="p-1 bg-color rounded-circle flex-shrink-0" aria-hidden="true"></span>
+                              <span>{{ $point }}</span>
+                           </li>
+                        @endforeach
+                     </ul>
+                  @endif
                </article>
             </li>
          </ul>
@@ -88,35 +123,35 @@
       <hr class="my-5">
 
       <section class="py-5">
-         <h2 class="display-5 title-2-line" style="max-width: 12ch">
-            {{ __('ui.businesses.distribution_title') }}
+         <h2 class="display-5 fw-bold lh-sm">
+            {!! RichText::inline($secDistribution?->translated('title') ?: __('ui.businesses.distribution_title')) !!}
          </h2>
          <p class="lead mb-5">
-            {{ __('ui.businesses.distribution_lead') }}
+            {!! RichText::inline($secDistribution?->translated('subtitle') ?: __('ui.businesses.distribution_lead')) !!}
          </p>
          <ul class="list-unstyled section-list">
             <li>
                <article>
                   <div class="article-thumbnail ratio ratio-1x1">
-                     <img src="{{ asset('assets/images/businesses-domestic.png') }}"
-                        data-img-theme-light="{{ asset('assets/images/businesses-domestic.png') }}"
-                        data-img-theme-dark="{{ asset('assets/images/businesses-domestic-invert.png') }}" alt=""
+                     <img src="{{ $domesticLight }}"
+                        data-img-theme-light="{{ $domesticLight }}"
+                        data-img-theme-dark="{{ $domesticDark }}" alt=""
                         loading="lazy" decoding="async" class="object-fit-contain">
                   </div>
-                  <h3 class="fs-4 fw-bold my-3">{{ __('ui.businesses.domestic_title') }}</h3>
-                  <p>{{ __('ui.businesses.domestic_text') }}</p>
+                  <h3 class="fs-4 fw-bold my-3">{!! RichText::inline($secDomestic?->translated('title') ?: __('ui.businesses.domestic_title')) !!}</h3>
+                  <div class="rich-content">{!! RichText::block($secDomestic?->translated('body') ?: __('ui.businesses.domestic_text')) !!}</div>
                </article>
             </li>
             <li>
                <article>
                   <div class="article-thumbnail ratio ratio-1x1">
-                     <img src="{{ asset('assets/images/businesses-global.png') }}"
-                        data-img-theme-light="{{ asset('assets/images/businesses-global.png') }}"
-                        data-img-theme-dark="{{ asset('assets/images/businesses-global-invert.png') }}" alt=""
+                     <img src="{{ $intlLight }}"
+                        data-img-theme-light="{{ $intlLight }}"
+                        data-img-theme-dark="{{ $intlDark }}" alt=""
                         loading="lazy" decoding="async" class="object-fit-contain">
                   </div>
-                  <h3 class="fs-4 fw-bold my-3">{{ __('ui.businesses.international_title') }}</h3>
-                  <p>{{ __('ui.businesses.international_text') }}</p>
+                  <h3 class="fs-4 fw-bold my-3">{!! RichText::inline($secInternational?->translated('title') ?: __('ui.businesses.international_title')) !!}</h3>
+                  <div class="rich-content">{!! RichText::block($secInternational?->translated('body') ?: __('ui.businesses.international_text')) !!}</div>
                </article>
             </li>
          </ul>
@@ -125,23 +160,23 @@
       <hr class="my-5">
 
       <section class="py-5 mb-5">
-         <h2 class="display-5 title-2-line" style="max-width: 10ch">
-            {{ __('ui.businesses.online_title') }}
+         <h2 class="display-5 fw-bold lh-sm">
+            {!! RichText::inline($secOnline?->translated('title') ?: __('ui.businesses.online_title')) !!}
          </h2>
          <p class="lead mb-5">
-            {{ __('ui.businesses.online_lead') }}
+            {!! RichText::inline($secOnline?->translated('subtitle') ?: __('ui.businesses.online_lead')) !!}
          </p>
          <ul class="list-unstyled section-list">
             <li>
                <article>
                   <div class="article-thumbnail ratio ratio-1x1">
-                     <img src="{{ asset('assets/images/businesses-ecommerce.png') }}"
-                        data-img-theme-light="{{ asset('assets/images/businesses-ecommerce.png') }}"
-                        data-img-theme-dark="{{ asset('assets/images/businesses-ecommerce-invert.png') }}"
+                     <img src="{{ $ecomLight }}"
+                        data-img-theme-light="{{ $ecomLight }}"
+                        data-img-theme-dark="{{ $ecomDark }}"
                         alt="" loading="lazy" decoding="async" class="object-fit-contain">
                   </div>
-                  <h3 class="fs-4 fw-bold my-3">{{ __('ui.businesses.ecommerce_title') }}</h3>
-                  <p class="mb-4">{{ __('ui.businesses.ecommerce_text') }}</p>
+                  <h3 class="fs-4 fw-bold my-3">{!! RichText::inline($secEcommerce?->translated('title') ?: __('ui.businesses.ecommerce_title')) !!}</h3>
+                  <div class="mb-4 rich-content">{!! RichText::block($secEcommerce?->translated('body') ?: __('ui.businesses.ecommerce_text')) !!}</div>
                   <ul class="olshop-list list-unstyled">
                      @foreach (($siteOfficialStores ?? collect()) as $store)
                         @php
@@ -170,13 +205,13 @@
             <li>
                <article>
                   <div class="article-thumbnail ratio ratio-1x1">
-                     <img src="{{ asset('assets/images/businesses-marketplace.png') }}"
-                        data-img-theme-light="{{ asset('assets/images/businesses-marketplace.png') }}"
-                        data-img-theme-dark="{{ asset('assets/images/businesses-marketplace-invert.png') }}"
+                     <img src="{{ $marketLight }}"
+                        data-img-theme-light="{{ $marketLight }}"
+                        data-img-theme-dark="{{ $marketDark }}"
                         alt="" loading="lazy" decoding="async" class="object-fit-contain">
                   </div>
-                  <h3 class="fs-4 fw-bold my-3">{{ __('ui.businesses.marketplace_title') }}</h3>
-                  <p class="mb-4">{{ __('ui.businesses.marketplace_text') }}</p>
+                  <h3 class="fs-4 fw-bold my-3">{!! RichText::inline($secMarketplace?->translated('title') ?: __('ui.businesses.marketplace_title')) !!}</h3>
+                  <div class="mb-4 rich-content">{!! RichText::block($secMarketplace?->translated('body') ?: __('ui.businesses.marketplace_text')) !!}</div>
                   <ul class="olshop-list list-unstyled">
                      @foreach (($siteMarketplaces ?? collect()) as $shop)
                         @php

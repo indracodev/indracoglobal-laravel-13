@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Page;
+use App\Support\RichText;
 use App\Support\SiteData;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,7 +15,7 @@ class PageController extends Controller
     public function index(): View
     {
         return view('admin.pages.index', [
-            'pages' => Page::query()->orderBy('id')->get(),
+            'pages' => Page::query()->withCount('sections')->orderBy('id')->get(),
         ]);
     }
 
@@ -22,6 +23,7 @@ class PageController extends Controller
     {
         return view('admin.pages.edit', [
             'page' => $page,
+            'sections' => $page->sections()->orderBy('sort_order')->orderBy('id')->get(),
         ]);
     }
 
@@ -47,8 +49,8 @@ class PageController extends Controller
                 'en' => $validated['meta_description_en'] ?? '',
             ],
             'content' => [
-                'id' => $validated['content_id'] ?? '',
-                'en' => $validated['content_en'] ?? '',
+                'id' => RichText::sanitize($validated['content_id'] ?? '', RichText::MODE_DOCUMENT),
+                'en' => RichText::sanitize($validated['content_en'] ?? '', RichText::MODE_DOCUMENT),
             ],
             'is_active' => $request->boolean('is_active'),
         ]);

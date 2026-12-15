@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\NewsletterSubscriberController as AdminNewsletter
 use App\Http\Controllers\Admin\OnlineStoreController as AdminOnlineStoreController;
 use App\Http\Controllers\Admin\PackagingTypeController as AdminPackagingTypeController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
+use App\Http\Controllers\Admin\PageSectionController as AdminPageSectionController;
 use App\Http\Controllers\Admin\ProductBannerController as AdminProductBannerController;
 use App\Http\Controllers\Admin\ProductCategoryController as AdminProductCategoryController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
@@ -133,6 +134,9 @@ Route::prefix('admin')
         Route::get('/pages', [AdminPageController::class, 'index'])->name('pages.index');
         Route::get('/pages/{page}/edit', [AdminPageController::class, 'edit'])->name('pages.edit');
         Route::put('/pages/{page}', [AdminPageController::class, 'update'])->name('pages.update');
+        Route::resource('pages.sections', AdminPageSectionController::class)
+            ->scoped()
+            ->except(['index', 'show']);
         Route::resource('news', AdminNewsArticleController::class)->except(['show']);
         Route::resource('downloads', AdminDownloadController::class)->except(['show']);
 
