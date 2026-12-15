@@ -37,9 +37,13 @@ class NewsArticleController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateData($request);
-        $validated['image'] = MediaUploader::replace($request->file('image'), 'news');
 
-        NewsArticle::query()->create($validated);
+        MediaUploader::commit([
+            'image' => ['file' => $request->file('image'), 'directory' => 'news'],
+        ], static function (array $paths) use ($validated): void {
+            NewsArticle::query()->create(array_merge($validated, $paths));
+        });
+
         SiteData::clearCache();
 
         return redirect()
@@ -57,9 +61,13 @@ class NewsArticleController extends Controller
     public function update(Request $request, NewsArticle $news): RedirectResponse
     {
         $validated = $this->validateData($request, $news);
-        $validated['image'] = MediaUploader::replace($request->file('image'), 'news', $news->image);
 
-        $news->update($validated);
+        MediaUploader::commit([
+            'image' => ['file' => $request->file('image'), 'directory' => 'news', 'previous' => $news->image],
+        ], static function (array $paths) use ($news, $validated): void {
+            $news->update(array_merge($validated, $paths));
+        });
+
         SiteData::clearCache();
 
         return redirect()

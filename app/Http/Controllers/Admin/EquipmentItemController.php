@@ -42,9 +42,13 @@ class EquipmentItemController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateData($request);
-        $validated['image'] = MediaUploader::replace($request->file('image'), 'equipment');
 
-        EquipmentItem::query()->create($validated);
+        MediaUploader::commit([
+            'image' => ['file' => $request->file('image'), 'directory' => 'equipment'],
+        ], static function (array $paths) use ($validated): void {
+            EquipmentItem::query()->create(array_merge($validated, $paths));
+        });
+
         SiteData::clearCache();
 
         return redirect()
@@ -63,9 +67,13 @@ class EquipmentItemController extends Controller
     public function update(Request $request, EquipmentItem $equipmentItem): RedirectResponse
     {
         $validated = $this->validateData($request, $equipmentItem);
-        $validated['image'] = MediaUploader::replace($request->file('image'), 'equipment', $equipmentItem->image);
 
-        $equipmentItem->update($validated);
+        MediaUploader::commit([
+            'image' => ['file' => $request->file('image'), 'directory' => 'equipment', 'previous' => $equipmentItem->image],
+        ], static function (array $paths) use ($equipmentItem, $validated): void {
+            $equipmentItem->update(array_merge($validated, $paths));
+        });
+
         SiteData::clearCache();
 
         return redirect()

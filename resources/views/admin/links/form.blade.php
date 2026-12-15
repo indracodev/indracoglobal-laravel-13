@@ -90,11 +90,13 @@
 
             <div class="d-flex flex-wrap gap-4 mb-4">
                <div class="form-check">
+                  <input type="hidden" name="open_in_new_tab" value="0">
                   <input type="checkbox" class="form-check-input" id="open_in_new_tab" name="open_in_new_tab" value="1"
                      @checked(old('open_in_new_tab', $siteLink->open_in_new_tab))>
                   <label for="open_in_new_tab" class="form-check-label">Buka di tab baru</label>
                </div>
                <div class="form-check">
+                  <input type="hidden" name="is_active" value="0">
                   <input type="checkbox" class="form-check-input" id="is_active" name="is_active" value="1"
                      @checked(old('is_active', $siteLink->is_active))>
                   <label for="is_active" class="form-check-label">Aktif</label>

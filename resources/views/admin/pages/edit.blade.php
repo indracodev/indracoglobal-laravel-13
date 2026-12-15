@@ -66,6 +66,7 @@
             </div>
 
             <div class="form-check mb-4">
+               <input type="hidden" name="is_active" value="0">
                <input type="checkbox" class="form-check-input" id="is_active" name="is_active" value="1"
                   @checked(old('is_active', $page->is_active))>
                <label for="is_active" class="form-check-label">Aktif</label>

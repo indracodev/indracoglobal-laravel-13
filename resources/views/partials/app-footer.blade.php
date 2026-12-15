@@ -123,7 +123,7 @@
                      </a>
                   </li>
                   <li>
-                     <a href="{{ route('links') }}" target="_blank"
+                     <a href="{{ route('links') }}" target="_blank" rel="noopener noreferrer"
                         class="link-body-emphasis text-decoration-none link-opacity-50-hover">
                         {{ __('ui.nav.links') }}
                      </a>

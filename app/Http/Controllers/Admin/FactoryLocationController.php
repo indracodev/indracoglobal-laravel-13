@@ -35,9 +35,13 @@ class FactoryLocationController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateData($request);
-        $validated['image'] = MediaUploader::replace($request->file('image'), 'factories');
 
-        FactoryLocation::query()->create($validated);
+        MediaUploader::commit([
+            'image' => ['file' => $request->file('image'), 'directory' => 'factories'],
+        ], static function (array $paths) use ($validated): void {
+            FactoryLocation::query()->create(array_merge($validated, $paths));
+        });
+
         SiteData::clearCache();
 
         return redirect()
@@ -55,9 +59,13 @@ class FactoryLocationController extends Controller
     public function update(Request $request, FactoryLocation $factory): RedirectResponse
     {
         $validated = $this->validateData($request, $factory);
-        $validated['image'] = MediaUploader::replace($request->file('image'), 'factories', $factory->image);
 
-        $factory->update($validated);
+        MediaUploader::commit([
+            'image' => ['file' => $request->file('image'), 'directory' => 'factories', 'previous' => $factory->image],
+        ], static function (array $paths) use ($factory, $validated): void {
+            $factory->update(array_merge($validated, $paths));
+        });
+
         SiteData::clearCache();
 
         return redirect()

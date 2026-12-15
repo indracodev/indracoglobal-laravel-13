@@ -93,6 +93,7 @@
             </div>
 
             <div class="form-check mb-4">
+               <input type="hidden" name="is_published" value="0">
                <input type="checkbox" class="form-check-input" id="is_published" name="is_published" value="1"
                   @checked(old('is_published', $article->is_published))>
                <label for="is_published" class="form-check-label">Terbitkan</label>

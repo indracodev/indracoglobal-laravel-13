@@ -60,29 +60,48 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(30)->by($request->ip());
         });
 
-        View::composer([
-            'components.sosmed',
-            'components.our-products',
-            'partials.app-navbar-desktop',
-            'partials.app-sidebar-mobile',
-            'partials.app-footer',
-            'pages.store',
-            'pages.career',
-            'pages.about',
-            'pages.products',
-            'pages.businesses',
-        ], function (BladeView $view): void {
+        View::composer('components.sosmed', function (BladeView $view): void {
+            $view->with('siteSocialLinks', SiteData::socialLinks());
+        });
+
+        View::composer(['partials.app-footer', 'partials.app-sidebar-mobile'], function (BladeView $view): void {
+            $view->with('siteBrands', SiteData::brands());
+        });
+
+        View::composer('components.our-products', function (BladeView $view): void {
             $view->with([
-                'siteSocialLinks' => SiteData::socialLinks(),
-                'siteOfficialStores' => SiteData::onlineStores(OnlineStore::TYPE_OFFICIAL),
-                'siteMarketplaces' => SiteData::onlineStores(OnlineStore::TYPE_MARKETPLACE),
-                'siteCareerPortals' => SiteData::careerPortals(),
-                'siteFactories' => SiteData::factories(),
                 'siteBrands' => SiteData::brands(),
                 'siteProductCategories' => SiteData::productCategories(),
+            ]);
+        });
+
+        View::composer('partials.app-navbar-desktop', function (BladeView $view): void {
+            $view->with([
+                'siteBrands' => SiteData::brands(),
                 'siteFoodservices' => SiteData::foodserviceItems(),
                 'siteEquipmentCategories' => SiteData::equipmentCategories(),
+                'siteOfficialStores' => SiteData::onlineStores(OnlineStore::TYPE_OFFICIAL),
+                'siteMarketplaces' => SiteData::onlineStores(OnlineStore::TYPE_MARKETPLACE),
             ]);
+        });
+
+        View::composer(['pages.store', 'pages.businesses'], function (BladeView $view): void {
+            $view->with([
+                'siteOfficialStores' => SiteData::onlineStores(OnlineStore::TYPE_OFFICIAL),
+                'siteMarketplaces' => SiteData::onlineStores(OnlineStore::TYPE_MARKETPLACE),
+            ]);
+        });
+
+        View::composer('pages.products', function (BladeView $view): void {
+            $view->with('siteMarketplaces', SiteData::onlineStores(OnlineStore::TYPE_MARKETPLACE));
+        });
+
+        View::composer('pages.career', function (BladeView $view): void {
+            $view->with('siteCareerPortals', SiteData::careerPortals());
+        });
+
+        View::composer('pages.about', function (BladeView $view): void {
+            $view->with('siteFactories', SiteData::factories());
         });
 
         View::composer('admin.partials.admin-sidebar', function (BladeView $view): void {

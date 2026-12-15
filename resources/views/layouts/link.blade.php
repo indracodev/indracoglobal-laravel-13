@@ -48,7 +48,7 @@
    <header class="py-3 py-md-5">
       <div class="container d-flex align-items-center justify-content-center">
          <a href="{{ route('links') }}" class="text-decoration-none d-inline-flex align-items-center"
-            aria-label="{{ __('ui.a11y.back_to_home') }}">
+            aria-label="{{ __('ui.links.heading') }}">
             <img src="{{ asset('assets/images/logo-indraco.png') }}"
                data-img-theme-light="{{ asset('assets/images/logo-indraco.png') }}"
                data-img-theme-dark="{{ asset('assets/images/logo-indraco-invert.png') }}" alt="Logo INDRACO"

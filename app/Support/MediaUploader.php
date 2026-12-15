@@ -2,9 +2,11 @@
 
 namespace App\Support;
 
+use Closure;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
+use Throwable;
 
 class MediaUploader
 {
@@ -20,6 +22,69 @@ class MediaUploader
         }
 
         return $storedPath;
+    }
+
+    /**
+     * Execute a persistence callback with atomic managed-media uploads.
+     *
+     * Stores new uploads first, rolls them back if $persist throws, and deletes
+     * replaced/removed previous files only after $persist succeeds.
+     *
+     * @param  array<string, array{file: ?UploadedFile, directory: string, previous?: ?string, disk?: string, remove?: bool}>  $uploads
+     * @param  Closure(array<string, ?string>): mixed  $persist
+     */
+    public static function commit(array $uploads, Closure $persist): mixed
+    {
+        $resolvedPaths = [];
+        $newlyStored = [];
+        $toDeleteAfter = [];
+
+        try {
+            foreach ($uploads as $key => $spec) {
+                $disk = $spec['disk'] ?? 'public';
+                $previous = $spec['previous'] ?? null;
+                $file = $spec['file'] ?? null;
+                $remove = (bool) ($spec['remove'] ?? false);
+
+                if ($file instanceof UploadedFile) {
+                    $stored = self::store($file, $spec['directory'], $disk);
+                    $newlyStored[] = ['path' => $stored, 'disk' => $disk];
+                    $resolvedPaths[$key] = $stored;
+
+                    if (is_string($previous) && $previous !== '') {
+                        $toDeleteAfter[] = ['path' => $previous, 'disk' => $disk];
+                    }
+
+                    continue;
+                }
+
+                if ($remove) {
+                    $resolvedPaths[$key] = null;
+
+                    if (is_string($previous) && $previous !== '') {
+                        $toDeleteAfter[] = ['path' => $previous, 'disk' => $disk];
+                    }
+
+                    continue;
+                }
+
+                $resolvedPaths[$key] = $previous;
+            }
+
+            $result = $persist($resolvedPaths);
+        } catch (Throwable $exception) {
+            foreach ($newlyStored as $item) {
+                self::deleteIfManaged($item['path'], $item['disk']);
+            }
+
+            throw $exception;
+        }
+
+        foreach ($toDeleteAfter as $item) {
+            self::deleteIfManaged($item['path'], $item['disk']);
+        }
+
+        return $result;
     }
 
     /**

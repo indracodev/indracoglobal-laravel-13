@@ -4,14 +4,14 @@
 
 @php $isEdit = $banner->exists; @endphp
 
-@section('title', $isEdit ? 'Ubah Hero Banner Produk' : 'Tambah Hero Banner Produk')
-@section('page-title', $isEdit ? 'Ubah Hero Banner Produk' : 'Tambah Hero Banner Produk')
+@section('title', $isEdit ? 'Ubah Spanduk Produk' : 'Tambah Spanduk Produk')
+@section('page-title', $isEdit ? 'Ubah Spanduk Produk' : 'Tambah Spanduk Produk')
 
 @section('content')
    @include('admin.partials.flash-alerts')
 
    <div class="d-flex justify-content-between align-items-center mb-4">
-      <h1 class="h4 fw-semibold mb-0">{{ $isEdit ? 'Ubah Hero Banner Produk' : 'Tambah Hero Banner Produk' }}</h1>
+      <h1 class="h4 fw-semibold mb-0">{{ $isEdit ? 'Ubah Spanduk Produk' : 'Tambah Spanduk Produk' }}</h1>
       <a href="{{ route('admin.product-banners.index') }}" class="btn btn-outline-secondary btn-sm">Kembali</a>
    </div>
 
@@ -26,12 +26,12 @@
 
             <div class="row g-3 mb-3">
                <div class="col-md-6">
-                  <label for="title_id" class="form-label">Judul Banner (ID)*</label>
+                  <label for="title_id" class="form-label">Judul Spanduk (ID)*</label>
                   <input type="text" id="title_id" name="title_id" class="form-control"
                      value="{{ old('title_id', $banner->rawTranslation('title', 'id')) }}" required>
                </div>
                <div class="col-md-6">
-                  <label for="title_en" class="form-label">Judul Banner (EN)</label>
+                  <label for="title_en" class="form-label">Judul Spanduk (EN)</label>
                   <input type="text" id="title_en" name="title_en" class="form-control"
                      value="{{ old('title_en', $banner->rawTranslation('title', 'en')) }}">
                </div>
@@ -50,7 +50,7 @@
 
             <div class="row g-3 mb-4">
                <div class="col-md-5">
-                  <label for="image" class="form-label">Gambar Banner (JPG/PNG/WebP, maks 4MB)</label>
+                  <label for="image" class="form-label">Gambar Spanduk (JPG/PNG/WebP, maks 4MB)</label>
                   <input type="file" id="image" name="image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
                   @if ($banner->image)
                      <div class="mt-2">

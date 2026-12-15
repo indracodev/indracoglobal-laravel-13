@@ -30,7 +30,7 @@ class NewsletterSubscriberController extends Controller
                 return;
             }
 
-            fputcsv($handle, ['Email', 'Bahasa', 'Tanggal Berlangganan'], ',', '"', '');
+            fputcsv($handle, ['Surel', 'Bahasa', 'Tanggal Berlangganan'], ',', '"', '');
 
             foreach (
                 NewsletterSubscriber::query()

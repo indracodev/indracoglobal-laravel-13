@@ -31,9 +31,13 @@ class FoodserviceItemController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateData($request);
-        $validated['image'] = MediaUploader::replace($request->file('image'), 'foodservices');
 
-        FoodserviceItem::query()->create($validated);
+        MediaUploader::commit([
+            'image' => ['file' => $request->file('image'), 'directory' => 'foodservices'],
+        ], static function (array $paths) use ($validated): void {
+            FoodserviceItem::query()->create(array_merge($validated, $paths));
+        });
+
         SiteData::clearCache();
 
         return redirect()
@@ -51,9 +55,13 @@ class FoodserviceItemController extends Controller
     public function update(Request $request, FoodserviceItem $foodservice): RedirectResponse
     {
         $validated = $this->validateData($request, $foodservice);
-        $validated['image'] = MediaUploader::replace($request->file('image'), 'foodservices', $foodservice->image);
 
-        $foodservice->update($validated);
+        MediaUploader::commit([
+            'image' => ['file' => $request->file('image'), 'directory' => 'foodservices', 'previous' => $foodservice->image],
+        ], static function (array $paths) use ($foodservice, $validated): void {
+            $foodservice->update(array_merge($validated, $paths));
+        });
+
         SiteData::clearCache();
 
         return redirect()

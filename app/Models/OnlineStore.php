@@ -30,10 +30,4 @@ class OnlineStore extends Model
     {
         return $query->where('is_active', true)->orderBy('sort_order');
     }
-
-    #[Scope]
-    protected function ofType(Builder $query, string $type): Builder
-    {
-        return $query->where('type', $type);
-    }
 }

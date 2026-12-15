@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Brand;
 use App\Models\ContactMessage;
 use App\Models\Download;
 use App\Models\NewsletterSubscriber;
@@ -9,10 +10,12 @@ use App\Models\SiteLink;
 use App\Models\SiteSetting;
 use App\Models\SocialLink;
 use App\Models\User;
+use App\Support\MediaUploader;
 use App\Support\SiteData;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 use Tests\TestCase;
 
 class AdminCrudAndExportTest extends TestCase
@@ -108,6 +111,7 @@ class AdminCrudAndExportTest extends TestCase
 
         $csv = $response->streamedContent();
 
+        $this->assertStringContainsString('Surel,Bahasa,"Tanggal Berlangganan"', $csv);
         $this->assertStringContainsString("'=CMD|calc@example.com", $csv);
     }
 
@@ -212,5 +216,56 @@ class AdminCrudAndExportTest extends TestCase
             ->assertRedirect(route('admin.links.index'));
 
         $this->assertDatabaseMissing('site_links', ['id' => $link->id]);
+    }
+
+    public function test_brand_validation_rejects_second_supresso_layout_brand(): void
+    {
+        Brand::query()->create([
+            'slug' => 'supresso',
+            'name' => 'Supresso',
+            'layout_type' => Brand::LAYOUT_SUPRESSO,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.brands.store'), [
+                'name' => 'Supresso Duplikat',
+                'slug' => 'supresso-duplikat',
+                'layout_type' => Brand::LAYOUT_SUPRESSO,
+                'is_active' => 1,
+            ])
+            ->assertSessionHasErrors('layout_type');
+    }
+
+    public function test_media_uploader_commit_keeps_previous_file_and_cleans_up_new_upload_on_failure(): void
+    {
+        Storage::fake('public');
+
+        $previousPath = UploadedFile::fake()->image('old.png')->store('banners', 'public');
+        $replacement = UploadedFile::fake()->image('new.png');
+        $capturedNewPath = null;
+
+        try {
+            MediaUploader::commit([
+                'image' => [
+                    'file' => $replacement,
+                    'directory' => 'banners',
+                    'previous' => $previousPath,
+                ],
+            ], static function (array $paths) use (&$capturedNewPath): void {
+                $capturedNewPath = $paths['image'];
+
+                throw new RuntimeException('Simulated DB failure');
+            });
+
+            $this->fail('Expected RuntimeException was not thrown.');
+        } catch (RuntimeException $e) {
+            $this->assertSame('Simulated DB failure', $e->getMessage());
+        }
+
+        Storage::disk('public')->assertExists($previousPath);
+        $this->assertNotNull($capturedNewPath);
+        Storage::disk('public')->assertMissing($capturedNewPath);
     }
 }

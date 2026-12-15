@@ -39,9 +39,5 @@
       }
    }
 
-   if (window.TemplateEngine && !window.TemplateEngine.isDomMounted && !window.TemplateEngine.isReady) {
-      document.addEventListener('template:ready', initAdmin, { once: true });
-   } else {
-      initAdmin();
-   }
+   initAdmin();
 })();

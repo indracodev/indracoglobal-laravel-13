@@ -116,7 +116,11 @@ class PublicPagesTest extends TestCase
     {
         $this->get('/id')
             ->assertOk()
-            ->assertSee(route('links', ['locale' => 'id']), false);
+            ->assertSee('href="'.route('links', ['locale' => 'id']).'" target="_blank" rel="noopener noreferrer"', false);
+
+        $this->get('/id/products/supresso')
+            ->assertOk()
+            ->assertSee('activateHashTarget', false);
 
         $this->get('/links')
             ->assertRedirect(route('links', ['locale' => 'id']));

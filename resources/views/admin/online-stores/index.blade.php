@@ -19,7 +19,7 @@
    <div class="card shadow-sm">
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
-            <caption class="visually-hidden">Daftar toko daring dan marketplace</caption>
+            <caption class="visually-hidden">Daftar toko daring dan lokapasar</caption>
                         <thead>
                <tr>
                   <th scope="col">Urutan</th>

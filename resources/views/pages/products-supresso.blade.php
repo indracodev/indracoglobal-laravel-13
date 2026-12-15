@@ -389,6 +389,56 @@
             items.forEach(function (item) { activeObserver.observe(item); });
          }
 
+         function scrollToTarget(target, pane) {
+            if (!target) return;
+            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+            if (pane && target.id) {
+               setActiveVariantLink(pane, target.id);
+            }
+         }
+
+         function activateHashTarget() {
+            const rawHash = window.location.hash ? window.location.hash.slice(1) : '';
+            if (!rawHash) return;
+
+            let targetId = rawHash;
+            try {
+               targetId = decodeURIComponent(rawHash);
+            } catch (_) {
+               // Gunakan hash mentah bila encoding tidak valid
+            }
+
+            const target = document.getElementById(targetId);
+            if (!target) return;
+
+            const pane = target.closest('.category.tab-content > .tab-pane');
+            if (!pane) {
+               scrollToTarget(target, null);
+               return;
+            }
+
+            if (pane.classList.contains('active')) {
+               scrollToTarget(target, pane);
+               return;
+            }
+
+            const tabBtn = pane.id
+               ? document.querySelector('.menu-category [data-bs-toggle="tab"][data-bs-target="#' + CSS.escape(pane.id) + '"]')
+               : null;
+
+            if (tabBtn && typeof window.bootstrap !== 'undefined') {
+               tabBtn.addEventListener('shown.bs.tab', function () {
+                  window.requestAnimationFrame(function () {
+                     scrollToTarget(target, pane);
+                  });
+               }, { once: true });
+               window.bootstrap.Tab.getOrCreateInstance(tabBtn).show();
+            } else {
+               scrollToTarget(target, pane);
+            }
+         }
+
          const initialPane = document.querySelector('.category.tab-content > .tab-pane.active');
          bindVariantScrollSpy(initialPane);
 
@@ -399,6 +449,9 @@
                bindVariantScrollSpy(nextPane);
             });
          });
+
+         activateHashTarget();
+         window.addEventListener('hashchange', activateHashTarget);
       })();
    </script>
 @endpush

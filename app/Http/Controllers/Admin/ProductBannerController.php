@@ -28,13 +28,16 @@ class ProductBannerController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateData($request);
-        $validated['image'] = MediaUploader::replace($request->file('image'), 'banners');
 
-        ProductBanner::query()->create($validated);
+        MediaUploader::commit([
+            'image' => ['file' => $request->file('image'), 'directory' => 'banners'],
+        ], static function (array $paths) use ($validated): void {
+            ProductBanner::query()->create(array_merge($validated, $paths));
+        });
 
         return redirect()
             ->route('admin.product-banners.index')
-            ->with('success', 'Hero banner produk berhasil ditambahkan.');
+            ->with('success', 'Spanduk produk berhasil ditambahkan.');
     }
 
     public function edit(ProductBanner $productBanner): View
@@ -47,13 +50,16 @@ class ProductBannerController extends Controller
     public function update(Request $request, ProductBanner $productBanner): RedirectResponse
     {
         $validated = $this->validateData($request);
-        $validated['image'] = MediaUploader::replace($request->file('image'), 'banners', $productBanner->image);
 
-        $productBanner->update($validated);
+        MediaUploader::commit([
+            'image' => ['file' => $request->file('image'), 'directory' => 'banners', 'previous' => $productBanner->image],
+        ], static function (array $paths) use ($productBanner, $validated): void {
+            $productBanner->update(array_merge($validated, $paths));
+        });
 
         return redirect()
             ->route('admin.product-banners.index')
-            ->with('success', 'Hero banner produk berhasil diperbarui.');
+            ->with('success', 'Spanduk produk berhasil diperbarui.');
     }
 
     public function destroy(ProductBanner $productBanner): RedirectResponse
@@ -64,7 +70,7 @@ class ProductBannerController extends Controller
 
         return redirect()
             ->route('admin.product-banners.index')
-            ->with('success', 'Hero banner produk berhasil dihapus.');
+            ->with('success', 'Spanduk produk berhasil dihapus.');
     }
 
     /**

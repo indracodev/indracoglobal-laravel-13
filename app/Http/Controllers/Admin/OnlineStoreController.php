@@ -35,10 +35,14 @@ class OnlineStoreController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateData($request);
-        $validated['logo_light'] = MediaUploader::replace($request->file('logo_light'), 'stores');
-        $validated['logo_dark'] = MediaUploader::replace($request->file('logo_dark'), 'stores');
 
-        OnlineStore::query()->create($validated);
+        MediaUploader::commit([
+            'logo_light' => ['file' => $request->file('logo_light'), 'directory' => 'stores'],
+            'logo_dark' => ['file' => $request->file('logo_dark'), 'directory' => 'stores'],
+        ], static function (array $paths) use ($validated): void {
+            OnlineStore::query()->create(array_merge($validated, $paths));
+        });
+
         SiteData::clearCache();
 
         return redirect()
@@ -56,10 +60,14 @@ class OnlineStoreController extends Controller
     public function update(Request $request, OnlineStore $onlineStore): RedirectResponse
     {
         $validated = $this->validateData($request, $onlineStore);
-        $validated['logo_light'] = MediaUploader::replace($request->file('logo_light'), 'stores', $onlineStore->logo_light);
-        $validated['logo_dark'] = MediaUploader::replace($request->file('logo_dark'), 'stores', $onlineStore->logo_dark);
 
-        $onlineStore->update($validated);
+        MediaUploader::commit([
+            'logo_light' => ['file' => $request->file('logo_light'), 'directory' => 'stores', 'previous' => $onlineStore->logo_light],
+            'logo_dark' => ['file' => $request->file('logo_dark'), 'directory' => 'stores', 'previous' => $onlineStore->logo_dark],
+        ], static function (array $paths) use ($onlineStore, $validated): void {
+            $onlineStore->update(array_merge($validated, $paths));
+        });
+
         SiteData::clearCache();
 
         return redirect()

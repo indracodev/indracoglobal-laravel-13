@@ -160,7 +160,7 @@ class PublicationsAndPagesSeeder extends Seeder
                     'en' => "Uang Emas Coffee brought warmth to local communities by supporting the 2026 Ludruk Merdeka cultural roadshow.\n\nVisitors enjoyed freshly brewed Uang Emas coffee variants while celebrating traditional East Javanese performing arts.",
                 ],
                 'image' => null,
-                'published_at' => '2026-09-10',
+                'published_at' => now()->subDays(7)->toDateString(),
                 'is_published' => true,
             ],
         );

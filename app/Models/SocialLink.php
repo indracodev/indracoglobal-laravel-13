@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['platform', 'name', 'url', 'icon_svg', 'sort_order', 'is_active'])]
+#[Fillable(['platform', 'name', 'url', 'sort_order', 'is_active'])]
 class SocialLink extends Model
 {
     /**

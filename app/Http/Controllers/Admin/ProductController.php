@@ -58,9 +58,12 @@ class ProductController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateData($request);
-        $validated['image'] = MediaUploader::replace($request->file('image'), 'products');
 
-        Product::query()->create($validated);
+        MediaUploader::commit([
+            'image' => ['file' => $request->file('image'), 'directory' => 'products'],
+        ], static function (array $paths) use ($validated): void {
+            Product::query()->create(array_merge($validated, $paths));
+        });
 
         return redirect()
             ->route('admin.products.index', ['brand_id' => $validated['brand_id']])
@@ -81,9 +84,12 @@ class ProductController extends Controller
     public function update(Request $request, Product $product): RedirectResponse
     {
         $validated = $this->validateData($request, $product);
-        $validated['image'] = MediaUploader::replace($request->file('image'), 'products', $product->image);
 
-        $product->update($validated);
+        MediaUploader::commit([
+            'image' => ['file' => $request->file('image'), 'directory' => 'products', 'previous' => $product->image],
+        ], static function (array $paths) use ($product, $validated): void {
+            $product->update(array_merge($validated, $paths));
+        });
 
         return redirect()
             ->route('admin.products.index', ['brand_id' => $validated['brand_id']])

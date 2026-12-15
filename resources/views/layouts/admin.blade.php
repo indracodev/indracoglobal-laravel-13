@@ -1,3 +1,7 @@
+@use('App\Support\SiteData')
+@php
+   $adminTitle = SiteData::setting('admin_title');
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 
@@ -5,7 +9,7 @@
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <meta name="robots" content="noindex, nofollow">
-   <title>@hasSection('title')@yield('title') | {{ config('company.admin_title') }}@else{{ config('company.admin_title') }}@endif</title>
+   <title>@hasSection('title')@yield('title') | {{ $adminTitle }}@else{{ $adminTitle }}@endif</title>
    @include('partials.theme-init-script')
    <link rel="shortcut icon" href="{{ asset('assets/images/icon-indraco.ico') }}" type="image/x-icon">
    <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">

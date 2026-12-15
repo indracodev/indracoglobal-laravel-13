@@ -1,3 +1,7 @@
+@use('App\Support\SiteData')
+@php
+   $siteName = SiteData::setting('app_name');
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 
@@ -5,11 +9,7 @@
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <meta name="robots" content="noindex, nofollow">
-   <title>
-      @hasSection('title')
-         @yield('title') | {{ config('company.name') }}@else{{ config('company.name') }}
-      @endif
-   </title>
+   <title>@hasSection('title')@yield('title') | {{ $siteName }}@else{{ $siteName }}@endif</title>
    @include('partials.theme-init-script')
    <link rel="shortcut icon" href="{{ asset('assets/images/icon-indraco.ico') }}" type="image/x-icon">
    <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">
@@ -46,7 +46,7 @@
 
    <footer class="py-3 text-center text-body-secondary small">
       <div class="container">
-         &copy; {{ config('company.year') }} {{ config('company.name') }}
+         &copy; {{ SiteData::setting('copyright_year') }} {{ $siteName }}
       </div>
    </footer>
 

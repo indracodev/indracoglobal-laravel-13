@@ -24,7 +24,6 @@ return [
     'admin_title' => env('COMPANY_ADMIN_TITLE', 'Panel Admin INDRACO'),
     'year' => env('COMPANY_YEAR', '2026'),
     'indraco_store_url' => env('COMPANY_INDRACO_STORE_URL', 'https://www.indracostore.com/'),
-    'supresso_url' => env('COMPANY_SUPRESSO_URL', 'https://supresso.com/'),
     'warranty_url' => env('COMPANY_WARRANTY_URL', 'https://supresso.co.id/login'),
     'youtube_hero_id' => env('COMPANY_YOUTUBE_HERO_ID', '3hBq81Sz_Vk'),
     'admin_seed' => [

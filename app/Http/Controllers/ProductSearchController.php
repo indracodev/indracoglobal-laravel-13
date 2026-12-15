@@ -19,25 +19,39 @@ class ProductSearchController extends Controller
 
         $builder = Product::active()
             ->with(['brand', 'variant.collection', 'grammage'])
-            ->whereHas('brand', static fn ($q) => $q->where('is_active', true));
+            ->whereHas('brand', static fn (Builder $q) => $q->where('is_active', true))
+            ->where(static function (Builder $q): void {
+                $q->whereNull('product_variant_id')
+                    ->orWhereHas('variant', static function (Builder $v): void {
+                        $v->where('is_active', true)
+                            ->where(static function (Builder $vc): void {
+                                $vc->whereNull('brand_collection_id')
+                                    ->orWhereHas('collection', static fn (Builder $c) => $c->where('is_active', true));
+                            });
+                    });
+            });
 
         if ($query !== '') {
             $escaped = addcslashes(mb_strtolower($query, 'UTF-8'), '%_\\');
             $lowerPattern = '%'.$escaped.'%';
+            $escapeClause = $this->likeEscapeClause($builder->getConnection()->getDriverName());
 
-            $builder->where(function (Builder $sub) use ($lowerPattern): void {
+            $builder->where(function (Builder $sub) use ($lowerPattern, $escapeClause): void {
                 $this->whereJsonLikeInsensitive($sub, 'products.name', 'id', $lowerPattern, 'and');
                 $this->whereJsonLikeInsensitive($sub, 'products.name', 'en', $lowerPattern, 'or');
                 $this->whereJsonLikeInsensitive($sub, 'products.pack_label', 'id', $lowerPattern, 'or');
                 $this->whereJsonLikeInsensitive($sub, 'products.pack_label', 'en', $lowerPattern, 'or');
 
-                $sub->orWhereHas('brand', static function (Builder $b) use ($lowerPattern): void {
-                    $b->whereRaw('LOWER(brands.name) LIKE ?', [$lowerPattern]);
+                $sub->orWhereHas('brand', static function (Builder $b) use ($lowerPattern, $escapeClause): void {
+                    $b->whereRaw("LOWER(brands.name) LIKE ?{$escapeClause}", [$lowerPattern]);
                 });
 
                 $sub->orWhereHas('variant', function (Builder $v) use ($lowerPattern): void {
-                    $this->whereJsonLikeInsensitive($v, 'product_variants.name', 'id', $lowerPattern, 'and');
-                    $this->whereJsonLikeInsensitive($v, 'product_variants.name', 'en', $lowerPattern, 'or');
+                    $v->where('is_active', true);
+                    $v->where(function (Builder $vn) use ($lowerPattern): void {
+                        $this->whereJsonLikeInsensitive($vn, 'product_variants.name', 'id', $lowerPattern, 'and');
+                        $this->whereJsonLikeInsensitive($vn, 'product_variants.name', 'en', $lowerPattern, 'or');
+                    });
                 });
             });
         }
@@ -94,10 +108,11 @@ class ProductSearchController extends Controller
         string $boolean = 'and',
     ): void {
         $driver = $query->getConnection()->getDriverName();
+        $escapeClause = $this->likeEscapeClause($driver);
 
         if ($driver === 'mariadb' || $driver === 'mysql') {
             $query->whereRaw(
-                "LOWER(JSON_UNQUOTE(JSON_EXTRACT({$column}, '$.\"{$localeKey}\"'))) LIKE ?",
+                "LOWER(JSON_UNQUOTE(JSON_EXTRACT({$column}, '$.\"{$localeKey}\"'))) LIKE ?{$escapeClause}",
                 [$lowerPattern],
                 $boolean,
             );
@@ -107,7 +122,7 @@ class ProductSearchController extends Controller
 
         if ($driver === 'sqlite') {
             $query->whereRaw(
-                "LOWER(json_extract({$column}, '$.{$localeKey}')) LIKE ?",
+                "LOWER(json_extract({$column}, '$.{$localeKey}')) LIKE ?{$escapeClause}",
                 [$lowerPattern],
                 $boolean,
             );
@@ -116,5 +131,18 @@ class ProductSearchController extends Controller
         }
 
         $query->where("{$column}->{$localeKey}", 'like', $lowerPattern, $boolean);
+    }
+
+    private function likeEscapeClause(string $driver): string
+    {
+        if ($driver === 'sqlite') {
+            return " ESCAPE '\\'";
+        }
+
+        if ($driver === 'mariadb' || $driver === 'mysql') {
+            return " ESCAPE '\\\\'";
+        }
+
+        return '';
     }
 }

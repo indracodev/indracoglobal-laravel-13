@@ -57,10 +57,13 @@ class ProductVariantController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateData($request);
-        $validated['circle_image'] = MediaUploader::replace($request->file('circle_image'), 'variants/circles');
-        $validated['map_image'] = MediaUploader::replace($request->file('map_image'), 'variants/maps');
 
-        ProductVariant::query()->create($validated);
+        MediaUploader::commit([
+            'circle_image' => ['file' => $request->file('circle_image'), 'directory' => 'variants/circles'],
+            'map_image' => ['file' => $request->file('map_image'), 'directory' => 'variants/maps'],
+        ], static function (array $paths) use ($validated): void {
+            ProductVariant::query()->create(array_merge($validated, $paths));
+        });
 
         return redirect()
             ->route('admin.product-variants.index', ['brand_id' => $validated['brand_id']])
@@ -79,10 +82,13 @@ class ProductVariantController extends Controller
     public function update(Request $request, ProductVariant $productVariant): RedirectResponse
     {
         $validated = $this->validateData($request, $productVariant);
-        $validated['circle_image'] = MediaUploader::replace($request->file('circle_image'), 'variants/circles', $productVariant->circle_image);
-        $validated['map_image'] = MediaUploader::replace($request->file('map_image'), 'variants/maps', $productVariant->map_image);
 
-        $productVariant->update($validated);
+        MediaUploader::commit([
+            'circle_image' => ['file' => $request->file('circle_image'), 'directory' => 'variants/circles', 'previous' => $productVariant->circle_image],
+            'map_image' => ['file' => $request->file('map_image'), 'directory' => 'variants/maps', 'previous' => $productVariant->map_image],
+        ], static function (array $paths) use ($productVariant, $validated): void {
+            $productVariant->update(array_merge($validated, $paths));
+        });
 
         return redirect()
             ->route('admin.product-variants.index', ['brand_id' => $validated['brand_id']])

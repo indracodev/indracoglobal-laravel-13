@@ -31,10 +31,14 @@ class CareerPortalController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateData($request);
-        $validated['logo_light'] = MediaUploader::replace($request->file('logo_light'), 'career-portals');
-        $validated['logo_dark'] = MediaUploader::replace($request->file('logo_dark'), 'career-portals');
 
-        CareerPortal::query()->create($validated);
+        MediaUploader::commit([
+            'logo_light' => ['file' => $request->file('logo_light'), 'directory' => 'career-portals'],
+            'logo_dark' => ['file' => $request->file('logo_dark'), 'directory' => 'career-portals'],
+        ], static function (array $paths) use ($validated): void {
+            CareerPortal::query()->create(array_merge($validated, $paths));
+        });
+
         SiteData::clearCache();
 
         return redirect()
@@ -52,10 +56,14 @@ class CareerPortalController extends Controller
     public function update(Request $request, CareerPortal $careerPortal): RedirectResponse
     {
         $validated = $this->validateData($request, $careerPortal);
-        $validated['logo_light'] = MediaUploader::replace($request->file('logo_light'), 'career-portals', $careerPortal->logo_light);
-        $validated['logo_dark'] = MediaUploader::replace($request->file('logo_dark'), 'career-portals', $careerPortal->logo_dark);
 
-        $careerPortal->update($validated);
+        MediaUploader::commit([
+            'logo_light' => ['file' => $request->file('logo_light'), 'directory' => 'career-portals', 'previous' => $careerPortal->logo_light],
+            'logo_dark' => ['file' => $request->file('logo_dark'), 'directory' => 'career-portals', 'previous' => $careerPortal->logo_dark],
+        ], static function (array $paths) use ($careerPortal, $validated): void {
+            $careerPortal->update(array_merge($validated, $paths));
+        });
+
         SiteData::clearCache();
 
         return redirect()
