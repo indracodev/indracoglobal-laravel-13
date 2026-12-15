@@ -22,6 +22,7 @@ class Download extends Model
             'subtitle' => 'array',
             'sort_order' => 'integer',
             'is_active' => 'boolean',
+            'downloads_count' => 'integer',
         ];
     }
 

@@ -26,6 +26,7 @@
                   <th scope="col">Judul</th>
                   <th scope="col">Subjudul (ID)</th>
                   <th scope="col">Berkas PDF</th>
+                  <th scope="col" class="text-end">Unduhan</th>
                   <th scope="col">Status</th>
                   <th scope="col" class="text-end">Aksi</th>
                </tr>
@@ -42,6 +43,9 @@
                         @else
                            <span class="text-body-secondary">Belum diunggah</span>
                         @endif
+                     </td>
+                     <td class="text-end text-nowrap small text-body-secondary">
+                        {{ number_format((int) $download->downloads_count) }}
                      </td>
                      <td>
                         <x-admin.badge :tone="$download->is_active ? 'success' : 'secondary'">
@@ -61,7 +65,7 @@
                   </tr>
                @empty
                   <tr>
-                     <td colspan="6" class="text-center text-body-secondary py-4">Belum ada brosur unduhan.</td>
+                     <td colspan="7" class="text-center text-body-secondary py-4">Belum ada brosur unduhan.</td>
                   </tr>
                @endforelse
             </tbody>

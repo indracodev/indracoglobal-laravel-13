@@ -192,8 +192,11 @@ class AdminCrudAndExportTest extends TestCase
         $this->get('/id/links')
             ->assertOk()
             ->assertSee('WhatsApp Resmi')
-            ->assertSee('https://wa.me/6281234567890', false)
+            ->assertSee(route('links.redirect', ['locale' => 'id', 'siteLink' => $link]), false)
             ->assertSee('bi-whatsapp', false);
+
+        $this->get(route('links.redirect', ['locale' => 'id', 'siteLink' => $link]))
+            ->assertRedirect('https://wa.me/6281234567890');
 
         $this->actingAs($this->admin)
             ->put(route('admin.links.update', $link), [

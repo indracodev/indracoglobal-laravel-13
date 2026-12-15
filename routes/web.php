@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\ProductCategoryController as AdminProductCategory
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductTypeController as AdminProductTypeController;
 use App\Http\Controllers\Admin\ProductVariantController as AdminProductVariantController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\SiteLinkController as AdminSiteLinkController;
 use App\Http\Controllers\Admin\SiteSettingController as AdminSiteSettingController;
 use App\Http\Controllers\Admin\SocialLinkController as AdminSocialLinkController;
@@ -55,7 +56,7 @@ Route::get('/links', function (Request $request): RedirectResponse {
 // Halaman Publik Multi-Bahasa SEO (/id/... dan /en/...)
 Route::prefix('{locale}')
     ->whereIn('locale', ['id', 'en'])
-    ->middleware('set.locale')
+    ->middleware(['set.locale', 'track.views'])
     ->group(function (): void {
         Route::view('/', 'pages.home')->name('home');
         Route::view('/about', 'pages.about')->name('about');
@@ -84,7 +85,8 @@ Route::prefix('{locale}')
             ->name('search.products');
         Route::get('/privacy', [StaticPageController::class, 'privacy'])->name('privacy');
         Route::get('/terms', [StaticPageController::class, 'terms'])->name('terms');
-        Route::get('/links', LinkPageController::class)->name('links');
+        Route::get('/links', [LinkPageController::class, 'index'])->name('links');
+        Route::get('/links/{siteLink}/go', [LinkPageController::class, 'redirect'])->name('links.redirect');
     });
 
 // Autentikasi Admin
@@ -106,6 +108,9 @@ Route::prefix('admin')
     ->group(function (): void {
         Route::get('/', fn (): RedirectResponse => redirect()->route('admin.dashboard'))->name('index');
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/pdf', [AdminReportController::class, 'pdf'])->name('reports.pdf');
+        Route::get('/reports/csv', [AdminReportController::class, 'csv'])->name('reports.csv');
 
         // Struktural Situs
         Route::get('/settings', [AdminSiteSettingController::class, 'index'])->name('settings.index');
@@ -149,5 +154,6 @@ Route::prefix('admin')
 
         Route::get('/subscribers', [AdminNewsletterSubscriberController::class, 'index'])->name('subscribers.index');
         Route::get('/subscribers/export', [AdminNewsletterSubscriberController::class, 'export'])->name('subscribers.export');
+        Route::get('/subscribers/emails', [AdminNewsletterSubscriberController::class, 'emails'])->name('subscribers.emails');
         Route::delete('/subscribers/{subscriber}', [AdminNewsletterSubscriberController::class, 'destroy'])->name('subscribers.destroy');
     });

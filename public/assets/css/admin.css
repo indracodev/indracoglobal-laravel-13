@@ -12,6 +12,7 @@
 .admin-sidebar {
    width: var(--admin-sidebar-width);
    flex-shrink: 0;
+   color: var(--bs-body-color);
 }
 
 .admin-main {
@@ -129,4 +130,105 @@
 .rich-editor-surface ul:last-child,
 .rich-editor-surface ol:last-child {
    margin-bottom: 0;
+}
+
+/* Analitik dasbor (minimalis, adaptif terang/gelap, warna resmi INDRACO) */
+.admin-trend-chart {
+   display: grid;
+   grid-template-columns: repeat(14, minmax(18px, 1fr));
+   gap: 0.375rem;
+   align-items: end;
+   overflow-x: auto;
+   padding-top: 2.25rem;
+   padding-right: 1.75rem;
+   padding-bottom: 0.25rem;
+}
+
+.admin-trend-col {
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+   gap: 0.375rem;
+   min-width: 0;
+}
+
+.admin-trend-value {
+   display: inline-block;
+   width: 0.75rem;
+   height: 1rem;
+   font-size: 0.68rem;
+   line-height: 1rem;
+   white-space: nowrap;
+   font-variant-numeric: tabular-nums;
+   transform: translateX(75%) rotate(-45deg);
+   transform-origin: left bottom;
+   overflow: visible;
+}
+
+.admin-trend-track {
+   width: 100%;
+   max-width: 28px;
+   height: 112px;
+   display: flex;
+   align-items: flex-end;
+   border-radius: var(--bs-border-radius-sm);
+   background-color: var(--bs-tertiary-bg);
+   overflow: hidden;
+}
+
+.admin-trend-bar {
+   width: 100%;
+   border-radius: var(--bs-border-radius-sm) var(--bs-border-radius-sm) 0 0;
+   background-color: var(--indraco-color-secondary);
+   transition: height 0.2s ease;
+}
+
+.admin-trend-bar.is-today {
+   background-color: var(--indraco-color);
+}
+
+.admin-trend-label {
+   font-size: 0.68rem;
+   line-height: 1;
+   white-space: nowrap;
+   writing-mode: vertical-rl;
+   transform: rotate(180deg);
+   font-variant-numeric: tabular-nums;
+   letter-spacing: 0.02em;
+   margin-top: 0.125rem;
+}
+
+.admin-legend-dot {
+   display: inline-block;
+   width: 0.625rem;
+   height: 0.625rem;
+   border-radius: 2px;
+}
+
+.admin-legend-secondary {
+   background-color: var(--indraco-color-secondary);
+}
+
+.admin-legend-primary {
+   background-color: var(--indraco-color);
+}
+
+.admin-meter-track {
+   height: 6px;
+   width: 100%;
+   border-radius: 999px;
+   background-color: var(--bs-tertiary-bg);
+   overflow: hidden;
+}
+
+.admin-meter-fill {
+   height: 100%;
+   border-radius: 999px;
+   background-color: var(--indraco-color-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .admin-trend-bar {
+      transition: none;
+   }
 }

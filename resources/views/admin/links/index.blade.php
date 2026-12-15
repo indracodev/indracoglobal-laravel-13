@@ -31,6 +31,7 @@
                   <th scope="col">Ikon</th>
                   <th scope="col">Judul</th>
                   <th scope="col">URL</th>
+                  <th scope="col" class="text-end">Klik</th>
                   <th scope="col">Target</th>
                   <th scope="col">Status</th>
                   <th scope="col" class="text-end">Aksi</th>
@@ -51,6 +52,9 @@
                      <td class="fw-medium">{{ $link->title }}</td>
                      <td class="small">
                         <a href="{{ $link->url }}" target="_blank" rel="noopener noreferrer">{{ $link->url }}</a>
+                     </td>
+                     <td class="text-end text-nowrap small text-body-secondary">
+                        {{ number_format((int) $link->clicks_count) }}
                      </td>
                      <td class="small text-body-secondary">
                         {{ $link->open_in_new_tab ? 'Tab baru' : 'Tab sama' }}
@@ -73,7 +77,7 @@
                   </tr>
                @empty
                   <tr>
-                     <td colspan="7" class="text-center text-body-secondary py-4">Belum ada data tautan.</td>
+                     <td colspan="8" class="text-center text-body-secondary py-4">Belum ada data tautan.</td>
                   </tr>
                @endforelse
             </tbody>

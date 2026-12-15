@@ -39,7 +39,11 @@
 
    function applyTheme(theme) {
       const resolved = resolveTheme(theme);
+      const inverted = resolved === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-bs-theme', resolved);
+      document.querySelectorAll('[data-theme-invert]').forEach(function (el) {
+         el.setAttribute('data-bs-theme', inverted);
+      });
       updateSwitchers(theme);
       updateToggleButtons(resolved);
       updateThemeImages(resolved);
@@ -66,9 +70,11 @@
    }
 
    function updateThemeImages(resolvedTheme) {
-      const activeAttr = resolvedTheme === 'dark' ? 'data-img-theme-dark' : 'data-img-theme-light';
-
       document.querySelectorAll('img[data-img-theme-light], img[data-img-theme-dark]').forEach(function (img) {
+         const scopedHost = img.closest('[data-bs-theme]');
+         const effectiveTheme = scopedHost ? (scopedHost.getAttribute('data-bs-theme') || resolvedTheme) : resolvedTheme;
+         const activeAttr = effectiveTheme === 'dark' ? 'data-img-theme-dark' : 'data-img-theme-light';
+
          if (!('imgThemeOriginalSrc' in img.dataset)) {
             img.dataset.imgThemeOriginalSrc = img.getAttribute('src') || '';
          }

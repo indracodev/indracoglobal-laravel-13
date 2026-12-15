@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Brand;
 use App\Models\Product;
+use App\Support\SiteAnalytics;
 use App\Support\SiteData;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -103,6 +104,10 @@ class ProductSearchController extends Controller
                 'external' => is_string($product->buy_url) && $product->buy_url !== '',
             ];
         })->values();
+
+        if ($query !== '') {
+            SiteAnalytics::recordSearchQuery($request, $query, $locale, $results->count());
+        }
 
         return response()->json([
             'query' => $query,

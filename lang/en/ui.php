@@ -198,6 +198,7 @@ return [
         'empty' => 'No news or events have been published yet.',
         'empty_list' => 'No events yet.',
         'read_more' => 'Read more: :title',
+        'views_count' => ':count views',
     ],
     'downloads' => [
         'title' => 'Downloads',

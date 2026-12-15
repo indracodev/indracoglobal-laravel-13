@@ -24,6 +24,7 @@
                <tr>
                   <th scope="col">Tanggal</th>
                   <th scope="col">Judul (ID)</th>
+                  <th scope="col" class="text-end">Dibaca</th>
                   <th scope="col">Status</th>
                   <th scope="col" class="text-end">Aksi</th>
                </tr>
@@ -35,6 +36,9 @@
                      <td>
                         <div class="fw-medium">{{ $article->translated('title', 'id') }}</div>
                         <div class="small text-body-secondary"><code>{{ $article->slug }}</code></div>
+                     </td>
+                     <td class="text-end text-nowrap small text-body-secondary">
+                        {{ number_format((int) $article->views_count) }}
                      </td>
                      <td>
                         <x-admin.badge :tone="$article->is_published ? 'success' : 'secondary'">
@@ -54,7 +58,7 @@
                   </tr>
                @empty
                   <tr>
-                     <td colspan="4" class="text-center text-body-secondary py-4">Belum ada berita atau acara.</td>
+                     <td colspan="5" class="text-center text-body-secondary py-4">Belum ada berita atau acara.</td>
                   </tr>
                @endforelse
             </tbody>

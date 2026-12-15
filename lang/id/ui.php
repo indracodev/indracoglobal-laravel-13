@@ -198,6 +198,7 @@ return [
         'empty' => 'Belum ada berita atau acara yang diterbitkan.',
         'empty_list' => 'Belum ada acara.',
         'read_more' => 'Selengkapnya: :title',
+        'views_count' => 'Dibaca :count kali',
     ],
     'downloads' => [
         'title' => 'Unduhan',

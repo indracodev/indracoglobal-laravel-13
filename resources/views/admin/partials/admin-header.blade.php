@@ -1,14 +1,15 @@
 <header
-   class="admin-header bg-body-tertiary px-3 px-lg-4 d-flex align-items-center justify-content-between gap-2 sticky-top">
+   class="admin-header bg-body border-bottom px-3 px-lg-4 d-flex align-items-center justify-content-between gap-2 sticky-top">
    <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1 overflow-hidden">
       <!-- Toggle offcanvas untuk layar kecil -->
-      <button class="btn btn-outline-secondary btn-sm d-lg-none flex-shrink-0" type="button" data-bs-toggle="offcanvas"
-         data-bs-target="#adminSidebar" aria-controls="adminSidebar" aria-label="Buka menu samping">
-         <i class="bi bi-list" aria-hidden="true"></i>
+      <button class="btn p-1 rounded-0 border-0 shadow-none lh-1 d-lg-none flex-shrink-0" type="button"
+         data-bs-toggle="offcanvas" data-bs-target="#adminSidebar" aria-controls="adminSidebar"
+         aria-label="Buka menu samping">
+         <i class="bi bi-list fs-2 d-grid" aria-hidden="true"></i>
       </button>
 
       <!-- Toggle collapse untuk layar desktop -->
-      <button class="btn btn-outline-secondary btn-sm d-none d-lg-inline-flex align-items-center flex-shrink-0"
+      <button class="btn rounded-0 border-0 shadow-none btn-sm d-none d-lg-inline-flex align-items-center flex-shrink-0"
          type="button" data-sidebar-toggle aria-controls="adminSidebar" aria-expanded="true"
          aria-label="Sembunyikan atau tampilkan sidebar">
          <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
@@ -20,8 +21,11 @@
    <div class="d-flex align-items-center gap-2 flex-shrink-0">
       <x-theme-switcher />
 
+      <div class="vr"></div>
+
       <div class="dropdown">
-         <button class="btn btn-outline-secondary btn-sm dropdown-toggle d-inline-flex align-items-center gap-1"
+         <button
+            class="btn rounded-0 border-0 shadow-none btn-sm dropdown-toggle d-inline-flex align-items-center gap-1"
             type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu akun admin">
             <i class="bi bi-person-circle" aria-hidden="true"></i>
             <span class="d-none d-sm-inline">{{ auth()->user()?->name ?? 'Admin' }}</span>

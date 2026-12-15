@@ -2,6 +2,8 @@
 [data-bs-theme="light"] {
    --bs-body-color: #525252;
    --bs-body-color-rgb: 82, 82, 82;
+   --bs-body-bg: #ffffff;
+   --bs-body-bg-rgb: 255, 255, 255;
    --bs-tertiary-bg: #f4f4f4;
    --bs-tertiary-bg-rgb: 244, 244, 244;
    --bs-border-color: color-mix(in srgb, var(--bs-body-color) 30%, transparent);

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Download;
+use App\Support\SiteAnalytics;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -19,7 +21,7 @@ class DownloadController extends Controller
         ]);
     }
 
-    public function file(string $locale, Download $download): StreamedResponse
+    public function file(Request $request, string $locale, Download $download): StreamedResponse
     {
         $path = $download->file_path;
 
@@ -44,6 +46,8 @@ class DownloadController extends Controller
 
         $extension = pathinfo($path, PATHINFO_EXTENSION) ?: 'pdf';
         $filename = Str::slug($download->title.'-'.$download->slug).'.'.$extension;
+
+        SiteAnalytics::recordDownload($request, $download);
 
         return Storage::disk($disk)->download($path, $filename);
     }

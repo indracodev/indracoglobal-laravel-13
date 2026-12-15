@@ -61,7 +61,7 @@
          @forelse ($links as $link)
             <li class="nav-item">
                <div class="container">
-                  <a href="{{ $link->url }}"
+                  <a href="{{ route('links.redirect', ['siteLink' => $link]) }}"
                      @if ($link->open_in_new_tab) target="_blank" rel="noopener noreferrer" @endif
                      class="nav-link d-flex align-items-center gap-3">
                      <div class="flex-grow-1">{{ $link->title }}</div>

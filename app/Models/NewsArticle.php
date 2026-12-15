@@ -24,6 +24,7 @@ class NewsArticle extends Model
             'body' => 'array',
             'published_at' => 'date',
             'is_published' => 'boolean',
+            'views_count' => 'integer',
         ];
     }
 

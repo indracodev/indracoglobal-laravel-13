@@ -19,6 +19,7 @@ class SiteLink extends Model
             'open_in_new_tab' => 'boolean',
             'sort_order' => 'integer',
             'is_active' => 'boolean',
+            'clicks_count' => 'integer',
         ];
     }
 

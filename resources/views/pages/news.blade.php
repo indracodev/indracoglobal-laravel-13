@@ -84,9 +84,14 @@
                @if ($featured)
                   <h1 class="display-6 fw-bold">{{ $featured->translated('title') }}</h1>
 
-                  <p class="text-body-secondary mb-4">
-                     <small>{{ $featured->published_at?->translatedFormat('d F Y') }}</small>
-                  </p>
+                  <div class="d-flex flex-wrap align-items-center gap-3 text-body-secondary small mb-4">
+                     @if ($featured->published_at)
+                        <span>{{ $featured->published_at->translatedFormat('d F Y') }}</span>
+                     @endif
+                     <span>
+                        <i class="bi bi-eye me-1" aria-hidden="true"></i>{{ __('ui.news.views_count', ['count' => number_format((int) $featured->views_count)]) }}
+                     </span>
+                  </div>
 
                   <div class="mb-4" style="white-space: pre-line;">{{ $featured->translated('body') }}</div>
 
