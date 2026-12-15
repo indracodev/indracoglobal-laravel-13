@@ -1,8 +1,24 @@
 /* Gaya layout area admin (berbasis token Bootstrap 5.3) */
 
 :root {
-   --admin-sidebar-width: 260px;
-   --admin-header-height: 56px;
+   --admin-sidebar-width: 16.25rem;
+   --admin-header-height: 3.5rem;
+}
+
+html[data-admin-font="sm"] {
+   font-size: 87.5%;
+}
+
+html[data-admin-font="md"] {
+   font-size: 100%;
+}
+
+html[data-admin-font="lg"] {
+   font-size: 112.5%;
+}
+
+.admin-account-menu {
+   min-width: 14.5rem;
 }
 
 .admin-wrapper {

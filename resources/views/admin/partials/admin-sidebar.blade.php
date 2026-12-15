@@ -7,8 +7,8 @@
       <a href="{{ route('admin.dashboard') }}" id="adminSidebarLabel"
          class="text-decoration-none d-inline-flex align-items-center gap-2">
          <img src="{{ asset('assets/images/logo-indraco-invert.png') }}"
-            data-img-theme-light="{{ asset('assets/images/logo-indraco-invert.png') }}"
-            data-img-theme-dark="{{ asset('assets/images/logo-indraco.png') }}" alt="Logo INDRACO" class="h-auto"
+            data-img-theme-light="{{ asset('assets/images/logo-indraco.png') }}"
+            data-img-theme-dark="{{ asset('assets/images/logo-indraco-invert.png') }}" alt="Logo INDRACO" class="h-auto"
             style="max-width: 120px;">
          <span class="visually-hidden">{{ SiteData::setting('admin_title') }}</span>
       </a>
@@ -250,6 +250,13 @@
       const sidebar = document.getElementById('adminSidebar');
       if (!sidebar) return;
       const rootTheme = document.documentElement.getAttribute('data-bs-theme') || 'light';
-      sidebar.setAttribute('data-bs-theme', rootTheme === 'dark' ? 'light' : 'dark');
+      const sidebarTheme = rootTheme === 'dark' ? 'light' : 'dark';
+      sidebar.setAttribute('data-bs-theme', sidebarTheme);
+
+      const attr = sidebarTheme === 'dark' ? 'data-img-theme-dark' : 'data-img-theme-light';
+      sidebar.querySelectorAll('img[' + attr + ']').forEach(function(img) {
+         const target = img.getAttribute(attr);
+         if (target) img.setAttribute('src', target);
+      });
    })();
 </script>

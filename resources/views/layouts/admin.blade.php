@@ -15,6 +15,18 @@
       @endif
    </title>
    @include('partials.theme-init-script')
+   <script>
+      (function () {
+         'use strict';
+         try {
+            const raw = localStorage.getItem('admin-font-scale') || 'md';
+            const scale = (raw === 'sm' || raw === 'md' || raw === 'lg') ? raw : 'md';
+            document.documentElement.setAttribute('data-admin-font', scale);
+         } catch (_) {
+            document.documentElement.setAttribute('data-admin-font', 'md');
+         }
+      })();
+   </script>
    <link rel="shortcut icon" href="{{ asset('assets/images/icon-indraco.ico') }}" type="image/x-icon">
    <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">
    <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-icons-1.13.1/bootstrap-icons.min.css') }}">

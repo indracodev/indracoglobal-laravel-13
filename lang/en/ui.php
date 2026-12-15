@@ -52,6 +52,8 @@ return [
         'results' => 'Search Results:',
         'results_label' => 'Product search results list',
         'cancel' => 'Cancel Search',
+        'clear' => 'Clear',
+        'clear_label' => 'Clear search input',
         'empty' => 'No products found.',
     ],
     'home' => [

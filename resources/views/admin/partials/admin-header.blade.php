@@ -11,8 +11,9 @@
       <!-- Toggle collapse untuk layar desktop -->
       <button class="btn rounded-0 border-0 shadow-none btn-sm d-none d-lg-inline-flex align-items-center flex-shrink-0"
          type="button" data-sidebar-toggle aria-controls="adminSidebar" aria-expanded="true"
-         aria-label="Sembunyikan atau tampilkan sidebar">
-         <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
+         aria-label="Sembunyikan menu samping" title="Sembunyikan menu samping">
+         <i class="bi bi-layout-sidebar-inset" data-sidebar-icon-open aria-hidden="true"></i>
+         <i class="bi bi-layout-sidebar d-none" data-sidebar-icon-collapsed aria-hidden="true"></i>
       </button>
 
       <span class="fw-semibold text-truncate">@yield('page-title', 'Dasbor')</span>
@@ -30,7 +31,21 @@
             <i class="bi bi-person-circle" aria-hidden="true"></i>
             <span class="d-none d-sm-inline">{{ auth()->user()?->name ?? 'Admin' }}</span>
          </button>
-         <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+         <ul class="dropdown-menu dropdown-menu-end shadow-sm admin-account-menu">
+            <li class="px-3 py-2" data-admin-font-switcher>
+               <div class="small text-body-secondary mb-1">Ukuran Teks</div>
+               <div class="btn-group btn-group-sm w-100" role="group" aria-label="Pengaturan ukuran teks panel admin">
+                  <button type="button" class="btn btn-outline-secondary" data-admin-font-value="sm"
+                     aria-pressed="false">Ringkas</button>
+                  <button type="button" class="btn btn-secondary" data-admin-font-value="md"
+                     aria-pressed="true">Normal</button>
+                  <button type="button" class="btn btn-outline-secondary" data-admin-font-value="lg"
+                     aria-pressed="false">Besar</button>
+               </div>
+            </li>
+            <li>
+               <hr class="dropdown-divider">
+            </li>
             <li>
                <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('home') }}" target="_blank"
                   rel="noopener noreferrer">

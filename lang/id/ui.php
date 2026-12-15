@@ -52,6 +52,8 @@ return [
         'results' => 'Hasil Pencarian:',
         'results_label' => 'Daftar hasil pencarian produk',
         'cancel' => 'Batalkan Pencarian',
+        'clear' => 'Hapus',
+        'clear_label' => 'Hapus kata kunci pencarian',
         'empty' => 'Produk tidak ditemukan.',
     ],
     'home' => [

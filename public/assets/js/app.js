@@ -503,11 +503,20 @@
             });
       }
 
+      function syncSearchClearButton(modal) {
+         const input = modal.querySelector('#search');
+         const clearBtn = modal.querySelector('[data-search-clear]');
+         if (!input || !clearBtn) return;
+
+         clearBtn.classList.toggle('d-none', input.value.length === 0);
+      }
+
       document.addEventListener('shown.bs.modal', function (event) {
          const modal = event.target;
          if (modal instanceof Element && modal.id === 'modal-search') {
             const input = modal.querySelector('#search');
             if (input) {
+               syncSearchClearButton(modal);
                input.focus();
                executeProductSearch(modal, input.value.trim());
             }
@@ -520,10 +529,27 @@
          const modal = input.closest('#modal-search');
          if (!modal) return;
 
+         syncSearchClearButton(modal);
          clearTimeout(searchDebounceTimer);
          searchDebounceTimer = setTimeout(function () {
             executeProductSearch(modal, input.value.trim());
          }, 250);
+      });
+
+      document.addEventListener('click', function (event) {
+         const clearBtn = event.target instanceof Element ? event.target.closest('[data-search-clear]') : null;
+         if (!clearBtn) return;
+         const modal = clearBtn.closest('#modal-search');
+         if (!modal) return;
+
+         const input = modal.querySelector('#search');
+         if (!(input instanceof HTMLInputElement)) return;
+
+         clearTimeout(searchDebounceTimer);
+         input.value = '';
+         syncSearchClearButton(modal);
+         executeProductSearch(modal, '');
+         input.focus();
       });
 
       document.addEventListener('submit', function (event) {

@@ -137,3 +137,8 @@ body {
    background-color: var(--bs-body-color);
    flex-shrink: 0;
 }
+
+#modal-search input[type="search"]::-webkit-search-cancel-button {
+   -webkit-appearance: none;
+   appearance: none;
+}
