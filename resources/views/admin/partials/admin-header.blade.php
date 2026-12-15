@@ -1,12 +1,6 @@
-@use('App\Support\AdminBreadcrumb')
-
-@php
-   $breadcrumbs = AdminBreadcrumb::items();
-@endphp
-
 <header
-   class="admin-header sticky-top bg-body border-bottom px-3 px-lg-4 d-flex align-items-center justify-content-between gap-3">
-   <div class="d-flex align-items-center gap-2 min-w-0">
+   class="admin-header bg-body-tertiary px-3 px-lg-4 d-flex align-items-center justify-content-between gap-2 sticky-top">
+   <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1 overflow-hidden">
       <!-- Toggle offcanvas untuk layar kecil -->
       <button class="btn btn-outline-secondary btn-sm d-lg-none flex-shrink-0" type="button" data-bs-toggle="offcanvas"
          data-bs-target="#adminSidebar" aria-controls="adminSidebar" aria-label="Buka menu samping">
@@ -20,24 +14,7 @@
          <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
       </button>
 
-      <nav aria-label="Jejak halaman" class="min-w-0">
-         <ol class="breadcrumb admin-breadcrumb mb-0 small flex-nowrap">
-            @foreach ($breadcrumbs as $crumb)
-               @if ($loop->last || $crumb['url'] === null)
-                  <li class="breadcrumb-item active fw-semibold text-truncate" aria-current="page">
-                     {{ $crumb['label'] }}
-                  </li>
-               @else
-                  <li class="breadcrumb-item text-nowrap {{ $loop->count > 3 && $loop->index === 1 ? 'd-none d-md-block' : '' }}">
-                     <a href="{{ $crumb['url'] }}"
-                        class="link-body-emphasis text-decoration-none link-opacity-75-hover">
-                        {{ $crumb['label'] }}
-                     </a>
-                  </li>
-               @endif
-            @endforeach
-         </ol>
-      </nav>
+      <span class="fw-semibold text-truncate">@yield('page-title', 'Dasbor')</span>
    </div>
 
    <div class="d-flex align-items-center gap-2 flex-shrink-0">

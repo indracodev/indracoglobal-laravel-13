@@ -437,12 +437,13 @@ class AdminCrudAndExportTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('aria-label="Jejak halaman"', false)
-            ->assertSee('aria-current="page"', false);
+            ->assertDontSee('class="admin-breadcrumb-bar', false);
 
         $this->actingAs($this->admin)
             ->get(route('admin.pages.sections.edit', [$page, $section]))
             ->assertOk()
+            ->assertSee('aria-label="Jejak halaman"', false)
+            ->assertSee('aria-current="page"', false)
             ->assertSee(route('admin.dashboard'), false)
             ->assertSee(route('admin.pages.index'), false)
             ->assertSee(route('admin.pages.edit', $page), false)

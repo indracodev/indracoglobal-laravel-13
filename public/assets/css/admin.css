@@ -24,11 +24,19 @@
    z-index: 1025;
 }
 
+.admin-breadcrumb-bar {
+   scrollbar-width: thin;
+}
+
 .admin-breadcrumb {
    --bs-breadcrumb-divider-color: var(--bs-secondary-color);
 }
 
-.admin-main .table > thead th {
+.admin-main .card {
+   box-shadow: none !important;
+}
+
+.admin-main .table>thead th {
    background-color: var(--bs-tertiary-bg);
    color: var(--bs-secondary-color);
    font-size: 0.78rem;
@@ -84,6 +92,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
    .admin-sidebar,
    .admin-stat-card {
       transition: none;
