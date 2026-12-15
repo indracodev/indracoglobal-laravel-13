@@ -18,7 +18,7 @@ class ProductSearchController extends Controller
         $locale = app()->getLocale();
 
         $builder = Product::active()
-            ->with(['brand', 'variant.collection', 'grammage'])
+            ->with(['brand', 'variant.collection', 'productType', 'packagingType', 'grammage'])
             ->whereHas('brand', static fn (Builder $q) => $q->where('is_active', true))
             ->where(static function (Builder $q): void {
                 $q->whereNull('product_variant_id')
@@ -53,6 +53,27 @@ class ProductSearchController extends Controller
                         $this->whereJsonLikeInsensitive($vn, 'product_variants.name', 'en', $lowerPattern, 'or');
                     });
                 });
+
+                $sub->orWhereHas('productType', function (Builder $t) use ($lowerPattern): void {
+                    $t->where('is_active', true);
+                    $t->where(function (Builder $tn) use ($lowerPattern): void {
+                        $this->whereJsonLikeInsensitive($tn, 'product_types.name', 'id', $lowerPattern, 'and');
+                        $this->whereJsonLikeInsensitive($tn, 'product_types.name', 'en', $lowerPattern, 'or');
+                    });
+                });
+
+                $sub->orWhereHas('packagingType', function (Builder $p) use ($lowerPattern): void {
+                    $p->where('is_active', true);
+                    $p->where(function (Builder $pn) use ($lowerPattern): void {
+                        $this->whereJsonLikeInsensitive($pn, 'packaging_types.name', 'id', $lowerPattern, 'and');
+                        $this->whereJsonLikeInsensitive($pn, 'packaging_types.name', 'en', $lowerPattern, 'or');
+                    });
+                });
+
+                $sub->orWhereHas('grammage', static function (Builder $g) use ($lowerPattern, $escapeClause): void {
+                    $g->where('is_active', true)
+                        ->whereRaw("LOWER(grammages.label) LIKE ?{$escapeClause}", [$lowerPattern]);
+                });
             });
         }
 
@@ -72,16 +93,11 @@ class ProductSearchController extends Controller
                 ? route('products.supresso').$supressoAnchor
                 : route('products.non-supresso', ['brand' => $brand?->slug ?? '']);
 
-            $pack = $product->translated('pack_label', $locale);
-            if ($pack === '' && $product->grammage !== null) {
-                $pack = $product->grammage->label;
-            }
-
             return [
                 'id' => $product->id,
-                'name' => $product->translated('name', $locale),
+                'name' => $product->displayName($locale),
                 'brand' => $brand?->name ?? '',
-                'pack' => $pack,
+                'pack' => $product->displayPackLabel($locale),
                 'image' => SiteData::mediaUrl($product->image),
                 'url' => $product->buy_url ?: $url,
                 'external' => is_string($product->buy_url) && $product->buy_url !== '',

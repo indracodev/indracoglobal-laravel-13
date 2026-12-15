@@ -287,13 +287,8 @@
                                     @foreach ($variant->products as $product)
                                        @php
                                           $productImg = SiteData::mediaUrl($product->image);
-                                          $packText = $product->translated('pack_label');
-                                          if ($packText === '') {
-                                             $packText = collect([
-                                                $product->packagingType?->translated('name'),
-                                                $product->grammage?->label,
-                                             ])->filter()->implode(' ');
-                                          }
+                                          $productTitle = $product->displayName(null, includeBrand: false);
+                                          $packText = $product->displayPackLabel();
                                        @endphp
                                        <li class="product-item col">
                                           <article class="card border-0 bg-body-tertiary h-100 position-relative">
@@ -312,7 +307,7 @@
                                              </div>
                                              <div class="card-body text-center">
                                                 <h4 class="card-title fs-6 fw-bold text-capitalize mb-0">
-                                                   {{ $product->translated('name') }}
+                                                   {{ $productTitle }}
                                                 </h4>
                                                 @if ($packText !== '')
                                                    <p class="card-text small mb-0">{{ $packText }}</p>
@@ -321,7 +316,7 @@
                                              @if ($product->buy_url)
                                                 <a href="{{ $product->buy_url }}" target="_blank" rel="noopener noreferrer"
                                                    class="stretched-link">
-                                                   <span class="visually-hidden">{{ __('ui.products.buy_item', ['name' => $product->translated('name')]) }}</span>
+                                                   <span class="visually-hidden">{{ __('ui.products.buy_item', ['name' => $productTitle]) }}</span>
                                                 </a>
                                              @endif
                                           </article>

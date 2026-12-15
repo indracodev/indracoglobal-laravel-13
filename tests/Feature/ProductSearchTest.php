@@ -4,8 +4,11 @@ namespace Tests\Feature;
 
 use App\Models\Brand;
 use App\Models\BrandCollection;
+use App\Models\Grammage;
+use App\Models\PackagingType;
 use App\Models\Product;
 use App\Models\ProductCategory;
+use App\Models\ProductType;
 use App\Models\ProductVariant;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -180,5 +183,81 @@ class ProductSearchTest extends TestCase
         $this->getJson('/id/search/products?q=%25')
             ->assertOk()
             ->assertJsonPath('count', 0);
+    }
+
+    public function test_product_search_matches_product_type_and_auto_composes_bilingual_name_and_pack_label(): void
+    {
+        $category = ProductCategory::query()->create([
+            'slug' => 'kopi',
+            'name' => ['id' => 'Kopi', 'en' => 'Coffee'],
+            'display_group' => ProductCategory::GROUP_COFFEE,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $brand = Brand::query()->create([
+            'product_category_id' => $category->id,
+            'slug' => 'supresso',
+            'name' => 'Supresso',
+            'layout_type' => Brand::LAYOUT_SUPRESSO,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $variant = ProductVariant::query()->create([
+            'brand_id' => $brand->id,
+            'slug' => 'aceh-gayo',
+            'name' => ['id' => 'Aceh Gayo', 'en' => 'Aceh Gayo'],
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $type = ProductType::query()->create([
+            'product_category_id' => $category->id,
+            'slug' => 'coffee-beans',
+            'name' => ['id' => 'Biji Kopi', 'en' => 'Coffee Beans'],
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $packaging = PackagingType::query()->create([
+            'slug' => 'can',
+            'name' => ['id' => 'Can', 'en' => 'Can'],
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $grammage = Grammage::query()->create([
+            'slug' => '200-g',
+            'label' => '200 g',
+            'grams' => 200,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        Product::query()->create([
+            'brand_id' => $brand->id,
+            'product_variant_id' => $variant->id,
+            'product_type_id' => $type->id,
+            'packaging_type_id' => $packaging->id,
+            'grammage_id' => $grammage->id,
+            'slug' => 'aceh-gayo-coffee-beans-can-200g',
+            'name' => null,
+            'pack_label' => null,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $this->getJson('/en/search/products?q=coffee+beans')
+            ->assertOk()
+            ->assertJsonPath('count', 1)
+            ->assertJsonPath('data.0.name', 'Supresso Aceh Gayo Coffee Beans')
+            ->assertJsonPath('data.0.pack', 'Can 200 g');
+
+        $this->getJson('/id/search/products?q=biji+kopi')
+            ->assertOk()
+            ->assertJsonPath('count', 1)
+            ->assertJsonPath('data.0.name', 'Supresso Aceh Gayo Biji Kopi')
+            ->assertJsonPath('data.0.pack', 'Can 200 g');
     }
 }

@@ -5,9 +5,15 @@ namespace Tests\Feature;
 use App\Models\Brand;
 use App\Models\ContactMessage;
 use App\Models\Download;
+use App\Models\Grammage;
 use App\Models\NewsletterSubscriber;
+use App\Models\PackagingType;
 use App\Models\Page;
 use App\Models\PageSection;
+use App\Models\Product;
+use App\Models\ProductCategory;
+use App\Models\ProductType;
+use App\Models\ProductVariant;
 use App\Models\SiteLink;
 use App\Models\SiteSetting;
 use App\Models\SocialLink;
@@ -333,5 +339,82 @@ class AdminCrudAndExportTest extends TestCase
 
         Storage::disk('public')->assertMissing($storedPath);
         $this->assertDatabaseMissing('page_sections', ['id' => $section->id]);
+    }
+
+    public function test_admin_can_crud_product_types_and_create_auto_composed_product_sku(): void
+    {
+        $category = ProductCategory::query()->create([
+            'slug' => 'kopi',
+            'name' => ['id' => 'Kopi', 'en' => 'Coffee'],
+            'display_group' => ProductCategory::GROUP_COFFEE,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.product-types.store'), [
+                'product_category_id' => $category->id,
+                'name_id' => 'Kapsul Kopi',
+                'name_en' => 'Coffee Capsules',
+                'sort_order' => 1,
+                'is_active' => 1,
+            ])
+            ->assertRedirect(route('admin.product-types.index'));
+
+        $type = ProductType::query()->where('slug', 'kapsul-kopi')->firstOrFail();
+
+        $brand = Brand::query()->create([
+            'product_category_id' => $category->id,
+            'slug' => 'supresso',
+            'name' => 'Supresso',
+            'layout_type' => Brand::LAYOUT_SUPRESSO,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $variant = ProductVariant::query()->create([
+            'brand_id' => $brand->id,
+            'slug' => 'aceh-gayo',
+            'name' => ['id' => 'Aceh Gayo', 'en' => 'Aceh Gayo'],
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $packaging = PackagingType::query()->create([
+            'slug' => 'box',
+            'name' => ['id' => 'Box', 'en' => 'Box'],
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $grammage = Grammage::query()->create([
+            'slug' => '10-capsules',
+            'label' => '10 capsules',
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.products.store'), [
+                'brand_id' => $brand->id,
+                'product_variant_id' => $variant->id,
+                'product_type_id' => $type->id,
+                'packaging_type_id' => $packaging->id,
+                'grammage_id' => $grammage->id,
+                'name_id' => '',
+                'name_en' => '',
+                'pack_label_id' => '',
+                'pack_label_en' => '',
+                'sort_order' => 1,
+                'is_active' => 1,
+            ])
+            ->assertRedirect(route('admin.products.index', ['brand_id' => $brand->id]));
+
+        $sku = Product::query()->with(['brand', 'variant', 'productType', 'packagingType', 'grammage'])->firstOrFail();
+
+        $this->assertNull($sku->name);
+        $this->assertSame('Supresso Aceh Gayo Kapsul Kopi', $sku->displayName('id'));
+        $this->assertSame('Supresso Aceh Gayo Coffee Capsules', $sku->displayName('en'));
+        $this->assertSame('Box 10 capsules', $sku->displayPackLabel('en'));
     }
 }

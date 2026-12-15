@@ -24,7 +24,7 @@ class ProductCatalogController extends Controller
             ->with([
                 'collections' => static fn ($q) => $q->active()->with([
                     'variants' => static fn ($vq) => $vq->active()->with([
-                        'products' => static fn ($pq) => $pq->active()->with(['grammage', 'packagingType']),
+                        'products' => static fn ($pq) => $pq->active()->with(['brand', 'variant', 'productType', 'grammage', 'packagingType']),
                     ]),
                 ]),
             ])
@@ -43,7 +43,7 @@ class ProductCatalogController extends Controller
             ->where('layout_type', Brand::LAYOUT_STANDARD)
             ->with([
                 'category',
-                'products' => static fn ($pq) => $pq->active()->with(['grammage', 'packagingType']),
+                'products' => static fn ($pq) => $pq->active()->with(['brand', 'variant', 'productType', 'grammage', 'packagingType']),
             ]);
 
         $brand = is_string($brandSlug) && trim($brandSlug) !== ''

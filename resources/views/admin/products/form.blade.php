@@ -38,7 +38,26 @@
                   </select>
                </div>
                <div class="col-md-4">
-                  <label for="product_variant_id" class="form-label">Varian (opsional)</label>
+                  <label for="product_category_id" class="form-label">Kategori Produk (opsional)</label>
+                  <select id="product_category_id" name="product_category_id" class="form-select">
+                     <option value="">— Ikuti Kategori Merek —</option>
+                     @foreach ($categories as $category)
+                        <option value="{{ $category->id }}" @selected((string) old('product_category_id', $product->product_category_id) === (string) $category->id)>
+                           {{ $category->translated('name', 'id') }}
+                        </option>
+                     @endforeach
+                  </select>
+               </div>
+               <div class="col-md-4">
+                  <label for="slug" class="form-label">Slug (opsional)</label>
+                  <input type="text" id="slug" name="slug" class="form-control"
+                     value="{{ old('slug', $product->slug) }}" placeholder="Otomatis dari nama/varian/tipe">
+               </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+               <div class="col-md-6">
+                  <label for="product_variant_id" class="form-label">Varian Produk (opsional)</label>
                   <select id="product_variant_id" name="product_variant_id" class="form-select">
                      <option value="">— Tanpa Varian —</option>
                      @foreach ($variants as $variant)
@@ -49,23 +68,35 @@
                      @endforeach
                   </select>
                </div>
-               <div class="col-md-4">
-                  <label for="slug" class="form-label">Slug (opsional)</label>
-                  <input type="text" id="slug" name="slug" class="form-control"
-                     value="{{ old('slug', $product->slug) }}" placeholder="Otomatis dari nama ID">
+               <div class="col-md-6">
+                  <label for="product_type_id" class="form-label">Jenis / Tipe Produk (opsional)</label>
+                  <select id="product_type_id" name="product_type_id" class="form-select">
+                     <option value="">— Pilih Jenis Produk —</option>
+                     @foreach ($productTypes as $type)
+                        <option value="{{ $type->id }}" @selected((string) old('product_type_id', $product->product_type_id) === (string) $type->id)>
+                           {{ $type->translated('name', 'id') }}
+                           @if ($type->rawTranslation('name', 'en') !== '')
+                              ({{ $type->rawTranslation('name', 'en') }})
+                           @endif
+                        </option>
+                     @endforeach
+                  </select>
                </div>
             </div>
 
             <div class="row g-3 mb-3">
                <div class="col-md-6">
-                  <label for="name_id" class="form-label">Nama Produk (ID)*</label>
+                  <label for="name_id" class="form-label">Nama Produk Kustom (ID, opsional)</label>
                   <input type="text" id="name_id" name="name_id" class="form-control"
-                     value="{{ old('name_id', $product->rawTranslation('name', 'id')) }}" required>
+                     value="{{ old('name_id', $product->rawTranslation('name', 'id')) }}"
+                     placeholder="Kosongkan untuk otomatis dari Merek + Varian + Jenis Produk">
+                  <div class="form-text">Jika dikosongkan, nama otomatis tersusun dari Merek, Varian, dan Jenis Produk (bilingual).</div>
                </div>
                <div class="col-md-6">
-                  <label for="name_en" class="form-label">Nama Produk (EN)</label>
+                  <label for="name_en" class="form-label">Nama Produk Kustom (EN, opsional)</label>
                   <input type="text" id="name_en" name="name_en" class="form-control"
-                     value="{{ old('name_en', $product->rawTranslation('name', 'en')) }}">
+                     value="{{ old('name_en', $product->rawTranslation('name', 'en')) }}"
+                     placeholder="Leave blank to auto-compose from Brand + Variant + Product Type">
                </div>
             </div>
 
@@ -101,15 +132,16 @@
 
             <div class="row g-3 mb-3">
                <div class="col-md-6">
-                  <label for="pack_label_id" class="form-label">Label Kemasan Tampilan (ID, opsional)</label>
+                  <label for="pack_label_id" class="form-label">Label Kemasan Kustom (ID, opsional)</label>
                   <input type="text" id="pack_label_id" name="pack_label_id" class="form-control"
                      value="{{ old('pack_label_id', $product->rawTranslation('pack_label', 'id')) }}"
-                     placeholder="mis. Can 200 g atau Drip Box 10x10 g">
+                     placeholder="Kosongkan untuk otomatis: Kemasan + Gramatur (mis. Can 200 g)">
                </div>
                <div class="col-md-6">
-                  <label for="pack_label_en" class="form-label">Label Kemasan Tampilan (EN, opsional)</label>
+                  <label for="pack_label_en" class="form-label">Label Kemasan Kustom (EN, opsional)</label>
                   <input type="text" id="pack_label_en" name="pack_label_en" class="form-control"
-                     value="{{ old('pack_label_en', $product->rawTranslation('pack_label', 'en')) }}">
+                     value="{{ old('pack_label_en', $product->rawTranslation('pack_label', 'en')) }}"
+                     placeholder="Leave blank to auto-compose (e.g. Can 200 g)">
                </div>
             </div>
 
@@ -119,7 +151,7 @@
                   <input type="file" id="image" name="image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
                   @if ($product->image)
                      <div class="mt-2 p-2 border rounded bg-body-tertiary d-inline-block">
-                        <img src="{{ SiteData::mediaUrl($product->image) }}" alt="{{ $product->translated('name', 'id') }}"
+                        <img src="{{ SiteData::mediaUrl($product->image) }}" alt="{{ $product->displayName('id') }}"
                            style="max-height: 96px; object-fit: contain;">
                      </div>
                   @endif

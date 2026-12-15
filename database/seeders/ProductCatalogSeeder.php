@@ -9,6 +9,7 @@ use App\Models\PackagingType;
 use App\Models\Product;
 use App\Models\ProductBanner;
 use App\Models\ProductCategory;
+use App\Models\ProductType;
 use App\Models\ProductVariant;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -35,11 +36,12 @@ class ProductCatalogSeeder extends Seeder
 
         $packagings = [
             ['slug' => 'can', 'name' => ['id' => 'Can', 'en' => 'Can'], 'sort_order' => 1],
-            ['slug' => 'strip-pack', 'name' => ['id' => 'Strip Pack', 'en' => 'Strip Pack'], 'sort_order' => 2],
-            ['slug' => 'sachet', 'name' => ['id' => 'Sachet', 'en' => 'Sachet'], 'sort_order' => 3],
-            ['slug' => 'bag', 'name' => ['id' => 'Bag', 'en' => 'Bag'], 'sort_order' => 4],
-            ['slug' => 'pouch', 'name' => ['id' => 'Pouch', 'en' => 'Pouch'], 'sort_order' => 5],
-            ['slug' => 'tupper', 'name' => ['id' => 'Tupper (Toples/Tub)', 'en' => 'Tupper (Jar/Tub)'], 'sort_order' => 6],
+            ['slug' => 'bag', 'name' => ['id' => 'Bag', 'en' => 'Bag'], 'sort_order' => 2],
+            ['slug' => 'box', 'name' => ['id' => 'Box', 'en' => 'Box'], 'sort_order' => 3],
+            ['slug' => 'strip-pack', 'name' => ['id' => 'Strip Pack', 'en' => 'Strip Pack'], 'sort_order' => 4],
+            ['slug' => 'sachet', 'name' => ['id' => 'Sachet', 'en' => 'Sachet'], 'sort_order' => 5],
+            ['slug' => 'pouch', 'name' => ['id' => 'Pouch', 'en' => 'Pouch'], 'sort_order' => 6],
+            ['slug' => 'tupper', 'name' => ['id' => 'Tupper (Toples/Tub)', 'en' => 'Tupper (Jar/Tub)'], 'sort_order' => 7],
         ];
 
         foreach ($packagings as $pack) {
@@ -49,10 +51,36 @@ class ProductCatalogSeeder extends Seeder
             );
         }
 
+        $productTypesData = [
+            ['slug' => 'coffee-beans', 'category' => 'kopi', 'name' => ['id' => 'Biji Kopi', 'en' => 'Coffee Beans'], 'sort_order' => 1],
+            ['slug' => 'ground-coffee', 'category' => 'kopi', 'name' => ['id' => 'Kopi Bubuk', 'en' => 'Ground Coffee'], 'sort_order' => 2],
+            ['slug' => 'coffee-capsules', 'category' => 'kopi', 'name' => ['id' => 'Kapsul Kopi', 'en' => 'Coffee Capsules'], 'sort_order' => 3],
+            ['slug' => 'drip-coffee', 'category' => 'kopi', 'name' => ['id' => 'Kopi Drip', 'en' => 'Drip Coffee'], 'sort_order' => 4],
+            ['slug' => 'instant-coffee', 'category' => 'kopi', 'name' => ['id' => 'Kopi Instan', 'en' => 'Instant Coffee'], 'sort_order' => 5],
+            ['slug' => 'beverage-powder', 'category' => null, 'name' => ['id' => 'Minuman Bubuk', 'en' => 'Beverage Powder'], 'sort_order' => 6],
+            ['slug' => 'coconut-milk-powder', 'category' => 'santan', 'name' => ['id' => 'Santan Bubuk', 'en' => 'Coconut Milk Powder'], 'sort_order' => 7],
+            ['slug' => 'coffee-machine', 'category' => 'kopi', 'name' => ['id' => 'Mesin Kopi', 'en' => 'Coffee Machine'], 'sort_order' => 8],
+        ];
+
+        $productTypes = [];
+        foreach ($productTypesData as $pt) {
+            $categoryId = $pt['category'] !== null ? ($categories[$pt['category']]->id ?? null) : null;
+            $productTypes[$pt['slug']] = ProductType::query()->updateOrCreate(
+                ['slug' => $pt['slug']],
+                [
+                    'product_category_id' => $categoryId,
+                    'name' => $pt['name'],
+                    'sort_order' => $pt['sort_order'],
+                    'is_active' => true,
+                ],
+            );
+        }
+
         $grammages = [
             ['slug' => '200-g', 'label' => '200 g', 'grams' => 200, 'sort_order' => 1],
             ['slug' => '500-g', 'label' => '500 g', 'grams' => 500, 'sort_order' => 2],
             ['slug' => '1000-g', 'label' => '1000 g', 'grams' => 1000, 'sort_order' => 3],
+            ['slug' => '10-sachets-x-65-g', 'label' => '10 sachets x 65 g', 'grams' => 650, 'sort_order' => 4],
         ];
 
         $grammageModels = [];
@@ -272,14 +300,14 @@ class ProductCatalogSeeder extends Seeder
                 'sort_order' => 1,
                 'variants' => [
                     ['name' => 'Aceh Gayo', 'color' => '#0c86ad', 'map' => 'assets/images/map-aceh.png'],
-                    ['name' => 'Sumatra Mandheling', 'color' => '#b64935', 'map' => 'assets/images/map-aceh.png'],
-                    ['name' => 'Lampung', 'color' => '#d23666', 'map' => 'assets/images/map-aceh.png'],
-                    ['name' => 'Manglayang', 'color' => '#fe7678', 'map' => 'assets/images/map-aceh.png'],
-                    ['name' => 'West Java', 'color' => '#308158', 'map' => 'assets/images/map-aceh.png'],
-                    ['name' => 'Java', 'color' => '#8cc43d', 'map' => 'assets/images/map-aceh.png'],
-                    ['name' => 'Bali Kintamani', 'color' => '#d8303f', 'map' => 'assets/images/map-aceh.png'],
-                    ['name' => 'Flores Bajawa', 'color' => '#d949bb', 'map' => 'assets/images/map-aceh.png'],
-                    ['name' => 'Toraja Kalosi', 'color' => '#f5c644', 'map' => 'assets/images/map-aceh.png'],
+                    ['name' => 'Sumatra Mandheling', 'color' => '#b64935', 'map' => 'assets/images/map-sumatra.png'],
+                    ['name' => 'Lampung', 'color' => '#d23666', 'map' => 'assets/images/map-lampung.png'],
+                    ['name' => 'Manglayang', 'color' => '#fe7678', 'map' => 'assets/images/map-manglayang.png'],
+                    ['name' => 'West Java', 'color' => '#308158', 'map' => 'assets/images/map-west-java.png'],
+                    ['name' => 'Java', 'color' => '#8cc43d', 'map' => 'assets/images/map-java.png'],
+                    ['name' => 'Bali Kintamani', 'color' => '#d8303f', 'map' => 'assets/images/map-bali.png'],
+                    ['name' => 'Flores Bajawa', 'color' => '#d949bb', 'map' => 'assets/images/map-flores.png'],
+                    ['name' => 'Toraja Kalosi', 'color' => '#f5c644', 'map' => 'assets/images/map-toraja.png'],
                 ],
             ],
             [
@@ -382,16 +410,11 @@ class ProductCatalogSeeder extends Seeder
                     ['brand_id' => $supresso->id, 'slug' => $isKraton ? 'kraton-coffee-machine' : $variantSlug.'-200g'],
                     [
                         'product_variant_id' => $variant->id,
+                        'product_type_id' => $isKraton ? $productTypes['coffee-machine']->id : $productTypes['coffee-beans']->id,
                         'packaging_type_id' => $isKraton ? null : $canPackaging?->id,
                         'grammage_id' => $isKraton ? null : $grammageModels['200-g']->id,
-                        'name' => [
-                            'id' => $isKraton ? 'KRATON Coffee Machine' : $vData['name'].' Coffee Beans',
-                            'en' => $isKraton ? 'KRATON Coffee Machine' : $vData['name'].' Coffee Beans',
-                        ],
-                        'pack_label' => [
-                            'id' => $isKraton ? 'Mesin Kopi' : '200 g',
-                            'en' => $isKraton ? 'Coffee Machine' : '200 g',
-                        ],
+                        'name' => null,
+                        'pack_label' => $isKraton ? ['id' => 'Mesin Kopi', 'en' => 'Coffee Machine'] : null,
                         'image' => 'assets/images/contoh-produk.webp',
                         'buy_url' => null,
                         'sort_order' => 1,

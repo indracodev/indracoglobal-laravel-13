@@ -76,12 +76,8 @@
                @foreach ($brand->products as $product)
                   @php
                      $productImg = SiteData::mediaUrl($product->image);
-                     $packText = $product->translated('pack_label');
-                     if ($packText === '') {
-                         $packText = collect([$product->packagingType?->translated('name'), $product->grammage?->label])
-                             ->filter()
-                             ->implode(' ');
-                     }
+                     $productTitle = $product->displayName();
+                     $packText = $product->displayPackLabel();
                   @endphp
                   <li class="product-item">
                      <article class="product-card position-relative">
@@ -96,7 +92,7 @@
                               aria-hidden="true" loading="lazy" decoding="async"
                               class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
                         </div>
-                        <h2 class="fw-bold fs-5 mt-3">{{ $product->translated('name') }}</h2>
+                        <h2 class="fw-bold fs-5 mt-3">{{ $productTitle }}</h2>
                         @if ($packText !== '')
                            <p>{{ $packText }}</p>
                         @endif
@@ -104,7 +100,7 @@
                            <a href="{{ $product->buy_url }}" target="_blank" rel="noopener noreferrer"
                               class="stretched-link">
                               <span
-                                 class="visually-hidden">{{ __('ui.products.buy_item', ['name' => $product->translated('name')]) }}</span>
+                                 class="visually-hidden">{{ __('ui.products.buy_item', ['name' => $productTitle]) }}</span>
                            </a>
                         @endif
                      </article>

@@ -7,6 +7,8 @@ use App\Models\Brand;
 use App\Models\Grammage;
 use App\Models\PackagingType;
 use App\Models\Product;
+use App\Models\ProductCategory;
+use App\Models\ProductType;
 use App\Models\ProductVariant;
 use App\Support\MediaUploader;
 use Illuminate\Http\RedirectResponse;
@@ -22,7 +24,7 @@ class ProductController extends Controller
         $brandId = $request->integer('brand_id');
 
         $query = Product::query()
-            ->with(['brand', 'variant', 'packagingType', 'grammage'])
+            ->with(['brand.category', 'category', 'variant', 'productType', 'packagingType', 'grammage'])
             ->orderBy('brand_id')
             ->orderBy('sort_order')
             ->orderBy('id');
@@ -48,8 +50,10 @@ class ProductController extends Controller
                 'is_active' => true,
                 'sort_order' => 0,
             ]),
+            'categories' => ProductCategory::query()->orderBy('sort_order')->get(),
             'brands' => Brand::query()->orderBy('sort_order')->get(),
             'variants' => ProductVariant::query()->with('brand')->orderBy('brand_id')->orderBy('sort_order')->get(),
+            'productTypes' => ProductType::query()->with('category')->orderBy('sort_order')->get(),
             'packagings' => PackagingType::query()->orderBy('sort_order')->get(),
             'grammages' => Grammage::query()->orderBy('sort_order')->get(),
         ]);
@@ -74,8 +78,10 @@ class ProductController extends Controller
     {
         return view('admin.products.form', [
             'product' => $product,
+            'categories' => ProductCategory::query()->orderBy('sort_order')->get(),
             'brands' => Brand::query()->orderBy('sort_order')->get(),
             'variants' => ProductVariant::query()->with('brand')->orderBy('brand_id')->orderBy('sort_order')->get(),
+            'productTypes' => ProductType::query()->with('category')->orderBy('sort_order')->get(),
             'packagings' => PackagingType::query()->orderBy('sort_order')->get(),
             'grammages' => Grammage::query()->orderBy('sort_order')->get(),
         ]);
@@ -113,21 +119,61 @@ class ProductController extends Controller
      */
     private function validateData(Request $request, ?Product $product = null): array
     {
+        $brandId = $request->integer('brand_id');
+        $variantId = $request->integer('product_variant_id') ?: null;
+        $productTypeId = $request->integer('product_type_id') ?: null;
+        $packagingTypeId = $request->integer('packaging_type_id') ?: null;
+        $grammageId = $request->integer('grammage_id') ?: null;
+
         $slugInput = trim($request->string('slug')->toString());
         $nameId = trim($request->string('name_id')->toString());
+        $nameEn = trim($request->string('name_en')->toString());
+
+        $slugSource = $nameId;
+        if ($slugInput === '' && $slugSource === '') {
+            $slugParts = [];
+            if ($variantId !== null) {
+                $variant = ProductVariant::query()->find($variantId);
+                if ($variant !== null) {
+                    $slugParts[] = $variant->translated('name', 'id');
+                }
+            }
+            if ($productTypeId !== null) {
+                $type = ProductType::query()->find($productTypeId);
+                if ($type !== null) {
+                    $slugParts[] = $type->translated('name', 'id');
+                }
+            }
+            if ($packagingTypeId !== null) {
+                $pack = PackagingType::query()->find($packagingTypeId);
+                if ($pack !== null) {
+                    $slugParts[] = $pack->translated('name', 'id');
+                }
+            }
+            if ($grammageId !== null) {
+                $gram = Grammage::query()->find($grammageId);
+                if ($gram !== null) {
+                    $slugParts[] = $gram->label;
+                }
+            }
+            $slugSource = implode(' ', array_filter($slugParts));
+        }
+
         $computedSlug = $slugInput !== ''
             ? Str::slug($slugInput)
-            : rtrim(Str::substr(Str::slug($nameId), 0, 160), '-');
+            : rtrim(Str::substr(Str::slug($slugSource), 0, 160), '-');
         $request->merge(['slug' => $computedSlug]);
 
-        $brandId = $request->integer('brand_id');
+        $needsManualName = $variantId === null && $productTypeId === null;
 
         $validated = $request->validate([
             'brand_id' => ['required', 'exists:brands,id'],
+            'product_category_id' => ['nullable', 'exists:product_categories,id'],
             'product_variant_id' => [
                 'nullable',
                 Rule::exists('product_variants', 'id')->where(static fn ($q) => $q->where('brand_id', $brandId)),
             ],
+            'product_type_id' => ['nullable', 'exists:product_types,id'],
             'packaging_type_id' => ['nullable', 'exists:packaging_types,id'],
             'grammage_id' => ['nullable', 'exists:grammages,id'],
             'slug' => [
@@ -138,7 +184,7 @@ class ProductController extends Controller
                     ->where(static fn ($q) => $q->where('brand_id', $brandId))
                     ->ignore($product?->id),
             ],
-            'name_id' => ['required', 'string', 'max:200'],
+            'name_id' => [Rule::requiredIf($needsManualName), 'nullable', 'string', 'max:200'],
             'name_en' => ['nullable', 'string', 'max:200'],
             'pack_label_id' => ['nullable', 'string', 'max:160'],
             'pack_label_en' => ['nullable', 'string', 'max:160'],
@@ -148,14 +194,27 @@ class ProductController extends Controller
             'is_active' => ['nullable', 'boolean'],
         ]);
 
+        $packLabelId = trim((string) ($validated['pack_label_id'] ?? ''));
+        $packLabelEn = trim((string) ($validated['pack_label_en'] ?? ''));
+
+        $namePayload = ($nameId !== '' || $nameEn !== '')
+            ? ['id' => $nameId, 'en' => $nameEn]
+            : null;
+
+        $packLabelPayload = ($packLabelId !== '' || $packLabelEn !== '')
+            ? ['id' => $packLabelId, 'en' => $packLabelEn]
+            : null;
+
         return [
             'brand_id' => (int) $validated['brand_id'],
+            'product_category_id' => ($validated['product_category_id'] ?? null) ?: null,
             'product_variant_id' => ($validated['product_variant_id'] ?? null) ?: null,
+            'product_type_id' => ($validated['product_type_id'] ?? null) ?: null,
             'packaging_type_id' => ($validated['packaging_type_id'] ?? null) ?: null,
             'grammage_id' => ($validated['grammage_id'] ?? null) ?: null,
             'slug' => $validated['slug'],
-            'name' => ['id' => $validated['name_id'], 'en' => $validated['name_en'] ?? ''],
-            'pack_label' => ['id' => $validated['pack_label_id'] ?? '', 'en' => $validated['pack_label_en'] ?? ''],
+            'name' => $namePayload,
+            'pack_label' => $packLabelPayload,
             'buy_url' => $validated['buy_url'] ?? null,
             'sort_order' => (int) ($validated['sort_order'] ?? 0),
             'is_active' => $request->boolean('is_active'),

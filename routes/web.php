@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\PageSectionController as AdminPageSectionControll
 use App\Http\Controllers\Admin\ProductBannerController as AdminProductBannerController;
 use App\Http\Controllers\Admin\ProductCategoryController as AdminProductCategoryController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\ProductTypeController as AdminProductTypeController;
 use App\Http\Controllers\Admin\ProductVariantController as AdminProductVariantController;
 use App\Http\Controllers\Admin\SiteLinkController as AdminSiteLinkController;
 use App\Http\Controllers\Admin\SiteSettingController as AdminSiteSettingController;
@@ -119,6 +120,7 @@ Route::prefix('admin')
 
         // Katalog Produk
         Route::resource('product-categories', AdminProductCategoryController::class)->except(['show']);
+        Route::resource('product-types', AdminProductTypeController::class)->except(['show']);
         Route::resource('packaging-types', AdminPackagingTypeController::class)->except(['show']);
         Route::resource('grammages', AdminGrammageController::class)->except(['show']);
         Route::resource('brands', AdminBrandController::class)->except(['show']);

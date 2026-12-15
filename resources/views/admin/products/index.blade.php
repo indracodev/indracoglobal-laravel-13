@@ -11,7 +11,7 @@
    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
       <div>
          <h1 class="h4 fw-semibold mb-1">Daftar Produk Konsumen</h1>
-         <p class="text-body-secondary small mb-0">Kelola SKU produk konsumen, kemasan, gramatur, foto produk, serta tautan beli (opsional).</p>
+         <p class="text-body-secondary small mb-0">Kelola SKU produk konsumen, jenis produk, kemasan, gramatur, foto produk, serta tautan beli (opsional).</p>
       </div>
       <a href="{{ route('admin.products.create', array_filter(['brand_id' => $selectedBrandId])) }}"
          class="btn btn-primary btn-sm">+ Tambah Produk</a>
@@ -41,10 +41,10 @@
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar katalog produk</caption>
-                        <thead>
+            <thead>
                <tr>
                   <th scope="col">Produk</th>
-                  <th scope="col">Merek / Varian</th>
+                  <th scope="col">Merek / Varian / Jenis</th>
                   <th scope="col">Kemasan &amp; Gramatur</th>
                   <th scope="col">Tautan Beli</th>
                   <th scope="col">Status</th>
@@ -53,36 +53,42 @@
             </thead>
             <tbody>
                @forelse ($products as $product)
+                  @php
+                     $displayTitle = $product->displayName('id');
+                     $displayPack = $product->displayPackLabel('id');
+                     $resolvedCategory = $product->resolvedCategory();
+                  @endphp
                   <tr>
                      <td>
                         <div class="d-flex align-items-center gap-2">
                            @if ($product->image)
                               <img src="{{ SiteData::mediaUrl($product->image) }}"
-                                 alt="{{ $product->translated('name', 'id') }}"
+                                 alt="{{ $displayTitle }}"
                                  class="rounded border bg-body-tertiary" style="width: 44px; height: 44px; object-fit: contain;">
                            @endif
                            <div>
-                              <div class="fw-medium">{{ $product->rawTranslation('name', 'id') }}</div>
-                              <div class="small text-body-secondary"><code>{{ $product->slug }}</code></div>
+                              <div class="fw-medium">{{ $displayTitle }}</div>
+                              <div class="small text-body-secondary">
+                                 <code>{{ $product->slug }}</code>
+                                 @if ($resolvedCategory)
+                                    &middot; {{ $resolvedCategory->translated('name', 'id') }}
+                                 @endif
+                              </div>
                            </div>
                         </div>
                      </td>
                      <td>
                         <div class="fw-medium">{{ $product->brand?->name ?? '—' }}</div>
-                        @if ($product->variant)
-                           <div class="small text-body-secondary">{{ $product->variant->translated('name', 'id') }}</div>
-                        @endif
+                        <div class="small text-body-secondary">
+                           {{ collect([$product->variant?->translated('name', 'id'), $product->productType?->translated('name', 'id')])->filter()->implode(' · ') ?: '—' }}
+                        </div>
                      </td>
                      <td class="small">
-                        @if ($product->rawTranslation('pack_label', 'id') !== '')
-                           <div>{{ $product->rawTranslation('pack_label', 'id') }}</div>
+                        @if ($displayPack !== '')
+                           <div class="fw-medium">{{ $displayPack }}</div>
+                        @else
+                           <span class="text-body-secondary">—</span>
                         @endif
-                        <div class="text-body-secondary">
-                           {{ $product->packagingType?->translated('name', 'id') ?? '—' }}
-                           @if ($product->grammage)
-                              · {{ $product->grammage->label }}
-                           @endif
-                        </div>
                      </td>
                      <td>
                         @if ($product->buy_url)

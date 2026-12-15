@@ -45,7 +45,7 @@
                 <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.brand-collections.*') }}"
                     href="{{ route('admin.brand-collections.index') }}" {{ Nav::ariaCurrent('admin.brand-collections.*') }}>
                     <i class="bi bi-collection" aria-hidden="true"></i>
-                    <span>Koleksi Supresso</span>
+                    <span>Koleksi / Seri Merek</span>
                 </a>
             </li>
             <li class="nav-item">
@@ -95,6 +95,13 @@
                     href="{{ route('admin.product-categories.index') }}" {{ Nav::ariaCurrent('admin.product-categories.*') }}>
                     <i class="bi bi-tags" aria-hidden="true"></i>
                     <span>Kategori Konsumen</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.product-types.*') }}"
+                    href="{{ route('admin.product-types.index') }}" {{ Nav::ariaCurrent('admin.product-types.*') }}>
+                    <i class="bi bi-layers" aria-hidden="true"></i>
+                    <span>Jenis Produk</span>
                 </a>
             </li>
             <li class="nav-item">
