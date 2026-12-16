@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnforceAdminIdleTimeout;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
@@ -22,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
+            'admin.idle' => EnforceAdminIdleTimeout::class,
             'set.locale' => SetLocale::class,
             'track.views' => TrackPageView::class,
         ]);

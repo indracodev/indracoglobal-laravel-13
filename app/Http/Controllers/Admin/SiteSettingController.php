@@ -34,12 +34,15 @@ class SiteSettingController extends Controller
                 $rules["settings.{$key}.id"] = ['nullable', 'string', 'max:2000'];
                 $rules["settings.{$key}.en"] = ['nullable', 'string', 'max:2000'];
             } else {
-                $fieldRule = match ($setting->type) {
-                    'email' => ['nullable', 'email', 'max:255'],
-                    'url' => ['nullable', 'url:http,https', 'max:500'],
-                    default => $key === 'youtube_hero_id'
-                        ? ['nullable', 'string', 'regex:/^[A-Za-z0-9_-]{11}$/']
-                        : ['nullable', 'string', 'max:1000'],
+                $fieldRule = match (true) {
+                    $key === 'default_theme' => ['required', 'string', 'in:light,dark,auto'],
+                    $key === 'theme_control_style' => ['required', 'string', 'in:toggle,dropdown'],
+                    $key === 'default_locale' => ['required', 'string', 'in:id,en,auto'],
+                    $key === 'admin_idle_timeout_minutes' => ['required', 'string', 'in:0,5,15,30,60,120'],
+                    $key === 'youtube_hero_id' => ['nullable', 'string', 'regex:/^[A-Za-z0-9_-]{11}$/'],
+                    $setting->type === 'email' => ['nullable', 'email', 'max:255'],
+                    $setting->type === 'url' => ['nullable', 'url:http,https', 'max:500'],
+                    default => ['nullable', 'string', 'max:1000'],
                 };
                 $rules["settings.{$key}"] = $fieldRule;
             }

@@ -20,7 +20,7 @@
    </div>
 
    <div class="d-flex align-items-center gap-2 flex-shrink-0">
-      <x-theme-switcher />
+      <x-theme-control variant="admin" />
 
       <div class="vr"></div>
 

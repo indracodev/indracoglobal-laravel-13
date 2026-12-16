@@ -1,7 +1,8 @@
 /**
- * Pengalih Tema Bootstrap 5.3 (Light / Dark / Auto)
- * Sinkron dengan atribut data-bs-theme pada <html>, localStorage,
- * serta gambar adaptif tema (data-img-theme-light / data-img-theme-dark).
+ * Pengalih Tema Bootstrap 5.3 (Terang / Gelap / Otomatis)
+ * Tema awal mengikuti pengaturan admin (data-default-theme pada <html>),
+ * lalu tersinkron dengan localStorage, elemen tema terbalik ([data-theme-invert]),
+ * tombol toggle ([data-theme-toggle]), dropdown ([data-theme-switcher]), serta gambar adaptif.
  */
 (function () {
    'use strict';
@@ -13,16 +14,25 @@
       auto: 'bi-circle-half'
    };
 
+   function getDefaultTheme() {
+      const attr = (document.documentElement.getAttribute('data-default-theme') || '').trim();
+      return (attr === 'light' || attr === 'dark' || attr === 'auto') ? attr : 'light';
+   }
+
    function getPreferredTheme() {
       try {
-         const saved = localStorage.getItem(STORAGE_KEY) || 'auto';
-         return (saved === 'light' || saved === 'dark' || saved === 'auto') ? saved : 'auto';
+         const saved = localStorage.getItem(STORAGE_KEY);
+         if (saved === 'light' || saved === 'dark' || saved === 'auto') {
+            return saved;
+         }
+         return getDefaultTheme();
       } catch (_) {
-         return 'auto';
+         return getDefaultTheme();
       }
    }
 
    function savePreferredTheme(theme) {
+      if (theme !== 'light' && theme !== 'dark' && theme !== 'auto') return;
       try {
          localStorage.setItem(STORAGE_KEY, theme);
       } catch (_) {
@@ -34,7 +44,7 @@
       if (theme === 'auto') {
          return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       }
-      return theme;
+      return theme === 'dark' ? 'dark' : 'light';
    }
 
    function applyTheme(theme) {
@@ -114,7 +124,7 @@
       document.querySelectorAll('[data-theme-switcher]').forEach(function (container) {
          const iconEl = container.querySelector('[data-theme-icon]');
          if (iconEl) {
-            iconEl.className = 'bi ' + (ICON_MAP[activeTheme] || ICON_MAP.auto);
+            iconEl.className = 'bi ' + (ICON_MAP[activeTheme] || ICON_MAP.light);
          }
 
          container.querySelectorAll('[data-theme-value]').forEach(function (btn) {
@@ -139,7 +149,7 @@
 
          btn.addEventListener('click', function () {
             const selected = btn.getAttribute('data-theme-value');
-            if (!selected) return;
+            if (selected !== 'light' && selected !== 'dark' && selected !== 'auto') return;
             savePreferredTheme(selected);
             applyTheme(selected);
          });

@@ -27,6 +27,11 @@ class LocaleDetector
             return $cookieLocale;
         }
 
+        $configuredDefault = SiteData::defaultLocale();
+        if ($configuredDefault !== 'auto' && in_array($configuredDefault, $supported, true)) {
+            return $configuredDefault;
+        }
+
         $countryCode = self::detectCountryCode($request);
         if ($countryCode !== null) {
             return $countryCode === 'ID' ? 'id' : 'en';

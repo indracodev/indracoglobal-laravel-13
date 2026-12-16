@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\EnforceAdminIdleTimeout;
 use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,18 +55,27 @@ class LoginController extends Controller
 
         RateLimiter::clear($throttleKey);
         $request->session()->regenerate();
+        $request->session()->put(EnforceAdminIdleTimeout::SESSION_KEY, now()->timestamp);
 
         return redirect()->intended(route('admin.dashboard'));
     }
 
     public function destroy(Request $request): RedirectResponse
     {
+        $isIdle = $request->input('reason') === 'idle';
+
         Auth::logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        $redirect = redirect()->route('login');
+
+        if ($isIdle) {
+            return $redirect->with('status', 'Sesi admin Anda ditutup otomatis karena tidak ada aktivitas. Silakan masuk kembali.');
+        }
+
+        return $redirect;
     }
 
     private function throttleKey(LoginRequest $request): string

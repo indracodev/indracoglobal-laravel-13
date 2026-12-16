@@ -15,7 +15,7 @@
          </a>
       </div>
       <div class="d-flex gap-3 fs-5 align-items-center justify-content-end gap-md-4">
-         <x-theme-toggle />
+         <x-theme-control />
          <x-modal-search-toggle />
       </div>
    </div>

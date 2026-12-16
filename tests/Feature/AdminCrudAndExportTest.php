@@ -452,4 +452,160 @@ class AdminCrudAndExportTest extends TestCase
             ->assertSee(route('admin.pages.edit', $page), false)
             ->assertSee('Ubah Bagian (intro)');
     }
+
+    public function test_admin_can_configure_default_theme_and_theme_control_style_globally(): void
+    {
+        SiteSetting::query()->create([
+            'group' => 'structural',
+            'key' => 'default_theme',
+            'value' => ['value' => 'light'],
+            'is_translatable' => false,
+            'type' => 'select',
+            'sort_order' => 22,
+        ]);
+
+        SiteSetting::query()->create([
+            'group' => 'structural',
+            'key' => 'theme_control_style',
+            'value' => ['value' => 'toggle'],
+            'is_translatable' => false,
+            'type' => 'select',
+            'sort_order' => 23,
+        ]);
+
+        SiteData::clearCache();
+
+        // Default: light + toggle di publik & admin
+        $this->get('/id')
+            ->assertOk()
+            ->assertSee('const defaultTheme = "light";', false)
+            ->assertSee('data-theme-toggle', false)
+            ->assertDontSee('data-theme-switcher', false);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.settings.index'))
+            ->assertOk()
+            ->assertSee('Tema Awal Situs (Kunjungan Pertama)')
+            ->assertSee('Gaya Tombol Pengalih Tema')
+            ->assertSee('data-theme-toggle', false);
+
+        // Nilai tidak valid ditolak
+        $this->actingAs($this->admin)
+            ->put(route('admin.settings.update'), [
+                'settings' => [
+                    'default_theme' => 'invalid',
+                    'theme_control_style' => 'slider',
+                ],
+            ])
+            ->assertSessionHasErrors(['settings.default_theme', 'settings.theme_control_style']);
+
+        // Ubah ke dark + dropdown
+        $this->actingAs($this->admin)
+            ->put(route('admin.settings.update'), [
+                'settings' => [
+                    'default_theme' => 'dark',
+                    'theme_control_style' => 'dropdown',
+                ],
+            ])
+            ->assertRedirect(route('admin.settings.index'));
+
+        $this->get('/id')
+            ->assertOk()
+            ->assertSee('const defaultTheme = "dark";', false)
+            ->assertSee('data-theme-switcher', false)
+            ->assertDontSee('data-theme-toggle', false);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('const defaultTheme = "dark";', false)
+            ->assertSee('data-theme-switcher', false)
+            ->assertDontSee('data-theme-toggle', false);
+    }
+
+    public function test_admin_can_configure_default_locale_and_idle_auto_logout(): void
+    {
+        SiteSetting::query()->create([
+            'group' => 'structural',
+            'key' => 'default_locale',
+            'value' => ['value' => 'auto'],
+            'is_translatable' => false,
+            'type' => 'select',
+            'sort_order' => 24,
+        ]);
+
+        SiteSetting::query()->create([
+            'group' => 'structural',
+            'key' => 'admin_idle_timeout_minutes',
+            'value' => ['value' => '15'],
+            'is_translatable' => false,
+            'type' => 'select',
+            'sort_order' => 25,
+        ]);
+
+        SiteData::clearCache();
+
+        // Mode otomatis (auto) mengikuti GeoIP negara pengunjung
+        $this->withHeaders(['CF-IPCountry' => 'US'])
+            ->get('/')
+            ->assertRedirect(route('home', ['locale' => 'en']));
+
+        $this->flushHeaders();
+
+        // Ubah default_locale ke id -> meskipun GeoIP US, kunjungan pertama diarahkan ke /id
+        $this->actingAs($this->admin)
+            ->put(route('admin.settings.update'), [
+                'settings' => [
+                    'default_locale' => 'id',
+                    'admin_idle_timeout_minutes' => '15',
+                ],
+            ])
+            ->assertRedirect(route('admin.settings.index'));
+
+        $this->withHeaders(['CF-IPCountry' => 'US'])
+            ->get('/')
+            ->assertRedirect(route('home', ['locale' => 'id']));
+
+        $this->flushHeaders();
+
+        // Validasi menolak nilai tidak dikenal
+        $this->actingAs($this->admin)
+            ->put(route('admin.settings.update'), [
+                'settings' => [
+                    'default_locale' => 'fr',
+                    'admin_idle_timeout_minutes' => '999',
+                ],
+            ])
+            ->assertSessionHasErrors(['settings.default_locale', 'settings.admin_idle_timeout_minutes']);
+
+        // Saat aktif, dasbor menampilkan atribut idle timeout dan keepalive ping mengembalikan 204
+        $this->actingAs($this->admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('data-idle-timeout-minutes="15"', false)
+            ->assertSee('adminIdleWarningModal', false);
+
+        $this->actingAs($this->admin)
+            ->postJson(route('admin.session.ping'))
+            ->assertNoContent();
+
+        // Setelah melewati 15 menit tidak aktif, middleware server otomatis logout & arahkan ke login
+        $this->travel(16)->minutes();
+
+        $this->get(route('admin.dashboard'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('status');
+
+        $this->assertGuest();
+
+        // Jika timeout dinonaktifkan (0), modal & atribut idle tidak dirender
+        SiteSetting::query()->where('key', 'admin_idle_timeout_minutes')->update(['value' => ['value' => '0']]);
+        SiteData::clearCache();
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertDontSee('data-idle-timeout-minutes=', false)
+            ->assertDontSee('adminIdleWarningModal', false);
+    }
 }

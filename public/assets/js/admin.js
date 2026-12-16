@@ -1,11 +1,13 @@
 /**
- * Script utama area admin (pengelolaan sidebar collapse desktop & skala ukuran teks)
+ * Script utama area admin (sidebar collapse desktop, skala ukuran teks, & auto-logout idle)
  */
 (function () {
    'use strict';
 
    const SIDEBAR_STATE_KEY = 'admin-sidebar-collapsed';
    const FONT_SCALE_KEY = 'admin-font-scale';
+   const IDLE_ACTIVITY_KEY = 'admin-last-activity-at';
+   const IDLE_LOGOUT_KEY = 'admin-idle-logged-out-at';
 
    function getSidebarCollapsed() {
       try {
@@ -69,6 +71,194 @@
       }
    }
 
+   function initIdleTimeout() {
+      const rawMinutes = document.body.getAttribute('data-idle-timeout-minutes');
+      const timeoutMinutes = rawMinutes ? parseInt(rawMinutes, 10) : 0;
+      if (!Number.isFinite(timeoutMinutes) || timeoutMinutes <= 0) {
+         return;
+      }
+
+      const timeoutMs = timeoutMinutes * 60 * 1000;
+      const warningMs = Math.min(60 * 1000, Math.floor(timeoutMs / 2));
+      const pingIntervalMs = Math.min(4 * 60 * 1000, Math.max(60 * 1000, Math.floor(timeoutMs / 3)));
+      const pingUrl = document.body.getAttribute('data-idle-ping-url') || '';
+      const loginUrl = document.body.getAttribute('data-idle-login-url') || '/login';
+      const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+      const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') || '' : '';
+
+      const logoutForm = document.getElementById('adminIdleLogoutForm');
+      const modalEl = document.getElementById('adminIdleWarningModal');
+      const countdownEl = document.getElementById('adminIdleCountdown');
+      const stayBtn = document.getElementById('adminIdleStayBtn');
+      const logoutNowBtn = document.getElementById('adminIdleLogoutNowBtn');
+
+      let lastActivity = Date.now();
+      let lastPingAt = lastActivity;
+      let warningVisible = false;
+      let loggingOut = false;
+      let modalInstance = null;
+
+      function readStoredActivity() {
+         try {
+            const parsed = parseInt(localStorage.getItem(IDLE_ACTIVITY_KEY) || '', 10);
+            return Number.isFinite(parsed) ? parsed : 0;
+         } catch (_) {
+            return 0;
+         }
+      }
+
+      function writeStoredActivity(timestamp) {
+         try {
+            localStorage.setItem(IDLE_ACTIVITY_KEY, String(timestamp));
+         } catch (_) {
+            // Abaikan jika penyimpanan browser dibatasi
+         }
+      }
+
+      function signalCrossTabLogout() {
+         try {
+            localStorage.setItem(IDLE_LOGOUT_KEY, String(Date.now()));
+         } catch (_) {
+            // Abaikan jika penyimpanan browser dibatasi
+         }
+      }
+
+      function hideWarningModal() {
+         warningVisible = false;
+         if (modalInstance) {
+            modalInstance.hide();
+         }
+      }
+
+      function showWarningModal(remainingSeconds) {
+         if (countdownEl) {
+            countdownEl.textContent = String(Math.max(0, remainingSeconds));
+         }
+
+         if (!warningVisible && modalEl && window.bootstrap && window.bootstrap.Modal) {
+            warningVisible = true;
+            modalInstance = window.bootstrap.Modal.getOrCreateInstance(modalEl);
+            modalInstance.show();
+         }
+      }
+
+      function triggerIdleLogout() {
+         if (loggingOut) return;
+         loggingOut = true;
+         signalCrossTabLogout();
+
+         if (logoutForm instanceof HTMLFormElement) {
+            logoutForm.submit();
+            return;
+         }
+
+         window.location.href = loginUrl;
+      }
+
+      function pingServer() {
+         if (!pingUrl || !csrfToken || loggingOut) return;
+         lastPingAt = Date.now();
+
+         fetch(pingUrl, {
+            method: 'POST',
+            headers: {
+               'X-CSRF-TOKEN': csrfToken,
+               'Accept': 'application/json',
+               'X-Requested-With': 'XMLHttpRequest'
+            },
+            credentials: 'same-origin'
+         })
+            .then(function (response) {
+               if (response.status === 401 || response.status === 419) {
+                  loggingOut = true;
+                  window.location.href = loginUrl;
+               }
+            })
+            .catch(function () {
+               // Biarkan pengecekan berikutnya menangani jika jaringan sementara terputus
+            });
+      }
+
+      function recordActivity(forcePing) {
+         if (loggingOut) return;
+         if (warningVisible && !forcePing) return;
+
+         const now = Date.now();
+         if (!forcePing && now - lastActivity < 5000) {
+            return;
+         }
+
+         lastActivity = now;
+         writeStoredActivity(now);
+
+         if (warningVisible) {
+            hideWarningModal();
+         }
+
+         if (forcePing || now - lastPingAt >= pingIntervalMs) {
+            pingServer();
+         }
+      }
+
+      writeStoredActivity(lastActivity);
+
+      ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'].forEach(function (evtName) {
+         document.addEventListener(evtName, function () {
+            recordActivity(false);
+         }, { passive: true });
+      });
+
+      if (stayBtn) {
+         stayBtn.addEventListener('click', function () {
+            recordActivity(true);
+         });
+      }
+
+      if (logoutNowBtn) {
+         logoutNowBtn.addEventListener('click', function () {
+            triggerIdleLogout();
+         });
+      }
+
+      window.addEventListener('storage', function (event) {
+         if (event.key === IDLE_ACTIVITY_KEY && event.newValue) {
+            const synced = parseInt(event.newValue, 10);
+            if (Number.isFinite(synced) && synced > lastActivity) {
+               lastActivity = synced;
+               if (warningVisible) {
+                  hideWarningModal();
+               }
+            }
+         } else if (event.key === IDLE_LOGOUT_KEY && event.newValue) {
+            loggingOut = true;
+            window.location.href = loginUrl;
+         }
+      });
+
+      window.setInterval(function () {
+         if (loggingOut) return;
+
+         const stored = readStoredActivity();
+         if (stored > lastActivity) {
+            lastActivity = stored;
+         }
+
+         const elapsed = Date.now() - lastActivity;
+         const remaining = timeoutMs - elapsed;
+
+         if (remaining <= 0) {
+            triggerIdleLogout();
+            return;
+         }
+
+         if (remaining <= warningMs) {
+            showWarningModal(Math.ceil(remaining / 1000));
+         } else if (warningVisible) {
+            hideWarningModal();
+         }
+      }, 1000);
+   }
+
    function initAdmin() {
       const isCollapsed = getSidebarCollapsed();
       document.body.classList.toggle('sidebar-collapsed', isCollapsed);
@@ -105,6 +295,8 @@
             });
          });
       });
+
+      initIdleTimeout();
    }
 
    initAdmin();

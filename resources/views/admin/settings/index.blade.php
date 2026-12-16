@@ -39,6 +39,40 @@
          'footer_tagline' => 'Tagline Footer',
          'warranty_url' => 'URL Pendaftaran Garansi',
          'youtube_hero_id' => 'ID Video YouTube Hero Beranda',
+         'default_theme' => 'Tema Awal Situs (Kunjungan Pertama)',
+         'theme_control_style' => 'Gaya Tombol Pengalih Tema',
+         'default_locale' => 'Bahasa Awal Situs (Kunjungan Pertama)',
+         'admin_idle_timeout_minutes' => 'Batas Waktu Tidak Aktif Panel Admin',
+      ];
+      $selectOptions = [
+         'default_theme' => [
+            'light' => 'Terang (Default)',
+            'dark' => 'Gelap',
+            'auto' => 'Otomatis (Menyesuaikan Tema Browser/Perangkat)',
+         ],
+         'theme_control_style' => [
+            'toggle' => 'Tombol Toggle (1 Klik Terang/Gelap)',
+            'dropdown' => 'Dropdown Menu (Terang / Gelap / Otomatis)',
+         ],
+         'default_locale' => [
+            'auto' => 'Otomatis (Menyesuaikan Region / Bahasa Browser)',
+            'id' => 'Bahasa Indonesia (ID)',
+            'en' => 'Bahasa Inggris (EN)',
+         ],
+         'admin_idle_timeout_minutes' => [
+            '5' => '5 Menit',
+            '15' => '15 Menit',
+            '30' => '30 Menit (Disarankan)',
+            '60' => '60 Menit (1 Jam)',
+            '120' => '120 Menit (2 Jam)',
+            '0' => 'Nonaktif (Ikuti Masa Sesi Server)',
+         ],
+      ];
+      $keyHelp = [
+         'default_theme' => 'Berlaku saat pengunjung pertama kali membuka situs sebelum memilih tema secara manual.',
+         'theme_control_style' => 'Mengatur tampilan pengalih tema di navigasi publik, halaman masuk, dan panel admin.',
+         'default_locale' => 'Menentukan bahasa tujuan saat pengunjung membuka alamat utama situs sebelum memilih bahasa secara manual.',
+         'admin_idle_timeout_minutes' => 'Menutup sesi admin secara otomatis bila tidak ada aktivitas selama durasi terpilih (dengan peringatan 1 menit sebelumnya).',
       ];
    @endphp
 
@@ -85,9 +119,23 @@
                   @else
                      <div class="mb-3">
                         <label for="setting-{{ $setting->key }}" class="form-label">{{ $label }}</label>
-                        <input type="{{ in_array($setting->type, ['email', 'url'], true) ? $setting->type : 'text' }}"
-                           id="setting-{{ $setting->key }}" name="settings[{{ $setting->key }}]" class="form-control"
-                           value="{{ old("settings.{$setting->key}", $setting->resolvedValue()) }}">
+                        @if (isset($selectOptions[$setting->key]))
+                           @php
+                              $selectedVal = old("settings.{$setting->key}", $setting->resolvedValue());
+                           @endphp
+                           <select id="setting-{{ $setting->key }}" name="settings[{{ $setting->key }}]" class="form-select">
+                              @foreach ($selectOptions[$setting->key] as $optValue => $optLabel)
+                                 <option value="{{ $optValue }}" @selected($selectedVal === $optValue)>{{ $optLabel }}</option>
+                              @endforeach
+                           </select>
+                        @else
+                           <input type="{{ in_array($setting->type, ['email', 'url'], true) ? $setting->type : 'text' }}"
+                              id="setting-{{ $setting->key }}" name="settings[{{ $setting->key }}]" class="form-control"
+                              value="{{ old("settings.{$setting->key}", $setting->resolvedValue()) }}">
+                        @endif
+                        @if (isset($keyHelp[$setting->key]))
+                           <div class="form-text">{{ $keyHelp[$setting->key] }}</div>
+                        @endif
                      </div>
                   @endif
                @endforeach

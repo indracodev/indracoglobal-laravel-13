@@ -8,6 +8,12 @@
          <h1 class="h4 fw-semibold mb-1">Masuk</h1>
          <p class="text-body-secondary small mb-4">Gunakan akun Anda untuk mengakses dasbor.</p>
 
+         @if (session('status'))
+            <div class="alert alert-warning small py-2 mb-3" role="status">
+               {{ session('status') }}
+            </div>
+         @endif
+
          <form id="loginForm" method="post" action="{{ route('login.store') }}" class="needs-validation" novalidate>
             @csrf
             <div class="mb-3">

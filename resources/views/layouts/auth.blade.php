@@ -33,7 +33,7 @@
                data-img-theme-dark="{{ asset('assets/images/logo-indraco-invert.png') }}" alt="Logo INDRACO"
                class="h-auto" style="max-width: 140px;">
          </a>
-         <x-theme-toggle />
+         <x-theme-control />
       </div>
    </header>
 

@@ -35,6 +35,10 @@ class SiteStructureSeeder extends Seeder
             ['group' => 'structural', 'key' => 'footer_tagline', 'value' => ['id' => 'INDRACO roasting fine exquisite coffee since 1971.', 'en' => 'INDRACO roasting fine exquisite coffee since 1971.'], 'is_translatable' => true, 'type' => 'text', 'sort_order' => 19],
             ['group' => 'structural', 'key' => 'warranty_url', 'value' => ['value' => 'https://supresso.co.id/login'], 'is_translatable' => false, 'type' => 'url', 'sort_order' => 20],
             ['group' => 'structural', 'key' => 'youtube_hero_id', 'value' => ['value' => '3hBq81Sz_Vk'], 'is_translatable' => false, 'type' => 'text', 'sort_order' => 21],
+            ['group' => 'structural', 'key' => 'default_theme', 'value' => ['value' => 'light'], 'is_translatable' => false, 'type' => 'select', 'sort_order' => 22],
+            ['group' => 'structural', 'key' => 'theme_control_style', 'value' => ['value' => 'toggle'], 'is_translatable' => false, 'type' => 'select', 'sort_order' => 23],
+            ['group' => 'structural', 'key' => 'default_locale', 'value' => ['value' => 'auto'], 'is_translatable' => false, 'type' => 'select', 'sort_order' => 24],
+            ['group' => 'structural', 'key' => 'admin_idle_timeout_minutes', 'value' => ['value' => '30'], 'is_translatable' => false, 'type' => 'select', 'sort_order' => 25],
         ];
 
         foreach ($settings as $setting) {

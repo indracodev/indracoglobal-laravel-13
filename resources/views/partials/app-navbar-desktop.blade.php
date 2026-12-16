@@ -374,8 +374,8 @@
             </a>
          </li>
       </ul>
-      <div class="d-flex fs-5" style="column-gap: 2rem;">
-         <x-theme-toggle />
+      <div class="d-flex fs-5 align-items-center" style="column-gap: 2rem;">
+         <x-theme-control />
          <x-modal-search-toggle />
       </div>
    </div>

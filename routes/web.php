@@ -101,13 +101,14 @@ Route::post('/logout', [LoginController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
-// Panel Admin (terproteksi autentikasi & hak akses admin)
+// Panel Admin (terproteksi autentikasi, hak akses admin, & batas waktu tidak aktif)
 Route::prefix('admin')
     ->name('admin.')
-    ->middleware(['auth', 'admin'])
+    ->middleware(['auth', 'admin', 'admin.idle'])
     ->group(function (): void {
         Route::get('/', fn (): RedirectResponse => redirect()->route('admin.dashboard'))->name('index');
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::post('/session/ping', fn () => response()->noContent())->name('session.ping');
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/pdf', [AdminReportController::class, 'pdf'])->name('reports.pdf');
         Route::get('/reports/csv', [AdminReportController::class, 'csv'])->name('reports.csv');

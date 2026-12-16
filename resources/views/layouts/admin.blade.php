@@ -1,6 +1,7 @@
 @use('App\Support\SiteData')
 @php
    $adminTitle = SiteData::setting('admin_title');
+   $idleTimeoutMinutes = SiteData::adminIdleTimeoutMinutes();
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -9,6 +10,7 @@
    <meta charset="UTF-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
    <meta name="robots" content="noindex, nofollow">
+   <meta name="csrf-token" content="{{ csrf_token() }}">
    <title>
       @hasSection('title')
          @yield('title') | {{ $adminTitle }}@else{{ $adminTitle }}
@@ -36,7 +38,12 @@
    @stack('styles')
 </head>
 
-<body class="bg-body-tertiary">
+<body class="bg-body-tertiary"
+   @if ($idleTimeoutMinutes > 0)
+      data-idle-timeout-minutes="{{ $idleTimeoutMinutes }}"
+      data-idle-ping-url="{{ route('admin.session.ping') }}"
+      data-idle-login-url="{{ route('login') }}"
+   @endif>
    <a href="#main-content" class="skip-link visually-hidden-focusable btn btn-primary btn-sm">Langsung ke konten
       utama</a>
 
@@ -54,6 +61,34 @@
          @include('admin.partials.admin-footer')
       </div>
    </div>
+
+   @if ($idleTimeoutMinutes > 0)
+      <form id="adminIdleLogoutForm" method="post" action="{{ route('logout') }}" class="d-none">
+         @csrf
+         <input type="hidden" name="reason" value="idle">
+      </form>
+
+      <div class="modal fade" id="adminIdleWarningModal" tabindex="-1" data-bs-backdrop="static"
+         data-bs-keyboard="false" aria-labelledby="adminIdleWarningTitle" aria-hidden="true">
+         <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+               <div class="modal-header py-2">
+                  <h2 class="modal-title h6 fw-semibold mb-0" id="adminIdleWarningTitle">Sesi Hampir Berakhir</h2>
+               </div>
+               <div class="modal-body small">
+                  <p class="mb-0">
+                     Tidak ada aktivitas terdeteksi. Demi keamanan, sesi admin akan ditutup otomatis dalam
+                     <strong id="adminIdleCountdown">60</strong> detik.
+                  </p>
+               </div>
+               <div class="modal-footer py-2">
+                  <button type="button" id="adminIdleLogoutNowBtn" class="btn btn-outline-danger btn-sm">Keluar</button>
+                  <button type="button" id="adminIdleStayBtn" class="btn btn-primary btn-sm">Lanjutkan Sesi</button>
+               </div>
+            </div>
+         </div>
+      </div>
+   @endif
 
    <script src="{{ asset('assets/vendor/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js') }}"></script>
    <script src="{{ asset('assets/js/theme-switcher.js') }}"></script>

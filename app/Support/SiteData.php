@@ -187,6 +187,47 @@ class SiteData
     }
 
     /**
+     * Resolve configured initial site theme for first-time visitors (light|dark|auto).
+     */
+    public static function defaultTheme(): string
+    {
+        $value = self::setting('default_theme', null, 'light');
+
+        return in_array($value, ['light', 'dark', 'auto'], true) ? $value : 'light';
+    }
+
+    /**
+     * Resolve configured theme switcher control style (toggle|dropdown).
+     */
+    public static function themeControlStyle(): string
+    {
+        $value = self::setting('theme_control_style', null, 'toggle');
+
+        return in_array($value, ['toggle', 'dropdown'], true) ? $value : 'toggle';
+    }
+
+    /**
+     * Resolve configured initial site language for first-time visitors (id|en|auto).
+     */
+    public static function defaultLocale(): string
+    {
+        $value = self::setting('default_locale', null, 'auto');
+
+        return in_array($value, ['id', 'en', 'auto'], true) ? $value : 'auto';
+    }
+
+    /**
+     * Resolve configured admin idle auto-logout timeout in minutes (0 disables timer).
+     */
+    public static function adminIdleTimeoutMinutes(): int
+    {
+        $raw = self::setting('admin_idle_timeout_minutes', null, '30');
+        $minutes = is_numeric($raw) ? (int) $raw : 30;
+
+        return in_array($minutes, [0, 5, 15, 30, 60, 120], true) ? $minutes : 30;
+    }
+
+    /**
      * @return Collection<int, SocialLink>
      */
     public static function socialLinks(): Collection
