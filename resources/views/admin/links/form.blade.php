@@ -34,7 +34,7 @@
                   <label for="title" class="form-label">Judul Tautan*</label>
                   <input type="text" id="title" name="title"
                      class="form-control @error('title') is-invalid @enderror"
-                     value="{{ old('title', $siteLink->title) }}" placeholder="Contoh: Website, INDRACO Store, Shopee"
+                     value="{{ old('title', $siteLink->title) }}" placeholder="Contoh: Situs Web, INDRACO Store, Shopee"
                      maxlength="120" required>
                   @error('title')
                      <div class="invalid-feedback">{{ $message }}</div>

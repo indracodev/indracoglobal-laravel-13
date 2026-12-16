@@ -53,7 +53,8 @@
                <div class="btn-group btn-group-sm" role="group" aria-label="Pilihan periode cepat">
                   @foreach (['7d' => '7 Hari', '30d' => '30 Hari', '90d' => '90 Hari'] as $key => $label)
                      <a href="{{ route('admin.reports.index', array_filter(['range' => $key, 'locale' => $filters['locale']])) }}"
-                        class="btn {{ $filters['range'] === $key ? 'btn-secondary' : 'btn-outline-secondary' }}">
+                        class="btn {{ $filters['range'] === $key ? 'btn-secondary' : 'btn-outline-secondary' }}"
+                        @if ($filters['range'] === $key) aria-current="true" @endif>
                         {{ $label }}
                      </a>
                   @endforeach
@@ -407,7 +408,7 @@
             <div class="col-12 col-lg-6">
                <section class="card h-100" aria-labelledby="reportLinksHeading">
                   <div class="card-header bg-body d-flex align-items-center justify-content-between">
-                     <h2 id="reportLinksHeading" class="h6 mb-0 fw-semibold">Klik Tautan Resmi / Linktree (Kumulatif)</h2>
+                     <h2 id="reportLinksHeading" class="h6 mb-0 fw-semibold">Klik Tautan Resmi / <span lang="en">Linktree</span> (Kumulatif)</h2>
                      <a href="{{ route('admin.links.index') }}" class="btn btn-outline-secondary btn-sm">Kelola Tautan</a>
                   </div>
                   <div class="table-responsive">
@@ -449,7 +450,7 @@
                <section class="card h-100" aria-labelledby="reportSearchesHeading">
                   <div class="card-header bg-body d-flex align-items-center justify-content-between">
                      <h2 id="reportSearchesHeading" class="h6 mb-0 fw-semibold">Kata Kunci Pencarian Produk (Periode)</h2>
-                     <span class="small text-body-secondary">Top 30</span>
+                     <span class="small text-body-secondary">30 Teratas</span>
                   </div>
                   <div class="table-responsive">
                      <table class="table table-hover align-middle mb-0">

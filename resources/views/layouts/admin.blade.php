@@ -24,6 +24,10 @@
             const raw = localStorage.getItem('admin-font-scale') || 'md';
             const scale = (raw === 'sm' || raw === 'md' || raw === 'lg') ? raw : 'md';
             document.documentElement.setAttribute('data-admin-font', scale);
+
+            if (localStorage.getItem('admin-sidebar-collapsed') === 'true') {
+               document.documentElement.setAttribute('data-admin-sidebar', 'collapsed');
+            }
          } catch (_) {
             document.documentElement.setAttribute('data-admin-font', 'md');
          }
@@ -42,6 +46,7 @@
    @if ($idleTimeoutMinutes > 0)
       data-idle-timeout-minutes="{{ $idleTimeoutMinutes }}"
       data-idle-ping-url="{{ route('admin.session.ping') }}"
+      data-idle-logout-url="{{ route('logout') }}"
       data-idle-login-url="{{ route('login') }}"
    @endif>
    <a href="#main-content" class="skip-link visually-hidden-focusable btn btn-primary btn-sm">Langsung ke konten
@@ -63,11 +68,6 @@
    </div>
 
    @if ($idleTimeoutMinutes > 0)
-      <form id="adminIdleLogoutForm" method="post" action="{{ route('logout') }}" class="d-none">
-         @csrf
-         <input type="hidden" name="reason" value="idle">
-      </form>
-
       <div class="modal fade" id="adminIdleWarningModal" tabindex="-1" data-bs-backdrop="static"
          data-bs-keyboard="false" aria-labelledby="adminIdleWarningTitle" aria-hidden="true">
          <div class="modal-dialog modal-dialog-centered modal-sm">

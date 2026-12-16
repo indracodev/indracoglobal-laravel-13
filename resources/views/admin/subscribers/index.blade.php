@@ -27,15 +27,18 @@
    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div class="btn-group btn-group-sm" role="group" aria-label="Filter bahasa pelanggan buletin">
          <a href="{{ route('admin.subscribers.index') }}"
-            class="btn {{ $selectedLocale === null ? 'btn-secondary' : 'btn-outline-secondary' }}">
+            class="btn {{ $selectedLocale === null ? 'btn-secondary' : 'btn-outline-secondary' }}"
+            @if ($selectedLocale === null) aria-current="true" @endif>
             Semua ({{ number_format($counts['all']) }})
          </a>
          <a href="{{ route('admin.subscribers.index', ['locale' => 'id']) }}"
-            class="btn {{ $selectedLocale === 'id' ? 'btn-secondary' : 'btn-outline-secondary' }}">
+            class="btn {{ $selectedLocale === 'id' ? 'btn-secondary' : 'btn-outline-secondary' }}"
+            @if ($selectedLocale === 'id') aria-current="true" @endif>
             ID ({{ number_format($counts['id']) }})
          </a>
          <a href="{{ route('admin.subscribers.index', ['locale' => 'en']) }}"
-            class="btn {{ $selectedLocale === 'en' ? 'btn-secondary' : 'btn-outline-secondary' }}">
+            class="btn {{ $selectedLocale === 'en' ? 'btn-secondary' : 'btn-outline-secondary' }}"
+            @if ($selectedLocale === 'en') aria-current="true" @endif>
             EN ({{ number_format($counts['en']) }})
          </a>
       </div>
@@ -65,6 +68,9 @@
                            onsubmit="return confirm('Hapus pelanggan buletin ini?')">
                            @csrf
                            @method('DELETE')
+                           @if ($selectedLocale !== null)
+                              <input type="hidden" name="locale" value="{{ $selectedLocale }}">
+                           @endif
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
                         </form>
                      </td>
@@ -141,7 +147,9 @@
                }
 
                await copyText(emails.join('\n'));
-               statusEl.textContent = emails.length + ' alamat surel berhasil disalin ke papan klip.';
+               statusEl.textContent = data.truncated
+                  ? emails.length + ' alamat surel pertama disalin. Gunakan Ekspor CSV untuk seluruh daftar.'
+                  : emails.length + ' alamat surel berhasil disalin ke papan klip.';
             } catch (_error) {
                statusEl.textContent = 'Gagal menyalin surel. Silakan gunakan tombol Ekspor CSV.';
             } finally {

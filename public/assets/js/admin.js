@@ -18,6 +18,12 @@
    }
 
    function setSidebarCollapsed(collapsed) {
+      document.documentElement.toggleAttribute('data-admin-sidebar', collapsed);
+      if (collapsed) {
+         document.documentElement.setAttribute('data-admin-sidebar', 'collapsed');
+      }
+      document.body.classList.toggle('sidebar-collapsed', collapsed);
+
       try {
          localStorage.setItem(SIDEBAR_STATE_KEY, collapsed ? 'true' : 'false');
       } catch (_) {
@@ -80,13 +86,13 @@
 
       const timeoutMs = timeoutMinutes * 60 * 1000;
       const warningMs = Math.min(60 * 1000, Math.floor(timeoutMs / 2));
-      const pingIntervalMs = Math.min(4 * 60 * 1000, Math.max(60 * 1000, Math.floor(timeoutMs / 3)));
+      const pingIntervalMs = Math.min(3 * 60 * 1000, Math.max(45 * 1000, Math.floor(timeoutMs / 4)));
       const pingUrl = document.body.getAttribute('data-idle-ping-url') || '';
+      const logoutUrl = document.body.getAttribute('data-idle-logout-url') || '/logout';
       const loginUrl = document.body.getAttribute('data-idle-login-url') || '/login';
       const csrfMeta = document.querySelector('meta[name="csrf-token"]');
       const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') || '' : '';
 
-      const logoutForm = document.getElementById('adminIdleLogoutForm');
       const modalEl = document.getElementById('adminIdleWarningModal');
       const countdownEl = document.getElementById('adminIdleCountdown');
       const stayBtn = document.getElementById('adminIdleStayBtn');
@@ -94,6 +100,7 @@
 
       let lastActivity = Date.now();
       let lastPingAt = lastActivity;
+      let pingInFlight = false;
       let warningVisible = false;
       let loggingOut = false;
       let modalInstance = null;
@@ -145,19 +152,34 @@
       function triggerIdleLogout() {
          if (loggingOut) return;
          loggingOut = true;
-         signalCrossTabLogout();
 
-         if (logoutForm instanceof HTMLFormElement) {
-            logoutForm.submit();
-            return;
-         }
+         const body = new URLSearchParams();
+         body.set('reason', 'idle');
 
-         window.location.href = loginUrl;
+         fetch(logoutUrl, {
+            method: 'POST',
+            headers: {
+               'X-CSRF-TOKEN': csrfToken,
+               'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+               'Accept': 'text/html,application/xhtml+xml,application/json',
+               'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: body.toString(),
+            credentials: 'same-origin'
+         })
+            .catch(function () {
+               // Tetap arahkan ke halaman login meski sesi sudah kadaluarsa (419/401) atau offline
+            })
+            .finally(function () {
+               signalCrossTabLogout();
+               window.location.href = loginUrl;
+            });
       }
 
       function pingServer() {
-         if (!pingUrl || !csrfToken || loggingOut) return;
-         lastPingAt = Date.now();
+         if (!pingUrl || !csrfToken || loggingOut || pingInFlight) return;
+         pingInFlight = true;
+         const sentAt = Date.now();
 
          fetch(pingUrl, {
             method: 'POST',
@@ -171,11 +193,19 @@
             .then(function (response) {
                if (response.status === 401 || response.status === 419) {
                   loggingOut = true;
+                  signalCrossTabLogout();
                   window.location.href = loginUrl;
+                  return;
+               }
+               if (response.ok) {
+                  lastPingAt = sentAt;
                }
             })
             .catch(function () {
                // Biarkan pengecekan berikutnya menangani jika jaringan sementara terputus
+            })
+            .finally(function () {
+               pingInFlight = false;
             });
       }
 
@@ -238,12 +268,18 @@
       window.setInterval(function () {
          if (loggingOut) return;
 
+         const now = Date.now();
          const stored = readStoredActivity();
          if (stored > lastActivity) {
             lastActivity = stored;
          }
 
-         const elapsed = Date.now() - lastActivity;
+         // Trailing ping: sinkronkan aktivitas terbaru ke server agar server tidak kadaluarsa lebih cepat
+         if (lastActivity > lastPingAt && now - lastPingAt >= pingIntervalMs) {
+            pingServer();
+         }
+
+         const elapsed = now - lastActivity;
          const remaining = timeoutMs - elapsed;
 
          if (remaining <= 0) {
@@ -261,7 +297,7 @@
 
    function initAdmin() {
       const isCollapsed = getSidebarCollapsed();
-      document.body.classList.toggle('sidebar-collapsed', isCollapsed);
+      setSidebarCollapsed(isCollapsed);
 
       const toggleBtn = document.querySelector('[data-sidebar-toggle]');
       if (toggleBtn && toggleBtn.dataset.bound !== 'true') {
@@ -269,7 +305,7 @@
          syncToggleButton(toggleBtn, isCollapsed);
 
          toggleBtn.addEventListener('click', function () {
-            const collapsed = document.body.classList.toggle('sidebar-collapsed');
+            const collapsed = !document.body.classList.contains('sidebar-collapsed');
             setSidebarCollapsed(collapsed);
             syncToggleButton(toggleBtn, collapsed);
          });

@@ -81,14 +81,19 @@
       @method('PUT')
 
       @foreach ($settingGroups as $group => $items)
-         <section class="card shadow-sm mb-4">
-            <div class="card-header bg-body fw-semibold">
-               {{ $groupLabels[$group] ?? ucfirst($group) }}
+         <section class="card shadow-sm mb-4" aria-labelledby="setting-group-{{ $group }}">
+            <div class="card-header bg-body">
+               <h2 id="setting-group-{{ $group }}" class="h6 mb-0 fw-semibold">
+                  {{ $groupLabels[$group] ?? ucfirst($group) }}
+               </h2>
             </div>
             <div class="card-body">
                @foreach ($items as $setting)
                   @php
                      $label = $keyLabels[$setting->key] ?? $setting->key;
+                     $errKey = "settings.{$setting->key}";
+                     $helpId = isset($keyHelp[$setting->key]) ? "setting-{$setting->key}-help" : null;
+                     $errId = "setting-{$setting->key}-error";
                   @endphp
 
                   @if ($setting->is_translatable)
@@ -97,44 +102,68 @@
                            <label for="setting-{{ $setting->key }}-id" class="form-label">{{ $label }} (ID)</label>
                            @if ($setting->type === 'textarea')
                               <textarea id="setting-{{ $setting->key }}-id" name="settings[{{ $setting->key }}][id]"
-                                 rows="2" class="form-control">{{ old("settings.{$setting->key}.id", $setting->rawTranslation('value', 'id')) }}</textarea>
+                                 rows="2" class="form-control @error($errKey . '.id') is-invalid @enderror"
+                                 @error($errKey . '.id') aria-invalid="true" aria-describedby="{{ $errId }}-id" @enderror>{{ old("settings.{$setting->key}.id", $setting->rawTranslation('value', 'id')) }}</textarea>
                            @else
                               <input type="text" id="setting-{{ $setting->key }}-id"
-                                 name="settings[{{ $setting->key }}][id]" class="form-control"
+                                 name="settings[{{ $setting->key }}][id]"
+                                 class="form-control @error($errKey . '.id') is-invalid @enderror"
+                                 @error($errKey . '.id') aria-invalid="true" aria-describedby="{{ $errId }}-id" @enderror
                                  value="{{ old("settings.{$setting->key}.id", $setting->rawTranslation('value', 'id')) }}">
                            @endif
+                           @error($errKey . '.id')
+                              <div id="{{ $errId }}-id" class="invalid-feedback">{{ $message }}</div>
+                           @enderror
                         </div>
                         <div class="col-12 col-md-6">
                            <label for="setting-{{ $setting->key }}-en" class="form-label">{{ $label }} (EN)</label>
                            @if ($setting->type === 'textarea')
                               <textarea id="setting-{{ $setting->key }}-en" name="settings[{{ $setting->key }}][en]"
-                                 rows="2" class="form-control">{{ old("settings.{$setting->key}.en", $setting->rawTranslation('value', 'en')) }}</textarea>
+                                 rows="2" class="form-control @error($errKey . '.en') is-invalid @enderror"
+                                 @error($errKey . '.en') aria-invalid="true" aria-describedby="{{ $errId }}-en" @enderror>{{ old("settings.{$setting->key}.en", $setting->rawTranslation('value', 'en')) }}</textarea>
                            @else
                               <input type="text" id="setting-{{ $setting->key }}-en"
-                                 name="settings[{{ $setting->key }}][en]" class="form-control"
+                                 name="settings[{{ $setting->key }}][en]"
+                                 class="form-control @error($errKey . '.en') is-invalid @enderror"
+                                 @error($errKey . '.en') aria-invalid="true" aria-describedby="{{ $errId }}-en" @enderror
                                  value="{{ old("settings.{$setting->key}.en", $setting->rawTranslation('value', 'en')) }}">
                            @endif
+                           @error($errKey . '.en')
+                              <div id="{{ $errId }}-en" class="invalid-feedback">{{ $message }}</div>
+                           @enderror
                         </div>
                      </div>
                   @else
+                     @php
+                        $describedBy = trim(($helpId ? $helpId . ' ' : '') . ($errors->has($errKey) ? $errId : ''));
+                     @endphp
                      <div class="mb-3">
                         <label for="setting-{{ $setting->key }}" class="form-label">{{ $label }}</label>
                         @if (isset($selectOptions[$setting->key]))
                            @php
                               $selectedVal = old("settings.{$setting->key}", $setting->resolvedValue());
                            @endphp
-                           <select id="setting-{{ $setting->key }}" name="settings[{{ $setting->key }}]" class="form-select">
+                           <select id="setting-{{ $setting->key }}" name="settings[{{ $setting->key }}]"
+                              class="form-select @error($errKey) is-invalid @enderror"
+                              @error($errKey) aria-invalid="true" @enderror
+                              @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif>
                               @foreach ($selectOptions[$setting->key] as $optValue => $optLabel)
                                  <option value="{{ $optValue }}" @selected($selectedVal === $optValue)>{{ $optLabel }}</option>
                               @endforeach
                            </select>
                         @else
                            <input type="{{ in_array($setting->type, ['email', 'url'], true) ? $setting->type : 'text' }}"
-                              id="setting-{{ $setting->key }}" name="settings[{{ $setting->key }}]" class="form-control"
+                              id="setting-{{ $setting->key }}" name="settings[{{ $setting->key }}]"
+                              class="form-control @error($errKey) is-invalid @enderror"
+                              @error($errKey) aria-invalid="true" @enderror
+                              @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
                               value="{{ old("settings.{$setting->key}", $setting->resolvedValue()) }}">
                         @endif
+                        @error($errKey)
+                           <div id="{{ $errId }}" class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                         @if (isset($keyHelp[$setting->key]))
-                           <div class="form-text">{{ $keyHelp[$setting->key] }}</div>
+                           <div id="{{ $helpId }}" class="form-text">{{ $keyHelp[$setting->key] }}</div>
                         @endif
                      </div>
                   @endif

@@ -400,7 +400,7 @@
             if (!scrollIndicator) return;
 
             ScrollTrigger.create({
-               trigger: 'section[aria-labelledby="journey-1971-title"]',
+               trigger: 'section[data-timeline="true"]',
                start: "top center",
                onEnter: function () { scrollIndicator.style.opacity = '0'; },
                onLeaveBack: function () { scrollIndicator.style.opacity = '1'; }

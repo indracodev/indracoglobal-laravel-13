@@ -46,11 +46,17 @@ Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 // Redirect root "/" otomatis ke "/id" atau "/en" berdasarkan preferensi / negara pengunjung
 Route::get('/', function (Request $request): RedirectResponse {
-    return redirect()->route('home', ['locale' => LocaleDetector::detect($request)]);
+    return redirect()
+        ->route('home', ['locale' => LocaleDetector::detect($request)])
+        ->header('Cache-Control', 'private, no-store')
+        ->header('Vary', 'Accept-Language, Cookie');
 });
 
 Route::get('/links', function (Request $request): RedirectResponse {
-    return redirect()->route('links', ['locale' => LocaleDetector::detect($request)]);
+    return redirect()
+        ->route('links', ['locale' => LocaleDetector::detect($request)])
+        ->header('Cache-Control', 'private, no-store')
+        ->header('Vary', 'Accept-Language, Cookie');
 });
 
 // Halaman Publik Multi-Bahasa SEO (/id/... dan /en/...)
@@ -86,7 +92,9 @@ Route::prefix('{locale}')
         Route::get('/privacy', [StaticPageController::class, 'privacy'])->name('privacy');
         Route::get('/terms', [StaticPageController::class, 'terms'])->name('terms');
         Route::get('/links', [LinkPageController::class, 'index'])->name('links');
-        Route::get('/links/{siteLink}/go', [LinkPageController::class, 'redirect'])->name('links.redirect');
+        Route::get('/links/{siteLink}/go', [LinkPageController::class, 'redirect'])
+            ->middleware('throttle:links')
+            ->name('links.redirect');
     });
 
 // Autentikasi Admin

@@ -60,6 +60,10 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(30)->by($request->ip());
         });
 
+        RateLimiter::for('links', function (Request $request): Limit {
+            return Limit::perMinute(60)->by($request->ip());
+        });
+
         View::composer('components.sosmed', function (BladeView $view): void {
             $view->with('siteSocialLinks', SiteData::socialLinks());
         });

@@ -54,6 +54,7 @@ return [
         'cancel' => 'Cancel Search',
         'clear' => 'Clear',
         'clear_label' => 'Clear search input',
+        'results_count' => ':count products found.',
         'empty' => 'No products found.',
     ],
     'home' => [

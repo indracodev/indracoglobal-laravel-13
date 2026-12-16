@@ -39,8 +39,7 @@ class SiteReport
 
         // 1. Kunjungan Situs
         $pageViewBase = DailyPageView::query()
-            ->whereDate('visit_date', '>=', $startStr)
-            ->whereDate('visit_date', '<=', $endStr)
+            ->whereBetween('visit_date', [$startStr, $endStr])
             ->when($locale !== null, static fn (Builder $q) => $q->where('locale', $locale));
 
         $visitTotals = (clone $pageViewBase)
@@ -51,8 +50,7 @@ class SiteReport
         $totalUnique = (int) ($visitTotals?->total_unique ?? 0);
 
         $localeBreakdown = DailyPageView::query()
-            ->whereDate('visit_date', '>=', $startStr)
-            ->whereDate('visit_date', '<=', $endStr)
+            ->whereBetween('visit_date', [$startStr, $endStr])
             ->selectRaw('locale, COALESCE(SUM(views), 0) as total_views')
             ->groupBy('locale')
             ->pluck('total_views', 'locale');
@@ -109,16 +107,21 @@ class SiteReport
         ])->values()->all();
 
         // 2. Pembaca Berita (kumulatif)
+        $newsAggregate = NewsArticle::query()
+            ->selectRaw('COUNT(*) as total_articles, COALESCE(SUM(CASE WHEN is_published = 1 THEN 1 ELSE 0 END), 0) as published_articles, COALESCE(SUM(views_count), 0) as total_views')
+            ->first();
+
         $newsItems = NewsArticle::query()
+            ->select(['id', 'title', 'published_at', 'is_published', 'views_count'])
             ->orderByDesc('views_count')
             ->orderByDesc('published_at')
             ->limit(50)
             ->get();
 
         $newsSummary = [
-            'total_articles' => NewsArticle::query()->count(),
-            'published_articles' => NewsArticle::query()->where('is_published', true)->count(),
-            'total_views' => (int) NewsArticle::query()->sum('views_count'),
+            'total_articles' => (int) ($newsAggregate?->total_articles ?? 0),
+            'published_articles' => (int) ($newsAggregate?->published_articles ?? 0),
+            'total_views' => (int) ($newsAggregate?->total_views ?? 0),
             'items' => $newsItems,
         ];
 
@@ -148,8 +151,7 @@ class SiteReport
 
         // 5. Pencarian Produk (sesuai rentang tanggal & bahasa)
         $searchBase = DailySearchQuery::query()
-            ->whereDate('search_date', '>=', $startStr)
-            ->whereDate('search_date', '<=', $endStr)
+            ->whereBetween('search_date', [$startStr, $endStr])
             ->when($locale !== null, static fn (Builder $q) => $q->where('locale', $locale));
 
         $searchTotals = (clone $searchBase)
@@ -198,10 +200,10 @@ class SiteReport
         $messagesPeriodUnread = (clone $messagesPeriodBase)->where('is_read', false)->count();
 
         $interactions = [
-            'subscribers_total' => $subAllId + $subAllEn,
+            'subscribers_total' => (int) $subscriberAllCounts->sum(),
             'subscribers_all_id' => $subAllId,
             'subscribers_all_en' => $subAllEn,
-            'subscribers_period' => $subPeriodId + $subPeriodEn,
+            'subscribers_period' => (int) $subscriberPeriodCounts->sum(),
             'subscribers_period_id' => $subPeriodId,
             'subscribers_period_en' => $subPeriodEn,
             'messages_total' => ContactMessage::query()->count(),
@@ -210,6 +212,7 @@ class SiteReport
             'messages_period_read' => $messagesPeriodTotal - $messagesPeriodUnread,
             'messages_period_unread' => $messagesPeriodUnread,
             'recent_messages' => (clone $messagesPeriodBase)
+                ->select(['id', 'name', 'email', 'title', 'is_read', 'created_at'])
                 ->latest()
                 ->limit(10)
                 ->get(),
@@ -231,7 +234,7 @@ class SiteReport
                     .$endDate->locale('id')->translatedFormat('d M Y'),
                 'days_count' => $daysCount,
             ],
-            'generated_at' => now()->locale('id')->translatedFormat('d F Y, H:i').' WIB',
+            'generated_at' => now()->locale('id')->translatedFormat('d F Y, H:i').' '.now()->format('T'),
             'visits' => [
                 'total_views' => $totalViews,
                 'total_unique' => $totalUnique,
@@ -270,6 +273,10 @@ class SiteReport
             if ($start !== null && $end !== null) {
                 if ($start->gt($end)) {
                     [$start, $end] = [$end, $start];
+                }
+
+                if ($start->gt($today)) {
+                    $start = $today->copy();
                 }
 
                 if ($end->gt($today)) {

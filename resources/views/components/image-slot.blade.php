@@ -23,5 +23,5 @@
       data-img-theme-light="{{ $fallbackLight }}"
       data-img-theme-dark="{{ $fallbackDark }}"
    @endunless
-   alt="" aria-hidden="true" @if ($lazy) loading="lazy" @endif decoding="async"
+   alt="" aria-hidden="true" loading="lazy" decoding="async"
    class="img-slot-fallback {{ $fallbackClass }}" @if ($hasSrc) hidden @endif>

@@ -30,4 +30,5 @@ return [
         'email' => env('ADMIN_SEED_EMAIL', 'admin@indracoglobal.com'),
         'password' => env('ADMIN_SEED_PASSWORD', 'password'),
     ],
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
 ];

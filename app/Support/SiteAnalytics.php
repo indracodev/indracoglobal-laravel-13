@@ -20,7 +20,7 @@ class SiteAnalytics
      *
      * @var list<string>
      */
-    private const BOT_PATTERNS = [
+    private const array BOT_PATTERNS = [
         'bot',
         'crawl',
         'spider',
@@ -50,7 +50,7 @@ class SiteAnalytics
      *
      * @var array<string, string>
      */
-    private const ROUTE_LABELS = [
+    private const array ROUTE_LABELS = [
         'home' => 'Beranda',
         'about' => 'Tentang Kami',
         'products.index' => 'Produk Konsumen',
@@ -74,7 +74,7 @@ class SiteAnalytics
      *
      * @var list<string>
      */
-    private const EXCLUDED_ROUTES = [
+    private const array EXCLUDED_ROUTES = [
         'search.products',
         'downloads.file',
         'links.redirect',
@@ -132,7 +132,8 @@ class SiteAnalytics
         $hash = self::visitorHash($request, $today);
         $uniqueCacheKey = "analytics:visit:{$today}:{$hash}";
 
-        $isUniqueToday = self::claimOnce($request, $uniqueCacheKey, $now->copy()->endOfDay()->diffInSeconds($now) + 60);
+        $ttlSeconds = (int) ceil($now->secondsUntilEndOfDay()) + 60;
+        $isUniqueToday = self::claimOnce($request, $uniqueCacheKey, $ttlSeconds);
 
         try {
             $updated = self::incrementDailyRow($today, $routeName, $safeLocale, $isUniqueToday, $now);
@@ -202,6 +203,14 @@ class SiteAnalytics
     public static function recordLinkClick(Request $request, SiteLink $siteLink): void
     {
         if (self::isBot($request->userAgent())) {
+            return;
+        }
+
+        $today = today()->toDateString();
+        $hash = self::visitorHash($request, $today);
+        $dedupKey = "analytics:link:{$siteLink->id}:{$hash}";
+
+        if (! self::claimOnce($request, $dedupKey, 5 * 60)) {
             return;
         }
 

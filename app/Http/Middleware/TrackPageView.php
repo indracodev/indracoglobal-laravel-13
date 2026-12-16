@@ -11,8 +11,11 @@ class TrackPageView
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $response = $next($request);
+        return $next($request);
+    }
 
+    public function terminate(Request $request, Response $response): void
+    {
         if (
             $request->isMethod('GET')
             && ! $request->expectsJson()
@@ -25,7 +28,5 @@ class TrackPageView
                 SiteAnalytics::recordPageView($request, $routeName, $locale);
             }
         }
-
-        return $response;
     }
 }

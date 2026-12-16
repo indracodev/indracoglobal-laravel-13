@@ -9,7 +9,7 @@
    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
       <div>
          <h1 class="h4 fw-semibold mb-1">Daftar Tautan</h1>
-         <p class="text-body-secondary small mb-0">Kelola daftar tautan resmi yang tampil di halaman Tautan (Linktree) INDRACO.</p>
+         <p class="text-body-secondary small mb-0">Kelola daftar tautan resmi yang tampil di halaman Tautan (<span lang="en">Linktree</span>) INDRACO.</p>
       </div>
       <div class="d-flex gap-2">
          <a href="{{ route('links') }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm">

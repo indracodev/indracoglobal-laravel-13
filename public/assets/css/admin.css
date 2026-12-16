@@ -3,6 +3,11 @@
 :root {
    --admin-sidebar-width: 16.25rem;
    --admin-header-height: 3.5rem;
+   --admin-chart-bar: var(--indraco-color-secondary);
+}
+
+[data-bs-theme="dark"] {
+   --admin-chart-bar: #20a89a;
 }
 
 html[data-admin-font="sm"] {
@@ -103,7 +108,8 @@ html[data-admin-font="lg"] {
       transition: margin-left 0.2s ease;
    }
 
-   body.sidebar-collapsed .admin-sidebar {
+   body.sidebar-collapsed .admin-sidebar,
+   html[data-admin-sidebar="collapsed"] .admin-sidebar {
       margin-left: calc(var(--admin-sidebar-width) * -1);
    }
 }
@@ -195,7 +201,7 @@ html[data-admin-font="lg"] {
 .admin-trend-bar {
    width: 100%;
    border-radius: var(--bs-border-radius-sm) var(--bs-border-radius-sm) 0 0;
-   background-color: var(--indraco-color-secondary);
+   background-color: var(--admin-chart-bar);
    transition: height 0.2s ease;
 }
 
@@ -222,7 +228,7 @@ html[data-admin-font="lg"] {
 }
 
 .admin-legend-secondary {
-   background-color: var(--indraco-color-secondary);
+   background-color: var(--admin-chart-bar);
 }
 
 .admin-legend-primary {
@@ -240,7 +246,7 @@ html[data-admin-font="lg"] {
 .admin-meter-fill {
    height: 100%;
    border-radius: 999px;
-   background-color: var(--indraco-color-secondary);
+   background-color: var(--admin-chart-bar);
 }
 
 @media (prefers-reduced-motion: reduce) {

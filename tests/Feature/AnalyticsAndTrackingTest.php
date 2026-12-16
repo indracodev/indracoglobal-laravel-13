@@ -23,6 +23,9 @@ class AnalyticsAndTrackingTest extends TestCase
             ->get('/id')
             ->assertOk();
 
+        // Kunjungan ulang oleh pengunjung sama setelah > 60 detik pada hari yang sama tidak boleh menambah unique_visitors
+        $this->travel(2)->minutes();
+
         $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.10'])
             ->get('/id/about')
             ->assertOk();
@@ -203,6 +206,7 @@ class AnalyticsAndTrackingTest extends TestCase
             ->assertOk()
             ->assertExactJson([
                 'count' => 1,
+                'truncated' => false,
                 'emails' => ['pembaca-id@example.com'],
             ]);
 
@@ -210,7 +214,9 @@ class AnalyticsAndTrackingTest extends TestCase
             ->get(route('admin.subscribers.export', ['locale' => 'en']))
             ->assertOk();
 
+        $this->assertStringContainsString('no-store', (string) $exportResponse->headers->get('Cache-Control'));
         $csv = $exportResponse->streamedContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
         $this->assertStringContainsString('reader-en@example.com', $csv);
         $this->assertStringNotContainsString('pembaca-id@example.com', $csv);
     }
@@ -235,18 +241,29 @@ class AnalyticsAndTrackingTest extends TestCase
             'is_active' => false,
         ]);
 
-        $this->get('/id/links/'.$activeLink->id.'/go')
+        // Klik cepat berulang dari pengunjung sama dideduplikasi; pengunjung berbeda tetap dihitung
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.10'])
+            ->get('/id/links/'.$activeLink->id.'/go')
+            ->assertRedirect('https://indracostore.com');
+
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.10'])
+            ->get('/id/links/'.$activeLink->id.'/go')
             ->assertRedirect('https://indracostore.com');
 
         $this->withHeaders(['User-Agent' => 'Googlebot/2.1'])
+            ->withServerVariables(['REMOTE_ADDR' => '198.51.100.11'])
             ->get('/id/links/'.$activeLink->id.'/go')
             ->assertRedirect('https://indracostore.com');
 
         $this->flushHeaders();
 
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.12'])
+            ->get('/id/links/'.$activeLink->id.'/go')
+            ->assertRedirect('https://indracostore.com');
+
         $this->get('/id/links/'.$inactiveLink->id.'/go')->assertNotFound();
 
-        $this->assertSame(1, $activeLink->fresh()->clicks_count);
+        $this->assertSame(2, $activeLink->fresh()->clicks_count);
         $this->assertDatabaseMissing('daily_page_views', [
             'route_name' => 'links.redirect',
         ]);
@@ -342,9 +359,26 @@ class AnalyticsAndTrackingTest extends TestCase
             ->get(route('admin.reports.csv', ['range' => '7d', 'locale' => 'id']))
             ->assertOk();
 
+        $this->assertStringContainsString('no-store', (string) $csvResponse->headers->get('Cache-Control'));
         $csvContent = $csvResponse->streamedContent();
         $this->assertStringContainsString('LAPORAN EFEKTIVITAS SITUS WEB INDRACO GLOBAL', $csvContent);
         $this->assertStringContainsString('Tokopedia INDRACO', $csvContent);
         $this->assertStringContainsString('aceh gayo', $csvContent);
+
+        // Rentang tanggal kustom di masa depan dibatasi aman ke hari ini (tidak menghasilkan repeat(0, ...))
+        $this->actingAs($admin)
+            ->get(route('admin.reports.index', [
+                'range' => 'custom',
+                'start_date' => '2099-01-01',
+                'end_date' => '2099-01-10',
+            ]))
+            ->assertOk()
+            ->assertDontSee('repeat(0,', false)
+            ->assertSee('repeat(1,', false);
+
+        // Redirect root locale tidak boleh di-cache publik
+        $rootRedirect = $this->get('/')->assertRedirect();
+        $this->assertStringContainsString('no-store', (string) $rootRedirect->headers->get('Cache-Control'));
+        $this->assertStringContainsString('Accept-Language', (string) $rootRedirect->headers->get('Vary'));
     }
 }

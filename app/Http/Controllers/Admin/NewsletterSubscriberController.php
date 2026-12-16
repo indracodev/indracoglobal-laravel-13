@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\NewsletterSubscriber;
+use App\Support\CsvHelper;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -13,6 +14,8 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class NewsletterSubscriberController extends Controller
 {
+    private const int MAX_COPY_EMAILS = 5000;
+
     public function index(Request $request): View
     {
         $selectedLocale = $this->resolveLocaleFilter($request);
@@ -33,7 +36,7 @@ class NewsletterSubscriberController extends Controller
                 ->withQueryString(),
             'selectedLocale' => $selectedLocale,
             'counts' => [
-                'all' => $idCount + $enCount,
+                'all' => (int) $localeCounts->sum(),
                 'id' => $idCount,
                 'en' => $enCount,
             ],
@@ -52,7 +55,8 @@ class NewsletterSubscriberController extends Controller
                 return;
             }
 
-            fputcsv($handle, ['Surel', 'Bahasa', 'Tanggal Berlangganan'], ',', '"', '');
+            fwrite($handle, CsvHelper::UTF8_BOM);
+            CsvHelper::writeRow($handle, ['Surel', 'Bahasa', 'Tanggal Berlangganan']);
 
             foreach (
                 $this->filteredQuery($selectedLocale)
@@ -60,18 +64,17 @@ class NewsletterSubscriberController extends Controller
                     ->orderByDesc('id')
                     ->cursor() as $subscriber
             ) {
-                $row = [
-                    self::sanitizeCsvCell((string) $subscriber->email),
-                    self::sanitizeCsvCell(strtoupper((string) $subscriber->locale)),
-                    self::sanitizeCsvCell($subscriber->subscribed_at?->format('Y-m-d H:i:s') ?? ''),
-                ];
-
-                fputcsv($handle, $row, ',', '"', '');
+                CsvHelper::writeRow($handle, [
+                    (string) $subscriber->email,
+                    strtoupper((string) $subscriber->locale),
+                    $subscriber->subscribed_at?->format('Y-m-d H:i:s') ?? '',
+                ]);
             }
 
             fclose($handle);
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
+            'Cache-Control' => 'private, no-store, max-age=0',
         ]);
     }
 
@@ -79,31 +82,38 @@ class NewsletterSubscriberController extends Controller
     {
         $selectedLocale = $this->resolveLocaleFilter($request);
 
-        $emails = $this->filteredQuery($selectedLocale)
+        $fetched = $this->filteredQuery($selectedLocale)
             ->orderByDesc('subscribed_at')
             ->orderByDesc('id')
-            ->pluck('email')
-            ->values()
-            ->all();
+            ->limit(self::MAX_COPY_EMAILS + 1)
+            ->pluck('email');
+
+        $truncated = $fetched->count() > self::MAX_COPY_EMAILS;
+        $emails = $fetched->take(self::MAX_COPY_EMAILS)->values()->all();
 
         return response()->json([
             'count' => count($emails),
+            'truncated' => $truncated,
             'emails' => $emails,
+        ], 200, [
+            'Cache-Control' => 'private, no-store, max-age=0',
         ]);
     }
 
-    public function destroy(NewsletterSubscriber $subscriber): RedirectResponse
+    public function destroy(Request $request, NewsletterSubscriber $subscriber): RedirectResponse
     {
         $subscriber->delete();
 
+        $selectedLocale = $this->resolveLocaleFilter($request);
+
         return redirect()
-            ->route('admin.subscribers.index')
+            ->route('admin.subscribers.index', array_filter(['locale' => $selectedLocale]))
             ->with('success', 'Pelanggan buletin berhasil dihapus.');
     }
 
     private function resolveLocaleFilter(Request $request): ?string
     {
-        $locale = $request->query('locale');
+        $locale = $request->input('locale', $request->query('locale'));
 
         return is_string($locale) && in_array($locale, ['id', 'en'], true) ? $locale : null;
     }
@@ -115,14 +125,5 @@ class NewsletterSubscriberController extends Controller
     {
         return NewsletterSubscriber::query()
             ->when($locale !== null, static fn (Builder $query) => $query->where('locale', $locale));
-    }
-
-    private static function sanitizeCsvCell(string $value): string
-    {
-        if (preg_match('/^[=+\-@\t\r\n]/', ltrim($value)) === 1) {
-            return "'".$value;
-        }
-
-        return $value;
     }
 }

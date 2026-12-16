@@ -15,7 +15,9 @@
             : active;
          document.documentElement.setAttribute('data-bs-theme', resolved);
       } catch (_) {
-         const resolved = defaultTheme === 'dark' ? 'dark' : 'light';
+         const resolved = defaultTheme === 'auto'
+            ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+            : (defaultTheme === 'dark' ? 'dark' : 'light');
          document.documentElement.setAttribute('data-bs-theme', resolved);
       }
    })();

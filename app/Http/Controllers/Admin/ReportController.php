@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\CsvHelper;
 use App\Support\SiteData;
 use App\Support\SiteReport;
 use Dompdf\Dompdf;
@@ -82,14 +83,10 @@ class ReportController extends Controller
             }
 
             // UTF-8 BOM agar Excel membaca karakter Indonesia dengan tepat
-            fwrite($handle, "\xEF\xBB\xBF");
+            fwrite($handle, CsvHelper::UTF8_BOM);
 
             $write = static function (array $row) use ($handle): void {
-                $sanitized = array_map(
-                    static fn (mixed $cell): string => self::sanitizeCsvCell((string) $cell),
-                    $row,
-                );
-                fputcsv($handle, $sanitized, ',', '"', '');
+                CsvHelper::writeRow($handle, $row);
             };
 
             // Ringkasan Utama
@@ -136,7 +133,7 @@ class ReportController extends Controller
             $write(['Tanggal Terbit', 'Judul Berita', 'Status', 'Dibaca']);
             foreach ($report['news']['items'] as $article) {
                 $write([
-                    $article->published_at?->format('Y-m-d') ?? '-',
+                    $article->published_at?->format('Y-m-d') ?? '—',
                     $article->translated('title', 'id'),
                     $article->is_published ? 'Terbit' : 'Draf',
                     (int) $article->views_count,
@@ -180,15 +177,7 @@ class ReportController extends Controller
             fclose($handle);
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
+            'Cache-Control' => 'private, no-store, max-age=0',
         ]);
-    }
-
-    private static function sanitizeCsvCell(string $value): string
-    {
-        if (preg_match('/^[=+\-@\t\r\n]/', ltrim($value)) === 1) {
-            return "'".$value;
-        }
-
-        return $value;
     }
 }

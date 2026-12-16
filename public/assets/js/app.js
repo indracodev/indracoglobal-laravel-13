@@ -424,16 +424,26 @@
 
       function renderProductSearchResults(modal, items) {
          const list = modal.querySelector('#modal-search-results');
+         const statusEl = modal.querySelector('#modal-search-status');
          if (!list) return;
 
          list.replaceChildren();
 
          if (!Array.isArray(items) || items.length === 0) {
+            const emptyText = modal.getAttribute('data-empty-text') || 'Produk tidak ditemukan.';
             const emptyLi = document.createElement('li');
             emptyLi.className = 'list-group-item text-body-secondary small py-3';
-            emptyLi.textContent = modal.getAttribute('data-empty-text') || 'Produk tidak ditemukan.';
+            emptyLi.textContent = emptyText;
             list.appendChild(emptyLi);
+            if (statusEl) {
+               statusEl.textContent = emptyText;
+            }
             return;
+         }
+
+         if (statusEl) {
+            const tpl = modal.getAttribute('data-results-count-text') || ':count produk ditemukan.';
+            statusEl.textContent = tpl.replace(':count', String(items.length));
          }
 
          const noImgLight = modal.getAttribute('data-no-image-light') || '';
@@ -482,7 +492,7 @@
 
             const link = document.createElement('a');
             const rawUrl = typeof item.url === 'string' ? item.url.trim() : '';
-            link.href = /^(https?:\/\/|\/)/i.test(rawUrl) ? rawUrl : '#';
+            link.href = /^(https?:\/\/|\/(?!\/))/i.test(rawUrl) ? rawUrl : '#';
             link.className = 'stretched-link link-body-emphasis text-decoration-none fw-medium d-block';
             if (item.external) {
                link.target = '_blank';
@@ -566,7 +576,7 @@
          clearTimeout(searchDebounceTimer);
          searchDebounceTimer = setTimeout(function () {
             executeProductSearch(modal, input.value.trim());
-         }, 250);
+         }, 350);
       });
 
       document.addEventListener('click', function (event) {

@@ -19,21 +19,23 @@ class DashboardController extends Controller
     public function index(): View
     {
         $today = today();
+        $todayStr = $today->toDateString();
         $thirtyDaysAgo = $today->copy()->subDays(29);
-        $fourteenDaysAgo = $today->copy()->subDays(13);
+        $thirtyDaysAgoStr = $thirtyDaysAgo->toDateString();
+        $fourteenDaysAgoStr = $today->copy()->subDays(13)->toDateString();
 
         $todayTotals = DailyPageView::query()
-            ->whereDate('visit_date', $today->toDateString())
+            ->where('visit_date', $todayStr)
             ->selectRaw('COALESCE(SUM(views), 0) as total_views, COALESCE(SUM(unique_visitors), 0) as total_unique')
             ->first();
 
         $last30Totals = DailyPageView::query()
-            ->whereDate('visit_date', '>=', $thirtyDaysAgo->toDateString())
+            ->where('visit_date', '>=', $thirtyDaysAgoStr)
             ->selectRaw('COALESCE(SUM(views), 0) as total_views, COALESCE(SUM(unique_visitors), 0) as total_unique')
             ->first();
 
         $trendRows = DailyPageView::query()
-            ->whereDate('visit_date', '>=', $fourteenDaysAgo->toDateString())
+            ->where('visit_date', '>=', $fourteenDaysAgoStr)
             ->selectRaw('visit_date, SUM(views) as total_views, SUM(unique_visitors) as total_unique')
             ->groupBy('visit_date')
             ->orderBy('visit_date')
@@ -74,7 +76,7 @@ class DashboardController extends Controller
         unset($point);
 
         $topPagesRaw = DailyPageView::query()
-            ->whereDate('visit_date', '>=', $thirtyDaysAgo->toDateString())
+            ->where('visit_date', '>=', $thirtyDaysAgoStr)
             ->selectRaw('route_name, SUM(views) as total_views')
             ->groupBy('route_name')
             ->orderByDesc('total_views')
@@ -89,7 +91,16 @@ class DashboardController extends Controller
             'pct' => $maxTopPageViews > 0 ? (int) round(((int) $row->total_views / $maxTopPageViews) * 100) : 0,
         ]);
 
+        $newsAggregate = NewsArticle::query()
+            ->selectRaw('COUNT(*) as total_news, COALESCE(SUM(CASE WHEN is_published = 1 THEN 1 ELSE 0 END), 0) as published_news, COALESCE(SUM(views_count), 0) as total_views')
+            ->first();
+
+        $downloadAggregate = Download::query()
+            ->selectRaw('COUNT(*) as total_files, COALESCE(SUM(downloads_count), 0) as total_downloads')
+            ->first();
+
         $topNews = NewsArticle::query()
+            ->select(['id', 'title', 'published_at', 'views_count'])
             ->where('is_published', true)
             ->orderByDesc('views_count')
             ->orderByDesc('published_at')
@@ -98,13 +109,13 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', [
             'stats' => [
-                'brands' => Brand::query()->count(),
+                'brands' => Brand::query()->where('is_active', true)->count(),
                 'products' => Product::query()->count(),
-                'news' => NewsArticle::query()->count(),
-                'news_published' => NewsArticle::query()->where('is_published', true)->count(),
-                'news_views_total' => (int) NewsArticle::query()->sum('views_count'),
-                'downloads' => Download::query()->count(),
-                'downloads_total' => (int) Download::query()->sum('downloads_count'),
+                'news' => (int) ($newsAggregate?->total_news ?? 0),
+                'news_published' => (int) ($newsAggregate?->published_news ?? 0),
+                'news_views_total' => (int) ($newsAggregate?->total_views ?? 0),
+                'downloads' => (int) ($downloadAggregate?->total_files ?? 0),
+                'downloads_total' => (int) ($downloadAggregate?->total_downloads ?? 0),
                 'messages_total' => ContactMessage::query()->count(),
                 'unread_messages' => SiteData::unreadMessagesCount(),
                 'subscribers' => NewsletterSubscriber::query()->count(),
@@ -124,6 +135,7 @@ class DashboardController extends Controller
             'topNews' => $topNews,
             'topPages' => $topPages,
             'recentMessages' => ContactMessage::query()
+                ->select(['id', 'name', 'email', 'title', 'is_read', 'created_at'])
                 ->latest()
                 ->limit(5)
                 ->get(),

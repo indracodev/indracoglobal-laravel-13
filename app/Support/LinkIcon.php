@@ -13,7 +13,7 @@ class LinkIcon
     {
         return [
             'website' => [
-                'label' => 'Website (Globe)',
+                'label' => 'Situs Web (Globe)',
                 'viewBox' => '0 0 100 100',
                 'shapes' => [
                     ['tag' => 'path', 'attrs' => ['fill' => 'currentColor', 'd' => 'M26.742,46.581h19.887V33.774c-6.032-0.438-11.81-1.796-17.408-4.201C27.723,35.238,26.935,40.851,26.742,46.581z']],
