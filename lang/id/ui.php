@@ -239,6 +239,12 @@ return [
         'success' => 'Terima kasih! Pesan Anda telah berhasil dikirim.',
         'domestic_sales' => 'Kontak Penjualan Domestik',
         'international_sales' => 'Kontak Penjualan Internasional',
+        'captcha_label' => 'Verifikasi Keamanan*',
+        'captcha_placeholder' => 'Hasil hitungan',
+        'captcha_verify' => 'Verifikasi',
+        'captcha_refresh' => 'Ganti soal verifikasi',
+        'captcha_hint' => 'Selesaikan verifikasi terlebih dahulu untuk mengaktifkan tombol Kirim.',
+        'captcha_verified' => 'Verifikasi berhasil. Pesan siap dikirim.',
     ],
     'links' => [
         'title' => 'Tautan',
@@ -265,6 +271,7 @@ return [
         'email_invalid' => 'Masukkan alamat surel yang valid.',
         'title_required' => 'Judul pesan wajib diisi.',
         'message_required' => 'Isi pesan wajib diisi.',
+        'captcha_invalid' => 'Verifikasi keamanan tidak sesuai atau sudah kedaluwarsa. Silakan coba lagi.',
     ],
     'a11y' => [
         'back_to_home' => 'Kembali ke beranda INDRACO',

@@ -80,6 +80,12 @@ Route::prefix('{locale}')
             ->name('downloads.file');
         Route::view('/career', 'pages.career')->name('career');
         Route::view('/contact', 'pages.contact')->name('contact');
+        Route::get('/contact/captcha', [ContactSubmissionController::class, 'refreshCaptcha'])
+            ->middleware('throttle:search')
+            ->name('contact.captcha');
+        Route::post('/contact/captcha/verify', [ContactSubmissionController::class, 'verifyCaptcha'])
+            ->middleware('throttle:search')
+            ->name('contact.captcha.verify');
         Route::post('/contact', [ContactSubmissionController::class, 'store'])
             ->middleware('throttle:contact')
             ->name('contact.store');

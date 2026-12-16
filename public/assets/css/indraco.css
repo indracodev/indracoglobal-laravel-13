@@ -126,18 +126,54 @@ body {
 
 .rich-bullet-list ul li {
    display: flex;
-   align-items: baseline;
+   align-items: flex-start;
    gap: 0.5rem;
 }
 
 .rich-bullet-list ul li::before {
    content: "";
    display: inline-block;
-   width: 0.5rem;
-   height: 0.5rem;
+   width: 0.3125rem;
+   height: 0.3125rem;
+   margin-top: 0.55em;
    border-radius: 50%;
    background-color: var(--bs-body-color);
    flex-shrink: 0;
+}
+
+.contact-sales-list {
+   display: flex;
+   flex-direction: column;
+   row-gap: 0.5rem;
+}
+
+.contact-sales-item {
+   display: grid;
+   grid-template-columns: 0.3125rem var(--sales-label-width, 7.75rem) auto minmax(0, 1fr);
+   align-items: start;
+   column-gap: 0.5rem;
+}
+
+.contact-sales-bullet {
+   width: 0.3125rem;
+   height: 0.3125rem;
+   margin-top: 0.55em;
+   border-radius: 50%;
+   background-color: var(--bs-body-color);
+}
+
+.contact-sales-email {
+   overflow-wrap: anywhere;
+}
+
+.contact-captcha-box {
+   min-height: 44px;
+   user-select: none;
+}
+
+#contactSubmitBtn:disabled {
+   opacity: 0.45;
+   cursor: not-allowed;
 }
 
 #modal-search input[type="search"]::-webkit-search-cancel-button {

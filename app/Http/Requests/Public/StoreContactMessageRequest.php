@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Public;
 
+use App\Support\ContactCaptcha;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 class StoreContactMessageRequest extends FormRequest
 {
@@ -22,6 +24,24 @@ class StoreContactMessageRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:50'],
             'title' => ['required', 'string', 'max:200'],
             'message' => ['required', 'string', 'max:5000'],
+            'website' => ['nullable', 'string', 'max:0'],
+            'captcha_answer' => ['nullable', 'string', 'max:20'],
+        ];
+    }
+
+    /**
+     * @return array<int, callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                $submitted = $this->input('captcha_answer');
+
+                if (! ContactCaptcha::isSatisfied($this, is_string($submitted) ? $submitted : null)) {
+                    $validator->errors()->add('captcha_answer', __('ui.validation.captcha_invalid'));
+                }
+            },
         ];
     }
 
@@ -36,6 +56,7 @@ class StoreContactMessageRequest extends FormRequest
             'email.email' => __('ui.validation.email_invalid'),
             'title.required' => __('ui.validation.title_required'),
             'message.required' => __('ui.validation.message_required'),
+            'website.max' => __('ui.validation.captcha_invalid'),
         ];
     }
 }

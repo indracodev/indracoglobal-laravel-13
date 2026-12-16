@@ -239,6 +239,12 @@ return [
         'success' => 'Thank you! Your message has been sent successfully.',
         'domestic_sales' => 'Domestic Sales Contacts',
         'international_sales' => 'International Sales Contacts',
+        'captcha_label' => 'Security Verification*',
+        'captcha_placeholder' => 'Enter result',
+        'captcha_verify' => 'Verify',
+        'captcha_refresh' => 'Refresh verification challenge',
+        'captcha_hint' => 'Complete verification first to enable the Send button.',
+        'captcha_verified' => 'Verification successful. Ready to send.',
     ],
     'links' => [
         'title' => 'Links',
@@ -265,6 +271,7 @@ return [
         'email_invalid' => 'Please enter a valid email address.',
         'title_required' => 'Message subject is required.',
         'message_required' => 'Message content is required.',
+        'captcha_invalid' => 'Security verification is invalid or expired. Please try again.',
     ],
     'a11y' => [
         'back_to_home' => 'Back to INDRACO home',

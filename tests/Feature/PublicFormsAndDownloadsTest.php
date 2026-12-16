@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Download;
+use App\Support\ContactCaptcha;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -13,26 +14,71 @@ class PublicFormsAndDownloadsTest extends TestCase
 
     public function test_contact_form_stores_message_and_returns_localized_validation_messages(): void
     {
+        $this->get('/id/contact')
+            ->assertOk()
+            ->assertSee('id="contactSubmitBtn"', false)
+            ->assertSee('disabled', false)
+            ->assertSee('contact-sales-item', false);
+
         $this->post('/en/contact', [])
             ->assertRedirect()
             ->assertSessionHasErrors([
                 'name' => 'Name is required.',
                 'email' => 'Email address is required.',
+                'captcha_answer' => 'Security verification is invalid or expired. Please try again.',
             ]);
 
+        // Ambil jawaban captcha aktif di sesi dan uji verifikasi salah -> 422
+        $this->get('/id/contact')->assertOk();
+        $expectedAnswer = (string) session(ContactCaptcha::SESSION_ANSWER_KEY);
+        $this->assertNotSame('', $expectedAnswer);
+
+        $this->postJson('/id/contact/captcha/verify', ['answer' => '999'])
+            ->assertUnprocessable()
+            ->assertJson(['verified' => false]);
+
+        // Verifikasi benar -> 200 verified = true
+        $this->postJson('/id/contact/captcha/verify', ['answer' => $expectedAnswer])
+            ->assertOk()
+            ->assertJson(['verified' => true]);
+
+        // Honeypot terisi -> tetap ditolak
+        $this->post('/id/contact', [
+            'name' => 'Bot Spam',
+            'email' => 'bot@example.com',
+            'title' => 'Spam',
+            'message' => 'Spam body',
+            'website' => 'https://spam.example',
+        ])->assertSessionHasErrors(['website']);
+
+        // Kirim pesan valid setelah terverifikasi -> tersimpan & captcha dikonsumsi
         $this->post('/id/contact', [
             'name' => 'Budi Santoso',
             'email' => 'budi@example.com',
             'phone' => '08123456789',
             'title' => 'Kerjasama Distribusi',
             'message' => 'Mohon info katalog produk.',
-        ])->assertRedirect();
+        ])->assertRedirect()->assertSessionHas('contact_success');
 
         $this->assertDatabaseHas('contact_messages', [
             'email' => 'budi@example.com',
             'title' => 'Kerjasama Distribusi',
             'is_read' => false,
         ]);
+
+        // Pengiriman ulang tanpa verifikasi baru harus ditolak (anti-replay)
+        $this->post('/id/contact', [
+            'name' => 'Budi Santoso',
+            'email' => 'budi2@example.com',
+            'title' => 'Ulang',
+            'message' => 'Coba kirim ulang.',
+        ])->assertSessionHasErrors(['captcha_answer']);
+
+        // Endpoint refresh menghasilkan SVG baru & mereset status verifikasi
+        $this->getJson('/id/contact/captcha')
+            ->assertOk()
+            ->assertJson(['verified' => false])
+            ->assertJsonStructure(['svg', 'verified']);
     }
 
     public function test_newsletter_subscription_deduplicates_email(): void

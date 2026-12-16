@@ -78,6 +78,7 @@ class SiteAnalytics
         'search.products',
         'downloads.file',
         'links.redirect',
+        'contact.captcha',
     ];
 
     public static function isBot(?string $userAgent): bool

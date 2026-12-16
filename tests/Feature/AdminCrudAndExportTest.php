@@ -18,6 +18,7 @@ use App\Models\SiteLink;
 use App\Models\SiteSetting;
 use App\Models\SocialLink;
 use App\Models\User;
+use App\Support\ContactCaptcha;
 use App\Support\MediaUploader;
 use App\Support\SiteData;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -149,11 +150,15 @@ class AdminCrudAndExportTest extends TestCase
 
         $this->assertSame(0, SiteData::unreadMessagesCount());
 
+        $this->get('/id/contact')->assertOk();
+        $captchaAnswer = (string) session(ContactCaptcha::SESSION_ANSWER_KEY);
+
         $this->post('/id/contact', [
             'name' => 'Sari',
             'email' => 'sari@example.com',
             'title' => 'Tanya Produk',
             'message' => 'Halo tim INDRACO.',
+            'captcha_answer' => $captchaAnswer,
         ])->assertRedirect();
 
         $this->assertSame(1, SiteData::unreadMessagesCount());
