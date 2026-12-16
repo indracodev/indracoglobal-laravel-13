@@ -16,6 +16,14 @@
 
 @push('styles')
    <style>
+      #bannerProducts .carousel-item {
+         background-color: #000000;
+         background-image: radial-gradient(#323232, #000000);
+         background-repeat: no-repeat;
+         background-position: center;
+         background-size: cover;
+      }
+
       #bannerProducts .carousel-caption {
          position: static;
          padding: 3.5rem 15%;
@@ -41,8 +49,8 @@
    <h1 class="visually-hidden">{{ __('ui.products.title') }}</h1>
 
    @if ($banners->isNotEmpty())
-      <div id="bannerProducts" class="carousel slide carousel-fade bg-black" data-bs-ride="carousel"
-         data-bs-touch="false" data-bs-theme="light">
+      <div id="bannerProducts" class="carousel slide carousel-fade bg-black" data-bs-ride="carousel" data-bs-touch="false"
+         data-bs-theme="light">
          @if ($banners->count() > 1)
             <div class="carousel-indicators">
                @foreach ($banners as $banner)
@@ -115,17 +123,18 @@
          <div>{{ __('ui.products.indraco_store_label') }}</div>
          @if ($indracoStoreUrl)
             <a href="{{ $indracoStoreUrl }}" target="_blank" rel="noopener noreferrer"
-               class="link-body-emphasis text-decoration-none" aria-label="{{ __('ui.store.visit_official', ['name' => 'INDRACO Store']) }}">
+               class="link-body-emphasis text-decoration-none"
+               aria-label="{{ __('ui.store.visit_official', ['name' => 'INDRACO Store']) }}">
                <img src="{{ asset('assets/images/logo-indracostore-invert.png') }}" alt="" loading="lazy"
                   decoding="async" class="w-100 h-auto" style="max-width: 360px;">
             </a>
          @else
-            <img src="{{ asset('assets/images/logo-indracostore-invert.png') }}" alt="Logo INDRACO Store"
-               loading="lazy" decoding="async" class="w-100 h-auto" style="max-width: 360px;">
+            <img src="{{ asset('assets/images/logo-indracostore-invert.png') }}" alt="Logo INDRACO Store" loading="lazy"
+               decoding="async" class="w-100 h-auto" style="max-width: 360px;">
          @endif
          <div class="mt-5 mb-3">{{ __('ui.products.also_available') }}</div>
          <ul class="list-unstyled olshop-list justify-content-center column-gap-xl-5">
-            @foreach (($siteMarketplaces ?? collect()) as $shop)
+            @foreach ($siteMarketplaces ?? collect() as $shop)
                @php $logoInvert = SiteData::mediaUrl($shop->logo_dark) ?? SiteData::mediaUrl($shop->logo_light); @endphp
                <li>
                   @if ($shop->url)

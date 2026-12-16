@@ -22,13 +22,17 @@
    $oemLight = SiteData::mediaUrl($secOem?->image_light) ?? asset('assets/images/layanan-pengemasan.png');
    $oemDark = SiteData::mediaUrl($secOem?->image_dark) ?? asset('assets/images/layanan-pengemasan-invert.png');
    $domesticLight = SiteData::mediaUrl($secDomestic?->image_light) ?? asset('assets/images/businesses-domestic.png');
-   $domesticDark = SiteData::mediaUrl($secDomestic?->image_dark) ?? asset('assets/images/businesses-domestic-invert.png');
+   $domesticDark =
+       SiteData::mediaUrl($secDomestic?->image_dark) ?? asset('assets/images/businesses-domestic-invert.png');
    $intlLight = SiteData::mediaUrl($secInternational?->image_light) ?? asset('assets/images/businesses-global.png');
-   $intlDark = SiteData::mediaUrl($secInternational?->image_dark) ?? asset('assets/images/businesses-global-invert.png');
+   $intlDark =
+       SiteData::mediaUrl($secInternational?->image_dark) ?? asset('assets/images/businesses-global-invert.png');
    $ecomLight = SiteData::mediaUrl($secEcommerce?->image_light) ?? asset('assets/images/businesses-ecommerce.png');
    $ecomDark = SiteData::mediaUrl($secEcommerce?->image_dark) ?? asset('assets/images/businesses-ecommerce-invert.png');
-   $marketLight = SiteData::mediaUrl($secMarketplace?->image_light) ?? asset('assets/images/businesses-marketplace.png');
-   $marketDark = SiteData::mediaUrl($secMarketplace?->image_dark) ?? asset('assets/images/businesses-marketplace-invert.png');
+   $marketLight =
+       SiteData::mediaUrl($secMarketplace?->image_light) ?? asset('assets/images/businesses-marketplace.png');
+   $marketDark =
+       SiteData::mediaUrl($secMarketplace?->image_dark) ?? asset('assets/images/businesses-marketplace-invert.png');
 @endphp
 
 @section('title', $pageTitle)
@@ -57,12 +61,10 @@
          </p>
          <ul class="list-unstyled section-list">
             <li>
-               <article class="d-flex align-items-baseline gap-3 gap-sm-4">
+               <article class="d-flex align-items-start gap-3 gap-sm-4">
                   <div class="article-thumbnail ratio ratio-1x1">
-                     <img src="{{ $exportLight }}"
-                        data-img-theme-light="{{ $exportLight }}"
-                        data-img-theme-dark="{{ $exportDark }}" alt=""
-                        class="object-fit-contain">
+                     <img src="{{ $exportLight }}" data-img-theme-light="{{ $exportLight }}"
+                        data-img-theme-dark="{{ $exportDark }}" alt="" class="object-fit-contain">
                   </div>
                   @if ($secExport?->translated('body'))
                      <div class="rich-content rich-bullet-list">
@@ -94,12 +96,11 @@
          </p>
          <ul class="list-unstyled section-list">
             <li>
-               <article class="d-flex align-items-baseline gap-3 gap-sm-4">
+               <article class="d-flex align-items-start gap-3 gap-sm-4">
                   <div class="article-thumbnail ratio ratio-1x1">
-                     <img src="{{ $oemLight }}"
-                        data-img-theme-light="{{ $oemLight }}"
-                        data-img-theme-dark="{{ $oemDark }}" alt=""
-                        loading="lazy" decoding="async" class="object-fit-contain">
+                     <img src="{{ $oemLight }}" data-img-theme-light="{{ $oemLight }}"
+                        data-img-theme-dark="{{ $oemDark }}" alt="" loading="lazy" decoding="async"
+                        class="object-fit-contain">
                   </div>
                   @if ($secOem?->translated('body'))
                      <div class="rich-content rich-bullet-list">
@@ -133,10 +134,9 @@
             <li>
                <article>
                   <div class="article-thumbnail ratio ratio-1x1">
-                     <img src="{{ $domesticLight }}"
-                        data-img-theme-light="{{ $domesticLight }}"
-                        data-img-theme-dark="{{ $domesticDark }}" alt=""
-                        loading="lazy" decoding="async" class="object-fit-contain">
+                     <img src="{{ $domesticLight }}" data-img-theme-light="{{ $domesticLight }}"
+                        data-img-theme-dark="{{ $domesticDark }}" alt="" loading="lazy" decoding="async"
+                        class="object-fit-contain">
                   </div>
                   <h3 class="fs-4 fw-bold my-3">{!! RichText::inline($secDomestic?->translated('title') ?: __('ui.businesses.domestic_title')) !!}</h3>
                   <div class="rich-content">{!! RichText::block($secDomestic?->translated('body') ?: __('ui.businesses.domestic_text')) !!}</div>
@@ -145,10 +145,9 @@
             <li>
                <article>
                   <div class="article-thumbnail ratio ratio-1x1">
-                     <img src="{{ $intlLight }}"
-                        data-img-theme-light="{{ $intlLight }}"
-                        data-img-theme-dark="{{ $intlDark }}" alt=""
-                        loading="lazy" decoding="async" class="object-fit-contain">
+                     <img src="{{ $intlLight }}" data-img-theme-light="{{ $intlLight }}"
+                        data-img-theme-dark="{{ $intlDark }}" alt="" loading="lazy" decoding="async"
+                        class="object-fit-contain">
                   </div>
                   <h3 class="fs-4 fw-bold my-3">{!! RichText::inline($secInternational?->translated('title') ?: __('ui.businesses.international_title')) !!}</h3>
                   <div class="rich-content">{!! RichText::block($secInternational?->translated('body') ?: __('ui.businesses.international_text')) !!}</div>
@@ -170,15 +169,14 @@
             <li>
                <article>
                   <div class="article-thumbnail ratio ratio-1x1">
-                     <img src="{{ $ecomLight }}"
-                        data-img-theme-light="{{ $ecomLight }}"
-                        data-img-theme-dark="{{ $ecomDark }}"
-                        alt="" loading="lazy" decoding="async" class="object-fit-contain">
+                     <img src="{{ $ecomLight }}" data-img-theme-light="{{ $ecomLight }}"
+                        data-img-theme-dark="{{ $ecomDark }}" alt="" loading="lazy" decoding="async"
+                        class="object-fit-contain">
                   </div>
                   <h3 class="fs-4 fw-bold my-3">{!! RichText::inline($secEcommerce?->translated('title') ?: __('ui.businesses.ecommerce_title')) !!}</h3>
                   <div class="mb-4 rich-content">{!! RichText::block($secEcommerce?->translated('body') ?: __('ui.businesses.ecommerce_text')) !!}</div>
                   <ul class="olshop-list list-unstyled">
-                     @foreach (($siteOfficialStores ?? collect()) as $store)
+                     @foreach ($siteOfficialStores ?? collect() as $store)
                         @php
                            $logoLight = SiteData::mediaUrl($store->logo_light);
                            $logoDark = SiteData::mediaUrl($store->logo_dark) ?? $logoLight;
@@ -190,12 +188,14 @@
                                  aria-label="{{ __('ui.store.visit_official', ['name' => $store->name]) }}">
                                  @if ($logoLight)
                                     <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
-                                       data-img-theme-dark="{{ $logoDark }}" alt="" loading="lazy" decoding="async">
+                                       data-img-theme-dark="{{ $logoDark }}" alt="" loading="lazy"
+                                       decoding="async">
                                  @endif
                               </a>
                            @elseif ($logoLight)
                               <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
-                                 data-img-theme-dark="{{ $logoDark }}" alt="{{ $store->name }}" loading="lazy" decoding="async">
+                                 data-img-theme-dark="{{ $logoDark }}" alt="{{ $store->name }}" loading="lazy"
+                                 decoding="async">
                            @endif
                         </li>
                      @endforeach
@@ -205,15 +205,14 @@
             <li>
                <article>
                   <div class="article-thumbnail ratio ratio-1x1">
-                     <img src="{{ $marketLight }}"
-                        data-img-theme-light="{{ $marketLight }}"
-                        data-img-theme-dark="{{ $marketDark }}"
-                        alt="" loading="lazy" decoding="async" class="object-fit-contain">
+                     <img src="{{ $marketLight }}" data-img-theme-light="{{ $marketLight }}"
+                        data-img-theme-dark="{{ $marketDark }}" alt="" loading="lazy" decoding="async"
+                        class="object-fit-contain">
                   </div>
                   <h3 class="fs-4 fw-bold my-3">{!! RichText::inline($secMarketplace?->translated('title') ?: __('ui.businesses.marketplace_title')) !!}</h3>
                   <div class="mb-4 rich-content">{!! RichText::block($secMarketplace?->translated('body') ?: __('ui.businesses.marketplace_text')) !!}</div>
                   <ul class="olshop-list list-unstyled">
-                     @foreach (($siteMarketplaces ?? collect()) as $shop)
+                     @foreach ($siteMarketplaces ?? collect() as $shop)
                         @php
                            $logoLight = SiteData::mediaUrl($shop->logo_light);
                            $logoDark = SiteData::mediaUrl($shop->logo_dark) ?? $logoLight;
@@ -225,12 +224,14 @@
                                  aria-label="{{ __('ui.store.visit_marketplace', ['name' => $shop->name]) }}">
                                  @if ($logoLight)
                                     <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
-                                       data-img-theme-dark="{{ $logoDark }}" alt="" loading="lazy" decoding="async">
+                                       data-img-theme-dark="{{ $logoDark }}" alt="" loading="lazy"
+                                       decoding="async">
                                  @endif
                               </a>
                            @elseif ($logoLight)
                               <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
-                                 data-img-theme-dark="{{ $logoDark }}" alt="{{ $shop->name }}" loading="lazy" decoding="async">
+                                 data-img-theme-dark="{{ $logoDark }}" alt="{{ $shop->name }}" loading="lazy"
+                                 decoding="async">
                            @endif
                         </li>
                      @endforeach

@@ -69,19 +69,30 @@
          </div>
          <div class="col-12 col-md-6 col-lg-auto order-lg-2">
             <h2 class="fs-6 fw-bold mb-3 text-uppercase">{{ __('ui.nav.product_pages') }}</h2>
+            @php
+               $firstNonSupressoSlug = ($siteBrands ?? collect())
+                   ->first(static fn (Brand $b): bool => $b->layout_type !== Brand::LAYOUT_SUPRESSO)
+                   ?->slug;
+            @endphp
             <nav aria-label="{{ __('ui.nav.product_pages') }}">
                <ul class="nav row-gap-2 column-gap-3 d-lg-grid row-gap-lg-3 column-gap-lg-4 column-gap-xxl-5"
                   style="grid-template-columns: repeat(2, 1fr);">
                   @foreach ($siteBrands ?? collect() as $brand)
                      @php
-                        $brandHref =
-                            $brand->layout_type === Brand::LAYOUT_SUPRESSO
-                                ? route('products.supresso')
-                                : route('products.non-supresso', ['brand' => $brand->slug]);
+                        $isSupresso = $brand->layout_type === Brand::LAYOUT_SUPRESSO;
+                        $brandHref = $isSupresso
+                            ? route('products.supresso')
+                            : route('products.non-supresso', ['brand' => $brand->slug]);
+                        $isBrandActive = $isSupresso
+                            ? Nav::isActive('products.supresso')
+                            : (Nav::isActive('products.non-supresso', ['brand' => $brand->slug])
+                                || (request()->routeIs('products.non-supresso')
+                                    && ! request()->filled('brand')
+                                    && $brand->slug === $firstNonSupressoSlug));
                      @endphp
                      <li>
-                        <a href="{{ $brandHref }}"
-                           class="link-body-emphasis text-decoration-none link-opacity-50-hover">
+                        <a href="{{ $brandHref }}" @if ($isBrandActive) aria-current="page" @endif
+                           class="link-body-emphasis text-decoration-none link-opacity-50-hover {{ $isBrandActive ? 'active' : '' }}">
                            <i class="bi bi-chevron-right" aria-hidden="true"></i>
                            <span>{{ $brand->name }}</span>
                         </a>
@@ -105,14 +116,14 @@
             <nav aria-label="{{ __('ui.nav.policy_links') }}">
                <ul class="nav text-capitalize last-vr-none">
                   <li>
-                     <a href="{{ route('privacy') }}"
-                        class="link-body-emphasis text-decoration-none link-opacity-50-hover">
+                     <a href="{{ route('privacy') }}" {{ Nav::ariaCurrent('privacy') }}
+                        class="link-body-emphasis text-decoration-none link-opacity-50-hover {{ Nav::activeClass('privacy') }}">
                         {{ __('ui.nav.privacy') }}
                      </a>
                   </li>
                   <li>
-                     <a href="{{ route('terms') }}"
-                        class="link-body-emphasis text-decoration-none link-opacity-50-hover">
+                     <a href="{{ route('terms') }}" {{ Nav::ariaCurrent('terms') }}
+                        class="link-body-emphasis text-decoration-none link-opacity-50-hover {{ Nav::activeClass('terms') }}">
                         {{ __('ui.nav.terms') }}
                      </a>
                   </li>
