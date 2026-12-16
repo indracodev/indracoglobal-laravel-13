@@ -1,8 +1,10 @@
 /**
- * Pengalih Tema Bootstrap 5.3 (Terang / Gelap / Otomatis)
+ * ==========================================================================
+ * Script Global Pengalih Tema Bootstrap 5.3 (Semua Layout: app, admin, auth, link)
  * Tema awal mengikuti pengaturan admin (data-default-theme pada <html>),
- * lalu tersinkron dengan localStorage, elemen tema terbalik ([data-theme-invert]),
- * tombol toggle ([data-theme-toggle]), dropdown ([data-theme-switcher]), serta gambar adaptif.
+ * tersinkron dengan localStorage, elemen tema terbalik ([data-theme-invert]),
+ * tombol toggle, dropdown tema, serta gambar adaptif tema.
+ * ==========================================================================
  */
 (function () {
    'use strict';

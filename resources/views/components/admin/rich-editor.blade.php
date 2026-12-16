@@ -78,3 +78,7 @@
    <textarea id="{{ $id }}" name="{{ $name }}" class="d-none" data-rich-input
       @if ($required) required @endif>{{ $value }}</textarea>
 </div>
+
+@pushOnce('scripts')
+   <script src="{{ asset('assets/js/rich-editor.js') }}"></script>
+@endPushOnce

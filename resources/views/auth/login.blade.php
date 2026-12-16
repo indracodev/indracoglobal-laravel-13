@@ -66,39 +66,3 @@
       Kembali ke <a href="{{ route('home') }}" class="text-decoration-none">Beranda</a>
    </p>
 @endsection
-
-@push('scripts')
-   <script>
-      (function () {
-         'use strict';
-
-         const form = document.getElementById('loginForm');
-         const passwordInput = document.getElementById('loginPassword');
-         const toggleBtn = document.getElementById('togglePasswordBtn');
-
-         if (toggleBtn && passwordInput) {
-            toggleBtn.addEventListener('click', function () {
-               const isHidden = passwordInput.type === 'password';
-               passwordInput.type = isHidden ? 'text' : 'password';
-               toggleBtn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
-               toggleBtn.setAttribute('aria-label', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
-
-               const icon = toggleBtn.querySelector('i');
-               if (icon) {
-                  icon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
-               }
-            });
-         }
-
-         if (form) {
-            form.addEventListener('submit', function (event) {
-               if (!form.checkValidity()) {
-                  event.preventDefault();
-                  event.stopPropagation();
-               }
-               form.classList.add('was-validated');
-            });
-         }
-      })();
-   </script>
-@endpush

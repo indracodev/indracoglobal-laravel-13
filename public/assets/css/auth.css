@@ -1,3 +1,7 @@
+/* ==========================================================================
+   Gaya Khusus Halaman Autentikasi / Masuk (layouts/auth.blade.php)
+   ========================================================================== */
+
 body {
    background-image: url("../images/bg-bambe.jpg");
    background-repeat: no-repeat;

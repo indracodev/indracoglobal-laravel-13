@@ -1,3 +1,8 @@
+/* ==========================================================================
+   INDRACO Global — Token Tema & Utilitas Framework Kustom (Semua Halaman)
+   Dimuat oleh seluruh layout: app, admin, auth, dan link.
+   ========================================================================== */
+
 :root,
 [data-bs-theme="light"] {
    --bs-body-color: #525252;
@@ -31,6 +36,23 @@ body {
    min-width: 360px;
 }
 
+/* Utilitas aksesibilitas global (dipakai di semua layout) */
+.skip-link:focus {
+   position: fixed !important;
+   top: .75rem;
+   left: .75rem;
+   z-index: 1080;
+}
+
+/* Penyelarasan warna paginasi Bootstrap dengan warna identitas INDRACO */
+.pagination {
+   --bs-pagination-color: var(--bs-body-color);
+   --bs-pagination-hover-color: var(--bs-body-color);
+   --bs-pagination-active-bg: var(--indraco-color-secondary);
+   --bs-pagination-active-border-color: var(--indraco-color-secondary);
+}
+
+/* Utilitas ekstensi Bootstrap yang dapat dipakai ulang lintas halaman */
 .w-20 {
    width: 20% !important;
 }
@@ -43,6 +65,10 @@ body {
    .w-lg-auto {
       width: auto !important;
    }
+}
+
+.bg-color {
+   background-color: var(--bs-body-color);
 }
 
 .last-vr-none>*:not(:last-child) {
@@ -65,157 +91,9 @@ body {
    }
 }
 
-.bg-color {
-   background-color: var(--bs-body-color);
-}
-
-.title-2-line {
-   font-weight: 700;
-   max-width: 17ch;
-   line-height: 1.3;
-
-   &::first-line {
-      font-weight: 100;
-   }
-}
-
 .p-2-clamp {
    display: -webkit-box;
    -webkit-line-clamp: 2;
    -webkit-box-orient: vertical;
    overflow: hidden;
-}
-
-.pagination {
-   --bs-pagination-color: var(--bs-body-color);
-   --bs-pagination-hover-color: var(--bs-body-color);
-   --bs-pagination-active-bg: var(--indraco-color-secondary);
-   --bs-pagination-active-border-color: var(--indraco-color-secondary);
-}
-
-/* Sembunyikan slot gambar backend yang kosong/rusak dan pastikan fallback [hidden] tidak tumpang tindih */
-.img-slot:not([src]),
-.img-slot[src=""],
-.img-slot[src="#"],
-.img-slot[hidden],
-.img-slot-fallback[hidden] {
-   display: none !important;
-}
-
-.skip-link:focus {
-   position: fixed !important;
-   top: .75rem;
-   left: .75rem;
-   z-index: 1080;
-}
-
-.rich-content p:last-child,
-.rich-content ul:last-child,
-.rich-content ol:last-child {
-   margin-bottom: 0;
-}
-
-.rich-bullet-list ul {
-   list-style: none;
-   padding-left: 0;
-   margin-bottom: 0;
-   display: flex;
-   flex-direction: column;
-   row-gap: 0.25rem;
-}
-
-.rich-bullet-list ul li {
-   display: flex;
-   align-items: flex-start;
-   gap: 0.5rem;
-}
-
-.rich-bullet-list ul li::before {
-   content: "";
-   display: inline-block;
-   width: 0.3125rem;
-   height: 0.3125rem;
-   margin-top: 0.55em;
-   border-radius: 50%;
-   background-color: var(--bs-body-color);
-   flex-shrink: 0;
-}
-
-.contact-sales-group {
-   container-type: inline-size;
-   container-name: contact-sales;
-}
-
-.contact-sales-list {
-   display: flex;
-   flex-direction: column;
-   row-gap: 0.75rem;
-}
-
-.contact-sales-item {
-   display: grid;
-   grid-template-columns: 0.3125rem minmax(0, 1fr);
-   align-items: start;
-   column-gap: 0.5rem;
-   row-gap: 0.125rem;
-}
-
-.contact-sales-bullet {
-   width: 0.3125rem;
-   height: 0.3125rem;
-   margin-top: 0.55em;
-   border-radius: 50%;
-   background-color: var(--bs-body-color);
-}
-
-.contact-sales-label {
-   font-weight: 500;
-}
-
-.contact-sales-sep {
-   display: none;
-}
-
-.contact-sales-email {
-   grid-column: 2;
-   overflow-wrap: anywhere;
-}
-
-@container contact-sales (min-width: 390px) {
-   .contact-sales-list {
-      row-gap: 0.5rem;
-   }
-
-   .contact-sales-item {
-      grid-template-columns: 0.3125rem var(--sales-label-width, 7.5rem) auto minmax(0, 1fr);
-      row-gap: 0;
-   }
-
-   .contact-sales-label {
-      font-weight: 400;
-   }
-
-   .contact-sales-sep {
-      display: inline;
-   }
-
-   .contact-sales-email {
-      grid-column: auto;
-      white-space: nowrap;
-   }
-}
-
-.contact-captcha-box {
-   min-height: 44px;
-   user-select: none;
-}
-
-#contactSubmitBtn:disabled {
-   opacity: 0.45;
-   cursor: not-allowed;
-}
-
-#modal-search input[type="search"]::-webkit-search-cancel-button {
-   -webkit-appearance: none;
-   appearance: none;
 }

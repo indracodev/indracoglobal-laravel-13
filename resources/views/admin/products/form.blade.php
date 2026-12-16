@@ -176,32 +176,3 @@
       </div>
    </div>
 @endsection
-
-@push('scripts')
-   <script>
-      (function () {
-         'use strict';
-
-         const brandSelect = document.getElementById('brand_id');
-         const variantSelect = document.getElementById('product_variant_id');
-         if (!brandSelect || !variantSelect) return;
-
-         const syncVariants = () => {
-            const brandId = brandSelect.value;
-            Array.from(variantSelect.options).forEach((option) => {
-               if (!option.value) return;
-               const matches = !brandId || option.dataset.brandId === brandId;
-               option.hidden = !matches;
-               option.disabled = !matches;
-            });
-            const selected = variantSelect.options[variantSelect.selectedIndex];
-            if (selected && selected.disabled) {
-               variantSelect.value = '';
-            }
-         };
-
-         brandSelect.addEventListener('change', syncVariants);
-         syncVariants();
-      })();
-   </script>
-@endpush

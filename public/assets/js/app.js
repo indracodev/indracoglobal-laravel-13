@@ -1,5 +1,7 @@
 /**
- * Script utama area publik (produksi Laravel Blade)
+ * ==========================================================================
+ * Script Khusus Halaman Publik (layouts/app.blade.php)
+ * ==========================================================================
  */
 (function () {
    'use strict';
@@ -606,6 +608,148 @@
       });
    }
 
+   function initContactCaptcha() {
+      const form = document.getElementById('contact-form');
+      const svgBox = document.getElementById('captchaSvgBox');
+      const answerInput = document.getElementById('captchaAnswer');
+      const verifyBtn = document.getElementById('captchaVerifyBtn');
+      const refreshBtn = document.getElementById('captchaRefreshBtn');
+      const statusEl = document.getElementById('captchaStatus');
+      const submitBtn = document.getElementById('contactSubmitBtn');
+
+      if (!form || !svgBox || !answerInput || !verifyBtn || !refreshBtn || !statusEl || !submitBtn) {
+         return;
+      }
+      if (form.dataset.captchaBound === 'true') return;
+      form.dataset.captchaBound = 'true';
+
+      const refreshUrl = form.getAttribute('data-captcha-refresh-url') || '';
+      const verifyUrl = form.getAttribute('data-captcha-verify-url') || '';
+      const defaultHint = form.getAttribute('data-captcha-hint') || '';
+      const invalidFallback = form.getAttribute('data-captcha-invalid') || '';
+      const csrfInput = form.querySelector('input[name="_token"]');
+      const csrfToken = csrfInput ? csrfInput.value : '';
+
+      function setStatus(tone, text, withCheckIcon) {
+         statusEl.className = 'small mt-2 ' + (
+            tone === 'success' ? 'text-success' : (tone === 'error' ? 'text-danger' : 'text-body-secondary')
+         );
+         statusEl.replaceChildren();
+         if (withCheckIcon) {
+            const icon = document.createElement('i');
+            icon.className = 'bi bi-check-circle-fill me-1';
+            icon.setAttribute('aria-hidden', 'true');
+            statusEl.appendChild(icon);
+         }
+         statusEl.appendChild(document.createTextNode(text));
+      }
+
+      function setVerifiedState(isVerified, message) {
+         submitBtn.disabled = !isVerified;
+         verifyBtn.disabled = isVerified;
+         answerInput.readOnly = isVerified;
+         answerInput.classList.toggle('is-valid', isVerified);
+         if (isVerified) {
+            answerInput.classList.remove('is-invalid');
+            answerInput.removeAttribute('aria-invalid');
+            setStatus('success', message, true);
+         }
+      }
+
+      async function verifyCaptcha() {
+         const answer = answerInput.value.trim();
+         if (answer === '') {
+            answerInput.classList.add('is-invalid');
+            answerInput.setAttribute('aria-invalid', 'true');
+            setStatus('error', invalidFallback, false);
+            answerInput.focus();
+            return;
+         }
+
+         verifyBtn.disabled = true;
+
+         try {
+            const response = await fetch(verifyUrl, {
+               method: 'POST',
+               headers: {
+                  'Content-Type': 'application/json',
+                  'Accept': 'application/json',
+                  'X-CSRF-TOKEN': csrfToken,
+                  'X-Requested-With': 'XMLHttpRequest'
+               },
+               body: JSON.stringify({ answer: answer }),
+               credentials: 'same-origin'
+            });
+
+            const payload = await response.json();
+
+            if (response.ok && payload && payload.verified === true) {
+               setVerifiedState(true, payload.message || '');
+               return;
+            }
+
+            submitBtn.disabled = true;
+            verifyBtn.disabled = false;
+            answerInput.classList.remove('is-valid');
+            answerInput.classList.add('is-invalid');
+            answerInput.setAttribute('aria-invalid', 'true');
+            setStatus('error', (payload && payload.message) ? payload.message : invalidFallback, false);
+            answerInput.select();
+         } catch (_) {
+            submitBtn.disabled = true;
+            verifyBtn.disabled = false;
+            setStatus('error', invalidFallback, false);
+         }
+      }
+
+      async function refreshCaptcha() {
+         refreshBtn.disabled = true;
+
+         try {
+            const response = await fetch(refreshUrl, {
+               headers: { 'Accept': 'application/json' },
+               credentials: 'same-origin'
+            });
+
+            if (!response.ok) return;
+            const payload = await response.json();
+            if (payload && typeof payload.svg === 'string') {
+               svgBox.innerHTML = payload.svg;
+            }
+
+            answerInput.value = '';
+            answerInput.readOnly = false;
+            answerInput.classList.remove('is-valid', 'is-invalid');
+            answerInput.removeAttribute('aria-invalid');
+            verifyBtn.disabled = false;
+            submitBtn.disabled = true;
+            setStatus('neutral', defaultHint, false);
+            answerInput.focus();
+         } finally {
+            refreshBtn.disabled = false;
+         }
+      }
+
+      verifyBtn.addEventListener('click', verifyCaptcha);
+      refreshBtn.addEventListener('click', refreshCaptcha);
+
+      answerInput.addEventListener('keydown', function (event) {
+         if (event.key === 'Enter') {
+            event.preventDefault();
+            if (!answerInput.readOnly) {
+               verifyCaptcha();
+            }
+         }
+      });
+
+      answerInput.addEventListener('input', function () {
+         if (!answerInput.readOnly) {
+            answerInput.classList.remove('is-invalid');
+            answerInput.removeAttribute('aria-invalid');
+         }
+      });
+   }
+
    function initApp() {
       lastScrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
       hideBrokenImageSlots();
@@ -613,6 +757,7 @@
       syncAllMegaMenuTabs();
       syncMobileSidebarActive();
       bindGlobalListeners();
+      initContactCaptcha();
    }
 
    initApp();

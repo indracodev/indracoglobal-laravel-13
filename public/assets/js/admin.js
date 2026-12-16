@@ -1,5 +1,9 @@
 /**
- * Script utama area admin (sidebar collapse desktop, skala ukuran teks, & auto-logout idle)
+ * ==========================================================================
+ * Script Khusus Panel Admin (layouts/admin.blade.php)
+ * Mencakup: sidebar collapse, skala teks, auto-logout idle, salin surel
+ * pelanggan, pemilih warna varian, dan filter dinamis merek → varian/koleksi.
+ * ==========================================================================
  */
 (function () {
    'use strict';
@@ -295,6 +299,110 @@
       }, 1000);
    }
 
+   function initSubscriberEmailCopy() {
+      const copyBtn = document.getElementById('copyEmailsBtn');
+      const statusEl = document.getElementById('copyEmailsStatus');
+      if (!copyBtn || !statusEl || copyBtn.dataset.bound === 'true') return;
+      copyBtn.dataset.bound = 'true';
+
+      async function copyText(text) {
+         if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return;
+         }
+
+         const textarea = document.createElement('textarea');
+         textarea.value = text;
+         textarea.setAttribute('readonly', '');
+         textarea.style.position = 'fixed';
+         textarea.style.opacity = '0';
+         document.body.appendChild(textarea);
+         textarea.select();
+         document.execCommand('copy');
+         document.body.removeChild(textarea);
+      }
+
+      copyBtn.addEventListener('click', async function () {
+         const url = copyBtn.getAttribute('data-emails-url');
+         if (!url) return;
+
+         copyBtn.disabled = true;
+         statusEl.textContent = 'Menyiapkan daftar surel...';
+
+         try {
+            const response = await fetch(url, {
+               headers: { 'Accept': 'application/json' },
+               credentials: 'same-origin',
+            });
+
+            if (!response.ok) {
+               throw new Error('Gagal memuat daftar surel.');
+            }
+
+            const data = await response.json();
+            const emails = Array.isArray(data.emails) ? data.emails : [];
+
+            if (emails.length === 0) {
+               statusEl.textContent = 'Tidak ada alamat surel untuk disalin.';
+               return;
+            }
+
+            await copyText(emails.join('\n'));
+            statusEl.textContent = data.truncated
+               ? emails.length + ' alamat surel pertama disalin. Gunakan Ekspor CSV untuk seluruh daftar.'
+               : emails.length + ' alamat surel berhasil disalin ke papan klip.';
+         } catch (_) {
+            statusEl.textContent = 'Gagal menyalin surel. Silakan gunakan tombol Ekspor CSV.';
+         } finally {
+            copyBtn.disabled = false;
+         }
+      });
+   }
+
+   function initColorPickerSync() {
+      const picker = document.getElementById('color_picker');
+      const hexInput = document.getElementById('color_hex');
+      if (!picker || !hexInput || picker.dataset.bound === 'true') return;
+      picker.dataset.bound = 'true';
+
+      picker.addEventListener('input', function () {
+         hexInput.value = picker.value;
+      });
+      hexInput.addEventListener('input', function () {
+         if (/^#[0-9a-fA-F]{6}$/.test(hexInput.value.trim())) {
+            picker.value = hexInput.value.trim();
+         }
+      });
+   }
+
+   function initBrandFilteredSelects() {
+      const brandSelect = document.getElementById('brand_id');
+      if (!brandSelect) return;
+
+      ['product_variant_id', 'brand_collection_id'].forEach(function (targetId) {
+         const targetSelect = document.getElementById(targetId);
+         if (!targetSelect || targetSelect.dataset.brandFilterBound === 'true') return;
+         targetSelect.dataset.brandFilterBound = 'true';
+
+         function syncOptions() {
+            const brandId = brandSelect.value;
+            Array.from(targetSelect.options).forEach(function (option) {
+               if (!option.value) return;
+               const matches = !brandId || option.dataset.brandId === brandId;
+               option.hidden = !matches;
+               option.disabled = !matches;
+            });
+            const selected = targetSelect.options[targetSelect.selectedIndex];
+            if (selected && selected.disabled) {
+               targetSelect.value = '';
+            }
+         }
+
+         brandSelect.addEventListener('change', syncOptions);
+         syncOptions();
+      });
+   }
+
    function initAdmin() {
       const isCollapsed = getSidebarCollapsed();
       setSidebarCollapsed(isCollapsed);
@@ -333,6 +441,9 @@
       });
 
       initIdleTimeout();
+      initSubscriberEmailCopy();
+      initColorPickerSync();
+      initBrandFilteredSelects();
    }
 
    initAdmin();

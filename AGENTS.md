@@ -53,3 +53,30 @@ Aplikasi ini dibangun menggunakan:
   - Gunakan istilah seragam seperti: `Surel` (bukan campur `Email`), `Dasbor` (bukan campur `Dashboard`), `Masuk` (bukan `Login`), `Jejak halaman` untuk `aria-label` breadcrumb, `Merek` (bukan `Brand`), `Profil Perusahaan` (bukan `Company Profile`), dan `Situs Web` (bukan `Website`).
   - Penamaan menu di navbar desktop, sidebar seluler, footer, dan judul halaman tujuan wajib konsisten (mis. `Mesin Kapsul Kopi`, `Alat Penggiling`, `Pembuih Susu`, `Moka Pot`).
 - Istilah, nama divisi bisnis, tagline resmi, atau terminologi produk/kopi berbahasa asing yang sengaja dipertahankan dalam bahasa Inggris (mis. `Single Origin`, `Full City Roast`, `General Trade`, `French Press`, tombol `English`, tagline resmi) wajib diberi atribut `lang="en"` (atau kode bahasa terkait) sesuai standar WCAG 3.1.2.
+
+## 6. Pemisahan Berkas Aset CSS & JS per Layout
+Agar gaya dan skrip tidak saling tercampur antar-area, wajib mematuhi pembagian berkas di `public/assets/css/` dan `public/assets/js/`:
+
+### CSS (`public/assets/css/`)
+- **`indraco.css` (Global — semua layout: `app`, `admin`, `auth`, `link`):**
+  - Hanya untuk token tema terang/gelap (`--indraco-color`, `--indraco-color-secondary`, override `--bs-*`), aturan dasar `body`, utilitas aksesibilitas global (`.skip-link`), override `.pagination`, dan utilitas ekstensi framework generik (`.w-20`, `.w-80`, `.w-lg-auto`, `.bg-color`, `.last-vr-none`, `.btn-outline`, `.p-2-clamp`).
+  - **Dilarang** menaruh selector spesifik halaman (seperti `#modal-search`, `.contact-*`, `.admin-*`, `.auth-*`) di `indraco.css`.
+- **`app.css` (Khusus halaman publik — `layouts/app.blade.php`):**
+  - Menampung seluruh CSS khusus area publik (header sticky, mega menu, footer, katalog, `<x-image-slot>`, `.rich-content`/`.rich-bullet-list`, halaman kontak & CAPTCHA, modal pencarian).
+- **`admin.css` (Khusus panel admin — `layouts/admin.blade.php`):**
+  - Menampung seluruh CSS khusus panel admin (skala font admin, sidebar/header/breadcrumb, kartu/tabel datar, rich text editor, grafik analitik).
+- **`auth.css` (Khusus halaman autentikasi — `layouts/auth.blade.php`):**
+  - Menampung seluruh CSS khusus halaman masuk (latar, overlay, `.auth-card`).
+
+### JavaScript (`public/assets/js/`)
+- **`theme-switcher.js` (Global — semua layout: `app`, `admin`, `auth`, `link`):**
+  - Pengalih tema global (`data-default-theme`, `[data-theme-invert]`, `[data-theme-toggle]`, `[data-theme-switcher]`, dan gambar adaptif `data-img-theme-*`).
+- **`app.js` (Khusus halaman publik — `layouts/app.blade.php`):**
+  - Seluruh interaksi area publik (header scroll, mega menu, sidebar seluler, fallback `<x-image-slot>`, modal pencarian, CAPTCHA kontak). Skrip berat khusus satu halaman (seperti GSAP di `pages/about.blade.php` atau scrollspy tab di `pages/products-supresso.blade.php`) tetap dimuat khusus pada halaman terkait.
+- **`admin.js` (Khusus panel admin — `layouts/admin.blade.php`):**
+  - Seluruh interaksi area admin (sidebar collapse, skala teks, auto-logout idle, salin surel pelanggan, pemilih warna, dan filter dinamis form).
+  - **`rich-editor.js`** hanya dimuat *on-demand* melalui `@pushOnce('scripts')` pada komponen `<x-admin.rich-editor />`, bukan dimuat global di layout admin.
+- **`auth.js` (Khusus halaman autentikasi — `layouts/auth.blade.php`):**
+  - Interaksi khusus halaman masuk (toggle lihat/sembunyikan kata sandi & validasi form).
+- **Skrip inline di Blade:** hanya diperbolehkan untuk skrip mikro anti-kedip (*no-FOUC*) di `<head>` / sinkronisasi awal tema-logo, data JSON-LD SEO (`application/ld+json`), atau inisialisasi khusus satu halaman dengan pustaka opsional (GSAP).
+
