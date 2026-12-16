@@ -171,7 +171,7 @@
          <hr class="opacity-100"
             style="--margin-hr: 6rem; margin-top: var(--margin-hr); margin-bottom: var(--margin-hr);">
 
-         <div class="row row-gap-4">
+         <div class="row row-gap-4 gx-xl-5">
             <div class="col-12 col-lg">
                <h2 class="fs-5 fw-bold mb-4">{{ SiteData::setting('company_name') }}</h2>
                <address class="mb-0">
@@ -225,13 +225,13 @@
             </div><!-- end col -->
             <div class="col-12 col-lg">
                <h2 class="fs-5 fw-bold mb-4">{!! RichText::inline($secDomestic?->translated('title') ?: __('ui.contact.domestic_sales')) !!}</h2>
-               <address class="mb-0">
+               <address class="contact-sales-group mb-0">
                   <ul class="list-unstyled mb-0 contact-sales-list">
                      @foreach ($domesticContacts as $item)
                         <li class="contact-sales-item">
                            <span class="contact-sales-bullet" aria-hidden="true"></span>
-                           <span lang="en">{{ $item['label'] }}</span>
-                           <span aria-hidden="true">:</span>
+                           <span class="contact-sales-label" lang="en">{{ $item['label'] }}</span>
+                           <span class="contact-sales-sep" aria-hidden="true">:</span>
                            <a href="mailto:{{ $item['email'] }}"
                               class="contact-sales-email link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">{{ $item['email'] }}</a>
                         </li>
@@ -244,12 +244,12 @@
             </div><!-- end col -->
             <div class="col-12 col-lg">
                <h2 class="fs-5 fw-bold mb-4">{!! RichText::inline($secInternational?->translated('title') ?: __('ui.contact.international_sales')) !!}</h2>
-               <address class="mb-0">
+               <address class="contact-sales-group mb-0">
                   <ul class="list-unstyled mb-0 contact-sales-list" style="--sales-label-width: auto;">
                      <li class="contact-sales-item">
                         <span class="contact-sales-bullet" aria-hidden="true"></span>
-                        <span lang="en">International Business</span>
-                        <span aria-hidden="true">:</span>
+                        <span class="contact-sales-label" lang="en">International Business</span>
+                        <span class="contact-sales-sep" aria-hidden="true">:</span>
                         <a href="mailto:{{ $emailInbus }}"
                            class="contact-sales-email link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">{{ $emailInbus }}</a>
                      </li>
