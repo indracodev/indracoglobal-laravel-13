@@ -11,7 +11,10 @@ class CsvHelper
      */
     public static function sanitizeCell(string $value): string
     {
-        if (preg_match('/^[=+\-@\t\r\n]/', ltrim($value)) === 1) {
+        if (
+            preg_match('/^[\t\r\n]/', $value) === 1
+            || preg_match('/^[=+\-@]/', ltrim($value)) === 1
+        ) {
             return "'".$value;
         }
 

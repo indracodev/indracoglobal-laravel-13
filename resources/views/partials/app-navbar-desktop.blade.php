@@ -41,8 +41,7 @@
                data-mega-toggle aria-expanded="false" aria-haspopup="true" aria-controls="mega-menu-produk">
                {{ __('ui.nav.products') }}
             </a>
-            <div id="mega-menu-produk"
-               class="dropdown-menu start-0 end-0 rounded-0 border-start-0 border-top-0 border-end-0 shadow">
+            <div id="mega-menu-produk" class="dropdown-menu rounded-0 border-start-0 border-top-0 border-end-0">
                <div class="container">
                   <p class="fs-5 fw-bold mb-2">{{ __('ui.nav.our_products') }}</p>
                   <hr class="border-body">
@@ -74,17 +73,26 @@
 
                            <div class="d-flex h-100 last-vr-none">
                               <div class="nav flex-column" role="tablist" aria-orientation="vertical">
+                                 @php
+                                    $firstNonSupressoSlug = $consumerBrands->first(
+                                        static fn(Brand $b): bool => $b->layout_type !== Brand::LAYOUT_SUPRESSO,
+                                    )?->slug;
+                                 @endphp
                                  @foreach ($consumerBrands as $brand)
                                     @php
                                        $isSupresso = $brand->layout_type === Brand::LAYOUT_SUPRESSO;
                                        $brandHref = $isSupresso
                                            ? route('products.supresso')
                                            : route('products.non-supresso', ['brand' => $brand->slug]);
-                                       $brandAriaCurrent = $isSupresso
-                                           ? Nav::ariaCurrent('products.supresso')
-                                           : Nav::ariaCurrent('products.non-supresso', ['brand' => $brand->slug]);
+                                       $isBrandActive = $isSupresso
+                                           ? Nav::isActive('products.supresso')
+                                           : Nav::isActive('products.non-supresso', ['brand' => $brand->slug]) ||
+                                               (request()->routeIs('products.non-supresso') &&
+                                                   !request()->filled('brand') &&
+                                                   $brand->slug === $firstNonSupressoSlug);
                                     @endphp
-                                    <a href="{{ $brandHref }}" {{ $brandAriaCurrent }}
+                                    <a href="{{ $brandHref }}"
+                                       @if ($isBrandActive) aria-current="page" @endif
                                        class="nav-link link-body-emphasis link-opacity-50-hover px-0 {{ $loop->first ? 'active' : '' }}"
                                        id="v-pills-product-consumen-{{ $brand->slug }}-tab" data-mega-tab
                                        data-bs-target="#v-pills-product-consumen-{{ $brand->slug }}" role="tab"
@@ -250,8 +258,7 @@
                data-mega-toggle aria-expanded="false" aria-haspopup="true" aria-controls="mega-menu-toko-daring">
                {{ __('ui.nav.store') }}
             </a>
-            <div id="mega-menu-toko-daring"
-               class="dropdown-menu start-0 end-0 rounded-0 border-start-0 border-top-0 border-end-0 shadow">
+            <div id="mega-menu-toko-daring" class="dropdown-menu rounded-0 border-start-0 border-top-0 border-end-0">
                <div class="container">
                   <p class="fs-5 fw-bold mb-2">{{ __('ui.nav.store') }}</p>
                   <hr class="border-body">

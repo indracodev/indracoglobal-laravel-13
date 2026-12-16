@@ -165,11 +165,12 @@
             headers: {
                'X-CSRF-TOKEN': csrfToken,
                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-               'Accept': 'text/html,application/xhtml+xml,application/json',
+               'Accept': 'application/json',
                'X-Requested-With': 'XMLHttpRequest'
             },
             body: body.toString(),
-            credentials: 'same-origin'
+            credentials: 'same-origin',
+            redirect: 'manual'
          })
             .catch(function () {
                // Tetap arahkan ke halaman login meski sesi sudah kadaluarsa (419/401) atau offline

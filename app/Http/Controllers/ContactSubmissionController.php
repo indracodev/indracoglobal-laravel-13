@@ -51,9 +51,13 @@ class ContactSubmissionController extends Controller
             ]);
         }
 
+        // ContactCaptcha::verify() sudah memutar soal baru untuk mencegah brute-force
+        $nextChallenge = ContactCaptcha::current($request);
+
         return response()->json([
             'verified' => false,
             'message' => __('ui.validation.captcha_invalid'),
+            'svg' => $nextChallenge['svg'],
         ], 422, [
             'Cache-Control' => 'private, no-store, max-age=0',
         ]);

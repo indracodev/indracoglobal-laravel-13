@@ -58,13 +58,16 @@
             data-captcha-refresh-url="{{ route('contact.captcha') }}"
             data-captcha-verify-url="{{ route('contact.captcha.verify') }}"
             data-captcha-hint="{{ __('ui.contact.captcha_hint') }}"
-            data-captcha-invalid="{{ __('ui.validation.captcha_invalid') }}">
+            data-captcha-invalid="{{ __('ui.validation.captcha_invalid') }}"
+            data-captcha-throttle="{{ __('ui.contact.captcha_throttle') }}"
+            data-captcha-error="{{ __('ui.contact.captcha_error') }}"
+            data-captcha-verified-short="{{ __('ui.contact.captcha_verified_short') }}">
             @csrf
 
-            {{-- Honeypot anti-bot tersembunyi --}}
+            {{-- Honeypot anti-bot tersembunyi (nama non-standar agar tidak terisi autofill) --}}
             <div class="visually-hidden" aria-hidden="true">
-               <label for="contactWebsite">Website</label>
-               <input type="text" id="contactWebsite" name="website" value="" tabindex="-1" autocomplete="off">
+               <label for="contactFaxHp">Fax Ext</label>
+               <input type="text" id="contactFaxHp" name="company_fax_hp" value="" tabindex="-1" autocomplete="nope">
             </div>
 
             <div>
@@ -138,7 +141,9 @@
                      </button>
                      <input type="text" inputmode="numeric" pattern="[0-9]*" id="captchaAnswer" name="captcha_answer"
                         class="form-control rounded-0 shadow-none @error('captcha_answer') is-invalid @enderror {{ $captcha['verified'] ? 'is-valid' : '' }}"
-                        style="width: 140px;" placeholder="{{ __('ui.contact.captcha_placeholder') }}" autocomplete="off"
+                        style="width: 140px;"
+                        value="{{ $captcha['verified'] ? __('ui.contact.captcha_verified_short') : '' }}"
+                        placeholder="{{ __('ui.contact.captcha_placeholder') }}" autocomplete="off"
                         @readonly($captcha['verified']) aria-describedby="captchaStatus"
                         @error('captcha_answer') aria-invalid="true" @enderror>
                      <button type="button" id="captchaVerifyBtn" class="btn btn-outline rounded-0 px-3"
@@ -161,7 +166,7 @@
 
                <div class="text-md-end flex-shrink-0" style="min-width: 240px;">
                   <button type="submit" id="contactSubmitBtn" class="btn btn-outline rounded-0 px-5 w-100"
-                     style="max-width: 400px;" @disabled(!$captcha['verified'])>
+                     style="max-width: 400px;" data-initially-verified="{{ $captcha['verified'] ? 'true' : 'false' }}">
                      <i class="bi bi-send-fill me-2" aria-hidden="true"></i> {{ __('ui.contact.submit') }}
                   </button>
                </div>

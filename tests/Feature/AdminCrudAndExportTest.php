@@ -612,5 +612,17 @@ class AdminCrudAndExportTest extends TestCase
             ->assertOk()
             ->assertDontSee('data-idle-timeout-minutes=', false)
             ->assertDontSee('adminIdleWarningModal', false);
+
+        // Logout idle berbasis JSON mempertahankan pesan flash untuk ditampilkan pada GET /login berikutnya
+        $this->actingAs($this->admin)
+            ->postJson(route('logout'), ['reason' => 'idle'])
+            ->assertOk()
+            ->assertJson(['redirect' => route('login')]);
+
+        $this->assertGuest();
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Sesi admin Anda ditutup otomatis karena tidak ada aktivitas.');
     }
 }

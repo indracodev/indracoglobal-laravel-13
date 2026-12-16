@@ -319,7 +319,13 @@ class SiteReport
         }
 
         try {
-            return Carbon::createFromFormat('Y-m-d', $value)?->startOfDay();
+            $parsed = Carbon::createFromFormat('Y-m-d', $value);
+
+            if ($parsed === null || $parsed->format('Y-m-d') !== $value) {
+                return null;
+            }
+
+            return $parsed->startOfDay();
         } catch (Throwable) {
             return null;
         }

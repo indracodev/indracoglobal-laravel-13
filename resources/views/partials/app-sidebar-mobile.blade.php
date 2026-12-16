@@ -42,22 +42,27 @@
                            </a>
                            <div id="collapseProductConsument" class="collapse">
                               <ul class="list-unstyled vstack ps-3 pb-3">
+                                 @php
+                                    $firstNonSupressoSlug = ($siteBrands ?? collect())
+                                       ->first(static fn (Brand $b): bool => $b->layout_type !== Brand::LAYOUT_SUPRESSO)
+                                       ?->slug;
+                                 @endphp
                                  @foreach (($siteBrands ?? collect()) as $brand)
                                     @php
                                        $isSupresso = $brand->layout_type === Brand::LAYOUT_SUPRESSO;
                                        $brandHref = $isSupresso
                                           ? route('products.supresso')
                                           : route('products.non-supresso', ['brand' => $brand->slug]);
-                                       $brandAriaCurrent = $isSupresso
-                                          ? Nav::ariaCurrent('products.supresso')
-                                          : Nav::ariaCurrent('products.non-supresso', ['brand' => $brand->slug]);
-                                       $brandActiveClass = $isSupresso
-                                          ? Nav::activeClass('products.supresso')
-                                          : Nav::activeClass('products.non-supresso', ['brand' => $brand->slug]);
+                                       $isBrandActive = $isSupresso
+                                          ? Nav::isActive('products.supresso')
+                                          : (Nav::isActive('products.non-supresso', ['brand' => $brand->slug])
+                                             || (request()->routeIs('products.non-supresso')
+                                                && ! request()->filled('brand')
+                                                && $brand->slug === $firstNonSupressoSlug));
                                     @endphp
                                     <li>
-                                       <a href="{{ $brandHref }}" data-nav {{ $brandAriaCurrent }}
-                                          class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2 {{ $brandActiveClass }}">
+                                       <a href="{{ $brandHref }}" data-nav @if ($isBrandActive) aria-current="page" @endif
+                                          class="link-body-emphasis text-decoration-none link-opacity-50-hover d-block py-2 {{ $isBrandActive ? 'active' : '' }}">
                                           {{ $brand->name }}
                                        </a>
                                     </li>

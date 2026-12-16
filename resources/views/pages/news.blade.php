@@ -119,7 +119,9 @@
                            class="list-group-item list-group-item-action py-3 px-2 position-relative {{ $featured && $featured->id === $article->id ? 'active' : '' }}">
                            <h3 class="fs-6 fw-bold">{{ $article->translated('title') }}</h3>
                            <small>{{ $article->published_at?->translatedFormat('d F Y') }}</small>
-                           <a href="{{ route('news', ['slug' => $article->slug]) }}" class="stretched-link">
+                           <a href="{{ route('news', ['slug' => $article->slug]) }}"
+                              @if ($featured && $featured->id === $article->id) aria-current="page" @endif
+                              class="stretched-link">
                               <span
                                  class="visually-hidden">{{ __('ui.news.read_more', ['title' => $article->translated('title')]) }}</span>
                            </a>

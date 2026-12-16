@@ -25,7 +25,7 @@
    left: 0;
    right: 0;
    margin-top: 0;
-   padding-top: 1.5rem;
+   padding-top: 0;
    padding-bottom: 2rem;
 }
 
@@ -77,15 +77,16 @@
    --bs-link-opacity: .5;
 }
 
-/* Nonaktifkan klik pada tautan/tombol aktif, kecuali tab mega-menu yang memiliki URL tujuan asli */
-.link-opacity-50-hover.active:not([data-mega-tab]),
+/* Nonaktifkan klik pada tautan/tombol aktif, kecuali pemicu & tab mega-menu agar tetap dapat dibuka */
+.link-opacity-50-hover.active:not([data-mega-tab]):not([data-mega-toggle]),
 [data-mega-tab].active:is([href=""], [href="#"]) {
    pointer-events: none;
 }
 
-/* Tab mega-menu untuk halaman yang sedang dibuka tetap dapat di-hover, namun kursor non-klik */
-[data-mega-tab][aria-current="page"] {
-   cursor: default;
+/* Pemicu & tab mega-menu untuk halaman yang sedang dibuka tetap dapat dibuka/di-hover */
+[data-mega-tab][aria-current="page"],
+[data-mega-toggle][aria-current="page"] {
+   cursor: pointer;
 }
 
 .logo-brand-olshop {
@@ -303,7 +304,6 @@
 
    .contact-sales-email {
       grid-column: auto;
-      white-space: nowrap;
    }
 }
 

@@ -186,10 +186,20 @@
    }
 
    function sanitizeHtmlForEditor(rawHtml, mode) {
-      const allowedInline = { BR: true, STRONG: true, B: true, EM: true, I: true, U: true, SPAN: true, A: true };
-      const allowedBlock = Object.assign({}, allowedInline, { P: true, UL: true, OL: true, LI: true });
-      const allowedDoc = Object.assign({}, allowedBlock, { H2: true, H3: true });
+      const allowedInline = { BR: true, STRONG: true, B: true, EM: true, I: true, SPAN: true };
+      const allowedBlock = Object.assign({}, allowedInline, { P: true, UL: true, OL: true, LI: true, A: true });
+      const allowedDoc = Object.assign({}, allowedBlock, { H2: true, H3: true, H4: true });
       const allowed = mode === 'inline' ? allowedInline : (mode === 'document' ? allowedDoc : allowedBlock);
+      const allowedSpanClasses = {
+         'fw-thin': true,
+         'fw-light': true,
+         'fw-normal': true,
+         'fw-medium': true,
+         'fw-semibold': true,
+         'fw-bold': true,
+         'small': true,
+         'text-uppercase': true
+      };
       const dropSubtree = { SCRIPT: true, STYLE: true, IFRAME: true, OBJECT: true, EMBED: true, SVG: true, MATH: true, TEMPLATE: true };
 
       const parser = new DOMParser();
@@ -222,7 +232,7 @@
          const el = document.createElement(tag.toLowerCase());
          if (tag === 'SPAN') {
             const classes = (node.getAttribute('class') || '').split(/\s+/).filter(function (c) {
-               return c === 'fw-thin' || c === 'fw-bold';
+               return Boolean(allowedSpanClasses[c]);
             });
             if (classes.length > 0) {
                el.setAttribute('class', classes.join(' '));

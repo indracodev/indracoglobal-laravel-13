@@ -9,6 +9,7 @@ use App\Models\NewsArticle;
 use App\Models\NewsletterSubscriber;
 use App\Models\SiteLink;
 use App\Models\User;
+use App\Support\CsvHelper;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -380,5 +381,19 @@ class AnalyticsAndTrackingTest extends TestCase
         $rootRedirect = $this->get('/')->assertRedirect();
         $this->assertStringContainsString('no-store', (string) $rootRedirect->headers->get('Cache-Control'));
         $this->assertStringContainsString('Accept-Language', (string) $rootRedirect->headers->get('Vary'));
+
+        // Tanggal kalender tidak valid (2026-02-31) jatuh kembali aman ke rentang 30 hari default
+        $this->actingAs($admin)
+            ->get(route('admin.reports.index', [
+                'range' => 'custom',
+                'start_date' => '2026-02-31',
+                'end_date' => '2026-03-01',
+            ]))
+            ->assertOk()
+            ->assertDontSee('03 Mar 2026');
+
+        // CsvHelper menetralisasi karakter kontrol di awal sel mentah (\t, \r, \n)
+        $this->assertSame("'\tfoo", CsvHelper::sanitizeCell("\tfoo"));
+        $this->assertSame("'=SUM(A1)", CsvHelper::sanitizeCell('=SUM(A1)'));
     }
 }

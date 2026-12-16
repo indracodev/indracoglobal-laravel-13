@@ -17,7 +17,8 @@ class PublicFormsAndDownloadsTest extends TestCase
         $this->get('/id/contact')
             ->assertOk()
             ->assertSee('id="contactSubmitBtn"', false)
-            ->assertSee('disabled', false)
+            ->assertSee('data-initially-verified="false"', false)
+            ->assertSee('role="img" aria-label="Soal verifikasi keamanan:', false)
             ->assertSee('contact-sales-item', false);
 
         $this->post('/en/contact', [])
@@ -28,28 +29,32 @@ class PublicFormsAndDownloadsTest extends TestCase
                 'captcha_answer' => 'Security verification is invalid or expired. Please try again.',
             ]);
 
-        // Ambil jawaban captcha aktif di sesi dan uji verifikasi salah -> 422
+        // Jawaban salah harus mengembalikan 422 + SVG soal baru (rotasi anti brute-force)
         $this->get('/id/contact')->assertOk();
-        $expectedAnswer = (string) session(ContactCaptcha::SESSION_ANSWER_KEY);
-        $this->assertNotSame('', $expectedAnswer);
+        $firstQuestion = (string) session(ContactCaptcha::SESSION_QUESTION_KEY);
+        $this->assertNotSame('', $firstQuestion);
 
         $this->postJson('/id/contact/captcha/verify', ['answer' => '999'])
             ->assertUnprocessable()
-            ->assertJson(['verified' => false]);
+            ->assertJson(['verified' => false])
+            ->assertJsonStructure(['verified', 'message', 'svg']);
 
-        // Verifikasi benar -> 200 verified = true
-        $this->postJson('/id/contact/captcha/verify', ['answer' => $expectedAnswer])
+        // Ambil jawaban soal terbaru pasca rotasi dan uji verifikasi benar -> 200 verified = true
+        $rotatedAnswer = (string) session(ContactCaptcha::SESSION_ANSWER_KEY);
+        $this->assertNotSame('', $rotatedAnswer);
+
+        $this->postJson('/id/contact/captcha/verify', ['answer' => $rotatedAnswer])
             ->assertOk()
             ->assertJson(['verified' => true]);
 
-        // Honeypot terisi -> tetap ditolak
+        // Honeypot terisi -> ditolak dengan pesan error terlihat di captcha_answer
         $this->post('/id/contact', [
             'name' => 'Bot Spam',
             'email' => 'bot@example.com',
             'title' => 'Spam',
             'message' => 'Spam body',
-            'website' => 'https://spam.example',
-        ])->assertSessionHasErrors(['website']);
+            'company_fax_hp' => '1234',
+        ])->assertSessionHasErrors(['company_fax_hp', 'captcha_answer']);
 
         // Kirim pesan valid setelah terverifikasi -> tersimpan & captcha dikonsumsi
         $this->post('/id/contact', [

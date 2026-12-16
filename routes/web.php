@@ -81,10 +81,10 @@ Route::prefix('{locale}')
         Route::view('/career', 'pages.career')->name('career');
         Route::view('/contact', 'pages.contact')->name('contact');
         Route::get('/contact/captcha', [ContactSubmissionController::class, 'refreshCaptcha'])
-            ->middleware('throttle:search')
+            ->middleware('throttle:captcha')
             ->name('contact.captcha');
         Route::post('/contact/captcha/verify', [ContactSubmissionController::class, 'verifyCaptcha'])
-            ->middleware('throttle:search')
+            ->middleware('throttle:captcha')
             ->name('contact.captcha.verify');
         Route::post('/contact', [ContactSubmissionController::class, 'store'])
             ->middleware('throttle:contact')

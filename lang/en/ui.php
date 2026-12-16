@@ -245,6 +245,10 @@ return [
         'captcha_refresh' => 'Refresh verification challenge',
         'captcha_hint' => 'Complete verification first to enable the Send button.',
         'captcha_verified' => 'Verification successful. Ready to send.',
+        'captcha_verified_short' => 'Verified',
+        'captcha_throttle' => 'Too many verification attempts. Please wait a moment and try again.',
+        'captcha_error' => 'Unable to process verification. Please reload the page.',
+        'captcha_svg_label' => 'Security verification challenge: :question',
     ],
     'links' => [
         'title' => 'Links',

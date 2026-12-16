@@ -306,9 +306,10 @@
             const dropdown = megaToggle.closest('[data-mega-dropdown]');
             const rawHref = (megaToggle.getAttribute('href') || '').trim();
             const hasRealUrl = Boolean(rawHref && rawHref !== '#');
+            const isCurrentPage = megaToggle.getAttribute('aria-current') === 'page';
 
             if (dropdown) {
-               if (!hasRealUrl) {
+               if (!hasRealUrl || isCurrentPage) {
                   event.preventDefault();
                   const nextOpen = !dropdown.classList.contains('is-open');
                   if (nextOpen) {
@@ -336,6 +337,12 @@
                cancelMegaCloseTimer();
                closeAllMegaDropdowns(null);
             }
+            return;
+         }
+
+         const currentPageLink = event.target.closest('a[aria-current="page"]:not([data-mega-tab]):not([data-mega-toggle])');
+         if (currentPageLink) {
+            event.preventDefault();
             return;
          }
 
@@ -627,8 +634,29 @@
       const verifyUrl = form.getAttribute('data-captcha-verify-url') || '';
       const defaultHint = form.getAttribute('data-captcha-hint') || '';
       const invalidFallback = form.getAttribute('data-captcha-invalid') || '';
+      const throttleMessage = form.getAttribute('data-captcha-throttle') || invalidFallback;
+      const errorMessage = form.getAttribute('data-captcha-error') || invalidFallback;
+      const verifiedShortText = form.getAttribute('data-captcha-verified-short') || '';
       const csrfInput = form.querySelector('input[name="_token"]');
       const csrfToken = csrfInput ? csrfInput.value : '';
+
+      // Progressive enhancement: nonaktifkan tombol Kirim saat JS aktif dan belum terverifikasi
+      if (submitBtn.getAttribute('data-initially-verified') !== 'true') {
+         submitBtn.disabled = true;
+      }
+
+      function renderSvgMarkup(svgString) {
+         if (typeof svgString !== 'string' || svgString.trim() === '') return;
+         try {
+            const parsed = new DOMParser().parseFromString(svgString, 'image/svg+xml');
+            const svgEl = parsed.documentElement;
+            if (svgEl && svgEl.nodeName.toLowerCase() === 'svg') {
+               svgBox.replaceChildren(document.importNode(svgEl, true));
+            }
+         } catch (_) {
+            // Abaikan jika SVG tidak dapat diurai
+         }
+      }
 
       function setStatus(tone, text, withCheckIcon) {
          statusEl.className = 'small mt-2 ' + (
@@ -650,6 +678,9 @@
          answerInput.readOnly = isVerified;
          answerInput.classList.toggle('is-valid', isVerified);
          if (isVerified) {
+            if (verifiedShortText !== '') {
+               answerInput.value = verifiedShortText;
+            }
             answerInput.classList.remove('is-invalid');
             answerInput.removeAttribute('aria-invalid');
             setStatus('success', message, true);
@@ -681,11 +712,36 @@
                credentials: 'same-origin'
             });
 
-            const payload = await response.json();
+            if (response.status === 429) {
+               submitBtn.disabled = true;
+               verifyBtn.disabled = false;
+               setStatus('error', throttleMessage, false);
+               return;
+            }
+
+            if (response.status === 419 || response.status >= 500) {
+               submitBtn.disabled = true;
+               verifyBtn.disabled = false;
+               setStatus('error', errorMessage, false);
+               return;
+            }
+
+            let payload = null;
+            try {
+               payload = await response.json();
+            } catch (_) {
+               payload = null;
+            }
 
             if (response.ok && payload && payload.verified === true) {
                setVerifiedState(true, payload.message || '');
                return;
+            }
+
+            // Server memutar soal baru saat salah untuk mencegah brute-force
+            if (payload && typeof payload.svg === 'string') {
+               renderSvgMarkup(payload.svg);
+               answerInput.value = '';
             }
 
             submitBtn.disabled = true;
@@ -693,12 +749,12 @@
             answerInput.classList.remove('is-valid');
             answerInput.classList.add('is-invalid');
             answerInput.setAttribute('aria-invalid', 'true');
-            setStatus('error', (payload && payload.message) ? payload.message : invalidFallback, false);
-            answerInput.select();
+            setStatus('error', (response.status === 422 && payload && payload.message) ? payload.message : invalidFallback, false);
+            answerInput.focus();
          } catch (_) {
             submitBtn.disabled = true;
             verifyBtn.disabled = false;
-            setStatus('error', invalidFallback, false);
+            setStatus('error', errorMessage, false);
          }
       }
 
@@ -711,10 +767,19 @@
                credentials: 'same-origin'
             });
 
-            if (!response.ok) return;
+            if (response.status === 429) {
+               setStatus('error', throttleMessage, false);
+               return;
+            }
+
+            if (!response.ok) {
+               setStatus('error', errorMessage, false);
+               return;
+            }
+
             const payload = await response.json();
             if (payload && typeof payload.svg === 'string') {
-               svgBox.innerHTML = payload.svg;
+               renderSvgMarkup(payload.svg);
             }
 
             answerInput.value = '';
@@ -725,6 +790,8 @@
             submitBtn.disabled = true;
             setStatus('neutral', defaultHint, false);
             answerInput.focus();
+         } catch (_) {
+            setStatus('error', errorMessage, false);
          } finally {
             refreshBtn.disabled = false;
          }

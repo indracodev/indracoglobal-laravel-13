@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\OnlineStore;
 use App\Support\SiteData;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\RateLimiter;
@@ -30,6 +31,16 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFive();
+
+        $trustedProxies = config('company.trusted_proxies');
+        if (is_string($trustedProxies) && trim($trustedProxies) !== '') {
+            $proxies = trim($trustedProxies) === '*'
+                ? '*'
+                : array_values(array_filter(array_map('trim', explode(',', $trustedProxies))));
+            if ($proxies !== []) {
+                TrustProxies::at($proxies);
+            }
+        }
 
         URL::defaults([
             'locale' => (string) config('company.default_locale', 'id'),
@@ -62,6 +73,10 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('links', function (Request $request): Limit {
             return Limit::perMinute(60)->by($request->ip());
+        });
+
+        RateLimiter::for('captcha', function (Request $request): Limit {
+            return Limit::perMinute(15)->by($request->ip());
         });
 
         View::composer('components.sosmed', function (BladeView $view): void {

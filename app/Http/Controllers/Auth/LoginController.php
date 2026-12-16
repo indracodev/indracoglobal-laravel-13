@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnforceAdminIdleTimeout;
 use App\Http\Requests\Auth\LoginRequest;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -60,7 +61,7 @@ class LoginController extends Controller
         return redirect()->intended(route('admin.dashboard'));
     }
 
-    public function destroy(Request $request): RedirectResponse
+    public function destroy(Request $request): RedirectResponse|JsonResponse
     {
         $isIdle = $request->input('reason') === 'idle';
 
@@ -69,13 +70,18 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        $redirect = redirect()->route('login');
-
         if ($isIdle) {
-            return $redirect->with('status', 'Sesi admin Anda ditutup otomatis karena tidak ada aktivitas. Silakan masuk kembali.');
+            $request->session()->flash(
+                'status',
+                'Sesi admin Anda ditutup otomatis karena tidak ada aktivitas. Silakan masuk kembali.',
+            );
         }
 
-        return $redirect;
+        if ($request->expectsJson()) {
+            return response()->json(['redirect' => route('login')]);
+        }
+
+        return redirect()->route('login');
     }
 
     private function throttleKey(LoginRequest $request): string

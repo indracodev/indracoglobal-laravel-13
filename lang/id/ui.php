@@ -245,6 +245,10 @@ return [
         'captcha_refresh' => 'Ganti soal verifikasi',
         'captcha_hint' => 'Selesaikan verifikasi terlebih dahulu untuk mengaktifkan tombol Kirim.',
         'captcha_verified' => 'Verifikasi berhasil. Pesan siap dikirim.',
+        'captcha_verified_short' => 'Terverifikasi',
+        'captcha_throttle' => 'Terlalu banyak percobaan verifikasi. Silakan tunggu sebentar lalu coba lagi.',
+        'captcha_error' => 'Gagal memproses verifikasi. Silakan muat ulang halaman.',
+        'captcha_svg_label' => 'Soal verifikasi keamanan: :question',
     ],
     'links' => [
         'title' => 'Tautan',
