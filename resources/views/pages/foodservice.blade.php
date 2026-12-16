@@ -25,8 +25,8 @@
                <div class="row g-4 align-items-center">
                   <div class="col-12 col-md-4 col-lg-3">
                      <div class="ratio ratio-4x3 rounded-3 overflow-hidden bg-body-tertiary">
-                        <img src="{{ $itemImage }}" alt="{{ $item->translated('name') }}" loading="lazy"
-                           decoding="async" class="w-100 h-100 object-fit-cover">
+                        <x-image-slot :src="$itemImage" :alt="$item->translated('name')" img-class="w-100 h-100 object-fit-cover"
+                           fallback-class="object-fit-contain top-50 start-50 translate-middle w-50" />
                      </div>
                   </div>
                   <div class="col-12 col-md-8 col-lg-9">

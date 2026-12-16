@@ -11,7 +11,7 @@
 
 @section('title', __('ui.products.brand_prefix') . ' ' . $brand->name)
 @php
-   $supressoMetaDesc = $brand->translated('description') ?: ($brand->name . ' — ' . __('ui.seo.default_description'));
+   $supressoMetaDesc = $brand->translated('description') ?: $brand->name . ' — ' . __('ui.seo.default_description');
 @endphp
 @section('meta_description', \Illuminate\Support\Str::limit(strip_tags($supressoMetaDesc), 160))
 
@@ -100,7 +100,7 @@
    <h1 class="visually-hidden">{{ __('ui.products.product_prefix') }} {{ $brand->name }}</h1>
 
    <!-- breadcrumb halaman -->
-   <nav aria-label="{{ __('ui.common.breadcrumb_label') }}" class="container py-3 mb-5 small">
+   <nav aria-label="{{ __('ui.common.breadcrumb_label') }}" class="container mb-5 small">
       <ol class="breadcrumb mb-0">
          <li class="breadcrumb-item">
             <a href="{{ route('products.index') }}"
@@ -118,19 +118,15 @@
       @if ($brand->store_url)
          <a href="{{ $brand->store_url }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">
             <img src="{{ $brandLogoLight }}"
-               @if ($brandLogoDark)
-                  data-img-theme-light="{{ $brandLogoLight }}"
-                  data-img-theme-dark="{{ $brandLogoDark }}"
-               @endif
+               @if ($brandLogoDark) data-img-theme-light="{{ $brandLogoLight }}"
+                  data-img-theme-dark="{{ $brandLogoDark }}" @endif
                alt="{{ __('ui.a11y.brand_logo_visit', ['name' => $brand->name]) }}" decoding="async"
                class="img-fluid mb-3" style="max-width: 210px;">
          </a>
       @else
          <img src="{{ $brandLogoLight }}"
-            @if ($brandLogoDark)
-               data-img-theme-light="{{ $brandLogoLight }}"
-               data-img-theme-dark="{{ $brandLogoDark }}"
-            @endif
+            @if ($brandLogoDark) data-img-theme-light="{{ $brandLogoLight }}"
+               data-img-theme-dark="{{ $brandLogoDark }}" @endif
             alt="Logo {{ $brand->name }}" decoding="async" class="img-fluid mb-3" style="max-width: 210px;">
       @endif
       @if ($brand->translated('description') !== '')
@@ -160,35 +156,31 @@
       <div class="category tab-content">
          @foreach ($brand->collections as $collection)
             <div class="category-item tab-pane fade {{ $loop->first ? 'show active' : '' }}"
-               id="brand-category-{{ $collection->slug }}" role="tabpanel"
-               aria-labelledby="tab-{{ $collection->slug }}" tabindex="0">
-               <h2 class="visually-hidden">{{ __('ui.products.category_prefix') }} {{ $collection->translated('name') }}</h2>
+               id="brand-category-{{ $collection->slug }}" role="tabpanel" aria-labelledby="tab-{{ $collection->slug }}"
+               tabindex="0">
+               <h2 class="visually-hidden">{{ __('ui.products.category_prefix') }} {{ $collection->translated('name') }}
+               </h2>
 
                @if ($collection->variants->isNotEmpty())
                   <header id="nav-variant-{{ $collection->slug }}"
                      class="header-tab-pane sticky-top overflow-auto bg-body-secondary">
-                     <ol class="menu-variant list-unstyled d-flex gap-4 p-4 mb-0 justify-content-lg-center column-gap-xxl-5">
+                     <ol
+                        class="menu-variant list-unstyled d-flex gap-4 p-4 mb-0 justify-content-lg-center column-gap-xxl-5">
                         @foreach ($collection->variants as $variant)
                            @php
                               $variantAnchor = 'variant-' . $collection->slug . '-' . $variant->slug;
                               $variantColor = $variant->safeColorHex();
-                              $circleImg = SiteData::mediaUrl($variant->circle_image)
-                                 ?? SiteData::mediaUrl($variant->products->first()?->image);
+                              $circleImg =
+                                  SiteData::mediaUrl($variant->circle_image) ??
+                                  SiteData::mediaUrl($variant->products->first()?->image);
                            @endphp
                            <li class="menu-variant-item">
                               <a href="#{{ $variantAnchor }}" class="text-decoration-none">
                                  <figure class="figure mb-0">
                                     <div class="figure-img ratio ratio-1x1 rounded-circle mx-auto"
                                        style="background-color: {{ $variantColor }};">
-                                       @if ($circleImg)
-                                          <img src="{{ $circleImg }}" alt="" loading="lazy" decoding="async"
-                                             class="img-slot z-1">
-                                       @endif
-                                       <img src="{{ asset('assets/images/no-image.png') }}"
-                                          data-img-theme-light="{{ asset('assets/images/no-image.png') }}"
-                                          data-img-theme-dark="{{ asset('assets/images/no-image-invert.png') }}"
-                                          alt="" aria-hidden="true" loading="lazy" decoding="async"
-                                          class="object-fit-contain p-3 z-0">
+                                       <x-image-slot :src="$circleImg" img-class="object-fit-contain"
+                                          fallback-class="object-fit-contain p-3" :invert-only="true" />
                                     </div>
                                     <figcaption class="figure-caption text-capitalize text-center">
                                        <small class="small">{{ $variant->translated('name') }}</small>
@@ -211,12 +203,13 @@
                            $acidityLabel = $variant->translated('acidity_label');
                            $bodyLabel = $variant->translated('body_label');
                            $ingredient = $variant->translated('ingredient');
-                           $hasProfileMeta = $acidityLabel !== ''
-                              || $variant->acidity_score !== null
-                              || $bodyLabel !== ''
-                              || $variant->body_score !== null
-                              || ! empty($variant->roast_level)
-                              || $ingredient !== '';
+                           $hasProfileMeta =
+                               $acidityLabel !== '' ||
+                               $variant->acidity_score !== null ||
+                               $bodyLabel !== '' ||
+                               $variant->body_score !== null ||
+                               !empty($variant->roast_level) ||
+                               $ingredient !== '';
                         @endphp
                         <li class="variant-item" id="{{ $variantAnchor }}">
                            <header class="variant-header overflow-hidden text-white position-relative"
@@ -249,7 +242,8 @@
                                                 @endif
                                                 @if ($variant->acidity_score !== null)
                                                    <br>
-                                                   <span aria-label="{{ __('ui.products.out_of_five', ['score' => $variant->acidity_score]) }}">
+                                                   <span
+                                                      aria-label="{{ __('ui.products.out_of_five', ['score' => $variant->acidity_score]) }}">
                                                       {{ SiteData::ratingDots((float) $variant->acidity_score) }}
                                                    </span>
                                                 @endif
@@ -262,14 +256,16 @@
                                                 @endif
                                                 @if ($variant->body_score !== null)
                                                    <br>
-                                                   <span aria-label="{{ __('ui.products.out_of_five', ['score' => $variant->body_score]) }}">
+                                                   <span
+                                                      aria-label="{{ __('ui.products.out_of_five', ['score' => $variant->body_score]) }}">
                                                       {{ SiteData::ratingDots((float) $variant->body_score) }}
                                                    </span>
                                                 @endif
                                              </p>
                                           @endif
-                                          @if (! empty($variant->roast_level))
-                                             <p class="product-process text-uppercase" lang="en">{{ $variant->roast_level }}</p>
+                                          @if (!empty($variant->roast_level))
+                                             <p class="product-process text-uppercase" lang="en">
+                                                {{ $variant->roast_level }}</p>
                                           @endif
                                           @if ($ingredient !== '')
                                              <p class="product-ingredient text-capitalize">{{ $ingredient }}</p>
@@ -294,15 +290,8 @@
                                           <article class="card border-0 bg-body-tertiary h-100 position-relative">
                                              <div class="card-header p-0 bg-transparent border-0 rounded-0">
                                                 <div class="card-img ratio ratio-1x1">
-                                                   @if ($productImg)
-                                                      <img src="{{ $productImg }}" alt="" loading="lazy"
-                                                         decoding="async" class="img-slot z-1">
-                                                   @endif
-                                                   <img src="{{ asset('assets/images/no-image.png') }}"
-                                                      data-img-theme-light="{{ asset('assets/images/no-image.png') }}"
-                                                      data-img-theme-dark="{{ asset('assets/images/no-image-invert.png') }}"
-                                                      alt="" aria-hidden="true" loading="lazy" decoding="async"
-                                                      class="object-fit-contain p-5 z-0">
+                                                   <x-image-slot :src="$productImg" img-class="object-fit-contain"
+                                                      fallback-class="object-fit-contain p-5" />
                                                 </div>
                                              </div>
                                              <div class="card-body text-center">
@@ -314,9 +303,10 @@
                                                 @endif
                                              </div>
                                              @if ($product->buy_url)
-                                                <a href="{{ $product->buy_url }}" target="_blank" rel="noopener noreferrer"
-                                                   class="stretched-link">
-                                                   <span class="visually-hidden">{{ __('ui.products.buy_item', ['name' => $productTitle]) }}</span>
+                                                <a href="{{ $product->buy_url }}" target="_blank"
+                                                   rel="noopener noreferrer" class="stretched-link">
+                                                   <span
+                                                      class="visually-hidden">{{ __('ui.products.buy_item', ['name' => $productTitle]) }}</span>
                                                 </a>
                                              @endif
                                           </article>
@@ -330,7 +320,8 @@
                   </ul>
                @else
                   <div class="container py-5 text-center text-body-secondary">
-                     <p class="mb-0">{{ __('ui.products.empty_variants', ['collection' => $collection->translated('name')]) }}</p>
+                     <p class="mb-0">
+                        {{ __('ui.products.empty_variants', ['collection' => $collection->translated('name')]) }}</p>
                   </div>
                @endif
             </div>
@@ -341,13 +332,13 @@
 
 @push('scripts')
    <script>
-      (function () {
+      (function() {
          'use strict';
 
          let activeObserver = null;
 
          function setActiveVariantLink(pane, activeId) {
-            pane.querySelectorAll('.menu-variant-item > a').forEach(function (link) {
+            pane.querySelectorAll('.menu-variant-item > a').forEach(function(link) {
                const isMatch = activeId && link.getAttribute('href') === '#' + activeId;
                link.classList.toggle('active', Boolean(isMatch));
                if (isMatch) {
@@ -368,10 +359,14 @@
             const items = Array.from(pane.querySelectorAll('.variant-item[id]'));
             if (items.length === 0) return;
 
-            activeObserver = new IntersectionObserver(function (entries) {
+            activeObserver = new IntersectionObserver(function(entries) {
                const visible = entries
-                  .filter(function (entry) { return entry.isIntersecting; })
-                  .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top; });
+                  .filter(function(entry) {
+                     return entry.isIntersecting;
+                  })
+                  .sort(function(a, b) {
+                     return a.boundingClientRect.top - b.boundingClientRect.top;
+                  });
 
                if (visible.length > 0) {
                   setActiveVariantLink(pane, visible[0].target.id);
@@ -381,13 +376,18 @@
                threshold: 0
             });
 
-            items.forEach(function (item) { activeObserver.observe(item); });
+            items.forEach(function(item) {
+               activeObserver.observe(item);
+            });
          }
 
          function scrollToTarget(target, pane) {
             if (!target) return;
             const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+            target.scrollIntoView({
+               behavior: prefersReducedMotion ? 'auto' : 'smooth',
+               block: 'start'
+            });
             if (pane && target.id) {
                setActiveVariantLink(pane, target.id);
             }
@@ -418,16 +418,19 @@
                return;
             }
 
-            const tabBtn = pane.id
-               ? document.querySelector('.menu-category [data-bs-toggle="tab"][data-bs-target="#' + CSS.escape(pane.id) + '"]')
-               : null;
+            const tabBtn = pane.id ?
+               document.querySelector('.menu-category [data-bs-toggle="tab"][data-bs-target="#' + CSS.escape(pane.id) +
+                  '"]') :
+               null;
 
             if (tabBtn && typeof window.bootstrap !== 'undefined') {
-               tabBtn.addEventListener('shown.bs.tab', function () {
-                  window.requestAnimationFrame(function () {
+               tabBtn.addEventListener('shown.bs.tab', function() {
+                  window.requestAnimationFrame(function() {
                      scrollToTarget(target, pane);
                   });
-               }, { once: true });
+               }, {
+                  once: true
+               });
                window.bootstrap.Tab.getOrCreateInstance(tabBtn).show();
             } else {
                scrollToTarget(target, pane);
@@ -437,8 +440,8 @@
          const initialPane = document.querySelector('.category.tab-content > .tab-pane.active');
          bindVariantScrollSpy(initialPane);
 
-         document.querySelectorAll('.menu-category [data-bs-toggle="tab"]').forEach(function (tabBtn) {
-            tabBtn.addEventListener('shown.bs.tab', function (event) {
+         document.querySelectorAll('.menu-category [data-bs-toggle="tab"]').forEach(function(tabBtn) {
+            tabBtn.addEventListener('shown.bs.tab', function(event) {
                const targetSelector = event.target.getAttribute('data-bs-target');
                const nextPane = targetSelector ? document.querySelector(targetSelector) : null;
                bindVariantScrollSpy(nextPane);

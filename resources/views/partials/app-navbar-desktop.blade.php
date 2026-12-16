@@ -112,15 +112,8 @@
                                              @for ($i = 0; $i < 3; $i++)
                                                 @php $thumbUrl = SiteData::mediaUrl($thumbs[$i] ?? null); @endphp
                                                 <div class="ratio ratio-1x1 w-100 bg-body-tertiary">
-                                                   @if ($thumbUrl)
-                                                      <img src="{{ $thumbUrl }}" alt="" loading="lazy" decoding="async"
-                                                         class="img-slot object-fit-cover bg-body z-1">
-                                                   @endif
-                                                   <img src="{{ asset('assets/images/no-image.png') }}"
-                                                      data-img-theme-light="{{ asset('assets/images/no-image.png') }}"
-                                                      data-img-theme-dark="{{ asset('assets/images/no-image-invert.png') }}"
-                                                      alt="" aria-hidden="true" loading="lazy" decoding="async"
-                                                      class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                                                   <x-image-slot :src="$thumbUrl" img-class="object-fit-cover"
+                                                      fallback-class="object-fit-contain top-50 start-50 translate-middle w-50" />
                                                 </div>
                                              @endfor
                                           </div>

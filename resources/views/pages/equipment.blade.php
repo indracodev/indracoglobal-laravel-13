@@ -45,16 +45,8 @@
                      <li id="item-{{ $item->slug }}">
                         <article>
                            <div class="article-thumbnail ratio ratio-1x1">
-                              @if ($itemImage)
-                                 <img src="{{ $itemImage }}" alt="" loading="lazy" decoding="async"
-                                    class="object-fit-contain">
-                              @else
-                                 <img src="{{ asset('assets/images/no-image.png') }}"
-                                    data-img-theme-light="{{ asset('assets/images/no-image.png') }}"
-                                    data-img-theme-dark="{{ asset('assets/images/no-image-invert.png') }}"
-                                    alt="" aria-hidden="true" loading="lazy" decoding="async"
-                                    class="object-fit-contain p-4">
-                              @endif
+                              <x-image-slot :src="$itemImage" img-class="object-fit-contain"
+                                 fallback-class="object-fit-contain p-4" />
                            </div>
                            <h3 class="fs-4 fw-bold my-3"
                               @if ($item->is_foreign_term && $isIndonesian) lang="en" @endif>

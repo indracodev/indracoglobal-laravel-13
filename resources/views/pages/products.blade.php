@@ -60,12 +60,9 @@
                   <div
                      class="carousel-caption d-flex flex-column row-gap-5 flex-lg-row column-gap-lg-5 align-items-lg-center justify-content-lg-evenly">
                      <div class="banner-img-ratio ratio ratio-1x1 w-100 order-lg-2">
-                        @if ($bannerImage)
-                           <img src="{{ $bannerImage }}" alt="{{ $banner->translated('title') }}"
-                              class="img-slot object-fit-contain z-1">
-                        @endif
-                        <img src="{{ asset('assets/images/no-image-invert.png') }}" alt="" aria-hidden="true"
-                           class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                        <x-image-slot :src="$bannerImage" :alt="$banner->translated('title')" img-class="object-fit-contain"
+                           fallback-class="object-fit-contain top-50 start-50 translate-middle w-50" :lazy="false"
+                           :invert-only="true" />
                      </div>
                      <div class="text-start order-lg-1">
                         <h2 class="banner-title p-2-clamp fs-1 fw-bold">

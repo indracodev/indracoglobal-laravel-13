@@ -12,11 +12,32 @@
    let lastScrollY = 0;
    let scrollTicking = false;
 
+   function revealSlotFallback(img) {
+      img.hidden = true;
+      const parent = img.parentElement;
+      if (!parent) return;
+      const fallback = parent.querySelector('.img-slot-fallback');
+      if (fallback instanceof HTMLElement) {
+         fallback.hidden = false;
+      }
+   }
+
+   function hideSlotFallback(img) {
+      const parent = img.parentElement;
+      if (!parent) return;
+      const fallback = parent.querySelector('.img-slot-fallback');
+      if (fallback instanceof HTMLElement) {
+         fallback.hidden = true;
+      }
+   }
+
    function hideBrokenImageSlots() {
       document.querySelectorAll('img.img-slot').forEach(function (img) {
          const src = (img.getAttribute('src') || '').trim();
          if (!src || src === '#' || (img.complete && img.naturalWidth === 0)) {
-            img.hidden = true;
+            revealSlotFallback(img);
+         } else if (img.complete && img.naturalWidth > 0) {
+            hideSlotFallback(img);
          }
       });
    }
@@ -210,7 +231,14 @@
       document.addEventListener('error', function (event) {
          const target = event.target;
          if (target instanceof HTMLImageElement && target.classList.contains('img-slot')) {
-            target.hidden = true;
+            revealSlotFallback(target);
+         }
+      }, true);
+
+      document.addEventListener('load', function (event) {
+         const target = event.target;
+         if (target instanceof HTMLImageElement && target.classList.contains('img-slot') && target.naturalWidth > 0) {
+            hideSlotFallback(target);
          }
       }, true);
 
@@ -421,13 +449,15 @@
             const ratio = document.createElement('div');
             ratio.className = 'ratio ratio-1x1 w-100';
 
-            if (item.image) {
+            const hasImage = typeof item.image === 'string' && item.image.trim() !== '';
+
+            if (hasImage) {
                const prodImg = document.createElement('img');
                prodImg.src = item.image;
                prodImg.alt = '';
                prodImg.loading = 'lazy';
                prodImg.decoding = 'async';
-               prodImg.className = 'img-slot object-fit-contain bg-body z-1';
+               prodImg.className = 'img-slot object-fit-contain';
                ratio.appendChild(prodImg);
             }
 
@@ -439,7 +469,10 @@
             fallbackImg.setAttribute('aria-hidden', 'true');
             fallbackImg.loading = 'lazy';
             fallbackImg.decoding = 'async';
-            fallbackImg.className = 'object-fit-contain top-50 start-50 translate-middle w-50 z-0';
+            fallbackImg.className = 'img-slot-fallback object-fit-contain top-50 start-50 translate-middle w-50';
+            if (hasImage) {
+               fallbackImg.hidden = true;
+            }
             ratio.appendChild(fallbackImg);
 
             thumbWrap.appendChild(ratio);

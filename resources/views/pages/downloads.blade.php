@@ -40,15 +40,8 @@
                <li class="col">
                   <article>
                      <div class="ratio ratio-1x1 bg-body-tertiary">
-                        @if ($brochure->cover_image)
-                           <img src="{{ SiteData::mediaUrl($brochure->cover_image) }}" alt="{{ $brochure->title }}"
-                              loading="lazy" decoding="async" class="object-fit-contain">
-                        @else
-                           <img src="{{ asset('assets/images/no-image.png') }}"
-                              data-img-theme-light="{{ asset('assets/images/no-image.png') }}"
-                              data-img-theme-dark="{{ asset('assets/images/no-image-invert.png') }}" alt=""
-                              aria-hidden="true" loading="lazy" decoding="async" class="object-fit-contain p-5">
-                        @endif
+                        <x-image-slot :src="SiteData::mediaUrl($brochure->cover_image)" :alt="$brochure->title"
+                           img-class="object-fit-contain" fallback-class="object-fit-contain p-5" />
                      </div>
                      <div>
                         <h2 class="fs-4 fw-bold">{{ $brochure->title }}</h2>

@@ -93,11 +93,13 @@ body {
    --bs-pagination-active-border-color: var(--indraco-color-secondary);
 }
 
-/* Sembunyikan slot gambar backend jika src kosong atau gagal dimuat agar fallback z-0 tampil */
+/* Sembunyikan slot gambar backend yang kosong/rusak dan pastikan fallback [hidden] tidak tumpang tindih */
 .img-slot:not([src]),
 .img-slot[src=""],
-.img-slot[src="#"] {
-   display: none;
+.img-slot[src="#"],
+.img-slot[hidden],
+.img-slot-fallback[hidden] {
+   display: none !important;
 }
 
 .skip-link:focus {

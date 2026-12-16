@@ -98,15 +98,8 @@
                   <hr>
 
                   <div class="ratio ratio-1x1 bg-body-tertiary">
-                     @if ($featured->image)
-                        <img src="{{ SiteData::mediaUrl($featured->image) }}" alt="{{ $featured->translated('title') }}"
-                           decoding="async" class="img-slot object-fit-cover z-1">
-                     @endif
-                     <img src="{{ asset('assets/images/no-image.png') }}"
-                        data-img-theme-light="{{ asset('assets/images/no-image.png') }}"
-                        data-img-theme-dark="{{ asset('assets/images/no-image-invert.png') }}" alt=""
-                        aria-hidden="true" loading="lazy" decoding="async"
-                        class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                     <x-image-slot :src="$articleImage" :alt="$featured->translated('title')" img-class="object-fit-cover"
+                        fallback-class="object-fit-contain top-50 start-50 translate-middle w-50" :lazy="false" />
                   </div>
                @else
                   <h1 class="display-6 fw-bold">{{ __('ui.news.title') }}</h1>

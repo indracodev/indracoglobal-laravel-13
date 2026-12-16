@@ -20,7 +20,7 @@
 
 @section('content')
    <!-- breadcrumb halaman -->
-   <nav aria-label="{{ __('ui.common.breadcrumb_label') }}" class="container py-3 mb-5 small">
+   <nav aria-label="{{ __('ui.common.breadcrumb_label') }}" class="container mb-5 small">
       <ol class="breadcrumb mb-0">
          <li class="breadcrumb-item">
             <a href="{{ route('products.index') }}"
@@ -82,15 +82,8 @@
                   <li class="product-item">
                      <article class="product-card position-relative">
                         <div class="ratio ratio-1x1">
-                           @if ($productImg)
-                              <img src="{{ $productImg }}" alt="" loading="lazy" decoding="async"
-                                 class="img-slot object-fit-contain bg-body z-1">
-                           @endif
-                           <img src="{{ asset('assets/images/no-image.png') }}"
-                              data-img-theme-light="{{ asset('assets/images/no-image.png') }}"
-                              data-img-theme-dark="{{ asset('assets/images/no-image-invert.png') }}" alt=""
-                              aria-hidden="true" loading="lazy" decoding="async"
-                              class="object-fit-contain top-50 start-50 translate-middle w-50 z-0">
+                           <x-image-slot :src="$productImg" img-class="object-fit-contain"
+                              fallback-class="object-fit-contain top-50 start-50 translate-middle w-50" />
                         </div>
                         <h2 class="fw-bold fs-5 mt-3">{{ $productTitle }}</h2>
                         @if ($packText !== '')

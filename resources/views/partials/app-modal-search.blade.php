@@ -10,8 +10,9 @@
                <span class="input-group-text rounded-0 border-0">
                   <i class="bi bi-search" aria-hidden="true"></i>
                </span>
-               <input type="search" name="q" id="search" class="form-control border-0 border-start"
-                  placeholder="{{ __('ui.search.placeholder') }}" autocomplete="off">
+               <input type="search" name="q" id="search"
+                  class="form-control border-0 border-start shadow-none" placeholder="{{ __('ui.search.placeholder') }}"
+                  autocomplete="off">
                <button class="btn btn-secondary rounded-0 border-0 d-none" type="button" data-search-clear
                   aria-label="{{ __('ui.search.clear_label') }}">
                   {{ __('ui.search.clear') }}
