@@ -10,7 +10,8 @@
    $isIndonesian = app()->getLocale() === 'id';
 @endphp
 
-<nav class="navbar navbar-expand d-none d-lg-block" aria-label="{{ __('ui.nav.main_label') }}" style="--bs-navbar-padding-y: 2rem;">
+<nav class="navbar navbar-expand d-none d-lg-block" aria-label="{{ __('ui.nav.main_label') }}"
+   style="--bs-navbar-padding-y: 2rem;">
    <div class="container mb-3">
       <a href="{{ route('home') }}" class="navbar-brand d-flex p-0">
          <img src="{{ asset('assets/images/logo-indraco-est.png') }}"
@@ -47,7 +48,8 @@
                   <hr class="border-body">
                   <div class="d-flex h-100 last-vr-none">
                      <div class="nav flex-column" role="tablist" aria-orientation="vertical">
-                        <a href="{{ route('products.index') }}" class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
+                        <a href="{{ route('products.index') }}"
+                           class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
                            id="v-pills-product-consumen-tab" data-mega-tab data-bs-target="#v-pills-product-consumen"
                            role="tab" aria-controls="v-pills-product-consumen" aria-selected="true">
                            {{ __('ui.nav.consumer_products') }}
@@ -76,11 +78,11 @@
                                     @php
                                        $isSupresso = $brand->layout_type === Brand::LAYOUT_SUPRESSO;
                                        $brandHref = $isSupresso
-                                          ? route('products.supresso')
-                                          : route('products.non-supresso', ['brand' => $brand->slug]);
+                                           ? route('products.supresso')
+                                           : route('products.non-supresso', ['brand' => $brand->slug]);
                                        $brandAriaCurrent = $isSupresso
-                                          ? Nav::ariaCurrent('products.supresso')
-                                          : Nav::ariaCurrent('products.non-supresso', ['brand' => $brand->slug]);
+                                           ? Nav::ariaCurrent('products.supresso')
+                                           : Nav::ariaCurrent('products.non-supresso', ['brand' => $brand->slug]);
                                     @endphp
                                     <a href="{{ $brandHref }}" {{ $brandAriaCurrent }}
                                        class="nav-link link-body-emphasis link-opacity-50-hover px-0 {{ $loop->first ? 'active' : '' }}"
@@ -95,14 +97,18 @@
                               <div class="tab-content w-100">
                                  @foreach ($consumerBrands as $brand)
                                     @php
-                                       $thumbs = is_array($brand->mega_menu_thumbnails) ? $brand->mega_menu_thumbnails : [];
+                                       $thumbs = is_array($brand->mega_menu_thumbnails)
+                                           ? $brand->mega_menu_thumbnails
+                                           : [];
                                     @endphp
                                     <div class="tab-pane fade h-100 {{ $loop->first ? 'show active' : '' }}"
                                        id="v-pills-product-consumen-{{ $brand->slug }}" role="tabpanel"
-                                       aria-labelledby="v-pills-product-consumen-{{ $brand->slug }}-tab" tabindex="0">
+                                       aria-labelledby="v-pills-product-consumen-{{ $brand->slug }}-tab"
+                                       tabindex="0">
                                        <div class="vstack h-100">
-                                          <p class="fs-3 text-capitalize">
+                                          <p class="fs-3 text-capitalize d-flex gap-2 align-items-center lh-1">
                                              <span class="fw-bold">{{ $brand->name }}</span>
+                                             <span class="vr"></span>
                                              @if ($brand->category)
                                                 <span class="fw-thin">{{ $brand->category->translated('name') }}</span>
                                              @endif
@@ -133,8 +139,8 @@
                                     <a href="{{ route('foodservice') }}#{{ $item->slug }}"
                                        class="nav-link link-body-emphasis link-opacity-50-hover px-0 {{ $loop->first ? 'active' : '' }}"
                                        id="v-pills-product-foodservice-{{ $item->slug }}-tab" data-mega-tab
-                                       data-bs-target="#v-pills-product-foodservice-{{ $item->slug }}" role="tab"
-                                       aria-controls="v-pills-product-foodservice-{{ $item->slug }}"
+                                       data-bs-target="#v-pills-product-foodservice-{{ $item->slug }}"
+                                       role="tab" aria-controls="v-pills-product-foodservice-{{ $item->slug }}"
                                        aria-selected="{{ $loop->first ? 'true' : 'false' }}">
                                        {{ $item->translated('name') }}
                                     </a>
@@ -166,8 +172,8 @@
                                        <a href="{{ route('equipment') }}#{{ $category->slug }}"
                                           class="nav-link link-body-emphasis link-opacity-50-hover px-0 {{ $loop->first ? 'active' : '' }}"
                                           id="v-pills-product-tools-{{ $category->slug }}-tab" data-mega-tab
-                                          data-bs-target="#v-pills-product-tools-{{ $category->slug }}" role="tab"
-                                          aria-controls="v-pills-product-tools-{{ $category->slug }}"
+                                          data-bs-target="#v-pills-product-tools-{{ $category->slug }}"
+                                          role="tab" aria-controls="v-pills-product-tools-{{ $category->slug }}"
                                           aria-selected="{{ $loop->first ? 'true' : 'false' }}">
                                           {{ $category->translated('name') }}
                                        </a>
@@ -184,7 +190,8 @@
                                  @foreach ($equipmentCategories as $category)
                                     <div class="tab-pane fade h-100 {{ $loop->first ? 'show active' : '' }}"
                                        id="v-pills-product-tools-{{ $category->slug }}" role="tabpanel"
-                                       aria-labelledby="v-pills-product-tools-{{ $category->slug }}-tab" tabindex="0">
+                                       aria-labelledby="v-pills-product-tools-{{ $category->slug }}-tab"
+                                       tabindex="0">
 
                                        <div class="d-flex h-100 last-vr-none">
                                           <div class="nav flex-column" role="tablist" aria-orientation="vertical">
@@ -204,7 +211,8 @@
                                           </div>
                                           <div class="tab-content w-100">
                                              @foreach ($category->items as $item)
-                                                <div class="tab-pane fade h-100 {{ $loop->first ? 'show active' : '' }}"
+                                                <div
+                                                   class="tab-pane fade h-100 {{ $loop->first ? 'show active' : '' }}"
                                                    id="v-pills-product-tools-{{ $category->slug }}-{{ $item->slug }}"
                                                    role="tabpanel"
                                                    aria-labelledby="v-pills-product-tools-{{ $category->slug }}-{{ $item->slug }}-tab"
@@ -249,14 +257,15 @@
                   <hr class="border-body">
                   <div class="d-flex h-100 last-vr-none">
                      <div class="nav flex-column" role="tablist" aria-orientation="vertical">
-                        <a href="{{ route('store') }}" class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
+                        <a href="{{ route('store') }}"
+                           class="nav-link link-body-emphasis link-opacity-50-hover px-0 active"
                            id="v-pills-official-store-tab" data-mega-tab data-bs-target="#v-pills-official-store"
                            role="tab" aria-controls="v-pills-official-store" aria-selected="true">
                            {{ __('ui.nav.official_store') }}
                         </a>
                         <a href="{{ route('store') }}" class="nav-link link-body-emphasis link-opacity-50-hover px-0"
-                           id="v-pills-marketplace-tab" data-mega-tab data-bs-target="#v-pills-marketplace" role="tab"
-                           aria-controls="v-pills-marketplace" aria-selected="false">
+                           id="v-pills-marketplace-tab" data-mega-tab data-bs-target="#v-pills-marketplace"
+                           role="tab" aria-controls="v-pills-marketplace" aria-selected="false">
                            {{ __('ui.nav.marketplace') }}
                         </a>
                      </div>
@@ -266,7 +275,7 @@
 
                            <div class="d-flex h-100 last-vr-none">
                               <div class="nav flex-column" role="tablist" aria-orientation="vertical">
-                                 @foreach (($siteOfficialStores ?? collect()) as $store)
+                                 @foreach ($siteOfficialStores ?? collect() as $store)
                                     <a href="{{ $store->url ?: '#' }}"
                                        @if ($store->url) target="_blank" rel="noopener noreferrer" @endif
                                        class="nav-link link-body-emphasis link-opacity-50-hover px-0 {{ $loop->first ? 'active' : '' }}"
@@ -279,21 +288,24 @@
                                  @endforeach
                               </div>
                               <div class="tab-content w-100">
-                                 @foreach (($siteOfficialStores ?? collect()) as $store)
+                                 @foreach ($siteOfficialStores ?? collect() as $store)
                                     @php
                                        $logoLight = SiteData::mediaUrl($store->logo_light);
                                        $logoDark = SiteData::mediaUrl($store->logo_dark) ?? $logoLight;
                                     @endphp
                                     <div class="tab-pane fade h-100 {{ $loop->first ? 'show active' : '' }}"
                                        id="v-pills-official-store-{{ $store->slug }}" role="tabpanel"
-                                       aria-labelledby="v-pills-official-store-{{ $store->slug }}-tab" tabindex="0">
+                                       aria-labelledby="v-pills-official-store-{{ $store->slug }}-tab"
+                                       tabindex="0">
                                        <div class="container-fluid py-2 px-3">
-                                          <p class="small text-body-secondary">{{ __('ui.nav.official_store') }} :</p>
+                                          <p class="small text-body-secondary">{{ __('ui.nav.official_store') }} :
+                                          </p>
                                           @if ($logoLight)
-                                             <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
+                                             <img src="{{ $logoLight }}"
+                                                data-img-theme-light="{{ $logoLight }}"
                                                 data-img-theme-dark="{{ $logoDark }}"
-                                                alt="{{ __('ui.a11y.online_store_logo', ['name' => $store->name]) }}" class="logo-brand-olshop"
-                                                loading="lazy" decoding="async">
+                                                alt="{{ __('ui.a11y.online_store_logo', ['name' => $store->name]) }}"
+                                                class="logo-brand-olshop" loading="lazy" decoding="async">
                                           @endif
                                        </div>
                                     </div>
@@ -307,7 +319,7 @@
 
                            <div class="d-flex h-100 last-vr-none">
                               <div class="nav flex-column" role="tablist" aria-orientation="vertical">
-                                 @foreach (($siteMarketplaces ?? collect()) as $marketplace)
+                                 @foreach ($siteMarketplaces ?? collect() as $marketplace)
                                     <a href="{{ $marketplace->url ?: '#' }}"
                                        @if ($marketplace->url) target="_blank" rel="noopener noreferrer" @endif
                                        class="nav-link link-body-emphasis link-opacity-50-hover px-0 {{ $loop->first ? 'active' : '' }}"
@@ -320,7 +332,7 @@
                                  @endforeach
                               </div>
                               <div class="tab-content w-100">
-                                 @foreach (($siteMarketplaces ?? collect()) as $marketplace)
+                                 @foreach ($siteMarketplaces ?? collect() as $marketplace)
                                     @php
                                        $logoLight = SiteData::mediaUrl($marketplace->logo_light);
                                        $logoDark = SiteData::mediaUrl($marketplace->logo_dark) ?? $logoLight;
@@ -332,7 +344,8 @@
                                        <div class="container-fluid py-2 px-3">
                                           <p class="small text-body-secondary">{{ __('ui.nav.marketplace') }} :</p>
                                           @if ($logoLight)
-                                             <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
+                                             <img src="{{ $logoLight }}"
+                                                data-img-theme-light="{{ $logoLight }}"
                                                 data-img-theme-dark="{{ $logoDark }}"
                                                 alt="{{ __('ui.a11y.online_store_logo', ['name' => $marketplace->name]) }}"
                                                 class="logo-brand-olshop" loading="lazy" decoding="async">
