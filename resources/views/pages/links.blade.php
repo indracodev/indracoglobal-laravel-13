@@ -13,19 +13,10 @@
       .links-list {
          & .nav-item {
             transition: background-color .3s ease;
-         }
+            background-color: transparent;
 
-         & .nav-link {
-            padding: 1rem 0;
-            color: currentColor;
-         }
-
-         & .nav-item:hover,
-         & .nav-item:focus-within {
-            background-color: var(--bs-tertiary-bg);
-
-            & .nav-link {
-               color: white !important;
+            &:hover {
+               background-color: var(--bs-tertiary-bg);
             }
          }
 
@@ -63,7 +54,7 @@
                <div class="container">
                   <a href="{{ route('links.redirect', ['siteLink' => $link]) }}"
                      @if ($link->open_in_new_tab) target="_blank" rel="noopener noreferrer" @endif
-                     class="nav-link d-flex align-items-center gap-3">
+                     class="link-body-emphasis text-decoration-none link-opacity-50-hover py-3 d-flex align-items-center gap-3">
                      <div class="flex-grow-1">{{ $link->title }}</div>
                      <div class="d-inline-flex align-items-center">
                         <x-link-icon :icon="$link->icon" />
