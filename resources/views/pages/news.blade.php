@@ -110,9 +110,38 @@
 
             <div class="col-12 col-lg-auto">
                <div class="news-list-column sticky-lg-top" style="top: 1.5rem;">
-                  <h2 class="fs-5 fw-bold">{{ __('ui.news.calendar') }}</h2>
+                  @php
+                     $activePerPage = $perPage ?? 5;
+                     $availablePerPage = $perPageOptions ?? [5, 6, 7, 8, 9, 10];
+                     $listQuery = [];
+                     if ($activePerPage !== 5) {
+                         $listQuery['per_page'] = $activePerPage;
+                     }
+                     if ($articles->currentPage() > 1) {
+                         $listQuery['page'] = $articles->currentPage();
+                     }
+                  @endphp
+                  <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                     <h2 class="fs-5 fw-bold mb-0">{{ __('ui.news.calendar') }}</h2>
+                     <form method="get" action="{{ url()->current() }}" class="d-inline-flex align-items-center gap-1">
+                        <label for="news-per-page" class="visually-hidden">{{ __('ui.news.per_page_label') }}</label>
+                        <select id="news-per-page" name="per_page" class="form-select form-select-sm w-auto rounded-0"
+                           aria-label="{{ __('ui.news.per_page_label') }}" title="{{ __('ui.news.per_page_label') }}"
+                           data-auto-submit>
+                           @foreach ($availablePerPage as $option)
+                              <option value="{{ $option }}" @selected($activePerPage === $option)>{{ $option }}
+                              </option>
+                           @endforeach
+                        </select>
+                        <noscript>
+                           <button type="submit" class="btn btn-outline-secondary btn-sm rounded-0">
+                              {{ __('ui.news.per_page_apply') }}
+                           </button>
+                        </noscript>
+                     </form>
+                  </div>
 
-                  <hr class="opacity-100 mb-0">
+                  <hr class="opacity-100 mt-0 mb-0">
 
                   <ul class="list-group list-group-flush mb-4">
                      @forelse ($articles as $article)
@@ -120,7 +149,7 @@
                            class="list-group-item list-group-item-action py-3 px-2 position-relative {{ $featured && $featured->id === $article->id ? 'active' : '' }}">
                            <h3 class="fs-6 fw-bold">{{ $article->translated('title') }}</h3>
                            <small>{{ $article->published_at?->translatedFormat('d F Y') }}</small>
-                           <a href="{{ route('news', ['slug' => $article->slug]) }}"
+                           <a href="{{ route('news', array_merge(['slug' => $article->slug], $listQuery)) }}"
                               @if ($featured && $featured->id === $article->id) aria-current="page" @endif class="stretched-link">
                               <span
                                  class="visually-hidden">{{ __('ui.news.read_more', ['title' => $article->translated('title')]) }}</span>
@@ -134,7 +163,7 @@
 
                   @if ($articles->hasPages())
                      <div class="d-flex justify-content-center justify-content-lg-end">
-                        {{ $articles->links('pagination::simple-bootstrap-5') }}
+                        {{ $articles->links('vendor.pagination.compact-bootstrap-5') }}
                      </div>
                   @endif
                </div>

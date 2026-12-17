@@ -136,4 +136,39 @@ class PublicPagesTest extends TestCase
             ->assertSee('TikTok Shop')
             ->assertSee('INDONESIA');
     }
+
+    public function test_news_compact_pagination_and_per_page_selector(): void
+    {
+        for ($i = 1; $i <= 12; $i++) {
+            NewsArticle::query()->create([
+                'slug' => 'berita-paginasi-'.$i,
+                'title' => ['id' => 'Berita Paginasi '.$i, 'en' => 'Paginated News '.$i],
+                'excerpt' => ['id' => 'Ringkasan '.$i, 'en' => 'Excerpt '.$i],
+                'body' => ['id' => 'Isi berita '.$i, 'en' => 'News body '.$i],
+                'published_at' => now()->subDays($i),
+                'is_published' => true,
+            ]);
+        }
+
+        // Default 5 item per halaman dengan ikon navigasi ringkas (tanpa kunci mentah pagination.*)
+        $pageOne = $this->get('/id/news');
+        $pageOne->assertOk();
+        $pageOne->assertDontSee('pagination.previous');
+        $pageOne->assertDontSee('pagination.next');
+        $pageOne->assertSee('id="news-per-page"', false);
+        $pageOne->assertSee('bi-chevron-double-left', false);
+        $pageOne->assertSee('bi-chevron-double-right', false);
+        $pageOne->assertSee('aria-label="Halaman terakhir"', false);
+
+        // Pilihan per_page=10 dimuat & dipertahankan di tautan paginasi
+        $perTen = $this->get('/id/news?per_page=10');
+        $perTen->assertOk();
+        $perTen->assertSee('option value="10" selected', false);
+        $perTen->assertSee('per_page=10', false);
+
+        // Nilai per_page tidak valid aman kembali ke default (5)
+        $invalid = $this->get('/id/news?per_page=999');
+        $invalid->assertOk();
+        $invalid->assertSee('option value="5" selected', false);
+    }
 }

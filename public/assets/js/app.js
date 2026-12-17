@@ -817,6 +817,16 @@
       });
    }
 
+   function initAutoSubmitSelects() {
+      document.querySelectorAll('select[data-auto-submit]').forEach(function (select) {
+         select.addEventListener('change', function () {
+            if (select.form) {
+               select.form.submit();
+            }
+         });
+      });
+   }
+
    function initApp() {
       lastScrollY = Math.max(0, window.scrollY || window.pageYOffset || 0);
       hideBrokenImageSlots();
@@ -825,6 +835,7 @@
       syncMobileSidebarActive();
       bindGlobalListeners();
       initContactCaptcha();
+      initAutoSubmitSelects();
    }
 
    initApp();
