@@ -41,7 +41,7 @@ class DownloadController extends Controller
             }
 
             if ($request->hasFile('file')) {
-                $newFilePath = MediaUploader::store($request->file('file'), 'downloads/files', 'local');
+                $newFilePath = MediaUploader::store($request->file('file'), 'downloads/files', 'local', MediaUploader::PROFILE_ORIGINAL);
                 $validated['file_path'] = $newFilePath;
             }
 
@@ -80,7 +80,7 @@ class DownloadController extends Controller
             }
 
             if ($request->hasFile('file')) {
-                $newFilePath = MediaUploader::store($request->file('file'), 'downloads/files', 'local');
+                $newFilePath = MediaUploader::store($request->file('file'), 'downloads/files', 'local', MediaUploader::PROFILE_ORIGINAL);
                 $validated['file_path'] = $newFilePath;
             }
 
@@ -138,7 +138,7 @@ class DownloadController extends Controller
             'slug' => ['required', 'string', 'max:120', Rule::unique('downloads', 'slug')->ignore($download?->id)],
             'subtitle_id' => ['nullable', 'string', 'max:255'],
             'subtitle_en' => ['nullable', 'string', 'max:255'],
-            'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'cover_image' => MediaUploader::imageValidationRules(),
             'file' => ['nullable', 'file', 'mimes:pdf', 'max:20480'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'is_active' => ['nullable', 'boolean'],

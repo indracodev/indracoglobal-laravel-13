@@ -3,18 +3,57 @@
 namespace App\Support;
 
 use Closure;
+use GdImage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
 class MediaUploader
 {
+    public const string PROFILE_STANDARD = 'standard';
+
+    public const string PROFILE_WIDE = 'wide';
+
+    public const string PROFILE_PRESERVE_FORMAT = 'preserve_format';
+
+    public const string PROFILE_ORIGINAL = 'original';
+
+    private const int MAX_DECODE_PIXELS = 40_000_000;
+
     /**
-     * Store an uploaded file on the target storage disk without deleting any previous file yet.
+     * Build consistent Laravel validation rules for uploaded images respecting configured max upload size.
+     *
+     * @return list<string>
      */
-    public static function store(UploadedFile $file, string $directory, string $disk = 'public'): string
+    public static function imageValidationRules(bool $allowIco = false, ?int $maxKb = null): array
     {
+        $limitKb = $maxKb ?? SiteData::mediaUploadMaxKb();
+
+        if ($allowIco) {
+            return ['nullable', 'file', 'mimes:ico,jpg,jpeg,png,webp', 'max:'.$limitKb];
+        }
+
+        return ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.$limitKb];
+    }
+
+    /**
+     * Store an uploaded file on the target storage disk (auto-optimizing raster images by default).
+     */
+    public static function store(
+        UploadedFile $file,
+        string $directory,
+        string $disk = 'public',
+        string $profile = self::PROFILE_STANDARD,
+    ): string {
+        if ($profile !== self::PROFILE_ORIGINAL) {
+            $optimizedPath = self::storeOptimizedImage($file, $directory, $disk, $profile);
+            if ($optimizedPath !== null) {
+                return $optimizedPath;
+            }
+        }
+
         $storedPath = $file->store($directory, $disk);
 
         if ($storedPath === false) {
@@ -30,7 +69,7 @@ class MediaUploader
      * Stores new uploads first, rolls them back if $persist throws, and deletes
      * replaced/removed previous files only after $persist succeeds.
      *
-     * @param  array<string, array{file: ?UploadedFile, directory: string, previous?: ?string, disk?: string, remove?: bool}>  $uploads
+     * @param  array<string, array{file: ?UploadedFile, directory: string, previous?: ?string, disk?: string, remove?: bool, profile?: string}>  $uploads
      * @param  Closure(array<string, ?string>): mixed  $persist
      */
     public static function commit(array $uploads, Closure $persist): mixed
@@ -45,9 +84,10 @@ class MediaUploader
                 $previous = $spec['previous'] ?? null;
                 $file = $spec['file'] ?? null;
                 $remove = (bool) ($spec['remove'] ?? false);
+                $profile = (string) ($spec['profile'] ?? self::PROFILE_STANDARD);
 
                 if ($file instanceof UploadedFile) {
-                    $stored = self::store($file, $spec['directory'], $disk);
+                    $stored = self::store($file, $spec['directory'], $disk, $profile);
                     $newlyStored[] = ['path' => $stored, 'disk' => $disk];
                     $resolvedPaths[$key] = $stored;
 
@@ -90,13 +130,18 @@ class MediaUploader
     /**
      * Store an uploaded file on the target disk and delete the previous managed upload if present.
      */
-    public static function replace(?UploadedFile $file, string $directory, ?string $previousPath = null, string $disk = 'public'): ?string
-    {
+    public static function replace(
+        ?UploadedFile $file,
+        string $directory,
+        ?string $previousPath = null,
+        string $disk = 'public',
+        string $profile = self::PROFILE_STANDARD,
+    ): ?string {
         if ($file === null) {
             return $previousPath;
         }
 
-        $storedPath = self::store($file, $directory, $disk);
+        $storedPath = self::store($file, $directory, $disk, $profile);
 
         self::deleteIfManaged($previousPath, $disk);
 
@@ -136,5 +181,235 @@ class MediaUploader
         if ($relative !== '' && Storage::disk($disk)->exists($relative)) {
             Storage::disk($disk)->delete($relative);
         }
+    }
+
+    /**
+     * Resize proportionally, auto-orient EXIF, and compress JPEG/PNG/WebP uploads via PHP GD.
+     * Returns null when the file is not a supported raster image (e.g. PDF or ICO) so caller falls back to raw store.
+     */
+    private static function storeOptimizedImage(
+        UploadedFile $file,
+        string $directory,
+        string $disk,
+        string $profile,
+    ): ?string {
+        if (! extension_loaded('gd') || ! function_exists('imagewebp')) {
+            return null;
+        }
+
+        $realPath = $file->getRealPath();
+        if ($realPath === false || ! is_file($realPath)) {
+            return null;
+        }
+
+        $info = @getimagesize($realPath);
+        if (! is_array($info)) {
+            return null;
+        }
+
+        $width = (int) ($info[0] ?? 0);
+        $height = (int) ($info[1] ?? 0);
+        $imageType = (int) ($info[2] ?? 0);
+
+        if ($width <= 0 || $height <= 0 || ($width * $height) > self::MAX_DECODE_PIXELS) {
+            return null;
+        }
+
+        if (! in_array($imageType, [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
+            return null;
+        }
+
+        $source = match ($imageType) {
+            IMAGETYPE_JPEG => @imagecreatefromjpeg($realPath),
+            IMAGETYPE_PNG => @imagecreatefrompng($realPath),
+            IMAGETYPE_WEBP => @imagecreatefromwebp($realPath),
+        };
+
+        if (! $source instanceof GdImage) {
+            return null;
+        }
+
+        if ($imageType === IMAGETYPE_JPEG) {
+            $source = self::autoOrientJpeg($source, $realPath);
+        }
+
+        $source = self::ensureTrueColorWithAlpha($source);
+
+        $maxDimension = $profile === self::PROFILE_WIDE
+            ? SiteData::mediaWideMaxDimension()
+            : SiteData::mediaMaxDimension();
+
+        $canvas = self::resizeProportionally($source, $maxDimension);
+        $targetBytes = SiteData::mediaTargetMaxKb() * 1024;
+
+        if ($profile === self::PROFILE_PRESERVE_FORMAT) {
+            [$binary, $extension] = self::encodePreservingFormat($canvas, $imageType, $targetBytes);
+        } else {
+            [$binary, $extension] = self::encodeAdaptiveWebp($canvas, $targetBytes);
+        }
+
+        if ($binary === null || $binary === '') {
+            return null;
+        }
+
+        $cleanDir = trim($directory, '/');
+        $relativePath = ($cleanDir !== '' ? $cleanDir.'/' : '').Str::random(40).'.'.$extension;
+
+        if (! Storage::disk($disk)->put($relativePath, $binary)) {
+            throw new RuntimeException('Gagal menyimpan gambar teroptimasi ke penyimpanan.');
+        }
+
+        return $relativePath;
+    }
+
+    private static function autoOrientJpeg(GdImage $image, string $realPath): GdImage
+    {
+        if (! function_exists('exif_read_data')) {
+            return $image;
+        }
+
+        $exif = @exif_read_data($realPath);
+        $orientation = is_array($exif) ? (int) ($exif['Orientation'] ?? 1) : 1;
+
+        $angle = match ($orientation) {
+            3 => 180,
+            6 => -90,
+            8 => 90,
+            default => 0,
+        };
+
+        if ($angle === 0) {
+            return $image;
+        }
+
+        $rotated = @imagerotate($image, $angle, 0);
+
+        return $rotated instanceof GdImage ? $rotated : $image;
+    }
+
+    private static function ensureTrueColorWithAlpha(GdImage $image): GdImage
+    {
+        if (! imageistruecolor($image)) {
+            imagepalettetotruecolor($image);
+        }
+
+        imagealphablending($image, false);
+        imagesavealpha($image, true);
+
+        return $image;
+    }
+
+    private static function resizeProportionally(GdImage $source, int $maxDimension): GdImage
+    {
+        $srcW = imagesx($source);
+        $srcH = imagesy($source);
+
+        if ($srcW <= $maxDimension && $srcH <= $maxDimension) {
+            return $source;
+        }
+
+        $scale = min($maxDimension / $srcW, $maxDimension / $srcH);
+        $dstW = max(1, (int) round($srcW * $scale));
+        $dstH = max(1, (int) round($srcH * $scale));
+
+        $canvas = imagecreatetruecolor($dstW, $dstH);
+        if (! $canvas instanceof GdImage) {
+            return $source;
+        }
+
+        imagealphablending($canvas, false);
+        imagesavealpha($canvas, true);
+        $transparent = imagecolorallocatealpha($canvas, 0, 0, 0, 127);
+        if ($transparent !== false) {
+            imagefilledrectangle($canvas, 0, 0, $dstW, $dstH, $transparent);
+        }
+
+        imagecopyresampled($canvas, $source, 0, 0, 0, 0, $dstW, $dstH, $srcW, $srcH);
+
+        return $canvas;
+    }
+
+    /**
+     * @return array{0: ?string, 1: string}
+     */
+    private static function encodeAdaptiveWebp(GdImage $canvas, int $targetBytes): array
+    {
+        $binary = self::encodeWebpQualityStep($canvas, $targetBytes, [85, 78, 70, 62, 54, 45]);
+
+        if ($binary !== null && strlen($binary) <= $targetBytes) {
+            return [$binary, 'webp'];
+        }
+
+        // Jika masih di atas target dan dimensi cukup besar, lakukan satu tahap pengecilan lembut
+        $longestSide = max(imagesx($canvas), imagesy($canvas));
+        if ($longestSide > 600) {
+            $smallerMax = max(600, (int) round($longestSide * 0.8));
+            $smaller = self::resizeProportionally($canvas, $smallerMax);
+            $smallerBinary = self::encodeWebpQualityStep($smaller, $targetBytes, [70, 60, 50]);
+
+            if ($smallerBinary !== null && ($binary === null || strlen($smallerBinary) < strlen($binary))) {
+                $binary = $smallerBinary;
+            }
+        }
+
+        return [$binary, 'webp'];
+    }
+
+    /**
+     * @param  list<int>  $qualities
+     */
+    private static function encodeWebpQualityStep(GdImage $canvas, int $targetBytes, array $qualities): ?string
+    {
+        $last = null;
+
+        foreach ($qualities as $quality) {
+            ob_start();
+            $ok = @imagewebp($canvas, null, $quality);
+            $data = ob_get_clean();
+
+            if ($ok && is_string($data) && $data !== '') {
+                $last = $data;
+                if (strlen($data) <= $targetBytes) {
+                    return $data;
+                }
+            }
+        }
+
+        return $last;
+    }
+
+    /**
+     * @return array{0: ?string, 1: string}
+     */
+    private static function encodePreservingFormat(GdImage $canvas, int $imageType, int $targetBytes): array
+    {
+        if ($imageType === IMAGETYPE_WEBP) {
+            return self::encodeAdaptiveWebp($canvas, $targetBytes);
+        }
+
+        if ($imageType === IMAGETYPE_PNG) {
+            ob_start();
+            $ok = @imagepng($canvas, null, 9);
+            $data = ob_get_clean();
+
+            return [$ok && is_string($data) && $data !== '' ? $data : null, 'png'];
+        }
+
+        // IMAGETYPE_JPEG
+        $last = null;
+        foreach ([85, 78, 70, 62, 54, 45] as $quality) {
+            ob_start();
+            $ok = @imagejpeg($canvas, null, $quality);
+            $data = ob_get_clean();
+
+            if ($ok && is_string($data) && $data !== '') {
+                $last = $data;
+                if (strlen($data) <= $targetBytes) {
+                    return [$data, 'jpg'];
+                }
+            }
+        }
+
+        return [$last, 'jpg'];
     }
 }

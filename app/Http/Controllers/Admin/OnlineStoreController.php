@@ -107,8 +107,8 @@ class OnlineStoreController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'slug' => ['required', 'string', 'max:100', Rule::unique('online_stores', 'slug')->ignore($store?->id)],
             'url' => ['nullable', 'url:http,https', 'max:500'],
-            'logo_light' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'logo_dark' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'logo_light' => MediaUploader::imageValidationRules(),
+            'logo_dark' => MediaUploader::imageValidationRules(),
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'is_active' => ['nullable', 'boolean'],
         ]);

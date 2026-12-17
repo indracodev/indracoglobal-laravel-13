@@ -188,7 +188,7 @@ class ProductController extends Controller
             'name_en' => ['nullable', 'string', 'max:200'],
             'pack_label_id' => ['nullable', 'string', 'max:160'],
             'pack_label_en' => ['nullable', 'string', 'max:160'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'image' => MediaUploader::imageValidationRules(),
             'buy_url' => ['nullable', 'url:http,https', 'max:255'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'is_active' => ['nullable', 'boolean'],

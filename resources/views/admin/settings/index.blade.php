@@ -22,12 +22,14 @@
       $groupLabels = [
          'company' => 'Informasi Perusahaan',
          'branding' => 'Identitas Visual & Aset SEO',
+         'media' => 'Optimasi & Batas Media Gambar',
          'seo' => 'SEO & Integrasi Eksternal',
          'structural' => 'Struktural & Global',
          'notifications' => 'Notifikasi Surel',
       ];
       $groupDescriptions = [
          'branding' => 'Unggah logo perusahaan, ikon tab browser (favicon), gambar pratinjau media sosial (OG Image), dan latar halaman masuk. Bila dikosongkan atau dikembalikan ke bawaan, situs memakai aset bawaan secara otomatis.',
+         'media' => 'Setiap gambar baru yang diunggah melalui panel admin akan diperkecil proporsional dan dikonversi otomatis ke WebP agar halaman cepat dimuat (kecuali Favicon, OG Image SEO, dan Logo Utama Terang untuk kompatibilitas laporan PDF & media sosial).',
          'seo' => 'Atur deskripsi meta bawaan situs serta kode verifikasi dan analitik eksternal tanpa perlu mengubah kode program.',
          'notifications' => 'Aktifkan notifikasi surel otomatis saat pengunjung mengirim pesan dari halaman Kontak (memerlukan konfigurasi SMTP server yang aktif).',
       ];
@@ -51,6 +53,10 @@
          'site_favicon' => 'Ikon Tab Browser (Favicon)',
          'seo_og_image' => 'Gambar Pratinjau Media Sosial (OG Image SEO)',
          'auth_bg_image' => 'Gambar Latar Halaman Masuk Admin',
+         'media_max_dimension' => 'Dimensi Maksimal Gambar Standar (px)',
+         'media_wide_max_dimension' => 'Dimensi Maksimal Gambar Lebar / Latar (px)',
+         'media_target_max_kb' => 'Target Ukuran Hasil Kompresi (KB)',
+         'media_upload_max_mb' => 'Batas Maksimal File Mentah Sebelum Kompresi (MB)',
          'seo_default_description' => 'Deskripsi Meta SEO Bawaan',
          'google_site_verification' => 'Token Verifikasi Google Search Console',
          'google_analytics_id' => 'ID Google Analytics 4 (GA4)',
@@ -93,17 +99,35 @@
             '0' => 'Nonaktif (Hanya Simpan di Panel Admin)',
             '1' => 'Aktif (Kirim Surel Pemberitahuan)',
          ],
+         'media_target_max_kb' => [
+            '300' => '300 KB (Sangat Ringan)',
+            '500' => '500 KB (Disarankan)',
+            '750' => '750 KB (Seimbang)',
+            '1000' => '1.000 KB / 1 MB (Kualitas Tinggi)',
+         ],
+         'media_upload_max_mb' => [
+            '2' => '2 MB',
+            '4' => '4 MB (Disarankan)',
+            '6' => '6 MB',
+            '8' => '8 MB',
+         ],
       ];
+      $phpLimitInfo = SiteData::phpUploadMaxLabel();
+      $maxUploadMb = SiteData::mediaUploadMaxMb();
       $keyHelp = [
-         'logo_main_light' => 'Dipakai di sidebar admin, halaman masuk, halaman tautan, laporan PDF, dan metadata SEO. Format PNG/WebP/JPG, maks. 2 MB.',
-         'logo_main_dark' => 'Versi warna terang untuk tampilan mode gelap (sidebar admin, halaman masuk, halaman tautan). Format PNG/WebP/JPG, maks. 2 MB.',
-         'logo_navbar_light' => 'Logo lebar di header situs publik pada tema terang. Format PNG/WebP/JPG, maks. 2 MB.',
-         'logo_navbar_dark' => 'Logo lebar di header situs publik pada tema gelap. Format PNG/WebP/JPG, maks. 2 MB.',
-         'logo_footer_light' => 'Logo monokrom di footer situs publik pada tema terang. Format PNG/WebP/JPG, maks. 2 MB.',
-         'logo_footer_dark' => 'Logo monokrom di footer situs publik pada tema gelap. Format PNG/WebP/JPG, maks. 2 MB.',
-         'site_favicon' => 'Ikon kecil pada tab browser seluruh halaman (publik, admin, masuk, tautan). Format ICO/PNG/WebP, maks. 512 KB, disarankan rasio 1:1.',
-         'seo_og_image' => 'Gambar pratinjau saat tautan situs dibagikan ke WhatsApp, LinkedIn, Facebook, atau X. Disarankan 1200×630 piksel (JPG/PNG/WebP, maks. 4 MB).',
-         'auth_bg_image' => 'Gambar latar belakang halaman masuk panel admin. Format JPG/PNG/WebP, maks. 4 MB.',
+         'logo_main_light' => 'Dipakai di sidebar admin, halaman masuk, halaman tautan, laporan PDF, dan metadata SEO. Format PNG/JPG/WebP, maks. '.$maxUploadMb.' MB.',
+         'logo_main_dark' => 'Versi warna terang untuk tampilan mode gelap (sidebar admin, halaman masuk, halaman tautan). Otomatis dioptimasi ke WebP, maks. '.$maxUploadMb.' MB.',
+         'logo_navbar_light' => 'Logo lebar di header situs publik pada tema terang. Otomatis dioptimasi ke WebP, maks. '.$maxUploadMb.' MB.',
+         'logo_navbar_dark' => 'Logo lebar di header situs publik pada tema gelap. Otomatis dioptimasi ke WebP, maks. '.$maxUploadMb.' MB.',
+         'logo_footer_light' => 'Logo monokrom di footer situs publik pada tema terang. Otomatis dioptimasi ke WebP, maks. '.$maxUploadMb.' MB.',
+         'logo_footer_dark' => 'Logo monokrom di footer situs publik pada tema gelap. Otomatis dioptimasi ke WebP, maks. '.$maxUploadMb.' MB.',
+         'site_favicon' => 'Ikon kecil pada tab browser seluruh halaman (publik, admin, masuk, tautan). Format ICO/PNG/JPG/WebP, maks. 512 KB, disarankan rasio 1:1.',
+         'seo_og_image' => 'Gambar pratinjau saat tautan situs dibagikan ke WhatsApp, LinkedIn, Facebook, atau X. Disarankan 1200×630 px (format asli dijaga, maks. '.$maxUploadMb.' MB).',
+         'auth_bg_image' => 'Gambar latar belakang halaman masuk panel admin (memakai batas dimensi lebar & otomatis WebP, maks. '.$maxUploadMb.' MB).',
+         'media_max_dimension' => 'Rentang 600–2400 px (default 1200 px). Berlaku untuk berita, produk/SKU, spanduk, merek, jasa boga, peralatan, toko daring, portal karir, sampul brosur, dan logo.',
+         'media_wide_max_dimension' => 'Rentang 1200–2560 px (default 1920 px). Berlaku khusus gambar bidang lebar: latar halaman masuk, foto lokasi pabrik, dan ilustrasi bagian halaman statis.',
+         'media_target_max_kb' => 'Server otomatis menyesuaikan kualitas kompresi bertahap agar berkas hasil mendekati atau di bawah batas ukuran ini.',
+         'media_upload_max_mb' => 'Ukuran file mentah maksimal yang dapat dipilih admin sebelum dikompresi server.'.($phpLimitInfo !== '' ? ' Kapasitas server PHP saat ini: '.$phpLimitInfo.'.' : ''),
          'seo_default_description' => 'Dipakai sebagai meta description halaman publik apabila halaman terkait tidak memiliki deskripsi SEO khusus.',
          'google_site_verification' => 'Opsional. Isi nilai token dari atribut content="..." milik meta google-site-verification.',
          'google_analytics_id' => 'Opsional. Format ID pengukuran GA4, misalnya G-XXXXXXXXXX. Kosongkan jika tidak menggunakan Google Analytics.',
@@ -144,7 +168,7 @@
                            $errId = "setting-{$setting->key}-error";
                            $isDarkPreview = in_array($setting->key, $darkPreviewKeys, true);
                            $acceptAttr = $setting->key === 'site_favicon'
-                              ? '.ico,.png,.webp,image/x-icon,image/png,image/webp'
+                              ? '.ico,.png,.jpg,.jpeg,.webp,image/x-icon,image/png,image/jpeg,image/webp'
                               : '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp';
                            $isWide = in_array($setting->key, ['seo_og_image', 'auth_bg_image'], true);
                         @endphp
@@ -262,9 +286,20 @@
                                  @endforeach
                               </select>
                            @else
-                              <input type="{{ in_array($setting->type, ['email', 'url'], true) ? $setting->type : 'text' }}"
+                              @php
+                                 $inputType = match ($setting->type) {
+                                     'email' => 'email',
+                                     'url' => 'url',
+                                     'number' => 'number',
+                                     default => 'text',
+                                 };
+                                 $numMin = $setting->key === 'media_wide_max_dimension' ? 1200 : ($setting->key === 'media_max_dimension' ? 600 : null);
+                                 $numMax = $setting->key === 'media_wide_max_dimension' ? 2560 : ($setting->key === 'media_max_dimension' ? 2400 : null);
+                              @endphp
+                              <input type="{{ $inputType }}"
                                  id="setting-{{ $setting->key }}" name="settings[{{ $setting->key }}]"
                                  class="form-control @error($errKey) is-invalid @enderror"
+                                 @if ($numMin !== null) min="{{ $numMin }}" max="{{ $numMax }}" step="10" @endif
                                  @error($errKey) aria-invalid="true" @enderror
                                  @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
                                  value="{{ old("settings.{$setting->key}", $setting->resolvedValue()) }}">

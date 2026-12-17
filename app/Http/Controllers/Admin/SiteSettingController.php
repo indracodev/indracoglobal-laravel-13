@@ -22,6 +22,7 @@ class SiteSettingController extends Controller
     private const array GROUP_ORDER = [
         'company',
         'branding',
+        'media',
         'seo',
         'structural',
         'notifications',
@@ -76,9 +77,8 @@ class SiteSettingController extends Controller
         foreach ($settings as $key => $setting) {
             if ($this->isMediaSetting($setting)) {
                 $rules["images.{$key}"] = match ($key) {
-                    'site_favicon' => ['nullable', 'file', 'mimes:ico,png,webp', 'max:512'],
-                    'seo_og_image', 'auth_bg_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
-                    default => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+                    'site_favicon' => MediaUploader::imageValidationRules(allowIco: true, maxKb: 512),
+                    default => MediaUploader::imageValidationRules(),
                 };
                 $rules["reset_images.{$key}"] = ['nullable', 'boolean'];
 
@@ -95,6 +95,10 @@ class SiteSettingController extends Controller
                     $key === 'default_locale' => ['sometimes', 'required', 'string', 'in:id,en,auto'],
                     $key === 'admin_idle_timeout_minutes' => ['sometimes', 'required', 'string', 'in:0,5,15,30,60,120'],
                     $key === 'contact_notify_enabled' => ['sometimes', 'required', 'string', 'in:0,1'],
+                    $key === 'media_max_dimension' => ['sometimes', 'required', 'integer', 'min:600', 'max:2400'],
+                    $key === 'media_wide_max_dimension' => ['sometimes', 'required', 'integer', 'min:1200', 'max:2560'],
+                    $key === 'media_target_max_kb' => ['sometimes', 'required', 'string', 'in:300,500,750,1000'],
+                    $key === 'media_upload_max_mb' => ['sometimes', 'required', 'string', 'in:2,4,6,8'],
                     $key === 'youtube_hero_id' => ['nullable', 'string', 'regex:/^[A-Za-z0-9_-]{11}$/'],
                     $key === 'google_site_verification' => ['nullable', 'string', 'min:10', 'max:128', 'regex:/^[A-Za-z0-9_-]+$/'],
                     $key === 'google_analytics_id' => ['nullable', 'string', 'max:32', 'regex:/^G-[A-Z0-9]{6,12}$/'],
@@ -117,11 +121,19 @@ class SiteSettingController extends Controller
             }
 
             $currentPath = $setting->resolvedValue(null, '');
+            $profile = match ($key) {
+                'site_favicon' => MediaUploader::PROFILE_ORIGINAL,
+                'seo_og_image', 'logo_main_light' => MediaUploader::PROFILE_PRESERVE_FORMAT,
+                'auth_bg_image' => MediaUploader::PROFILE_WIDE,
+                default => MediaUploader::PROFILE_STANDARD,
+            };
+
             $uploads[$key] = [
                 'file' => $request->file("images.{$key}"),
                 'directory' => 'branding',
                 'previous' => $currentPath !== '' ? $currentPath : null,
                 'remove' => is_array($resetImages) && ! empty($resetImages[$key]),
+                'profile' => $profile,
             ];
         }
 

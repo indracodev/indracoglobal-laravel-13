@@ -99,7 +99,7 @@ class FoodserviceItemController extends Controller
             'name_en' => ['nullable', 'string', 'max:160'],
             'description_id' => ['nullable', 'string', 'max:2000'],
             'description_en' => ['nullable', 'string', 'max:2000'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'image' => MediaUploader::imageValidationRules(),
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'is_active' => ['nullable', 'boolean'],
         ]);

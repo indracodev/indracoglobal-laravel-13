@@ -32,8 +32,8 @@ class PageSectionController extends Controller
         $validated = $this->validateData($request, $page);
 
         MediaUploader::commit([
-            'image_light' => ['file' => $request->file('image_light'), 'directory' => 'pages/sections'],
-            'image_dark' => ['file' => $request->file('image_dark'), 'directory' => 'pages/sections'],
+            'image_light' => ['file' => $request->file('image_light'), 'directory' => 'pages/sections', 'profile' => MediaUploader::PROFILE_WIDE],
+            'image_dark' => ['file' => $request->file('image_dark'), 'directory' => 'pages/sections', 'profile' => MediaUploader::PROFILE_WIDE],
         ], static function (array $paths) use ($page, $validated): void {
             $page->sections()->create(array_merge($validated, $paths));
         });
@@ -63,12 +63,14 @@ class PageSectionController extends Controller
                 'directory' => 'pages/sections',
                 'previous' => $section->image_light,
                 'remove' => $request->boolean('remove_image_light'),
+                'profile' => MediaUploader::PROFILE_WIDE,
             ],
             'image_dark' => [
                 'file' => $request->file('image_dark'),
                 'directory' => 'pages/sections',
                 'previous' => $section->image_dark,
                 'remove' => $request->boolean('remove_image_dark'),
+                'profile' => MediaUploader::PROFILE_WIDE,
             ],
         ], static function (array $paths) use ($section, $validated): void {
             $section->update(array_merge($validated, $paths));
@@ -125,8 +127,8 @@ class PageSectionController extends Controller
             'subtitle_en' => ['nullable', 'string', 'max:4000'],
             'body_id' => ['nullable', 'string', 'max:50000'],
             'body_en' => ['nullable', 'string', 'max:50000'],
-            'image_light' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
-            'image_dark' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'image_light' => MediaUploader::imageValidationRules(),
+            'image_dark' => MediaUploader::imageValidationRules(),
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'is_active' => ['nullable', 'boolean'],
         ]);

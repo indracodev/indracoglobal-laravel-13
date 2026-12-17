@@ -110,7 +110,7 @@ class NewsArticleController extends Controller
             'body_id' => ['required', 'string', 'max:50000'],
             'body_en' => ['nullable', 'string', 'max:50000'],
             'published_at' => ['required', 'date'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'image' => MediaUploader::imageValidationRules(),
             'is_published' => ['nullable', 'boolean'],
         ]);
 

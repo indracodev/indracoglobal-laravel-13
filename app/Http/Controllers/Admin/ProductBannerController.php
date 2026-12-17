@@ -83,7 +83,7 @@ class ProductBannerController extends Controller
             'title_en' => ['nullable', 'string', 'max:255'],
             'description_id' => ['nullable', 'string', 'max:1000'],
             'description_en' => ['nullable', 'string', 'max:1000'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'image' => MediaUploader::imageValidationRules(),
             'buy_url' => ['nullable', 'url:http,https', 'max:255'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'is_active' => ['nullable', 'boolean'],

@@ -70,6 +70,12 @@ class SiteStructureSeeder extends Seeder
             // Notifikasi Surel Pesan Kontak
             ['group' => 'notifications', 'key' => 'contact_notify_enabled', 'value' => ['value' => '0'], 'is_translatable' => false, 'type' => 'select', 'sort_order' => 50],
             ['group' => 'notifications', 'key' => 'contact_notify_email', 'value' => ['value' => ''], 'is_translatable' => false, 'type' => 'email', 'sort_order' => 51],
+
+            // Optimasi & Batas Media Gambar
+            ['group' => 'media', 'key' => 'media_max_dimension', 'value' => ['value' => '1200'], 'is_translatable' => false, 'type' => 'number', 'sort_order' => 60],
+            ['group' => 'media', 'key' => 'media_wide_max_dimension', 'value' => ['value' => '1920'], 'is_translatable' => false, 'type' => 'number', 'sort_order' => 61],
+            ['group' => 'media', 'key' => 'media_target_max_kb', 'value' => ['value' => '500'], 'is_translatable' => false, 'type' => 'select', 'sort_order' => 62],
+            ['group' => 'media', 'key' => 'media_upload_max_mb', 'value' => ['value' => '4'], 'is_translatable' => false, 'type' => 'select', 'sort_order' => 63],
         ];
 
         foreach ($settings as $setting) {

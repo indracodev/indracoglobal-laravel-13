@@ -37,7 +37,7 @@ class FactoryLocationController extends Controller
         $validated = $this->validateData($request);
 
         MediaUploader::commit([
-            'image' => ['file' => $request->file('image'), 'directory' => 'factories'],
+            'image' => ['file' => $request->file('image'), 'directory' => 'factories', 'profile' => MediaUploader::PROFILE_WIDE],
         ], static function (array $paths) use ($validated): void {
             FactoryLocation::query()->create(array_merge($validated, $paths));
         });
@@ -61,7 +61,7 @@ class FactoryLocationController extends Controller
         $validated = $this->validateData($request, $factory);
 
         MediaUploader::commit([
-            'image' => ['file' => $request->file('image'), 'directory' => 'factories', 'previous' => $factory->image],
+            'image' => ['file' => $request->file('image'), 'directory' => 'factories', 'previous' => $factory->image, 'profile' => MediaUploader::PROFILE_WIDE],
         ], static function (array $paths) use ($factory, $validated): void {
             $factory->update(array_merge($validated, $paths));
         });
@@ -107,7 +107,7 @@ class FactoryLocationController extends Controller
             'address_id' => ['required', 'string', 'max:1000'],
             'address_en' => ['nullable', 'string', 'max:1000'],
             'maps_url' => ['nullable', 'url:http,https', 'max:500'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'image' => MediaUploader::imageValidationRules(),
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'is_active' => ['nullable', 'boolean'],
         ]);

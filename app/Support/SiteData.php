@@ -238,6 +238,73 @@ class SiteData
     }
 
     /**
+     * Resolve maximum dimension (px) for standard uploaded images (clamped 600..2400).
+     */
+    public static function mediaMaxDimension(): int
+    {
+        $raw = self::setting('media_max_dimension', null, '1200');
+        $px = is_numeric($raw) ? (int) $raw : 1200;
+
+        return max(600, min(2400, $px));
+    }
+
+    /**
+     * Resolve maximum dimension (px) for wide/background uploaded images (clamped 1200..2560).
+     */
+    public static function mediaWideMaxDimension(): int
+    {
+        $raw = self::setting('media_wide_max_dimension', null, '1920');
+        $px = is_numeric($raw) ? (int) $raw : 1920;
+
+        return max(1200, min(2560, $px));
+    }
+
+    /**
+     * Resolve target compressed output file size in KB (300|500|750|1000).
+     */
+    public static function mediaTargetMaxKb(): int
+    {
+        $raw = self::setting('media_target_max_kb', null, '500');
+        $kb = is_numeric($raw) ? (int) $raw : 500;
+
+        return in_array($kb, [300, 500, 750, 1000], true) ? $kb : 500;
+    }
+
+    /**
+     * Resolve maximum raw upload file size allowed before optimization in MB (2|4|6|8).
+     */
+    public static function mediaUploadMaxMb(): int
+    {
+        $raw = self::setting('media_upload_max_mb', null, '4');
+        $mb = is_numeric($raw) ? (int) $raw : 4;
+
+        return in_array($mb, [2, 4, 6, 8], true) ? $mb : 4;
+    }
+
+    /**
+     * Resolve maximum raw upload file size in KB for Laravel validation rules.
+     */
+    public static function mediaUploadMaxKb(): int
+    {
+        return self::mediaUploadMaxMb() * 1024;
+    }
+
+    /**
+     * Report PHP server upload_max_filesize / post_max_size for admin guidance.
+     */
+    public static function phpUploadMaxLabel(): string
+    {
+        $upload = (string) ini_get('upload_max_filesize');
+        $post = (string) ini_get('post_max_size');
+
+        if ($upload === '' && $post === '') {
+            return '';
+        }
+
+        return sprintf('upload_max_filesize: %s, post_max_size: %s', $upload ?: '-', $post ?: '-');
+    }
+
+    /**
      * Resolve the recipient email for contact form notifications if enabled, or null.
      */
     public static function contactNotificationEmail(): ?string

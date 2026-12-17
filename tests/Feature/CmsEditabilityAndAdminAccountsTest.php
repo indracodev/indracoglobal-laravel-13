@@ -3,11 +3,13 @@
 namespace Tests\Feature;
 
 use App\Mail\ContactMessageReceived;
+use App\Models\NewsArticle;
 use App\Models\OnlineStore;
 use App\Models\SalesContact;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Support\ContactCaptcha;
+use App\Support\MediaUploader;
 use App\Support\SiteData;
 use Database\Seeders\SiteStructureSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -350,5 +352,100 @@ class CmsEditabilityAndAdminAccountsTest extends TestCase
             'message' => 'Halo INDRACO, saya ingin menanyakan kerja sama distribusi.',
             'captcha_answer' => $answer,
         ])->assertSessionHas('contact_success');
+    }
+
+    public function test_media_uploader_auto_resizes_and_converts_to_webp_respecting_admin_settings(): void
+    {
+        Storage::fake('public');
+
+        // Atur profil dimensi & kompresi via Pengaturan Situs
+        $this->actingAs($this->admin)->put(route('admin.settings.update'), [
+            'settings' => [
+                'media_max_dimension' => '1000',
+                'media_wide_max_dimension' => '1600',
+                'media_target_max_kb' => '300',
+                'media_upload_max_mb' => '6',
+            ],
+        ])->assertRedirect(route('admin.settings.index'))
+            ->assertSessionHas('success');
+
+        SiteData::resetMemo();
+        $this->assertSame(1000, SiteData::mediaMaxDimension());
+        $this->assertSame(1600, SiteData::mediaWideMaxDimension());
+        $this->assertSame(300, SiteData::mediaTargetMaxKb());
+        $this->assertSame(6, SiteData::mediaUploadMaxMb());
+
+        // 1. Berita (profil standar): 2000x1000 JPG -> 1000x500 WebP <= 300 KB
+        $newsUpload = UploadedFile::fake()->image('berita-besar.jpg', 2000, 1000);
+        $this->actingAs($this->admin)->post(route('admin.news.store'), [
+            'title_id' => 'Berita Uji Kompresi',
+            'body_id' => 'Konten berita uji kompresi otomatis.',
+            'published_at' => now()->toDateString(),
+            'is_published' => '1',
+            'image' => $newsUpload,
+        ])->assertRedirect(route('admin.news.index'));
+
+        $article = NewsArticle::query()->where('slug', 'berita-uji-kompresi')->firstOrFail();
+        $this->assertNotNull($article->image);
+        $this->assertStringEndsWith('.webp', $article->image);
+        Storage::disk('public')->assertExists($article->image);
+
+        $newsDiskPath = Storage::disk('public')->path($article->image);
+        $newsSize = getimagesize($newsDiskPath);
+        $this->assertIsArray($newsSize);
+        $this->assertSame(1000, $newsSize[0]);
+        $this->assertSame(500, $newsSize[1]);
+        $this->assertSame(IMAGETYPE_WEBP, $newsSize[2]);
+        $this->assertLessThanOrEqual(300 * 1024, filesize($newsDiskPath));
+
+        // 2. Profil lebar (wide): 2400x1200 JPG -> 1600x800 WebP
+        $widePath = MediaUploader::store(
+            UploadedFile::fake()->image('latar.jpg', 2400, 1200),
+            'factories',
+            'public',
+            MediaUploader::PROFILE_WIDE,
+        );
+        $this->assertStringEndsWith('.webp', $widePath);
+        $wideSize = getimagesize(Storage::disk('public')->path($widePath));
+        $this->assertSame(1600, $wideSize[0]);
+        $this->assertSame(800, $wideSize[1]);
+
+        // 3. Profil preserve_format (OG Image / Logo Utama Terang): 2000x1000 PNG -> 1000x500 tetap PNG
+        $preservedPath = MediaUploader::store(
+            UploadedFile::fake()->image('logo-utama.png', 2000, 1000),
+            'branding',
+            'public',
+            MediaUploader::PROFILE_PRESERVE_FORMAT,
+        );
+        $this->assertStringEndsWith('.png', $preservedPath);
+        $preservedSize = getimagesize(Storage::disk('public')->path($preservedPath));
+        $this->assertSame(1000, $preservedSize[0]);
+        $this->assertSame(500, $preservedSize[1]);
+        $this->assertSame(IMAGETYPE_PNG, $preservedSize[2]);
+
+        // 4. Gambar kecil (400x300) tidak diperbesar, tetap 400x300 dan terkonversi ke WebP
+        $smallPath = MediaUploader::store(
+            UploadedFile::fake()->image('kecil.png', 400, 300),
+            'products',
+        );
+        $this->assertStringEndsWith('.webp', $smallPath);
+        $smallSize = getimagesize(Storage::disk('public')->path($smallPath));
+        $this->assertSame(400, $smallSize[0]);
+        $this->assertSame(300, $smallSize[1]);
+
+        // 5. Validasi menolak dimensi di luar rentang aman
+        $this->actingAs($this->admin)->put(route('admin.settings.update'), [
+            'settings' => [
+                'media_max_dimension' => '100',
+                'media_wide_max_dimension' => '9999',
+                'media_target_max_kb' => '9999',
+                'media_upload_max_mb' => '99',
+            ],
+        ])->assertSessionHasErrors([
+            'settings.media_max_dimension',
+            'settings.media_wide_max_dimension',
+            'settings.media_target_max_kb',
+            'settings.media_upload_max_mb',
+        ]);
     }
 }
