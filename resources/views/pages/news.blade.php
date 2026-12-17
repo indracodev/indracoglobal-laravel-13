@@ -70,7 +70,7 @@
 
       @media (min-width: 992px) {
          .news-list-column {
-            max-width: 320px;
+            width: 320px;
          }
       }
    </style>
@@ -89,7 +89,8 @@
                         <span>{{ $featured->published_at->translatedFormat('d F Y') }}</span>
                      @endif
                      <span>
-                        <i class="bi bi-eye me-1" aria-hidden="true"></i>{{ __('ui.news.views_count', ['count' => number_format((int) $featured->views_count)]) }}
+                        <i class="bi bi-eye me-1"
+                           aria-hidden="true"></i>{{ __('ui.news.views_count', ['count' => number_format((int) $featured->views_count)]) }}
                      </span>
                   </div>
 
@@ -120,8 +121,7 @@
                            <h3 class="fs-6 fw-bold">{{ $article->translated('title') }}</h3>
                            <small>{{ $article->published_at?->translatedFormat('d F Y') }}</small>
                            <a href="{{ route('news', ['slug' => $article->slug]) }}"
-                              @if ($featured && $featured->id === $article->id) aria-current="page" @endif
-                              class="stretched-link">
+                              @if ($featured && $featured->id === $article->id) aria-current="page" @endif class="stretched-link">
                               <span
                                  class="visually-hidden">{{ __('ui.news.read_more', ['title' => $article->translated('title')]) }}</span>
                            </a>
