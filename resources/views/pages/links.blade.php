@@ -22,7 +22,7 @@
 
          & .nav-item:hover,
          & .nav-item:focus-within {
-            background-color: var(--indraco-color-secondary);
+            background-color: var(--bs-tertiary-bg);
 
             & .nav-link {
                color: white !important;

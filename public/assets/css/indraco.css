@@ -97,3 +97,7 @@ body {
    -webkit-box-orient: vertical;
    overflow: hidden;
 }
+
+.fs-small {
+   font-size: small !important;
+}
