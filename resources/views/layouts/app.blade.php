@@ -4,10 +4,15 @@
    $siteName = SiteData::setting('app_name');
    $rawTitle = trim($__env->yieldContent('title'));
    $fullTitle = $rawTitle !== '' ? $rawTitle . ' | ' . $siteName : $siteName;
-   $metaDescription = trim($__env->yieldContent('meta_description')) ?: __('ui.seo.default_description');
+   $metaDescription = trim($__env->yieldContent('meta_description'))
+       ?: SiteData::setting('seo_default_description')
+       ?: __('ui.seo.default_description');
    $canonicalUrl = Nav::canonicalUrl();
    $ogType = trim($__env->yieldContent('og_type')) ?: 'website';
-   $ogImage = trim($__env->yieldContent('og_image')) ?: asset('assets/images/og-indraco.jpg');
+   $ogImage = trim($__env->yieldContent('og_image')) ?: SiteData::brandingUrl('seo_og_image');
+   $faviconUrl = SiteData::brandingUrl('site_favicon');
+   $googleSiteVerification = SiteData::googleSiteVerification();
+   $googleAnalyticsId = SiteData::googleAnalyticsId();
    $ogLocale = app()->getLocale() === 'en' ? 'en_US' : 'id_ID';
    $organizationJsonLd = json_encode(
        [
@@ -15,7 +20,7 @@
            '@type' => 'Organization',
            'name' => SiteData::setting('company_name') ?: $siteName,
            'url' => rtrim((string) config('app.url'), '/'),
-           'logo' => asset('assets/images/logo-indraco.png'),
+           'logo' => SiteData::brandingUrl('logo_main_light'),
            'email' => SiteData::setting('email') ?: null,
            'telephone' => SiteData::setting('phone') ?: null,
        ],
@@ -45,12 +50,24 @@
    <meta name="twitter:title" content="{{ $fullTitle }}">
    <meta name="twitter:description" content="{{ $metaDescription }}">
    <meta name="twitter:image" content="{{ $ogImage }}">
+   @if ($googleSiteVerification !== null)
+      <meta name="google-site-verification" content="{{ $googleSiteVerification }}">
+   @endif
    @if ($organizationJsonLd !== false)
       <script type="application/ld+json">{!! $organizationJsonLd !!}</script>
    @endif
    @stack('structured_data')
    @include('partials.theme-init-script')
-   <link rel="shortcut icon" href="{{ asset('assets/images/icon-indraco.ico') }}" type="image/x-icon">
+   <link rel="icon" href="{{ $faviconUrl }}" type="{{ SiteData::faviconMimeType($faviconUrl) }}">
+   @if ($googleAnalyticsId !== null)
+      <script async src="https://www.googletagmanager.com/gtag/js?id={{ $googleAnalyticsId }}"></script>
+      <script>
+         window.dataLayer = window.dataLayer || [];
+         function gtag(){dataLayer.push(arguments);}
+         gtag('js', new Date());
+         gtag('config', @json($googleAnalyticsId));
+      </script>
+   @endif
    <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">
    <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-icons-1.13.1/bootstrap-icons.min.css') }}">
    <link rel="stylesheet" href="{{ asset('assets/fonts/myFont.css') }}">

@@ -3,23 +3,35 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Public\StoreContactMessageRequest;
+use App\Mail\ContactMessageReceived;
 use App\Models\ContactMessage;
 use App\Support\ContactCaptcha;
 use App\Support\SiteData;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class ContactSubmissionController extends Controller
 {
     public function store(StoreContactMessageRequest $request): RedirectResponse
     {
-        ContactMessage::query()->create(
+        $contactMessage = ContactMessage::query()->create(
             $request->safe()->only(['name', 'email', 'phone', 'title', 'message']),
         );
 
         ContactCaptcha::consume($request);
         SiteData::clearUnreadMessagesCache();
+
+        $notifyEmail = SiteData::contactNotificationEmail();
+        if ($notifyEmail !== null) {
+            try {
+                Mail::to($notifyEmail)->send(new ContactMessageReceived($contactMessage));
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        }
 
         return back()->with('contact_success', __('ui.contact.success'));
     }

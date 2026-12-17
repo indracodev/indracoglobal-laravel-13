@@ -6,7 +6,12 @@
    $cmsPage = SiteData::page('products');
    $pageTitle = $cmsPage?->translated('title') ?: __('ui.products.title');
    $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
+   $indracoStore = SiteData::indracoStore();
    $indracoStoreUrl = SiteData::indracoStoreUrl();
+   $indracoStoreName = $indracoStore?->name ?: 'INDRACO Store';
+   $indracoStoreLogo = SiteData::mediaUrl($indracoStore?->logo_dark)
+       ?? SiteData::mediaUrl($indracoStore?->logo_light)
+       ?? asset('assets/images/logo-indracostore-invert.png');
 @endphp
 
 @section('title', $pageTitle)
@@ -124,12 +129,12 @@
          @if ($indracoStoreUrl)
             <a href="{{ $indracoStoreUrl }}" target="_blank" rel="noopener noreferrer"
                class="link-body-emphasis text-decoration-none"
-               aria-label="{{ __('ui.store.visit_official', ['name' => 'INDRACO Store']) }}">
-               <img src="{{ asset('assets/images/logo-indracostore-invert.png') }}" alt="" loading="lazy"
+               aria-label="{{ __('ui.store.visit_official', ['name' => $indracoStoreName]) }}">
+               <img src="{{ $indracoStoreLogo }}" alt="" loading="lazy"
                   decoding="async" class="w-100 h-auto" style="max-width: 360px;">
             </a>
          @else
-            <img src="{{ asset('assets/images/logo-indracostore-invert.png') }}" alt="Logo INDRACO Store" loading="lazy"
+            <img src="{{ $indracoStoreLogo }}" alt="Logo {{ $indracoStoreName }}" loading="lazy"
                decoding="async" class="w-100 h-auto" style="max-width: 360px;">
          @endif
          <div class="mt-5 mb-3">{{ __('ui.products.also_available') }}</div>

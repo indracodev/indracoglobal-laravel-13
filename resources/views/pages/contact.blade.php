@@ -25,20 +25,31 @@
       $phone1 = SiteData::setting('phone');
       $phone2 = SiteData::setting('phone_2');
       $emailMain = SiteData::setting('email');
-      $emailGetra = SiteData::setting('email_getra');
-      $emailMotra = SiteData::setting('email_motra');
-      $emailEcom = SiteData::setting('email_ecom');
-      $emailFopro = SiteData::setting('email_fopro');
-      $emailFobev = SiteData::setting('email_fobev');
-      $emailInbus = SiteData::setting('email_inbus');
+      $isIndonesian = app()->getLocale() === 'id';
 
-      $domesticContacts = [
-          ['label' => 'General Trade', 'email' => $emailGetra],
-          ['label' => 'Modern Trade', 'email' => $emailMotra],
-          ['label' => 'E-commerce', 'email' => $emailEcom],
-          ['label' => 'Food Service', 'email' => $emailFopro],
-          ['label' => 'F&B Services', 'email' => $emailFobev],
-      ];
+      $domesticContacts = ($siteDomesticSales ?? collect())->isNotEmpty()
+          ? $siteDomesticSales->map(static fn ($c): array => [
+              'label' => $c->label,
+              'email' => $c->email,
+              'is_foreign_term' => (bool) $c->is_foreign_term,
+          ])->all()
+          : [
+              ['label' => 'General Trade', 'email' => SiteData::setting('email_getra'), 'is_foreign_term' => true],
+              ['label' => 'Modern Trade', 'email' => SiteData::setting('email_motra'), 'is_foreign_term' => true],
+              ['label' => 'E-commerce', 'email' => SiteData::setting('email_ecom'), 'is_foreign_term' => true],
+              ['label' => 'Food Service', 'email' => SiteData::setting('email_fopro'), 'is_foreign_term' => true],
+              ['label' => 'F&B Services', 'email' => SiteData::setting('email_fobev'), 'is_foreign_term' => true],
+          ];
+
+      $internationalContacts = ($siteInternationalSales ?? collect())->isNotEmpty()
+          ? $siteInternationalSales->map(static fn ($c): array => [
+              'label' => $c->label,
+              'email' => $c->email,
+              'is_foreign_term' => (bool) $c->is_foreign_term,
+          ])->all()
+          : [
+              ['label' => 'International Business', 'email' => SiteData::setting('email_inbus'), 'is_foreign_term' => true],
+          ];
    @endphp
 
    <section class="py-5 mb-5">
@@ -235,7 +246,7 @@
                      @foreach ($domesticContacts as $item)
                         <li class="contact-sales-item">
                            <span class="contact-sales-bullet" aria-hidden="true"></span>
-                           <span class="contact-sales-label" lang="en">{{ $item['label'] }}</span>
+                           <span class="contact-sales-label" @if ($item['is_foreign_term'] && $isIndonesian) lang="en" @endif>{{ $item['label'] }}</span>
                            <span class="contact-sales-sep" aria-hidden="true">:</span>
                            <a href="mailto:{{ $item['email'] }}"
                               class="contact-sales-email link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">{{ $item['email'] }}</a>
@@ -250,14 +261,16 @@
             <div class="col-12 col-lg">
                <h2 class="fs-5 fw-bold mb-4">{!! RichText::inline($secInternational?->translated('title') ?: __('ui.contact.international_sales')) !!}</h2>
                <address class="contact-sales-group mb-0">
-                  <ul class="list-unstyled mb-0 contact-sales-list" style="--sales-label-width: auto;">
-                     <li class="contact-sales-item">
-                        <span class="contact-sales-bullet" aria-hidden="true"></span>
-                        <span class="contact-sales-label" lang="en">International Business</span>
-                        <span class="contact-sales-sep" aria-hidden="true">:</span>
-                        <a href="mailto:{{ $emailInbus }}"
-                           class="contact-sales-email link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">{{ $emailInbus }}</a>
-                     </li>
+                  <ul class="list-unstyled mb-0 contact-sales-list" @if (count($internationalContacts) <= 1) style="--sales-label-width: auto;" @endif>
+                     @foreach ($internationalContacts as $item)
+                        <li class="contact-sales-item">
+                           <span class="contact-sales-bullet" aria-hidden="true"></span>
+                           <span class="contact-sales-label" @if ($item['is_foreign_term'] && $isIndonesian) lang="en" @endif>{{ $item['label'] }}</span>
+                           <span class="contact-sales-sep" aria-hidden="true">:</span>
+                           <a href="mailto:{{ $item['email'] }}"
+                              class="contact-sales-email link-body-emphasis link-underline link-underline-opacity-0 link-underline-opacity-50-hover link-opacity-50-hover">{{ $item['email'] }}</a>
+                        </li>
+                     @endforeach
                   </ul>
                </address>
             </div><!-- end col -->

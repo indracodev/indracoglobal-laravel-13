@@ -6,6 +6,8 @@
    $phone1 = SiteData::setting('phone');
    $phone2 = SiteData::setting('phone_2');
    $email = SiteData::setting('email');
+   $footerLogoLight = SiteData::brandingUrl('logo_footer_light');
+   $footerLogoDark = SiteData::brandingUrl('logo_footer_dark');
 @endphp
 
 <footer class="bg-body-tertiary small">
@@ -14,9 +16,9 @@
          <div class="col-12 col-lg-auto order-lg-1">
             <div class="vstack h-100">
                <div class="small mb-lg-auto">
-                  <img src="{{ asset('assets/images/logo-indraco-dark.png') }}"
-                     data-img-theme-light="{{ asset('assets/images/logo-indraco-dark.png') }}"
-                     data-img-theme-dark="{{ asset('assets/images/logo-indraco-light.png') }}" alt="Logo INDRACO"
+                  <img src="{{ $footerLogoLight }}"
+                     data-img-theme-light="{{ $footerLogoLight }}"
+                     data-img-theme-dark="{{ $footerLogoDark }}" alt="Logo INDRACO"
                      loading="lazy" decoding="async" class="w-100 h-auto" style="max-width: 40ch;">
                   <p lang="en">
                      {{ SiteData::setting('footer_tagline', null, 'INDRACO roasting fine exquisite coffee since 1971.') }}

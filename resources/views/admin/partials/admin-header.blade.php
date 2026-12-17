@@ -47,6 +47,12 @@
                <hr class="dropdown-divider">
             </li>
             <li>
+               <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('admin.profile.edit') }}">
+                  <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                  Profil &amp; Kata Sandi
+               </a>
+            </li>
+            <li>
                <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('home') }}" target="_blank"
                   rel="noopener noreferrer">
                   <i class="bi bi-globe" aria-hidden="true"></i>

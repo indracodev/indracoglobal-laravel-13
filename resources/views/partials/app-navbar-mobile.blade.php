@@ -1,3 +1,8 @@
+@use('App\Support\SiteData')
+@php
+   $navbarLogoLight = SiteData::brandingUrl('logo_navbar_light');
+   $navbarLogoDark = SiteData::brandingUrl('logo_navbar_dark');
+@endphp
 <nav class="navbar py-3 d-lg-none" aria-label="{{ __('ui.a11y.mobile_nav') }}">
    <div class="container d-sm-grid align-items-center gap-3" style="grid-template-columns: 1fr minmax(0, auto) 1fr;">
       <div>
@@ -8,9 +13,9 @@
       </div>
       <div>
          <a href="{{ route('home') }}" class="navbar-brand d-flex m-0">
-            <img src="{{ asset('assets/images/logo-indraco-est.png') }}"
-               data-img-theme-light="{{ asset('assets/images/logo-indraco-est.png') }}"
-               data-img-theme-dark="{{ asset('assets/images/logo-indraco-est-invert.png') }}" alt="Logo INDRACO"
+            <img src="{{ $navbarLogoLight }}"
+               data-img-theme-light="{{ $navbarLogoLight }}"
+               data-img-theme-dark="{{ $navbarLogoDark }}" alt="Logo INDRACO"
                class="w-100 h-auto" style="max-width: 210px;">
          </a>
       </div>

@@ -1,14 +1,18 @@
 @use('App\Support\Nav')
 @use('App\Support\SiteData')
+@php
+   $sidebarLogoLight = SiteData::brandingUrl('logo_main_light');
+   $sidebarLogoDark = SiteData::brandingUrl('logo_main_dark');
+@endphp
 
 <aside class="admin-sidebar offcanvas-lg offcanvas-start bg-body border-end d-flex flex-column" tabindex="-1"
    id="adminSidebar" data-theme-invert data-bs-theme="dark" aria-labelledby="adminSidebarLabel">
    <div class="admin-header d-flex align-items-center justify-content-between px-3 justify-content-lg-center">
       <a href="{{ route('admin.dashboard') }}" id="adminSidebarLabel"
          class="text-decoration-none d-inline-flex align-items-center gap-2">
-         <img src="{{ asset('assets/images/logo-indraco-invert.png') }}"
-            data-img-theme-light="{{ asset('assets/images/logo-indraco.png') }}"
-            data-img-theme-dark="{{ asset('assets/images/logo-indraco-invert.png') }}" alt="Logo INDRACO" class="h-auto"
+         <img src="{{ $sidebarLogoDark }}"
+            data-img-theme-light="{{ $sidebarLogoLight }}"
+            data-img-theme-dark="{{ $sidebarLogoDark }}" alt="Logo INDRACO" class="h-auto"
             style="max-width: 120px;">
          <span class="visually-hidden">{{ SiteData::setting('admin_title') }}</span>
       </a>
@@ -176,6 +180,13 @@
                <span>Lokasi Pabrik</span>
             </a>
          </li>
+         <li class="nav-item">
+            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.sales-contacts.*') }}"
+               href="{{ route('admin.sales-contacts.index') }}" {{ Nav::ariaCurrent('admin.sales-contacts.*') }}>
+               <i class="bi bi-headset" aria-hidden="true"></i>
+               <span>Kontak Penjualan</span>
+            </a>
+         </li>
       </ul>
 
       <div class="admin-sidebar-section text-uppercase text-body-secondary fw-semibold px-2 mb-2">
@@ -226,6 +237,26 @@
                href="{{ route('admin.subscribers.index') }}" {{ Nav::ariaCurrent('admin.subscribers.*') }}>
                <i class="bi bi-people" aria-hidden="true"></i>
                <span>Pelanggan Buletin</span>
+            </a>
+         </li>
+      </ul>
+
+      <div class="admin-sidebar-section text-uppercase text-body-secondary fw-semibold px-2 mb-2">
+         Akun &amp; Sistem
+      </div>
+      <ul class="nav flex-column gap-1 mb-4">
+         <li class="nav-item">
+            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.users.*') }}"
+               href="{{ route('admin.users.index') }}" {{ Nav::ariaCurrent('admin.users.*') }}>
+               <i class="bi bi-person-badge" aria-hidden="true"></i>
+               <span>Pengguna Admin</span>
+            </a>
+         </li>
+         <li class="nav-item">
+            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.profile.*') }}"
+               href="{{ route('admin.profile.edit') }}" {{ Nav::ariaCurrent('admin.profile.*') }}>
+               <i class="bi bi-shield-lock" aria-hidden="true"></i>
+               <span>Profil &amp; Kata Sandi</span>
             </a>
          </li>
       </ul>

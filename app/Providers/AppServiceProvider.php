@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\OnlineStore;
+use App\Models\SalesContact;
 use App\Support\SiteData;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
@@ -121,6 +122,13 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('pages.about', function (BladeView $view): void {
             $view->with('siteFactories', SiteData::factories());
+        });
+
+        View::composer('pages.contact', function (BladeView $view): void {
+            $view->with([
+                'siteDomesticSales' => SiteData::salesContacts(SalesContact::GROUP_DOMESTIC),
+                'siteInternationalSales' => SiteData::salesContacts(SalesContact::GROUP_INTERNATIONAL),
+            ]);
         });
 
         View::composer('admin.partials.admin-sidebar', function (BladeView $view): void {

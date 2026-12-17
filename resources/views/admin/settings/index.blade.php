@@ -1,21 +1,35 @@
 @extends('layouts.admin')
 
+@use('App\Support\SiteData')
+
 @section('title', 'Pengaturan Situs')
 @section('page-title', 'Pengaturan Situs')
 
 @section('content')
    @include('admin.partials.flash-alerts')
 
-   <div class="mb-4">
-      <h1 class="h4 fw-semibold mb-1">Pengaturan Struktural &amp; Situs</h1>
-      <p class="text-body-secondary small mb-0">Kelola informasi perusahaan, kontak penjualan, tautan garansi, dan konfigurasi global situs.</p>
+   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+         <h1 class="h4 fw-semibold mb-1">Pengaturan Struktural &amp; Situs</h1>
+         <p class="text-body-secondary small mb-0">Kelola informasi perusahaan, identitas visual &amp; logo, SEO, konfigurasi global, dan notifikasi surel.</p>
+      </div>
+      <a href="{{ route('admin.sales-contacts.index') }}" class="btn btn-outline-secondary btn-sm">
+         <i class="bi bi-headset me-1" aria-hidden="true"></i> Kelola Kontak Penjualan
+      </a>
    </div>
 
    @php
       $groupLabels = [
          'company' => 'Informasi Perusahaan',
-         'sales' => 'Kontak Penjualan (Domestik & Internasional)',
+         'branding' => 'Identitas Visual & Aset SEO',
+         'seo' => 'SEO & Integrasi Eksternal',
          'structural' => 'Struktural & Global',
+         'notifications' => 'Notifikasi Surel',
+      ];
+      $groupDescriptions = [
+         'branding' => 'Unggah logo perusahaan, ikon tab browser (favicon), gambar pratinjau media sosial (OG Image), dan latar halaman masuk. Bila dikosongkan atau dikembalikan ke bawaan, situs memakai aset bawaan secara otomatis.',
+         'seo' => 'Atur deskripsi meta bawaan situs serta kode verifikasi dan analitik eksternal tanpa perlu mengubah kode program.',
+         'notifications' => 'Aktifkan notifikasi surel otomatis saat pengunjung mengirim pesan dari halaman Kontak (memerlukan konfigurasi SMTP server yang aktif).',
       ];
       $keyLabels = [
          'app_name' => 'Nama Aplikasi',
@@ -28,12 +42,18 @@
          'phone_2' => 'Telepon 2',
          'fax' => 'Faksimile',
          'email' => 'Surel Utama',
-         'email_getra' => 'Surel General Trade (Getra)',
-         'email_motra' => 'Surel Modern Trade (Motra)',
-         'email_ecom' => 'Surel E-commerce (Ecom)',
-         'email_fopro' => 'Surel Food Service (Fopro)',
-         'email_fobev' => 'Surel F&B Services (Fobev)',
-         'email_inbus' => 'Surel International Business (Inbus)',
+         'logo_main_light' => 'Logo Utama (Tema Terang)',
+         'logo_main_dark' => 'Logo Utama (Tema Gelap)',
+         'logo_navbar_light' => 'Logo Navigasi Atas (Tema Terang)',
+         'logo_navbar_dark' => 'Logo Navigasi Atas (Tema Gelap)',
+         'logo_footer_light' => 'Logo Footer Monokrom (Tema Terang)',
+         'logo_footer_dark' => 'Logo Footer Monokrom (Tema Gelap)',
+         'site_favicon' => 'Ikon Tab Browser (Favicon)',
+         'seo_og_image' => 'Gambar Pratinjau Media Sosial (OG Image SEO)',
+         'auth_bg_image' => 'Gambar Latar Halaman Masuk Admin',
+         'seo_default_description' => 'Deskripsi Meta SEO Bawaan',
+         'google_site_verification' => 'Token Verifikasi Google Search Console',
+         'google_analytics_id' => 'ID Google Analytics 4 (GA4)',
          'admin_title' => 'Judul Panel Admin',
          'copyright_year' => 'Tahun Hak Cipta',
          'footer_tagline' => 'Tagline Footer',
@@ -43,6 +63,8 @@
          'theme_control_style' => 'Gaya Tombol Pengalih Tema',
          'default_locale' => 'Bahasa Awal Situs (Kunjungan Pertama)',
          'admin_idle_timeout_minutes' => 'Batas Waktu Tidak Aktif Panel Admin',
+         'contact_notify_enabled' => 'Notifikasi Surel Pesan Kontak Masuk',
+         'contact_notify_email' => 'Surel Penerima Notifikasi',
       ];
       $selectOptions = [
          'default_theme' => [
@@ -67,16 +89,35 @@
             '120' => '120 Menit (2 Jam)',
             '0' => 'Nonaktif (Ikuti Masa Sesi Server)',
          ],
+         'contact_notify_enabled' => [
+            '0' => 'Nonaktif (Hanya Simpan di Panel Admin)',
+            '1' => 'Aktif (Kirim Surel Pemberitahuan)',
+         ],
       ];
       $keyHelp = [
+         'logo_main_light' => 'Dipakai di sidebar admin, halaman masuk, halaman tautan, laporan PDF, dan metadata SEO. Format PNG/WebP/JPG, maks. 2 MB.',
+         'logo_main_dark' => 'Versi warna terang untuk tampilan mode gelap (sidebar admin, halaman masuk, halaman tautan). Format PNG/WebP/JPG, maks. 2 MB.',
+         'logo_navbar_light' => 'Logo lebar di header situs publik pada tema terang. Format PNG/WebP/JPG, maks. 2 MB.',
+         'logo_navbar_dark' => 'Logo lebar di header situs publik pada tema gelap. Format PNG/WebP/JPG, maks. 2 MB.',
+         'logo_footer_light' => 'Logo monokrom di footer situs publik pada tema terang. Format PNG/WebP/JPG, maks. 2 MB.',
+         'logo_footer_dark' => 'Logo monokrom di footer situs publik pada tema gelap. Format PNG/WebP/JPG, maks. 2 MB.',
+         'site_favicon' => 'Ikon kecil pada tab browser seluruh halaman (publik, admin, masuk, tautan). Format ICO/PNG/WebP, maks. 512 KB, disarankan rasio 1:1.',
+         'seo_og_image' => 'Gambar pratinjau saat tautan situs dibagikan ke WhatsApp, LinkedIn, Facebook, atau X. Disarankan 1200×630 piksel (JPG/PNG/WebP, maks. 4 MB).',
+         'auth_bg_image' => 'Gambar latar belakang halaman masuk panel admin. Format JPG/PNG/WebP, maks. 4 MB.',
+         'seo_default_description' => 'Dipakai sebagai meta description halaman publik apabila halaman terkait tidak memiliki deskripsi SEO khusus.',
+         'google_site_verification' => 'Opsional. Isi nilai token dari atribut content="..." milik meta google-site-verification.',
+         'google_analytics_id' => 'Opsional. Format ID pengukuran GA4, misalnya G-XXXXXXXXXX. Kosongkan jika tidak menggunakan Google Analytics.',
          'default_theme' => 'Berlaku saat pengunjung pertama kali membuka situs sebelum memilih tema secara manual.',
          'theme_control_style' => 'Mengatur tampilan pengalih tema di navigasi publik, halaman masuk, dan panel admin.',
          'default_locale' => 'Menentukan bahasa tujuan saat pengunjung membuka alamat utama situs sebelum memilih bahasa secara manual.',
          'admin_idle_timeout_minutes' => 'Menutup sesi admin secara otomatis bila tidak ada aktivitas selama durasi terpilih (dengan peringatan 1 menit sebelumnya).',
+         'contact_notify_enabled' => 'Bila diaktifkan dan SMTP belum siap, pesan pengunjung tetap aman tersimpan di panel admin.',
+         'contact_notify_email' => 'Kosongkan untuk memakai Surel Utama perusahaan secara otomatis.',
       ];
+      $darkPreviewKeys = ['logo_main_dark', 'logo_navbar_dark', 'logo_footer_dark'];
    @endphp
 
-   <form method="post" action="{{ route('admin.settings.update') }}">
+   <form method="post" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data">
       @csrf
       @method('PUT')
 
@@ -86,88 +127,158 @@
                <h2 id="setting-group-{{ $group }}" class="h6 mb-0 fw-semibold">
                   {{ $groupLabels[$group] ?? ucfirst($group) }}
                </h2>
+               @if (isset($groupDescriptions[$group]))
+                  <p class="small text-body-secondary mb-0 mt-1">{{ $groupDescriptions[$group] }}</p>
+               @endif
             </div>
             <div class="card-body">
-               @foreach ($items as $setting)
-                  @php
-                     $label = $keyLabels[$setting->key] ?? $setting->key;
-                     $errKey = "settings.{$setting->key}";
-                     $helpId = isset($keyHelp[$setting->key]) ? "setting-{$setting->key}-help" : null;
-                     $errId = "setting-{$setting->key}-error";
-                  @endphp
+               @if ($group === 'branding')
+                  <div class="row g-4">
+                     @foreach ($items as $setting)
+                        @php
+                           $label = $keyLabels[$setting->key] ?? $setting->key;
+                           $isCustom = SiteData::brandingIsCustom($setting->key);
+                           $previewUrl = SiteData::brandingUrl($setting->key);
+                           $errKey = "images.{$setting->key}";
+                           $helpId = "setting-{$setting->key}-help";
+                           $errId = "setting-{$setting->key}-error";
+                           $isDarkPreview = in_array($setting->key, $darkPreviewKeys, true);
+                           $acceptAttr = $setting->key === 'site_favicon'
+                              ? '.ico,.png,.webp,image/x-icon,image/png,image/webp'
+                              : '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp';
+                           $isWide = in_array($setting->key, ['seo_og_image', 'auth_bg_image'], true);
+                        @endphp
+                        <div class="col-12 col-md-6">
+                           <div class="border rounded p-3 h-100 d-flex flex-column gap-2">
+                              <div class="d-flex justify-content-between align-items-center gap-2">
+                                 <label for="image-{{ $setting->key }}" class="form-label fw-medium mb-0">{{ $label }}</label>
+                                 <x-admin.badge :tone="$isCustom ? 'primary' : 'secondary'">
+                                    {{ $isCustom ? 'Kustom' : 'Bawaan' }}
+                                 </x-admin.badge>
+                              </div>
 
-                  @if ($setting->is_translatable)
-                     <div class="row g-3 mb-3">
-                        <div class="col-12 col-md-6">
-                           <label for="setting-{{ $setting->key }}-id" class="form-label">{{ $label }} (ID)</label>
-                           @if ($setting->type === 'textarea')
-                              <textarea id="setting-{{ $setting->key }}-id" name="settings[{{ $setting->key }}][id]"
-                                 rows="2" class="form-control @error($errKey . '.id') is-invalid @enderror"
-                                 @error($errKey . '.id') aria-invalid="true" aria-describedby="{{ $errId }}-id" @enderror>{{ old("settings.{$setting->key}.id", $setting->rawTranslation('value', 'id')) }}</textarea>
-                           @else
-                              <input type="text" id="setting-{{ $setting->key }}-id"
-                                 name="settings[{{ $setting->key }}][id]"
-                                 class="form-control @error($errKey . '.id') is-invalid @enderror"
-                                 @error($errKey . '.id') aria-invalid="true" aria-describedby="{{ $errId }}-id" @enderror
-                                 value="{{ old("settings.{$setting->key}.id", $setting->rawTranslation('value', 'id')) }}">
-                           @endif
-                           @error($errKey . '.id')
-                              <div id="{{ $errId }}-id" class="invalid-feedback">{{ $message }}</div>
-                           @enderror
+                              <div class="border rounded d-flex align-items-center justify-content-center p-3 {{ $isDarkPreview ? 'bg-dark' : 'bg-light' }}"
+                                 style="min-height: 92px;">
+                                 @if ($previewUrl !== '')
+                                    <img src="{{ $previewUrl }}" alt="Pratinjau {{ $label }}"
+                                       class="{{ $isWide ? 'img-fluid rounded' : 'object-fit-contain' }}"
+                                       style="max-height: {{ $setting->key === 'site_favicon' ? '40px' : ($isWide ? '110px' : '56px') }}; max-width: 100%;">
+                                 @endif
+                              </div>
+
+                              <div>
+                                 <input type="file" id="image-{{ $setting->key }}" name="images[{{ $setting->key }}]"
+                                    accept="{{ $acceptAttr }}"
+                                    class="form-control form-control-sm @error($errKey) is-invalid @enderror"
+                                    @error($errKey) aria-invalid="true" aria-describedby="{{ $errId }} {{ $helpId }}" @else aria-describedby="{{ $helpId }}" @enderror>
+                                 @error($errKey)
+                                    <div id="{{ $errId }}" class="invalid-feedback">{{ $message }}</div>
+                                 @enderror
+                                 @if (isset($keyHelp[$setting->key]))
+                                    <div id="{{ $helpId }}" class="form-text">{{ $keyHelp[$setting->key] }}</div>
+                                 @endif
+                              </div>
+
+                              @if ($isCustom)
+                                 <div class="form-check mt-auto pt-1">
+                                    <input type="checkbox" class="form-check-input" id="reset-{{ $setting->key }}"
+                                       name="reset_images[{{ $setting->key }}]" value="1">
+                                    <label class="form-check-label small text-danger" for="reset-{{ $setting->key }}">
+                                       Kembalikan ke aset bawaan
+                                    </label>
+                                 </div>
+                              @endif
+                           </div>
                         </div>
-                        <div class="col-12 col-md-6">
-                           <label for="setting-{{ $setting->key }}-en" class="form-label">{{ $label }} (EN)</label>
-                           @if ($setting->type === 'textarea')
-                              <textarea id="setting-{{ $setting->key }}-en" name="settings[{{ $setting->key }}][en]"
-                                 rows="2" class="form-control @error($errKey . '.en') is-invalid @enderror"
-                                 @error($errKey . '.en') aria-invalid="true" aria-describedby="{{ $errId }}-en" @enderror>{{ old("settings.{$setting->key}.en", $setting->rawTranslation('value', 'en')) }}</textarea>
-                           @else
-                              <input type="text" id="setting-{{ $setting->key }}-en"
-                                 name="settings[{{ $setting->key }}][en]"
-                                 class="form-control @error($errKey . '.en') is-invalid @enderror"
-                                 @error($errKey . '.en') aria-invalid="true" aria-describedby="{{ $errId }}-en" @enderror
-                                 value="{{ old("settings.{$setting->key}.en", $setting->rawTranslation('value', 'en')) }}">
-                           @endif
-                           @error($errKey . '.en')
-                              <div id="{{ $errId }}-en" class="invalid-feedback">{{ $message }}</div>
-                           @enderror
-                        </div>
-                     </div>
-                  @else
+                     @endforeach
+                  </div>
+               @else
+                  @foreach ($items as $setting)
                      @php
-                        $describedBy = trim(($helpId ? $helpId . ' ' : '') . ($errors->has($errKey) ? $errId : ''));
+                        $label = $keyLabels[$setting->key] ?? $setting->key;
+                        $errKey = "settings.{$setting->key}";
+                        $helpId = isset($keyHelp[$setting->key]) ? "setting-{$setting->key}-help" : null;
+                        $errId = "setting-{$setting->key}-error";
                      @endphp
-                     <div class="mb-3">
-                        <label for="setting-{{ $setting->key }}" class="form-label">{{ $label }}</label>
-                        @if (isset($selectOptions[$setting->key]))
-                           @php
-                              $selectedVal = old("settings.{$setting->key}", $setting->resolvedValue());
-                           @endphp
-                           <select id="setting-{{ $setting->key }}" name="settings[{{ $setting->key }}]"
-                              class="form-select @error($errKey) is-invalid @enderror"
-                              @error($errKey) aria-invalid="true" @enderror
-                              @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif>
-                              @foreach ($selectOptions[$setting->key] as $optValue => $optLabel)
-                                 <option value="{{ $optValue }}" @selected($selectedVal === $optValue)>{{ $optLabel }}</option>
-                              @endforeach
-                           </select>
-                        @else
-                           <input type="{{ in_array($setting->type, ['email', 'url'], true) ? $setting->type : 'text' }}"
-                              id="setting-{{ $setting->key }}" name="settings[{{ $setting->key }}]"
-                              class="form-control @error($errKey) is-invalid @enderror"
-                              @error($errKey) aria-invalid="true" @enderror
-                              @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
-                              value="{{ old("settings.{$setting->key}", $setting->resolvedValue()) }}">
-                        @endif
-                        @error($errKey)
-                           <div id="{{ $errId }}" class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                        @if (isset($keyHelp[$setting->key]))
-                           <div id="{{ $helpId }}" class="form-text">{{ $keyHelp[$setting->key] }}</div>
-                        @endif
-                     </div>
-                  @endif
-               @endforeach
+
+                     @if ($setting->is_translatable)
+                        <div class="row g-3 mb-3">
+                           <div class="col-12 col-md-6">
+                              <label for="setting-{{ $setting->key }}-id" class="form-label">{{ $label }} (ID)</label>
+                              @if ($setting->type === 'textarea')
+                                 <textarea id="setting-{{ $setting->key }}-id" name="settings[{{ $setting->key }}][id]"
+                                    rows="3" class="form-control @error($errKey . '.id') is-invalid @enderror"
+                                    @error($errKey . '.id') aria-invalid="true" aria-describedby="{{ $errId }}-id" @enderror>{{ old("settings.{$setting->key}.id", $setting->rawTranslation('value', 'id')) }}</textarea>
+                              @else
+                                 <input type="text" id="setting-{{ $setting->key }}-id"
+                                    name="settings[{{ $setting->key }}][id]"
+                                    class="form-control @error($errKey . '.id') is-invalid @enderror"
+                                    @error($errKey . '.id') aria-invalid="true" aria-describedby="{{ $errId }}-id" @enderror
+                                    value="{{ old("settings.{$setting->key}.id", $setting->rawTranslation('value', 'id')) }}">
+                              @endif
+                              @error($errKey . '.id')
+                                 <div id="{{ $errId }}-id" class="invalid-feedback">{{ $message }}</div>
+                              @enderror
+                           </div>
+                           <div class="col-12 col-md-6">
+                              <label for="setting-{{ $setting->key }}-en" class="form-label">{{ $label }} (EN)</label>
+                              @if ($setting->type === 'textarea')
+                                 <textarea id="setting-{{ $setting->key }}-en" name="settings[{{ $setting->key }}][en]"
+                                    rows="3" class="form-control @error($errKey . '.en') is-invalid @enderror"
+                                    @error($errKey . '.en') aria-invalid="true" aria-describedby="{{ $errId }}-en" @enderror>{{ old("settings.{$setting->key}.en", $setting->rawTranslation('value', 'en')) }}</textarea>
+                              @else
+                                 <input type="text" id="setting-{{ $setting->key }}-en"
+                                    name="settings[{{ $setting->key }}][en]"
+                                    class="form-control @error($errKey . '.en') is-invalid @enderror"
+                                    @error($errKey . '.en') aria-invalid="true" aria-describedby="{{ $errId }}-en" @enderror
+                                    value="{{ old("settings.{$setting->key}.en", $setting->rawTranslation('value', 'en')) }}">
+                              @endif
+                              @error($errKey . '.en')
+                                 <div id="{{ $errId }}-en" class="invalid-feedback">{{ $message }}</div>
+                              @enderror
+                           </div>
+                           @if (isset($keyHelp[$setting->key]))
+                              <div class="col-12 mt-1">
+                                 <div id="{{ $helpId }}" class="form-text mt-0">{{ $keyHelp[$setting->key] }}</div>
+                              </div>
+                           @endif
+                        </div>
+                     @else
+                        @php
+                           $describedBy = trim(($helpId ? $helpId . ' ' : '') . ($errors->has($errKey) ? $errId : ''));
+                        @endphp
+                        <div class="mb-3">
+                           <label for="setting-{{ $setting->key }}" class="form-label">{{ $label }}</label>
+                           @if (isset($selectOptions[$setting->key]))
+                              @php
+                                 $selectedVal = old("settings.{$setting->key}", $setting->resolvedValue());
+                              @endphp
+                              <select id="setting-{{ $setting->key }}" name="settings[{{ $setting->key }}]"
+                                 class="form-select @error($errKey) is-invalid @enderror"
+                                 @error($errKey) aria-invalid="true" @enderror
+                                 @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif>
+                                 @foreach ($selectOptions[$setting->key] as $optValue => $optLabel)
+                                    <option value="{{ $optValue }}" @selected($selectedVal === $optValue)>{{ $optLabel }}</option>
+                                 @endforeach
+                              </select>
+                           @else
+                              <input type="{{ in_array($setting->type, ['email', 'url'], true) ? $setting->type : 'text' }}"
+                                 id="setting-{{ $setting->key }}" name="settings[{{ $setting->key }}]"
+                                 class="form-control @error($errKey) is-invalid @enderror"
+                                 @error($errKey) aria-invalid="true" @enderror
+                                 @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif
+                                 value="{{ old("settings.{$setting->key}", $setting->resolvedValue()) }}">
+                           @endif
+                           @error($errKey)
+                              <div id="{{ $errId }}" class="invalid-feedback">{{ $message }}</div>
+                           @enderror
+                           @if (isset($keyHelp[$setting->key]))
+                              <div id="{{ $helpId }}" class="form-text">{{ $keyHelp[$setting->key] }}</div>
+                           @endif
+                        </div>
+                     @endif
+                  @endforeach
+               @endif
             </div>
          </section>
       @endforeach

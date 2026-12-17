@@ -13,16 +13,35 @@ use App\Models\OnlineStore;
 use App\Models\Page;
 use App\Models\PageSection;
 use App\Models\ProductCategory;
+use App\Models\SalesContact;
 use App\Models\SiteLink;
 use App\Models\SiteSetting;
 use App\Models\SocialLink;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 
 class SiteData
 {
     private const string CACHE_KEY_PREFIX = 'indraco.site_data.';
+
+    /**
+     * Built-in static fallback paths (relative to public/) for global branding & SEO assets.
+     *
+     * @var array<string, string>
+     */
+    public const array BRANDING_DEFAULTS = [
+        'logo_main_light' => 'assets/images/logo-indraco.png',
+        'logo_main_dark' => 'assets/images/logo-indraco-invert.png',
+        'logo_navbar_light' => 'assets/images/logo-indraco-est.png',
+        'logo_navbar_dark' => 'assets/images/logo-indraco-est-invert.png',
+        'logo_footer_light' => 'assets/images/logo-indraco-dark.png',
+        'logo_footer_dark' => 'assets/images/logo-indraco-light.png',
+        'site_favicon' => 'assets/images/icon-indraco.ico',
+        'seo_og_image' => 'assets/images/og-indraco.jpg',
+        'auth_bg_image' => 'assets/images/bg-bambe.jpg',
+    ];
 
     /**
      * In-memory request memoization to avoid redundant cache/DB reads across multiple views.
@@ -53,6 +72,7 @@ class SiteData
             'online_stores',
             'career_portals',
             'factories',
+            'sales_contacts',
             'product_categories',
             'brands',
             'foodservice_items',
@@ -96,17 +116,174 @@ class SiteData
     }
 
     /**
+     * Resolve the canonical INDRACO Store OnlineStore record if active.
+     */
+    public static function indracoStore(): ?OnlineStore
+    {
+        $store = self::onlineStores(OnlineStore::TYPE_OFFICIAL)
+            ->firstWhere('slug', 'indraco-store');
+
+        return $store instanceof OnlineStore ? $store : null;
+    }
+
+    /**
      * Resolve the canonical INDRACO Store URL from OnlineStore records with config fallback.
      */
     public static function indracoStoreUrl(): string
     {
-        $url = self::onlineStores(OnlineStore::TYPE_OFFICIAL)
-            ->firstWhere('slug', 'indraco-store')
-            ?->url;
+        $url = self::indracoStore()?->url;
 
         return is_string($url) && trim($url) !== ''
             ? $url
             : (string) config('company.indraco_store_url', 'https://indracostore.com');
+    }
+
+    /**
+     * Resolve public URL for a branding/SEO asset setting with built-in fallback.
+     */
+    public static function brandingUrl(string $key): string
+    {
+        $custom = self::setting($key, null, '');
+        if ($custom !== '') {
+            $url = self::mediaUrl($custom);
+            if ($url !== null) {
+                return $url;
+            }
+        }
+
+        $fallback = self::BRANDING_DEFAULTS[$key] ?? '';
+
+        return $fallback !== '' ? asset($fallback) : '';
+    }
+
+    /**
+     * Determine whether a branding asset key currently uses a custom uploaded path.
+     */
+    public static function brandingIsCustom(string $key): bool
+    {
+        return self::setting($key, null, '') !== '';
+    }
+
+    /**
+     * Resolve a safe local filesystem path for a branding asset (used e.g. by Dompdf PDF reports).
+     */
+    public static function brandingLocalPath(string $key): ?string
+    {
+        $custom = self::setting($key, null, '');
+        if ($custom !== '' && ! str_contains($custom, '..') && ! str_contains($custom, "\0")) {
+            $normalized = ltrim(trim($custom), '/');
+            if (str_starts_with($normalized, 'assets/')) {
+                $candidate = public_path($normalized);
+                if (is_file($candidate) && is_readable($candidate)) {
+                    return $candidate;
+                }
+            } elseif (preg_match('/^https?:\/\//i', $normalized) !== 1) {
+                $relative = str_starts_with($normalized, 'storage/')
+                    ? substr($normalized, strlen('storage/'))
+                    : $normalized;
+
+                if ($relative !== '' && Storage::disk('public')->exists($relative)) {
+                    $candidate = Storage::disk('public')->path($relative);
+                    if (is_file($candidate) && is_readable($candidate)) {
+                        return $candidate;
+                    }
+                }
+            }
+        }
+
+        $fallback = self::BRANDING_DEFAULTS[$key] ?? '';
+        if ($fallback !== '') {
+            $candidate = public_path($fallback);
+            if (is_file($candidate) && is_readable($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Determine the MIME type string for a favicon URL based on its file extension.
+     */
+    public static function faviconMimeType(string $url): string
+    {
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+
+        return match ($ext) {
+            'png' => 'image/png',
+            'webp' => 'image/webp',
+            default => 'image/x-icon',
+        };
+    }
+
+    /**
+     * Resolve a strictly validated Google Search Console site verification token, or null.
+     */
+    public static function googleSiteVerification(): ?string
+    {
+        $token = trim(self::setting('google_site_verification', null, ''));
+
+        return preg_match('/^[A-Za-z0-9_-]{10,128}$/', $token) === 1 ? $token : null;
+    }
+
+    /**
+     * Resolve a strictly validated Google Analytics 4 Measurement ID (G-XXXXXXXXXX), or null.
+     */
+    public static function googleAnalyticsId(): ?string
+    {
+        $id = strtoupper(trim(self::setting('google_analytics_id', null, '')));
+
+        return preg_match('/^G-[A-Z0-9]{6,12}$/', $id) === 1 ? $id : null;
+    }
+
+    /**
+     * Resolve the recipient email for contact form notifications if enabled, or null.
+     */
+    public static function contactNotificationEmail(): ?string
+    {
+        if (self::setting('contact_notify_enabled', null, '0') !== '1') {
+            return null;
+        }
+
+        $target = trim(self::setting('contact_notify_email', null, ''));
+        if ($target === '') {
+            $target = trim(self::setting('email', null, ''));
+        }
+
+        return filter_var($target, FILTER_VALIDATE_EMAIL) !== false ? $target : null;
+    }
+
+    /**
+     * Retrieve active sales contacts, optionally filtered by group (domestic|international).
+     *
+     * @return Collection<int, SalesContact>
+     */
+    public static function salesContacts(?string $group = null): Collection
+    {
+        if (! isset(self::$memo['sales_contacts'])) {
+            $rows = Cache::remember(self::CACHE_KEY_PREFIX.'sales_contacts', 3600, static function (): array {
+                if (! Schema::hasTable('sales_contacts')) {
+                    return [];
+                }
+
+                return SalesContact::active()
+                    ->get()
+                    ->map(static fn (SalesContact $model): array => $model->getAttributes())
+                    ->all();
+            });
+
+            self::$memo['sales_contacts'] = SalesContact::hydrate($rows);
+        }
+
+        /** @var Collection<int, SalesContact> $all */
+        $all = self::$memo['sales_contacts'];
+
+        if ($group === null) {
+            return $all;
+        }
+
+        return $all->where('group', $group)->values();
     }
 
     /**

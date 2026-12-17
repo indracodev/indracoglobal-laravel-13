@@ -24,13 +24,13 @@
                'description' => $pageMetaDescription,
                'datePublished' => $featured->published_at?->toAtomString(),
                'dateModified' => ($featured->updated_at ?? $featured->published_at)?->toAtomString(),
-               'image' => $articleImage ?: asset('assets/images/og-indraco.jpg'),
+               'image' => $articleImage ?: SiteData::brandingUrl('seo_og_image'),
                'publisher' => [
                    '@type' => 'Organization',
                    'name' => SiteData::setting('company_name') ?: SiteData::setting('app_name'),
                    'logo' => [
                        '@type' => 'ImageObject',
-                       'url' => asset('assets/images/logo-indraco.png'),
+                       'url' => SiteData::brandingUrl('logo_main_light'),
                    ],
                ],
            ]),

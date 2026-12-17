@@ -27,11 +27,13 @@ class ReportController extends Controller
         $report = SiteReport::build($request);
 
         $logoDataUri = null;
-        $logoPath = public_path('assets/images/logo-indraco.png');
-        if (is_file($logoPath) && is_readable($logoPath)) {
+        $logoPath = SiteData::brandingLocalPath('logo_main_light');
+        if ($logoPath !== null && is_file($logoPath) && is_readable($logoPath)) {
             $raw = file_get_contents($logoPath);
             if ($raw !== false) {
-                $logoDataUri = 'data:image/png;base64,'.base64_encode($raw);
+                $mime = mime_content_type($logoPath);
+                $safeMime = in_array($mime, ['image/png', 'image/jpeg', 'image/webp'], true) ? $mime : 'image/png';
+                $logoDataUri = 'data:'.$safeMime.';base64,'.base64_encode($raw);
             }
         }
 

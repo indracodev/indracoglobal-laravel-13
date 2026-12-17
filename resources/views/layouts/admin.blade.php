@@ -2,6 +2,7 @@
 @php
    $adminTitle = SiteData::setting('admin_title');
    $idleTimeoutMinutes = SiteData::adminIdleTimeoutMinutes();
+   $faviconUrl = SiteData::brandingUrl('site_favicon');
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -33,7 +34,7 @@
          }
       })();
    </script>
-   <link rel="shortcut icon" href="{{ asset('assets/images/icon-indraco.ico') }}" type="image/x-icon">
+   <link rel="icon" href="{{ $faviconUrl }}" type="{{ SiteData::faviconMimeType($faviconUrl) }}">
    <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">
    <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-icons-1.13.1/bootstrap-icons.min.css') }}">
    <link rel="stylesheet" href="{{ asset('assets/fonts/myFont.css') }}">

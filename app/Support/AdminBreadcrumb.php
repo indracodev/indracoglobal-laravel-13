@@ -32,6 +32,8 @@ class AdminBreadcrumb
         'admin.online-stores' => ['label' => 'Toko Daring', 'index' => 'admin.online-stores.index'],
         'admin.career-portals' => ['label' => 'Portal Karir', 'index' => 'admin.career-portals.index'],
         'admin.factories' => ['label' => 'Lokasi Pabrik', 'index' => 'admin.factories.index'],
+        'admin.sales-contacts' => ['label' => 'Kontak Penjualan', 'index' => 'admin.sales-contacts.index'],
+        'admin.users' => ['label' => 'Pengguna Admin', 'index' => 'admin.users.index'],
         'admin.pages' => ['label' => 'Halaman Statis', 'index' => 'admin.pages.index'],
         'admin.news' => ['label' => 'Berita & Acara', 'index' => 'admin.news.index'],
         'admin.downloads' => ['label' => 'Unduhan / Brosur', 'index' => 'admin.downloads.index'],
@@ -60,6 +62,13 @@ class AdminBreadcrumb
         $trail = [
             ['label' => 'Dasbor', 'url' => route('admin.dashboard')],
         ];
+
+        // Single-page route: admin.profile.edit
+        if (str_starts_with($routeName, 'admin.profile.')) {
+            $trail[] = ['label' => 'Profil & Kata Sandi', 'url' => null];
+
+            return $trail;
+        }
 
         // Nested route: admin.pages.sections.{create,edit}
         if (str_starts_with($routeName, 'admin.pages.sections.')) {

@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\CareerPortal;
 use App\Models\FactoryLocation;
 use App\Models\OnlineStore;
+use App\Models\SalesContact;
 use App\Models\SiteSetting;
 use App\Models\SocialLink;
 use Illuminate\Database\Seeder;
@@ -39,10 +40,56 @@ class SiteStructureSeeder extends Seeder
             ['group' => 'structural', 'key' => 'theme_control_style', 'value' => ['value' => 'toggle'], 'is_translatable' => false, 'type' => 'select', 'sort_order' => 23],
             ['group' => 'structural', 'key' => 'default_locale', 'value' => ['value' => 'auto'], 'is_translatable' => false, 'type' => 'select', 'sort_order' => 24],
             ['group' => 'structural', 'key' => 'admin_idle_timeout_minutes', 'value' => ['value' => '30'], 'is_translatable' => false, 'type' => 'select', 'sort_order' => 25],
+
+            // Identitas Visual & Aset SEO (Branding)
+            ['group' => 'branding', 'key' => 'logo_main_light', 'value' => ['value' => ''], 'is_translatable' => false, 'type' => 'image', 'sort_order' => 30],
+            ['group' => 'branding', 'key' => 'logo_main_dark', 'value' => ['value' => ''], 'is_translatable' => false, 'type' => 'image', 'sort_order' => 31],
+            ['group' => 'branding', 'key' => 'logo_navbar_light', 'value' => ['value' => ''], 'is_translatable' => false, 'type' => 'image', 'sort_order' => 32],
+            ['group' => 'branding', 'key' => 'logo_navbar_dark', 'value' => ['value' => ''], 'is_translatable' => false, 'type' => 'image', 'sort_order' => 33],
+            ['group' => 'branding', 'key' => 'logo_footer_light', 'value' => ['value' => ''], 'is_translatable' => false, 'type' => 'image', 'sort_order' => 34],
+            ['group' => 'branding', 'key' => 'logo_footer_dark', 'value' => ['value' => ''], 'is_translatable' => false, 'type' => 'image', 'sort_order' => 35],
+            ['group' => 'branding', 'key' => 'site_favicon', 'value' => ['value' => ''], 'is_translatable' => false, 'type' => 'icon', 'sort_order' => 36],
+            ['group' => 'branding', 'key' => 'seo_og_image', 'value' => ['value' => ''], 'is_translatable' => false, 'type' => 'image', 'sort_order' => 37],
+            ['group' => 'branding', 'key' => 'auth_bg_image', 'value' => ['value' => ''], 'is_translatable' => false, 'type' => 'image', 'sort_order' => 38],
+
+            // SEO & Integrasi Eksternal
+            [
+                'group' => 'seo',
+                'key' => 'seo_default_description',
+                'value' => [
+                    'id' => 'PT. INDRACO GLOBAL INDONESIA — Perusahaan FMCG terkemuka di Indonesia sejak 1971 dengan rangkaian produk kopi, minuman, jasa boga, serta mesin dan peralatan kopi berkualitas.',
+                    'en' => 'PT. INDRACO GLOBAL INDONESIA — Leading Indonesian FMCG company since 1971 offering specialty coffee, beverages, food service solutions, and coffee machines.',
+                ],
+                'is_translatable' => true,
+                'type' => 'textarea',
+                'sort_order' => 40,
+            ],
+            ['group' => 'seo', 'key' => 'google_site_verification', 'value' => ['value' => ''], 'is_translatable' => false, 'type' => 'text', 'sort_order' => 41],
+            ['group' => 'seo', 'key' => 'google_analytics_id', 'value' => ['value' => ''], 'is_translatable' => false, 'type' => 'text', 'sort_order' => 42],
+
+            // Notifikasi Surel Pesan Kontak
+            ['group' => 'notifications', 'key' => 'contact_notify_enabled', 'value' => ['value' => '0'], 'is_translatable' => false, 'type' => 'select', 'sort_order' => 50],
+            ['group' => 'notifications', 'key' => 'contact_notify_email', 'value' => ['value' => ''], 'is_translatable' => false, 'type' => 'email', 'sort_order' => 51],
         ];
 
         foreach ($settings as $setting) {
             SiteSetting::query()->updateOrCreate(['key' => $setting['key']], $setting);
+        }
+
+        $salesContacts = [
+            ['group' => SalesContact::GROUP_DOMESTIC, 'label' => 'General Trade', 'email' => 'getra@indracoglobal.com', 'is_foreign_term' => true, 'sort_order' => 1],
+            ['group' => SalesContact::GROUP_DOMESTIC, 'label' => 'Modern Trade', 'email' => 'motra@indracoglobal.com', 'is_foreign_term' => true, 'sort_order' => 2],
+            ['group' => SalesContact::GROUP_DOMESTIC, 'label' => 'E-commerce', 'email' => 'ecom@indracoglobal.com', 'is_foreign_term' => true, 'sort_order' => 3],
+            ['group' => SalesContact::GROUP_DOMESTIC, 'label' => 'Food Service', 'email' => 'fopro@indracoglobal.com', 'is_foreign_term' => true, 'sort_order' => 4],
+            ['group' => SalesContact::GROUP_DOMESTIC, 'label' => 'F&B Services', 'email' => 'fobev@indracoglobal.com', 'is_foreign_term' => true, 'sort_order' => 5],
+            ['group' => SalesContact::GROUP_INTERNATIONAL, 'label' => 'International Business', 'email' => 'inbus@indracoglobal.com', 'is_foreign_term' => true, 'sort_order' => 1],
+        ];
+
+        foreach ($salesContacts as $contact) {
+            SalesContact::query()->updateOrCreate(
+                ['group' => $contact['group'], 'label' => $contact['label']],
+                array_merge($contact, ['is_active' => true]),
+            );
         }
 
         $socialLinks = [

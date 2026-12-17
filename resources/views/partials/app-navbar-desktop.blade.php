@@ -8,15 +8,17 @@
    $equipmentCategories = $siteEquipmentCategories ?? collect();
    $warrantyUrl = SiteData::setting('warranty_url');
    $isIndonesian = app()->getLocale() === 'id';
+   $navbarLogoLight = SiteData::brandingUrl('logo_navbar_light');
+   $navbarLogoDark = SiteData::brandingUrl('logo_navbar_dark');
 @endphp
 
 <nav class="navbar navbar-expand d-none d-lg-block" aria-label="{{ __('ui.nav.main_label') }}"
    style="--bs-navbar-padding-y: 2rem;">
    <div class="container mb-3">
       <a href="{{ route('home') }}" class="navbar-brand d-flex p-0">
-         <img src="{{ asset('assets/images/logo-indraco-est.png') }}"
-            data-img-theme-light="{{ asset('assets/images/logo-indraco-est.png') }}"
-            data-img-theme-dark="{{ asset('assets/images/logo-indraco-est-invert.png') }}" alt="Logo INDRACO"
+         <img src="{{ $navbarLogoLight }}"
+            data-img-theme-light="{{ $navbarLogoLight }}"
+            data-img-theme-dark="{{ $navbarLogoDark }}" alt="Logo INDRACO"
             class="w-100 h-auto" style="max-width: 320px;">
       </a>
       <div class="navbar-collapse">

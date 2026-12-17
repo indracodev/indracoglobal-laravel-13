@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\BrandCollectionController as AdminBrandCollectionController;
 use App\Http\Controllers\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Admin\CareerPortalController as AdminCareerPortalController;
@@ -22,7 +23,9 @@ use App\Http\Controllers\Admin\ProductCategoryController as AdminProductCategory
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\ProductTypeController as AdminProductTypeController;
 use App\Http\Controllers\Admin\ProductVariantController as AdminProductVariantController;
+use App\Http\Controllers\Admin\ProfileController as AdminProfileController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Admin\SalesContactController as AdminSalesContactController;
 use App\Http\Controllers\Admin\SiteLinkController as AdminSiteLinkController;
 use App\Http\Controllers\Admin\SiteSettingController as AdminSiteSettingController;
 use App\Http\Controllers\Admin\SocialLinkController as AdminSocialLinkController;
@@ -137,6 +140,13 @@ Route::prefix('admin')
         Route::resource('online-stores', AdminOnlineStoreController::class)->except(['show']);
         Route::resource('career-portals', AdminCareerPortalController::class)->except(['show']);
         Route::resource('factories', AdminFactoryLocationController::class)->except(['show']);
+        Route::resource('sales-contacts', AdminSalesContactController::class)->except(['show']);
+
+        // Akun & Pengguna Admin
+        Route::get('/profile', [AdminProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profile', [AdminProfileController::class, 'update'])->name('profile.update');
+        Route::put('/profile/password', [AdminProfileController::class, 'updatePassword'])->name('profile.password');
+        Route::resource('users', AdminUserController::class)->except(['show']);
 
         // Katalog Produk
         Route::resource('product-categories', AdminProductCategoryController::class)->except(['show']);
