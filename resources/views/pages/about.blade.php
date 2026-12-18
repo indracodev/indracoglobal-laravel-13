@@ -38,6 +38,11 @@
          max-width: 1600px;
       }
 
+      .section-header .container>img,
+      .section-header .container>svg {
+         display: block;
+      }
+
       .section-body {
          margin-top: -20%;
          position: relative;
@@ -130,7 +135,8 @@
       <div class="section-header">
          <div class="container">
             <img src="{{ SiteData::mediaUrl($secIntro?->image_light) ?? asset('assets/images/about-us-sketch.png') }}"
-               alt="{{ __('ui.a11y.about_illustration') }}" class="w-100 h-auto">
+               alt="{{ __('ui.a11y.about_illustration') }}" width="1280" height="703" fetchpriority="high"
+               class="w-100 h-auto">
          </div>
       </div>
       <div class="section-body">
@@ -159,7 +165,7 @@
             <div class="section-header">
                <div class="container">
                   <img src="{{ $timelineImg }}"
-                     alt="INDRACO {{ $year }}" loading="lazy" class="w-100 h-auto">
+                     alt="INDRACO {{ $year }}" width="1280" height="748" loading="lazy" class="w-100 h-auto">
                </div>
             </div>
             <div class="section-body">
@@ -189,7 +195,7 @@
             <div class="section-header">
                <div class="container">
                   <img src="{{ asset('assets/images/about-'.$year.'-sketch.png') }}"
-                     alt="INDRACO {{ $year }}" loading="lazy" class="w-100 h-auto">
+                     alt="INDRACO {{ $year }}" width="1280" height="748" loading="lazy" class="w-100 h-auto">
                </div>
             </div>
             <div class="section-body">
@@ -218,7 +224,7 @@
       <div class="section-header">
          <div class="container">
             <img src="{{ SiteData::mediaUrl($secVision?->image_light) ?? asset('assets/images/about-vision-mission-sketch.png') }}"
-               alt="" aria-hidden="true" loading="lazy" class="w-100 h-auto">
+               alt="" aria-hidden="true" width="1275" height="744" loading="lazy" class="w-100 h-auto">
          </div>
       </div>
       <div class="section-body">
@@ -243,7 +249,7 @@
       <div class="section-header">
          <div class="container">
             <img src="{{ SiteData::mediaUrl($secValuesHeader?->image_light) ?? asset('assets/images/about-value-sketch.png') }}"
-               alt="" aria-hidden="true" loading="lazy" class="w-100 h-auto">
+               alt="" aria-hidden="true" width="1280" height="623" loading="lazy" class="w-100 h-auto">
          </div>
       </div>
       <div class="section-body">
@@ -311,7 +317,7 @@
       <div class="section-header">
          <div class="container">
             <img src="{{ SiteData::mediaUrl($secFactoriesHeader?->image_light) ?? asset('assets/images/about-factory-sketch.png') }}" alt="" aria-hidden="true"
-               loading="lazy" class="w-100 h-auto">
+               width="1280" height="749" loading="lazy" class="w-100 h-auto">
          </div>
       </div>
       <div class="section-body">
@@ -391,6 +397,9 @@
             }
          });
          window.addEventListener('load', scheduleRefresh, { once: true });
+         if (document.fonts && typeof document.fonts.ready === 'object' && typeof document.fonts.ready.then === 'function') {
+            document.fonts.ready.then(scheduleRefresh);
+         }
 
          const mm = gsap.matchMedia();
 
