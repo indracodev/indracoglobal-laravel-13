@@ -404,6 +404,511 @@
       });
    }
 
+   function initMediaLibraryModal() {
+      const modalEl = document.getElementById('adminMediaLibraryModal');
+      if (!modalEl || modalEl.dataset.bound === 'true') return;
+      modalEl.dataset.bound = 'true';
+
+      const listUrl = modalEl.getAttribute('data-list-url') || '';
+      const uploadUrl = modalEl.getAttribute('data-upload-url') || '';
+      const searchInput = document.getElementById('adminMediaSearch');
+      const folderSelect = document.getElementById('adminMediaFolder');
+      const sortSelect = document.getElementById('adminMediaSort');
+      const viewButtons = Array.from(modalEl.querySelectorAll('[data-media-view]'));
+      const dropzone = document.getElementById('adminMediaDropzone');
+      const dropInput = document.getElementById('adminMediaDropInput');
+      const uploadBtn = document.getElementById('adminMediaUploadBtn');
+      const uploadStatus = document.getElementById('adminMediaUploadStatus');
+      const loadingEl = document.getElementById('adminMediaLoading');
+      const emptyEl = document.getElementById('adminMediaEmpty');
+      const gridEl = document.getElementById('adminMediaGrid');
+      const footerInfo = document.getElementById('adminMediaFooterInfo');
+      const confirmBtn = document.getElementById('adminMediaConfirmBtn');
+
+      let activeField = null;
+      let activeDirectory = 'media';
+      let activeProfile = 'standard';
+      let activeAllowIco = false;
+      let currentViewMode = 'grid';
+      let currentItems = [];
+      let selectedItem = null;
+      let searchTimer = null;
+      let fetchAbort = null;
+
+      function getCsrfToken() {
+         const meta = document.querySelector('meta[name="csrf-token"]');
+         return meta ? (meta.getAttribute('content') || '') : '';
+      }
+
+      function setUploadStatus(message, isError) {
+         if (!uploadStatus) return;
+         if (!message) {
+            uploadStatus.classList.add('d-none');
+            uploadStatus.textContent = '';
+            return;
+         }
+         uploadStatus.textContent = message;
+         uploadStatus.classList.remove('d-none', 'text-danger', 'text-success', 'text-body-secondary');
+         uploadStatus.classList.add(isError ? 'text-danger' : 'text-success');
+      }
+
+      function updateFooter() {
+         if (!confirmBtn || !footerInfo) return;
+         if (selectedItem) {
+            confirmBtn.disabled = false;
+            footerInfo.textContent = 'Dipilih: ' + selectedItem.name + ' (' + selectedItem.size_label + ')';
+         } else {
+            confirmBtn.disabled = true;
+            footerInfo.textContent = currentItems.length > 0
+               ? currentItems.length + ' berkas tersedia. Pilih satu gambar atau unggah gambar baru.'
+               : 'Pilih satu gambar atau unggah gambar baru.';
+         }
+      }
+
+      function applySelectionToField(item) {
+         if (!activeField || !item) return;
+
+         const selectedInput = activeField.querySelector('[data-media-selected-input]');
+         const fileInput = activeField.querySelector('[data-media-file-input]');
+         const previewWrap = activeField.querySelector('[data-media-preview-wrap]');
+         const previewImg = activeField.querySelector('[data-media-preview-img]');
+         const selectedMeta = activeField.querySelector('[data-media-selected-meta]');
+         const selectedName = activeField.querySelector('[data-media-selected-name]');
+         const clearBtn = activeField.querySelector('[data-media-clear-selection]');
+         const removeCheckbox = activeField.querySelector('[data-media-remove-checkbox]');
+
+         if (selectedInput) {
+            selectedInput.value = item.path;
+         }
+         if (fileInput) {
+            fileInput.value = '';
+         }
+         if (removeCheckbox) {
+            removeCheckbox.checked = false;
+         }
+         if (previewImg && item.url) {
+            previewImg.src = item.url;
+            previewImg.classList.remove('d-none');
+         }
+         if (previewWrap) {
+            previewWrap.classList.remove('d-none');
+         }
+         if (selectedName) {
+            selectedName.textContent = item.name;
+         }
+         if (selectedMeta) {
+            selectedMeta.classList.remove('d-none');
+         }
+         if (clearBtn) {
+            clearBtn.classList.remove('d-none');
+         }
+      }
+
+      function syncFolderOptions(folders) {
+         if (!folderSelect) return;
+         const previous = folderSelect.value || 'all';
+         folderSelect.textContent = '';
+
+         const baseOptions = [
+            { value: 'all', label: 'Semua Media' },
+            { value: 'uploaded', label: 'Unggahan Admin' },
+         ];
+         baseOptions.forEach(function (opt) {
+            const el = document.createElement('option');
+            el.value = opt.value;
+            el.textContent = opt.label;
+            folderSelect.appendChild(el);
+         });
+
+         (folders || []).forEach(function (f) {
+            const el = document.createElement('option');
+            el.value = f.key;
+            el.textContent = f.label + ' (' + f.count + ')';
+            folderSelect.appendChild(el);
+         });
+
+         const stillExists = Array.from(folderSelect.options).some(function (o) {
+            return o.value === previous;
+         });
+         folderSelect.value = stillExists ? previous : 'all';
+      }
+
+      function renderItems() {
+         if (!gridEl) return;
+         gridEl.textContent = '';
+
+         if (currentItems.length === 0) {
+            if (emptyEl) emptyEl.classList.remove('d-none');
+            updateFooter();
+            return;
+         }
+
+         if (emptyEl) emptyEl.classList.add('d-none');
+
+         if (currentViewMode === 'list') {
+            gridEl.className = 'd-flex flex-column gap-2';
+         } else {
+            gridEl.className = 'row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 g-3';
+         }
+
+         currentItems.forEach(function (item) {
+            const isSelected = Boolean(selectedItem && selectedItem.path === item.path);
+
+            if (currentViewMode === 'list') {
+               const rowBtn = document.createElement('button');
+               rowBtn.type = 'button';
+               rowBtn.className = 'admin-media-list-row' + (isSelected ? ' is-selected' : '');
+               rowBtn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+
+               const check = document.createElement('span');
+               check.className = 'admin-media-check';
+               check.setAttribute('aria-hidden', 'true');
+               const checkIcon = document.createElement('i');
+               checkIcon.className = 'bi bi-check-lg';
+               check.appendChild(checkIcon);
+
+               const thumb = document.createElement('span');
+               thumb.className = 'admin-media-list-thumb';
+               const img = document.createElement('img');
+               img.src = item.url || '';
+               img.alt = item.name;
+               img.loading = 'lazy';
+               thumb.appendChild(img);
+
+               const textWrap = document.createElement('span');
+               textWrap.className = 'flex-grow-1 min-w-0';
+               const nameEl = document.createElement('span');
+               nameEl.className = 'd-block small fw-medium text-truncate';
+               nameEl.textContent = item.name;
+               nameEl.title = item.path;
+               const subEl = document.createElement('span');
+               subEl.className = 'd-block text-body-secondary';
+               subEl.style.fontSize = '0.75rem';
+               subEl.textContent = item.folder_label + ' · ' + item.size_label;
+               textWrap.appendChild(nameEl);
+               textWrap.appendChild(subEl);
+
+               rowBtn.appendChild(check);
+               rowBtn.appendChild(thumb);
+               rowBtn.appendChild(textWrap);
+
+               rowBtn.addEventListener('click', function () {
+                  selectedItem = item;
+                  renderItems();
+               });
+               rowBtn.addEventListener('dblclick', function () {
+                  selectedItem = item;
+                  applySelectionToField(item);
+                  if (typeof window.bootstrap !== 'undefined') {
+                     window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+                  }
+               });
+
+               gridEl.appendChild(rowBtn);
+               return;
+            }
+
+            const col = document.createElement('div');
+            col.className = 'col';
+
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'admin-media-card' + (isSelected ? ' is-selected' : '');
+            card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+
+            const check = document.createElement('span');
+            check.className = 'admin-media-check';
+            check.setAttribute('aria-hidden', 'true');
+            const checkIcon = document.createElement('i');
+            checkIcon.className = 'bi bi-check-lg';
+            check.appendChild(checkIcon);
+
+            const thumb = document.createElement('span');
+            thumb.className = 'admin-media-card-thumb mb-2';
+            const img = document.createElement('img');
+            img.src = item.url || '';
+            img.alt = item.name;
+            img.loading = 'lazy';
+            thumb.appendChild(img);
+
+            const nameEl = document.createElement('span');
+            nameEl.className = 'd-block small fw-medium text-truncate w-100';
+            nameEl.textContent = item.name;
+            nameEl.title = item.path;
+
+            const metaEl = document.createElement('span');
+            metaEl.className = 'd-block text-body-secondary text-truncate w-100';
+            metaEl.style.fontSize = '0.72rem';
+            metaEl.textContent = item.folder_label + ' · ' + item.size_label;
+
+            card.appendChild(check);
+            card.appendChild(thumb);
+            card.appendChild(nameEl);
+            card.appendChild(metaEl);
+
+            card.addEventListener('click', function () {
+               selectedItem = item;
+               renderItems();
+            });
+            card.addEventListener('dblclick', function () {
+               selectedItem = item;
+               applySelectionToField(item);
+               if (typeof window.bootstrap !== 'undefined') {
+                  window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+               }
+            });
+
+            col.appendChild(card);
+            gridEl.appendChild(col);
+         });
+
+         updateFooter();
+      }
+
+      async function loadMediaList(preserveSelectionPath) {
+         if (!listUrl) return;
+         if (fetchAbort) {
+            fetchAbort.abort();
+         }
+         fetchAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
+
+         if (loadingEl) loadingEl.classList.remove('d-none');
+         if (emptyEl) emptyEl.classList.add('d-none');
+         if (gridEl) gridEl.textContent = '';
+
+         const params = new URLSearchParams();
+         if (folderSelect && folderSelect.value) params.set('folder', folderSelect.value);
+         if (searchInput && searchInput.value.trim() !== '') params.set('q', searchInput.value.trim());
+         if (sortSelect && sortSelect.value) params.set('sort', sortSelect.value);
+         if (activeAllowIco) params.set('allow_ico', '1');
+
+         try {
+            const response = await fetch(listUrl + '?' + params.toString(), {
+               headers: { 'Accept': 'application/json' },
+               credentials: 'same-origin',
+               signal: fetchAbort ? fetchAbort.signal : undefined,
+            });
+            if (!response.ok) {
+               throw new Error('Gagal memuat galeri media.');
+            }
+            const data = await response.json();
+            syncFolderOptions(data.folders || []);
+            currentItems = Array.isArray(data.items) ? data.items : [];
+
+            const targetPath = preserveSelectionPath || (selectedItem ? selectedItem.path : '');
+            selectedItem = targetPath
+               ? (currentItems.find(function (it) { return it.path === targetPath; }) || null)
+               : null;
+
+            renderItems();
+         } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            currentItems = [];
+            selectedItem = null;
+            renderItems();
+            setUploadStatus('Gagal memuat daftar media. Silakan coba lagi.', true);
+         } finally {
+            if (loadingEl) loadingEl.classList.add('d-none');
+         }
+      }
+
+      async function handleUploadFile(file) {
+         if (!file || !uploadUrl) return;
+         setUploadStatus('Mengunggah dan mengoptimalkan gambar...', false);
+         if (uploadBtn) uploadBtn.disabled = true;
+
+         const formData = new FormData();
+         formData.append('file', file);
+         formData.append('directory', activeDirectory);
+         formData.append('profile', activeProfile);
+         if (activeAllowIco) {
+            formData.append('allow_ico', '1');
+         }
+
+         try {
+            const response = await fetch(uploadUrl, {
+               method: 'POST',
+               headers: {
+                  'X-CSRF-TOKEN': getCsrfToken(),
+                  'Accept': 'application/json',
+               },
+               credentials: 'same-origin',
+               body: formData,
+            });
+
+            const payload = await response.json().catch(function () { return {}; });
+            if (!response.ok) {
+               const errMsg = (payload.errors && payload.errors.file && payload.errors.file[0])
+                  || payload.message
+                  || 'Gagal mengunggah gambar.';
+               throw new Error(errMsg);
+            }
+
+            const newItem = payload.item || null;
+            setUploadStatus('Gambar berhasil diunggah dan dipilih.', false);
+            if (folderSelect && folderSelect.value === 'assets') {
+               folderSelect.value = 'all';
+            }
+            await loadMediaList(newItem ? newItem.path : '');
+         } catch (err) {
+            setUploadStatus(err && err.message ? err.message : 'Gagal mengunggah gambar.', true);
+         } finally {
+            if (uploadBtn) uploadBtn.disabled = false;
+            if (dropInput) dropInput.value = '';
+         }
+      }
+
+      if (searchInput) {
+         searchInput.addEventListener('input', function () {
+            window.clearTimeout(searchTimer);
+            searchTimer = window.setTimeout(function () {
+               loadMediaList();
+            }, 220);
+         });
+      }
+
+      if (folderSelect) {
+         folderSelect.addEventListener('change', function () {
+            loadMediaList();
+         });
+      }
+
+      if (sortSelect) {
+         sortSelect.addEventListener('change', function () {
+            loadMediaList();
+         });
+      }
+
+      viewButtons.forEach(function (btn) {
+         btn.addEventListener('click', function () {
+            const mode = btn.getAttribute('data-media-view') === 'list' ? 'list' : 'grid';
+            currentViewMode = mode;
+            viewButtons.forEach(function (b) {
+               b.classList.toggle('active', b === btn);
+            });
+            renderItems();
+         });
+      });
+
+      if (uploadBtn && dropInput) {
+         uploadBtn.addEventListener('click', function () {
+            dropInput.click();
+         });
+         dropInput.addEventListener('change', function () {
+            if (dropInput.files && dropInput.files[0]) {
+               handleUploadFile(dropInput.files[0]);
+            }
+         });
+      }
+
+      if (dropzone) {
+         ['dragenter', 'dragover'].forEach(function (evtName) {
+            dropzone.addEventListener(evtName, function (event) {
+               event.preventDefault();
+               dropzone.classList.add('is-dragover');
+            });
+         });
+         ['dragleave', 'drop'].forEach(function (evtName) {
+            dropzone.addEventListener(evtName, function (event) {
+               event.preventDefault();
+               dropzone.classList.remove('is-dragover');
+            });
+         });
+         dropzone.addEventListener('drop', function (event) {
+            const files = event.dataTransfer ? event.dataTransfer.files : null;
+            if (files && files[0]) {
+               handleUploadFile(files[0]);
+            }
+         });
+      }
+
+      if (confirmBtn) {
+         confirmBtn.addEventListener('click', function () {
+            if (!selectedItem) return;
+            applySelectionToField(selectedItem);
+            if (typeof window.bootstrap !== 'undefined') {
+               window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+            }
+         });
+      }
+
+      // Ikat seluruh komponen <x-admin.image-picker /> pada halaman aktif
+      document.querySelectorAll('[data-media-picker]').forEach(function (field) {
+         if (field.dataset.pickerBound === 'true') return;
+         field.dataset.pickerBound = 'true';
+
+         const openBtn = field.querySelector('[data-media-picker-open]');
+         const fileInput = field.querySelector('[data-media-file-input]');
+         const selectedInput = field.querySelector('[data-media-selected-input]');
+         const previewWrap = field.querySelector('[data-media-preview-wrap]');
+         const previewImg = field.querySelector('[data-media-preview-img]');
+         const selectedMeta = field.querySelector('[data-media-selected-meta]');
+         const clearBtn = field.querySelector('[data-media-clear-selection]');
+         const removeCheckbox = field.querySelector('[data-media-remove-checkbox]');
+
+         const originalPreviewSrc = previewImg ? (previewImg.getAttribute('src') || '') : '';
+         const hadOriginalPreview = originalPreviewSrc !== '';
+
+         if (openBtn) {
+            openBtn.addEventListener('click', function () {
+               activeField = field;
+               activeDirectory = field.getAttribute('data-directory') || 'media';
+               activeProfile = field.getAttribute('data-profile') || 'standard';
+               activeAllowIco = field.getAttribute('data-allow-ico') === '1';
+
+               if (dropInput) {
+                  dropInput.accept = activeAllowIco ? '.ico,.jpg,.jpeg,.png,.webp' : '.jpg,.jpeg,.png,.webp';
+               }
+               if (searchInput) searchInput.value = '';
+               if (folderSelect) folderSelect.value = 'all';
+               setUploadStatus('', false);
+
+               const currentPath = (selectedInput && selectedInput.value)
+                  || field.getAttribute('data-initial-path')
+                  || '';
+               selectedItem = null;
+
+               if (typeof window.bootstrap !== 'undefined') {
+                  window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+               }
+               loadMediaList(currentPath);
+            });
+         }
+
+         if (fileInput) {
+            fileInput.addEventListener('change', function () {
+               if (!fileInput.files || !fileInput.files[0]) return;
+               if (selectedInput) selectedInput.value = '';
+               if (selectedMeta) selectedMeta.classList.add('d-none');
+               if (clearBtn) clearBtn.classList.add('d-none');
+               if (removeCheckbox) removeCheckbox.checked = false;
+
+               if (previewImg && window.URL && typeof window.URL.createObjectURL === 'function') {
+                  previewImg.src = window.URL.createObjectURL(fileInput.files[0]);
+                  previewImg.classList.remove('d-none');
+                  if (previewWrap) previewWrap.classList.remove('d-none');
+               }
+            });
+         }
+
+         if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+               if (selectedInput) selectedInput.value = '';
+               if (selectedMeta) selectedMeta.classList.add('d-none');
+               clearBtn.classList.add('d-none');
+               if (previewImg) {
+                  if (hadOriginalPreview) {
+                     previewImg.src = originalPreviewSrc;
+                  } else {
+                     previewImg.removeAttribute('src');
+                     if (previewWrap) previewWrap.classList.add('d-none');
+                  }
+               }
+            });
+         }
+      });
+   }
+
    function initAdmin() {
       const isCollapsed = getSidebarCollapsed();
       setSidebarCollapsed(isCollapsed);
@@ -445,6 +950,7 @@
       initSubscriberEmailCopy();
       initColorPickerSync();
       initBrandFilteredSelects();
+      initMediaLibraryModal();
    }
 
    initAdmin();

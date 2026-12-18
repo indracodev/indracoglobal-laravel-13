@@ -33,7 +33,11 @@ class FoodserviceItemController extends Controller
         $validated = $this->validateData($request);
 
         MediaUploader::commit([
-            'image' => ['file' => $request->file('image'), 'directory' => 'foodservices'],
+            'image' => [
+                'file' => $request->file('image'),
+                'directory' => 'foodservices',
+                'selected' => $request->input('image_selected'),
+            ],
         ], static function (array $paths) use ($validated): void {
             FoodserviceItem::query()->create(array_merge($validated, $paths));
         });
@@ -57,7 +61,13 @@ class FoodserviceItemController extends Controller
         $validated = $this->validateData($request, $foodservice);
 
         MediaUploader::commit([
-            'image' => ['file' => $request->file('image'), 'directory' => 'foodservices', 'previous' => $foodservice->image],
+            'image' => [
+                'file' => $request->file('image'),
+                'directory' => 'foodservices',
+                'previous' => $foodservice->image,
+                'remove' => $request->boolean('remove_image'),
+                'selected' => $request->input('image_selected'),
+            ],
         ], static function (array $paths) use ($foodservice, $validated): void {
             $foodservice->update(array_merge($validated, $paths));
         });

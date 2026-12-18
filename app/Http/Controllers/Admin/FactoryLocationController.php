@@ -37,7 +37,12 @@ class FactoryLocationController extends Controller
         $validated = $this->validateData($request);
 
         MediaUploader::commit([
-            'image' => ['file' => $request->file('image'), 'directory' => 'factories', 'profile' => MediaUploader::PROFILE_WIDE],
+            'image' => [
+                'file' => $request->file('image'),
+                'directory' => 'factories',
+                'profile' => MediaUploader::PROFILE_WIDE,
+                'selected' => $request->input('image_selected'),
+            ],
         ], static function (array $paths) use ($validated): void {
             FactoryLocation::query()->create(array_merge($validated, $paths));
         });
@@ -61,7 +66,14 @@ class FactoryLocationController extends Controller
         $validated = $this->validateData($request, $factory);
 
         MediaUploader::commit([
-            'image' => ['file' => $request->file('image'), 'directory' => 'factories', 'previous' => $factory->image, 'profile' => MediaUploader::PROFILE_WIDE],
+            'image' => [
+                'file' => $request->file('image'),
+                'directory' => 'factories',
+                'previous' => $factory->image,
+                'remove' => $request->boolean('remove_image'),
+                'selected' => $request->input('image_selected'),
+                'profile' => MediaUploader::PROFILE_WIDE,
+            ],
         ], static function (array $paths) use ($factory, $validated): void {
             $factory->update(array_merge($validated, $paths));
         });

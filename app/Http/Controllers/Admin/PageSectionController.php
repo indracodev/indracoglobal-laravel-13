@@ -59,8 +59,18 @@ class PageSectionController extends Controller
         $validated = $this->validateData($request, $page);
 
         MediaUploader::commit([
-            'image_light' => ['file' => $request->file('image_light'), 'directory' => 'pages/sections', 'profile' => MediaUploader::PROFILE_WIDE],
-            'image_dark' => ['file' => $request->file('image_dark'), 'directory' => 'pages/sections', 'profile' => MediaUploader::PROFILE_WIDE],
+            'image_light' => [
+                'file' => $request->file('image_light'),
+                'directory' => 'pages/sections',
+                'profile' => MediaUploader::PROFILE_WIDE,
+                'selected' => $request->input('image_light_selected'),
+            ],
+            'image_dark' => [
+                'file' => $request->file('image_dark'),
+                'directory' => 'pages/sections',
+                'profile' => MediaUploader::PROFILE_WIDE,
+                'selected' => $request->input('image_dark_selected'),
+            ],
         ], static function (array $paths) use ($page, $validated): void {
             $page->sections()->create(array_merge($validated, $paths));
         });
@@ -96,6 +106,7 @@ class PageSectionController extends Controller
                 'directory' => 'pages/sections',
                 'previous' => $section->image_light,
                 'remove' => $request->boolean('remove_image_light'),
+                'selected' => $request->input('image_light_selected'),
                 'profile' => MediaUploader::PROFILE_WIDE,
             ];
         }
@@ -105,6 +116,7 @@ class PageSectionController extends Controller
                 'directory' => 'pages/sections',
                 'previous' => $section->image_dark,
                 'remove' => $request->boolean('remove_image_dark'),
+                'selected' => $request->input('image_dark_selected'),
                 'profile' => MediaUploader::PROFILE_WIDE,
             ];
         }

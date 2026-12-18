@@ -156,20 +156,10 @@
 
             <div class="row g-3 mb-4">
                <div class="col-md-6">
-                  <label for="image" class="form-label">Foto Produk (JPG/PNG/WebP, maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP)</label>
-                  <input type="file" id="image" name="image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
-                  @if ($product->image)
-                     <div class="mt-2 p-2 border rounded bg-body-tertiary d-inline-block">
-                        <img src="{{ SiteData::mediaUrl($product->image) }}" alt="{{ $product->displayName('id') }}"
-                           style="max-height: 96px; object-fit: contain;">
-                     </div>
-                     @if ($isEdit)
-                        <div class="form-check mt-2">
-                           <input type="checkbox" class="form-check-input" id="remove_image" name="remove_image" value="1">
-                           <label for="remove_image" class="form-check-label small text-danger">Hapus foto produk saat disimpan</label>
-                        </div>
-                     @endif
-                  @endif
+                  <x-admin.image-picker name="image" label="Foto Produk"
+                     :current-path="$product->image" :alt="$product->displayName('id')" directory="products"
+                     :remove-name="$isEdit ? 'remove_image' : null" remove-label="Hapus foto produk saat disimpan"
+                     help="JPG/PNG/WebP, maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP — atau pilih dari Galeri." />
                </div>
                <div class="col-md-6">
                   <label for="buy_url" class="form-label">URL Beli Produk (opsional)</label>

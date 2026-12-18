@@ -1179,8 +1179,8 @@ class SupressoCatalogSyncSeeder extends Seeder
                                 'packaging' => 'unit',
                                 'grammage' => null,
                                 'name' => [
-                                    'id' => 'KRATON Mesin Kapsul Kopi (Hitam)',
-                                    'en' => 'KRATON Coffee Capsule Machine (Black)',
+                                    'id' => 'Supresso KRATON Mesin Kapsul Kopi (Hitam)',
+                                    'en' => 'Supresso KRATON Coffee Capsule Machine (Black)',
                                 ],
                                 'buy_url' => 'https://indracostore.com/product/Supresso-KRATON-Coffee-Capsule-Machine-(Black)-1-Unit-x-5000g',
                             ],
@@ -1190,8 +1190,8 @@ class SupressoCatalogSyncSeeder extends Seeder
                                 'packaging' => 'unit',
                                 'grammage' => null,
                                 'name' => [
-                                    'id' => 'KRATON Mesin Kapsul Kopi (Putih)',
-                                    'en' => 'KRATON Coffee Capsule Machine (White)',
+                                    'id' => 'Supresso KRATON Mesin Kapsul Kopi (Putih)',
+                                    'en' => 'Supresso KRATON Coffee Capsule Machine (White)',
                                 ],
                                 'buy_url' => 'https://indracostore.com/product/Supresso-KRATON-Coffee-Capsule-Machine-(White)-1-Unit-x-5000g',
                             ],
@@ -1201,8 +1201,8 @@ class SupressoCatalogSyncSeeder extends Seeder
                                 'packaging' => 'unit',
                                 'grammage' => null,
                                 'name' => [
-                                    'id' => 'KRATON Mesin Kapsul Kopi (Oranye)',
-                                    'en' => 'KRATON Coffee Capsule Machine (Orange)',
+                                    'id' => 'Supresso KRATON Mesin Kapsul Kopi (Oranye)',
+                                    'en' => 'Supresso KRATON Coffee Capsule Machine (Orange)',
                                 ],
                                 'buy_url' => 'https://indracostore.com/product/Supresso-KRATON-Coffee-Capsule-Machine-(Orange)-1-Unit-x-5000g',
                             ],

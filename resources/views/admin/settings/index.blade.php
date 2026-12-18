@@ -171,9 +171,19 @@
                               ? '.ico,.png,.jpg,.jpeg,.webp,image/x-icon,image/png,image/jpeg,image/webp'
                               : '.png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp';
                            $isWide = in_array($setting->key, ['seo_og_image', 'auth_bg_image'], true);
+                           $settingProfile = match ($setting->key) {
+                              'site_favicon' => 'original',
+                              'seo_og_image', 'logo_main_light' => 'preserve_format',
+                              'auth_bg_image' => 'wide',
+                              default => 'standard',
+                           };
+                           $currentSettingPath = $setting->resolvedValue(null, '');
                         @endphp
                         <div class="col-12 col-md-6">
-                           <div class="border rounded p-3 h-100 d-flex flex-column gap-2">
+                           <div class="border rounded p-3 h-100 d-flex flex-column gap-2" data-media-picker
+                              data-directory="branding" data-profile="{{ $settingProfile }}"
+                              data-allow-ico="{{ $setting->key === 'site_favicon' ? '1' : '0' }}"
+                              data-initial-path="{{ $currentSettingPath }}">
                               <div class="d-flex justify-content-between align-items-center gap-2">
                                  <label for="image-{{ $setting->key }}" class="form-label fw-medium mb-0">{{ $label }}</label>
                                  <x-admin.badge :tone="$isCustom ? 'primary' : 'secondary'">
@@ -182,21 +192,33 @@
                               </div>
 
                               <div class="border rounded d-flex align-items-center justify-content-center p-3 {{ $isDarkPreview ? 'bg-dark' : 'bg-light' }}"
-                                 style="min-height: 92px;">
-                                 @if ($previewUrl !== '')
-                                    <img src="{{ $previewUrl }}" alt="Pratinjau {{ $label }}"
-                                       class="{{ $isWide ? 'img-fluid rounded' : 'object-fit-contain' }}"
-                                       style="max-height: {{ $setting->key === 'site_favicon' ? '40px' : ($isWide ? '110px' : '56px') }}; max-width: 100%;">
-                                 @endif
+                                 style="min-height: 92px;" data-media-preview-wrap>
+                                 <img src="{{ $previewUrl }}" alt="Pratinjau {{ $label }}"
+                                    class="{{ $isWide ? 'img-fluid rounded' : 'object-fit-contain' }} {{ $previewUrl === '' ? 'd-none' : '' }}"
+                                    style="max-height: {{ $setting->key === 'site_favicon' ? '40px' : ($isWide ? '110px' : '56px') }}; max-width: 100%;"
+                                    data-media-preview-img>
                               </div>
 
                               <div>
-                                 <input type="file" id="image-{{ $setting->key }}" name="images[{{ $setting->key }}]"
-                                    accept="{{ $acceptAttr }}"
-                                    class="form-control form-control-sm @error($errKey) is-invalid @enderror"
-                                    @error($errKey) aria-invalid="true" aria-describedby="{{ $errId }} {{ $helpId }}" @else aria-describedby="{{ $helpId }}" @enderror>
+                                 <div class="input-group input-group-sm">
+                                    <input type="file" id="image-{{ $setting->key }}" name="images[{{ $setting->key }}]"
+                                       accept="{{ $acceptAttr }}"
+                                       class="form-control @error($errKey) is-invalid @enderror"
+                                       data-media-file-input
+                                       @error($errKey) aria-invalid="true" aria-describedby="{{ $errId }} {{ $helpId }}" @else aria-describedby="{{ $helpId }}" @enderror>
+                                    <button type="button" class="btn btn-outline-secondary text-nowrap" data-media-picker-open>
+                                       <i class="bi bi-images me-1" aria-hidden="true"></i>Galeri
+                                    </button>
+                                 </div>
+                                 <input type="hidden" name="selected_images[{{ $setting->key }}]" value="" data-media-selected-input>
+                                 <div class="small mt-1 d-none" data-media-selected-meta>
+                                    <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle me-1">Galeri</span>
+                                    <code data-media-selected-name></code>
+                                    <button type="button" class="btn btn-link btn-sm p-0 ms-2 text-decoration-none text-secondary d-none"
+                                       data-media-clear-selection>Batalkan</button>
+                                 </div>
                                  @error($errKey)
-                                    <div id="{{ $errId }}" class="invalid-feedback">{{ $message }}</div>
+                                    <div id="{{ $errId }}" class="invalid-feedback d-block">{{ $message }}</div>
                                  @enderror
                                  @if (isset($keyHelp[$setting->key]))
                                     <div id="{{ $helpId }}" class="form-text">{{ $keyHelp[$setting->key] }}</div>
@@ -206,7 +228,7 @@
                               @if ($isCustom)
                                  <div class="form-check mt-auto pt-1">
                                     <input type="checkbox" class="form-check-input" id="reset-{{ $setting->key }}"
-                                       name="reset_images[{{ $setting->key }}]" value="1">
+                                       name="reset_images[{{ $setting->key }}]" value="1" data-media-remove-checkbox>
                                     <label class="form-check-label small text-danger" for="reset-{{ $setting->key }}">
                                        Kembalikan ke aset bawaan
                                     </label>

@@ -37,8 +37,16 @@ class OnlineStoreController extends Controller
         $validated = $this->validateData($request);
 
         MediaUploader::commit([
-            'logo_light' => ['file' => $request->file('logo_light'), 'directory' => 'stores'],
-            'logo_dark' => ['file' => $request->file('logo_dark'), 'directory' => 'stores'],
+            'logo_light' => [
+                'file' => $request->file('logo_light'),
+                'directory' => 'stores',
+                'selected' => $request->input('logo_light_selected'),
+            ],
+            'logo_dark' => [
+                'file' => $request->file('logo_dark'),
+                'directory' => 'stores',
+                'selected' => $request->input('logo_dark_selected'),
+            ],
         ], static function (array $paths) use ($validated): void {
             OnlineStore::query()->create(array_merge($validated, $paths));
         });
@@ -62,8 +70,20 @@ class OnlineStoreController extends Controller
         $validated = $this->validateData($request, $onlineStore);
 
         MediaUploader::commit([
-            'logo_light' => ['file' => $request->file('logo_light'), 'directory' => 'stores', 'previous' => $onlineStore->logo_light],
-            'logo_dark' => ['file' => $request->file('logo_dark'), 'directory' => 'stores', 'previous' => $onlineStore->logo_dark],
+            'logo_light' => [
+                'file' => $request->file('logo_light'),
+                'directory' => 'stores',
+                'previous' => $onlineStore->logo_light,
+                'remove' => $request->boolean('remove_logo_light'),
+                'selected' => $request->input('logo_light_selected'),
+            ],
+            'logo_dark' => [
+                'file' => $request->file('logo_dark'),
+                'directory' => 'stores',
+                'previous' => $onlineStore->logo_dark,
+                'remove' => $request->boolean('remove_logo_dark'),
+                'selected' => $request->input('logo_dark_selected'),
+            ],
         ], static function (array $paths) use ($onlineStore, $validated): void {
             $onlineStore->update(array_merge($validated, $paths));
         });

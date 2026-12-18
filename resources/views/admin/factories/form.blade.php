@@ -73,14 +73,11 @@
                      value="{{ old('maps_url', $factory->maps_url) }}" placeholder="https://maps.app.goo.gl/...">
                </div>
                <div class="col-md-6">
-                  <label for="image" class="form-label">Foto Pabrik (JPG/PNG/WebP, maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP)</label>
-                  <input type="file" id="image" name="image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
-                  @if ($factory->image)
-                     <div class="mt-2">
-                        <img src="{{ SiteData::mediaUrl($factory->image) }}" alt="{{ $factory->translated('subtitle', 'id') }}"
-                           class="rounded border" style="max-height: 90px;">
-                     </div>
-                  @endif
+                  <x-admin.image-picker name="image" label="Foto Pabrik"
+                     :current-path="$factory->image" :alt="$factory->translated('subtitle', 'id')" directory="factories" profile="wide"
+                     :remove-name="$isEdit ? 'remove_image' : null" remove-label="Hapus foto pabrik"
+                     preview-style="max-height: 90px; object-fit: contain;"
+                     help="Profil lebar (maks. {{ SiteData::mediaWideMaxDimension() }} px), maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP." />
                </div>
             </div>
 

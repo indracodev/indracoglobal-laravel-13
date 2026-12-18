@@ -134,7 +134,7 @@ class BrandController extends Controller
     }
 
     /**
-     * @return array<string, array{file: ?UploadedFile, directory: string, previous?: ?string, remove?: bool}>
+     * @return array<string, array{file: ?UploadedFile, directory: string, previous?: ?string, remove?: bool, selected?: ?string}>
      */
     private function buildBrandUploads(Request $request, ?Brand $brand = null): array
     {
@@ -145,11 +145,15 @@ class BrandController extends Controller
                 'file' => $request->file('logo_light'),
                 'directory' => 'brands/logos',
                 'previous' => $brand?->logo_light,
+                'remove' => $request->boolean('remove_logo_light'),
+                'selected' => $request->input('logo_light_selected'),
             ],
             'logo_dark' => [
                 'file' => $request->file('logo_dark'),
                 'directory' => 'brands/logos',
                 'previous' => $brand?->logo_dark,
+                'remove' => $request->boolean('remove_logo_dark'),
+                'selected' => $request->input('logo_dark_selected'),
             ],
         ];
 
@@ -160,6 +164,7 @@ class BrandController extends Controller
                 'directory' => 'brands/mega-menu',
                 'previous' => $current,
                 'remove' => $request->boolean("remove_mega_thumb_{$slot}"),
+                'selected' => $request->input("mega_thumb_{$slot}_selected"),
             ];
         }
 

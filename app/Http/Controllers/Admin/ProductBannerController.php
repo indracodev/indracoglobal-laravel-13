@@ -30,7 +30,12 @@ class ProductBannerController extends Controller
         $validated = $this->validateData($request);
 
         MediaUploader::commit([
-            'image' => ['file' => $request->file('image'), 'directory' => 'banners'],
+            'image' => [
+                'file' => $request->file('image'),
+                'directory' => 'banners',
+                'profile' => MediaUploader::PROFILE_WIDE,
+                'selected' => $request->input('image_selected'),
+            ],
         ], static function (array $paths) use ($validated): void {
             ProductBanner::query()->create(array_merge($validated, $paths));
         });
@@ -52,7 +57,14 @@ class ProductBannerController extends Controller
         $validated = $this->validateData($request);
 
         MediaUploader::commit([
-            'image' => ['file' => $request->file('image'), 'directory' => 'banners', 'previous' => $productBanner->image],
+            'image' => [
+                'file' => $request->file('image'),
+                'directory' => 'banners',
+                'previous' => $productBanner->image,
+                'remove' => $request->boolean('remove_image'),
+                'selected' => $request->input('image_selected'),
+                'profile' => MediaUploader::PROFILE_WIDE,
+            ],
         ], static function (array $paths) use ($productBanner, $validated): void {
             $productBanner->update(array_merge($validated, $paths));
         });

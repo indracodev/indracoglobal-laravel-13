@@ -92,6 +92,8 @@
       </div>
    @endif
 
+   @include('admin.partials.media-library-modal')
+
    <script src="{{ asset('assets/vendor/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js') }}"></script>
    <script src="{{ asset('assets/js/theme-switcher.js') }}"></script>
    <script src="{{ asset('assets/js/admin.js') }}"></script>

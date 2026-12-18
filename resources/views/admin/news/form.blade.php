@@ -38,14 +38,11 @@
                      value="{{ old('slug', $article->slug) }}" placeholder="otomatis dari judul ID">
                </div>
                <div class="col-md-4">
-                  <label for="image" class="form-label">Gambar Utama (JPG/PNG/WebP, maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP)</label>
-                  <input type="file" id="image" name="image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
-                  @if ($article->image)
-                     <div class="mt-2">
-                        <img src="{{ SiteData::mediaUrl($article->image) }}" alt="{{ $article->translated('title', 'id') }}"
-                           class="rounded border" style="max-height: 80px;">
-                     </div>
-                  @endif
+                  <x-admin.image-picker name="image" label="Gambar Utama"
+                     :current-path="$article->image" :alt="$article->translated('title', 'id')" directory="news"
+                     :remove-name="$isEdit ? 'remove_image' : null" remove-label="Hapus gambar utama"
+                     preview-style="max-height: 80px; object-fit: contain;"
+                     help="Maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP — atau pilih dari Galeri." />
                </div>
             </div>
 

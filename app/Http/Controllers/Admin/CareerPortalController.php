@@ -33,8 +33,16 @@ class CareerPortalController extends Controller
         $validated = $this->validateData($request);
 
         MediaUploader::commit([
-            'logo_light' => ['file' => $request->file('logo_light'), 'directory' => 'career-portals'],
-            'logo_dark' => ['file' => $request->file('logo_dark'), 'directory' => 'career-portals'],
+            'logo_light' => [
+                'file' => $request->file('logo_light'),
+                'directory' => 'career-portals',
+                'selected' => $request->input('logo_light_selected'),
+            ],
+            'logo_dark' => [
+                'file' => $request->file('logo_dark'),
+                'directory' => 'career-portals',
+                'selected' => $request->input('logo_dark_selected'),
+            ],
         ], static function (array $paths) use ($validated): void {
             CareerPortal::query()->create(array_merge($validated, $paths));
         });
@@ -58,8 +66,20 @@ class CareerPortalController extends Controller
         $validated = $this->validateData($request, $careerPortal);
 
         MediaUploader::commit([
-            'logo_light' => ['file' => $request->file('logo_light'), 'directory' => 'career-portals', 'previous' => $careerPortal->logo_light],
-            'logo_dark' => ['file' => $request->file('logo_dark'), 'directory' => 'career-portals', 'previous' => $careerPortal->logo_dark],
+            'logo_light' => [
+                'file' => $request->file('logo_light'),
+                'directory' => 'career-portals',
+                'previous' => $careerPortal->logo_light,
+                'remove' => $request->boolean('remove_logo_light'),
+                'selected' => $request->input('logo_light_selected'),
+            ],
+            'logo_dark' => [
+                'file' => $request->file('logo_dark'),
+                'directory' => 'career-portals',
+                'previous' => $careerPortal->logo_dark,
+                'remove' => $request->boolean('remove_logo_dark'),
+                'selected' => $request->input('logo_dark_selected'),
+            ],
         ], static function (array $paths) use ($careerPortal, $validated): void {
             $careerPortal->update(array_merge($validated, $paths));
         });

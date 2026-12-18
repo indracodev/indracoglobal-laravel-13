@@ -87,24 +87,17 @@
             <h2 class="h6 fw-semibold mb-3">Logo Merek</h2>
             <div class="row g-3 mb-4">
                <div class="col-md-6">
-                  <label for="logo_light" class="form-label">Logo Tema Terang (JPG/PNG/WebP, maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP)</label>
-                  <input type="file" id="logo_light" name="logo_light" class="form-control" accept=".jpg,.jpeg,.png,.webp">
-                  @if ($brand->logo_light)
-                     <div class="mt-2 p-2 border rounded bg-light d-inline-block">
-                        <img src="{{ SiteData::mediaUrl($brand->logo_light) }}" alt="Logo terang {{ $brand->name }}"
-                           style="max-height: 56px;">
-                     </div>
-                  @endif
+                  <x-admin.image-picker name="logo_light" label="Logo Tema Terang"
+                     :current-path="$brand->logo_light" alt="Logo terang {{ $brand->name }}" directory="brands/logos"
+                     :remove-name="$isEdit ? 'remove_logo_light' : null" remove-label="Hapus logo terang"
+                     preview-class="bg-light rounded p-1" preview-style="max-height: 56px; object-fit: contain;"
+                     help="JPG/PNG/WebP, maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP — atau pilih dari Galeri." />
                </div>
                <div class="col-md-6">
-                  <label for="logo_dark" class="form-label">Logo Tema Gelap / Invert (opsional)</label>
-                  <input type="file" id="logo_dark" name="logo_dark" class="form-control" accept=".jpg,.jpeg,.png,.webp">
-                  @if ($brand->logo_dark)
-                     <div class="mt-2 p-2 border rounded bg-dark d-inline-block">
-                        <img src="{{ SiteData::mediaUrl($brand->logo_dark) }}" alt="Logo gelap {{ $brand->name }}"
-                           style="max-height: 56px;">
-                     </div>
-                  @endif
+                  <x-admin.image-picker name="logo_dark" label="Logo Tema Gelap / Invert (opsional)"
+                     :current-path="$brand->logo_dark" alt="Logo gelap {{ $brand->name }}" directory="brands/logos"
+                     :remove-name="$isEdit ? 'remove_logo_dark' : null" remove-label="Hapus logo gelap"
+                     preview-class="bg-dark rounded p-1" preview-style="max-height: 56px; object-fit: contain;" />
                </div>
             </div>
 
@@ -115,20 +108,10 @@
                @for ($slot = 0; $slot < 3; $slot++)
                   @php $thumbPath = $megaThumbs[$slot] ?? null; @endphp
                   <div class="col-md-4">
-                     <label for="mega_thumb_{{ $slot }}" class="form-label">Thumbnail Mega-Menu #{{ $slot + 1 }}</label>
-                     <input type="file" id="mega_thumb_{{ $slot }}" name="mega_thumb_{{ $slot }}" class="form-control"
-                        accept=".jpg,.jpeg,.png,.webp">
-                     @if ($thumbPath)
-                        <div class="mt-2 d-flex align-items-center gap-2">
-                           <img src="{{ SiteData::mediaUrl($thumbPath) }}" alt="Thumbnail #{{ $slot + 1 }}"
-                              class="rounded border" style="width: 64px; height: 64px; object-fit: cover;">
-                           <div class="form-check">
-                              <input type="checkbox" class="form-check-input" id="remove_mega_thumb_{{ $slot }}"
-                                 name="remove_mega_thumb_{{ $slot }}" value="1">
-                              <label for="remove_mega_thumb_{{ $slot }}" class="form-check-label small text-danger">Hapus</label>
-                           </div>
-                        </div>
-                     @endif
+                     <x-admin.image-picker name="mega_thumb_{{ $slot }}" label="Thumbnail Mega-Menu #{{ $slot + 1 }}"
+                        :current-path="$thumbPath" alt="Thumbnail #{{ $slot + 1 }}" directory="brands/mega-menu"
+                        :remove-name="$thumbPath ? 'remove_mega_thumb_' . $slot : null" remove-label="Hapus"
+                        preview-style="width: 64px; height: 64px; object-fit: cover;" />
                   </div>
                @endfor
             </div>

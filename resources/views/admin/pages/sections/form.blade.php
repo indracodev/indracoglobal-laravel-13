@@ -211,48 +211,29 @@
                <div class="row g-3 mb-4">
                   @if ($showImageLight)
                      <div class="{{ $showImageDark ? 'col-md-6' : 'col-md-8' }}">
-                        <label for="image_light" class="form-label">
-                           {{ $showImageDark ? 'Gambar Mode Terang / Utama' : 'Gambar Bagian' }} (JPG/PNG/WebP, maks. {{ $maxUploadMb }} MB, otomatis WebP)
-                        </label>
-                        <input type="file" id="image_light" name="image_light"
-                           class="form-control @error('image_light') is-invalid @enderror" accept=".jpg,.jpeg,.png,.webp"
-                           @error('image_light') aria-invalid="true" aria-describedby="image_light_error" @enderror>
+                        <x-admin.image-picker name="image_light"
+                           :label="$showImageDark ? 'Gambar Mode Terang / Utama' : 'Gambar Bagian'"
+                           :current-path="$section->image_light" alt="Pratinjau gambar terang"
+                           directory="pages/sections" profile="wide"
+                           :remove-name="$lightUrl ? 'remove_image_light' : null" remove-label="Hapus gambar ini"
+                           preview-class="rounded border p-1 bg-light" preview-style="max-height: 72px; object-fit: contain;"
+                           help="Profil lebar (maks. {{ SiteData::mediaWideMaxDimension() }} px), maks. {{ $maxUploadMb }} MB, otomatis WebP." />
                         @error('image_light')
-                           <div id="image_light_error" class="invalid-feedback">{{ $message }}</div>
+                           <div class="small text-danger mt-1">{{ $message }}</div>
                         @enderror
-                        @if ($lightUrl)
-                           <div class="mt-2 d-flex align-items-center gap-3">
-                              <img src="{{ $lightUrl }}" alt="Pratinjau gambar terang" class="rounded border p-1 bg-light"
-                                 style="max-height: 72px;">
-                              <div class="form-check">
-                                 <input type="checkbox" class="form-check-input" id="remove_image_light" name="remove_image_light" value="1">
-                                 <label for="remove_image_light" class="form-check-label small text-danger">Hapus gambar ini</label>
-                              </div>
-                           </div>
-                        @endif
                      </div>
                   @endif
                   @if ($showImageDark)
                      <div class="col-md-6">
-                        <label for="image_dark" class="form-label">
-                           Gambar Mode Gelap (Opsional, JPG/PNG/WebP, maks. {{ $maxUploadMb }} MB, otomatis WebP)
-                        </label>
-                        <input type="file" id="image_dark" name="image_dark"
-                           class="form-control @error('image_dark') is-invalid @enderror" accept=".jpg,.jpeg,.png,.webp"
-                           @error('image_dark') aria-invalid="true" aria-describedby="image_dark_error" @enderror>
+                        <x-admin.image-picker name="image_dark" label="Gambar Mode Gelap (Opsional)"
+                           :current-path="$section->image_dark" alt="Pratinjau gambar gelap"
+                           directory="pages/sections" profile="wide"
+                           :remove-name="$darkUrl ? 'remove_image_dark' : null" remove-label="Hapus gambar ini"
+                           preview-class="rounded border p-1 bg-dark" preview-style="max-height: 72px; object-fit: contain;"
+                           help="Profil lebar (maks. {{ SiteData::mediaWideMaxDimension() }} px), maks. {{ $maxUploadMb }} MB, otomatis WebP." />
                         @error('image_dark')
-                           <div id="image_dark_error" class="invalid-feedback">{{ $message }}</div>
+                           <div class="small text-danger mt-1">{{ $message }}</div>
                         @enderror
-                        @if ($darkUrl)
-                           <div class="mt-2 d-flex align-items-center gap-3">
-                              <img src="{{ $darkUrl }}" alt="Pratinjau gambar gelap" class="rounded border p-1 bg-dark"
-                                 style="max-height: 72px;">
-                              <div class="form-check">
-                                 <input type="checkbox" class="form-check-input" id="remove_image_dark" name="remove_image_dark" value="1">
-                                 <label for="remove_image_dark" class="form-check-label small text-danger">Hapus gambar ini</label>
-                              </div>
-                           </div>
-                        @endif
                      </div>
                   @endif
                </div>

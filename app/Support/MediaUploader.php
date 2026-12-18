@@ -54,7 +54,11 @@ class MediaUploader
             }
         }
 
-        $storedPath = $file->store($directory, $disk);
+        $storedPath = $file->storeAs(
+            trim($directory, '/'),
+            self::buildReadableFilename($file, strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'bin')),
+            $disk,
+        );
 
         if ($storedPath === false) {
             throw new RuntimeException('Gagal menyimpan berkas yang diunggah ke penyimpanan.');
@@ -69,7 +73,7 @@ class MediaUploader
      * Stores new uploads first, rolls them back if $persist throws, and deletes
      * replaced/removed previous files only after $persist succeeds.
      *
-     * @param  array<string, array{file: ?UploadedFile, directory: string, previous?: ?string, disk?: string, remove?: bool, profile?: string}>  $uploads
+     * @param  array<string, array{file: ?UploadedFile, directory: string, previous?: ?string, disk?: string, remove?: bool, selected?: ?string, allow_ico?: bool, profile?: string}>  $uploads
      * @param  Closure(array<string, ?string>): mixed  $persist
      */
     public static function commit(array $uploads, Closure $persist): mixed
@@ -84,6 +88,8 @@ class MediaUploader
                 $previous = $spec['previous'] ?? null;
                 $file = $spec['file'] ?? null;
                 $remove = (bool) ($spec['remove'] ?? false);
+                $selectedRaw = $spec['selected'] ?? null;
+                $allowIco = (bool) ($spec['allow_ico'] ?? false);
                 $profile = (string) ($spec['profile'] ?? self::PROFILE_STANDARD);
 
                 if ($file instanceof UploadedFile) {
@@ -91,7 +97,7 @@ class MediaUploader
                     $newlyStored[] = ['path' => $stored, 'disk' => $disk];
                     $resolvedPaths[$key] = $stored;
 
-                    if (is_string($previous) && $previous !== '') {
+                    if (is_string($previous) && $previous !== '' && $previous !== $stored) {
                         $toDeleteAfter[] = ['path' => $previous, 'disk' => $disk];
                     }
 
@@ -106,6 +112,19 @@ class MediaUploader
                     }
 
                     continue;
+                }
+
+                if (is_string($selectedRaw) && trim($selectedRaw) !== '') {
+                    $validSelected = MediaLibrary::resolveSelectablePath($selectedRaw, $allowIco, $disk);
+                    if ($validSelected !== null) {
+                        $resolvedPaths[$key] = $validSelected;
+
+                        if (is_string($previous) && $previous !== '' && $previous !== $validSelected) {
+                            $toDeleteAfter[] = ['path' => $previous, 'disk' => $disk];
+                        }
+
+                        continue;
+                    }
                 }
 
                 $resolvedPaths[$key] = $previous;
@@ -179,6 +198,10 @@ class MediaUploader
             : $normalized;
 
         if ($relative !== '' && Storage::disk($disk)->exists($relative)) {
+            if ($disk === 'public' && MediaLibrary::isReferenced($relative)) {
+                return;
+            }
+
             Storage::disk($disk)->delete($relative);
         }
     }
@@ -253,13 +276,26 @@ class MediaUploader
         }
 
         $cleanDir = trim($directory, '/');
-        $relativePath = ($cleanDir !== '' ? $cleanDir.'/' : '').Str::random(40).'.'.$extension;
+        $relativePath = ($cleanDir !== '' ? $cleanDir.'/' : '').self::buildReadableFilename($file, $extension);
 
         if (! Storage::disk($disk)->put($relativePath, $binary)) {
             throw new RuntimeException('Gagal menyimpan gambar teroptimasi ke penyimpanan.');
         }
 
         return $relativePath;
+    }
+
+    /**
+     * Build a safe, searchable filename keeping the slugified original basename plus a short random suffix.
+     */
+    private static function buildReadableFilename(UploadedFile $file, string $extension): string
+    {
+        $rawBase = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
+        $slugBase = Str::slug($rawBase);
+        $safeBase = Str::substr($slugBase !== '' ? $slugBase : 'media', 0, 60);
+        $safeExt = preg_replace('/[^a-z0-9]/', '', strtolower($extension)) ?: 'webp';
+
+        return rtrim($safeBase, '-').'-'.Str::lower(Str::random(6)).'.'.$safeExt;
     }
 
     private static function autoOrientJpeg(GdImage $image, string $realPath): GdImage

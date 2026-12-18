@@ -113,6 +113,7 @@ class SiteSettingController extends Controller
         $validated = $request->validate($rules, $messages);
         $submitted = $validated['settings'] ?? [];
         $resetImages = $request->input('reset_images', []);
+        $selectedImages = $request->input('selected_images', []);
 
         $uploads = [];
         foreach ($settings as $key => $setting) {
@@ -133,6 +134,8 @@ class SiteSettingController extends Controller
                 'directory' => 'branding',
                 'previous' => $currentPath !== '' ? $currentPath : null,
                 'remove' => is_array($resetImages) && ! empty($resetImages[$key]),
+                'selected' => is_array($selectedImages) && is_string($selectedImages[$key] ?? null) ? $selectedImages[$key] : null,
+                'allow_ico' => $key === 'site_favicon',
                 'profile' => $profile,
             ];
         }

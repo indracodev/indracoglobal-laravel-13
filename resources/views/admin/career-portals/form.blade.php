@@ -50,24 +50,16 @@
 
             <div class="row g-3 mb-3">
                <div class="col-md-6">
-                  <label for="logo_light" class="form-label">Logo Tema Terang</label>
-                  <input type="file" id="logo_light" name="logo_light" class="form-control" accept=".jpg,.jpeg,.png,.webp">
-                  @if ($portal->logo_light)
-                     <div class="mt-2 p-2 border rounded bg-light d-inline-block">
-                        <img src="{{ SiteData::mediaUrl($portal->logo_light) }}" alt="Logo terang {{ $portal->name }}"
-                           style="max-height: 48px;">
-                     </div>
-                  @endif
+                  <x-admin.image-picker name="logo_light" label="Logo Tema Terang"
+                     :current-path="$portal->logo_light" alt="Logo terang {{ $portal->name }}" directory="career-portals"
+                     :remove-name="$isEdit ? 'remove_logo_light' : null" remove-label="Hapus logo terang"
+                     preview-class="bg-light rounded p-1" preview-style="max-height: 48px; object-fit: contain;" />
                </div>
                <div class="col-md-6">
-                  <label for="logo_dark" class="form-label">Logo Tema Gelap / Invert</label>
-                  <input type="file" id="logo_dark" name="logo_dark" class="form-control" accept=".jpg,.jpeg,.png,.webp">
-                  @if ($portal->logo_dark)
-                     <div class="mt-2 p-2 border rounded bg-dark d-inline-block">
-                        <img src="{{ SiteData::mediaUrl($portal->logo_dark) }}" alt="Logo gelap {{ $portal->name }}"
-                           style="max-height: 48px;">
-                     </div>
-                  @endif
+                  <x-admin.image-picker name="logo_dark" label="Logo Tema Gelap / Invert"
+                     :current-path="$portal->logo_dark" alt="Logo gelap {{ $portal->name }}" directory="career-portals"
+                     :remove-name="$isEdit ? 'remove_logo_dark' : null" remove-label="Hapus logo gelap"
+                     preview-class="bg-dark rounded p-1" preview-style="max-height: 48px; object-fit: contain;" />
                </div>
             </div>
 

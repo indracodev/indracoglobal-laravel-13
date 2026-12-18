@@ -56,7 +56,11 @@ class NewsArticleController extends Controller
         $validated = $this->validateData($request);
 
         MediaUploader::commit([
-            'image' => ['file' => $request->file('image'), 'directory' => 'news'],
+            'image' => [
+                'file' => $request->file('image'),
+                'directory' => 'news',
+                'selected' => $request->input('image_selected'),
+            ],
         ], static function (array $paths) use ($validated): void {
             NewsArticle::query()->create(array_merge($validated, $paths));
         });
@@ -80,7 +84,13 @@ class NewsArticleController extends Controller
         $validated = $this->validateData($request, $news);
 
         MediaUploader::commit([
-            'image' => ['file' => $request->file('image'), 'directory' => 'news', 'previous' => $news->image],
+            'image' => [
+                'file' => $request->file('image'),
+                'directory' => 'news',
+                'previous' => $news->image,
+                'remove' => $request->boolean('remove_image'),
+                'selected' => $request->input('image_selected'),
+            ],
         ], static function (array $paths) use ($news, $validated): void {
             $news->update(array_merge($validated, $paths));
         });

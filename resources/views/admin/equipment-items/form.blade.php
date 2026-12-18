@@ -75,14 +75,11 @@
             </div>
 
             <div class="mb-4">
-               <label for="image" class="form-label">Gambar Item (opsional, maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP)</label>
-               <input type="file" id="image" name="image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
-               @if ($item->image)
-                  <div class="mt-2">
-                     <img src="{{ SiteData::mediaUrl($item->image) }}" alt="{{ $item->translated('name', 'id') }}"
-                        class="rounded border" style="max-height: 72px;">
-                  </div>
-               @endif
+               <x-admin.image-picker name="image" label="Gambar Item (opsional)"
+                  :current-path="$item->image" :alt="$item->translated('name', 'id')" directory="equipment"
+                  :remove-name="$isEdit ? 'remove_image' : null" remove-label="Hapus gambar"
+                  preview-style="max-height: 72px; object-fit: contain;"
+                  help="Maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP — atau pilih dari Galeri." />
             </div>
 
             <div class="form-check mb-2">

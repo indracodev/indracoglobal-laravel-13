@@ -50,14 +50,10 @@
 
             <div class="row g-3 mb-4">
                <div class="col-md-5">
-                  <label for="image" class="form-label">Gambar Spanduk (JPG/PNG/WebP, maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP)</label>
-                  <input type="file" id="image" name="image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
-                  @if ($banner->image)
-                     <div class="mt-2">
-                        <img src="{{ SiteData::mediaUrl($banner->image) }}" alt="{{ $banner->translated('title', 'id') }}"
-                           class="rounded border" style="max-height: 96px;">
-                     </div>
-                  @endif
+                  <x-admin.image-picker name="image" label="Gambar Spanduk"
+                     :current-path="$banner->image" :alt="$banner->translated('title', 'id')" directory="banners" profile="wide"
+                     :remove-name="$isEdit ? 'remove_image' : null" remove-label="Hapus gambar spanduk"
+                     help="Profil lebar (maks. {{ SiteData::mediaWideMaxDimension() }} px), maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP." />
                </div>
                <div class="col-md-5">
                   <label for="buy_url" class="form-label">URL Tautan Beli / Tujuan (opsional)</label>

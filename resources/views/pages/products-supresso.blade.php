@@ -280,7 +280,7 @@
                                     @foreach ($variant->products as $product)
                                        @php
                                           $productImg = SiteData::mediaUrl($product->image);
-                                          $productTitle = $product->displayName(null, includeBrand: false);
+                                          $productTitle = $product->displayName();
                                           $packText = $product->displayPackLabel();
                                        @endphp
                                        <li class="product-item col">

@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Throwable;
 
 class DownloadController extends Controller
 {
@@ -31,27 +30,23 @@ class DownloadController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateData($request);
-        $newCoverPath = null;
-        $newFilePath = null;
 
-        try {
-            if ($request->hasFile('cover_image')) {
-                $newCoverPath = MediaUploader::store($request->file('cover_image'), 'downloads/covers', 'public');
-                $validated['cover_image'] = $newCoverPath;
-            }
-
-            if ($request->hasFile('file')) {
-                $newFilePath = MediaUploader::store($request->file('file'), 'downloads/files', 'local', MediaUploader::PROFILE_ORIGINAL);
-                $validated['file_path'] = $newFilePath;
-            }
-
-            Download::query()->create($validated);
-        } catch (Throwable $exception) {
-            MediaUploader::deleteIfManaged($newCoverPath, 'public');
-            MediaUploader::deleteIfManaged($newFilePath, 'local');
-
-            throw $exception;
-        }
+        MediaUploader::commit([
+            'cover_image' => [
+                'file' => $request->file('cover_image'),
+                'directory' => 'downloads/covers',
+                'disk' => 'public',
+                'selected' => $request->input('cover_image_selected'),
+            ],
+            'file_path' => [
+                'file' => $request->file('file'),
+                'directory' => 'downloads/files',
+                'disk' => 'local',
+                'profile' => MediaUploader::PROFILE_ORIGINAL,
+            ],
+        ], static function (array $paths) use ($validated): void {
+            Download::query()->create(array_merge($validated, $paths));
+        });
 
         return redirect()
             ->route('admin.downloads.index')
@@ -68,36 +63,31 @@ class DownloadController extends Controller
     public function update(Request $request, Download $download): RedirectResponse
     {
         $validated = $this->validateData($request, $download);
-        $previousCover = $download->cover_image;
         $previousFile = $download->file_path;
-        $newCoverPath = null;
-        $newFilePath = null;
+        $hasNewFile = $request->hasFile('file');
 
-        try {
-            if ($request->hasFile('cover_image')) {
-                $newCoverPath = MediaUploader::store($request->file('cover_image'), 'downloads/covers', 'public');
-                $validated['cover_image'] = $newCoverPath;
-            }
+        MediaUploader::commit([
+            'cover_image' => [
+                'file' => $request->file('cover_image'),
+                'directory' => 'downloads/covers',
+                'disk' => 'public',
+                'previous' => $download->cover_image,
+                'remove' => $request->boolean('remove_cover_image'),
+                'selected' => $request->input('cover_image_selected'),
+            ],
+            'file_path' => [
+                'file' => $request->file('file'),
+                'directory' => 'downloads/files',
+                'disk' => 'local',
+                'previous' => $download->file_path,
+                'profile' => MediaUploader::PROFILE_ORIGINAL,
+            ],
+        ], static function (array $paths) use ($download, $validated): void {
+            $download->update(array_merge($validated, $paths));
+        });
 
-            if ($request->hasFile('file')) {
-                $newFilePath = MediaUploader::store($request->file('file'), 'downloads/files', 'local', MediaUploader::PROFILE_ORIGINAL);
-                $validated['file_path'] = $newFilePath;
-            }
-
-            $download->update($validated);
-        } catch (Throwable $exception) {
-            MediaUploader::deleteIfManaged($newCoverPath, 'public');
-            MediaUploader::deleteIfManaged($newFilePath, 'local');
-
-            throw $exception;
-        }
-
-        if ($newCoverPath !== null) {
-            MediaUploader::deleteIfManaged($previousCover, 'public');
-        }
-
-        if ($newFilePath !== null) {
-            MediaUploader::deleteIfManaged($previousFile, 'local');
+        // Bersihkan juga sisa file PDF lama di disk public bila sebelumnya sempat disimpan di sana
+        if ($hasNewFile) {
             MediaUploader::deleteIfManaged($previousFile, 'public');
         }
 

@@ -59,7 +59,11 @@ class EquipmentItemController extends Controller
         $validated = $this->validateData($request);
 
         MediaUploader::commit([
-            'image' => ['file' => $request->file('image'), 'directory' => 'equipment'],
+            'image' => [
+                'file' => $request->file('image'),
+                'directory' => 'equipment',
+                'selected' => $request->input('image_selected'),
+            ],
         ], static function (array $paths) use ($validated): void {
             EquipmentItem::query()->create(array_merge($validated, $paths));
         });
@@ -84,7 +88,13 @@ class EquipmentItemController extends Controller
         $validated = $this->validateData($request, $equipmentItem);
 
         MediaUploader::commit([
-            'image' => ['file' => $request->file('image'), 'directory' => 'equipment', 'previous' => $equipmentItem->image],
+            'image' => [
+                'file' => $request->file('image'),
+                'directory' => 'equipment',
+                'previous' => $equipmentItem->image,
+                'remove' => $request->boolean('remove_image'),
+                'selected' => $request->input('image_selected'),
+            ],
         ], static function (array $paths) use ($equipmentItem, $validated): void {
             $equipmentItem->update(array_merge($validated, $paths));
         });

@@ -102,11 +102,16 @@ class ProductVariantController extends Controller
         $validated = $this->validateData($request);
 
         MediaUploader::commit([
-            'circle_image' => ['file' => $request->file('circle_image'), 'directory' => 'variants/circles'],
+            'circle_image' => [
+                'file' => $request->file('circle_image'),
+                'directory' => 'variants/circles',
+                'selected' => $request->input('circle_image_selected'),
+            ],
             'map_image' => [
                 'file' => $request->file('map_image'),
                 'directory' => 'variants/maps',
                 'profile' => MediaUploader::PROFILE_WIDE,
+                'selected' => $request->input('map_image_selected'),
             ],
         ], static function (array $paths) use ($validated): void {
             ProductVariant::query()->create(array_merge($validated, $paths));
@@ -137,12 +142,14 @@ class ProductVariantController extends Controller
                 'directory' => 'variants/circles',
                 'previous' => $productVariant->circle_image,
                 'remove' => $request->boolean('remove_circle_image'),
+                'selected' => $request->input('circle_image_selected'),
             ],
             'map_image' => [
                 'file' => $request->file('map_image'),
                 'directory' => 'variants/maps',
                 'previous' => $productVariant->map_image,
                 'remove' => $request->boolean('remove_map_image'),
+                'selected' => $request->input('map_image_selected'),
                 'profile' => MediaUploader::PROFILE_WIDE,
             ],
         ], static function (array $paths) use ($productVariant, $validated): void {

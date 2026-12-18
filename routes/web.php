@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\EquipmentItemController as AdminEquipmentItemCont
 use App\Http\Controllers\Admin\FactoryLocationController as AdminFactoryLocationController;
 use App\Http\Controllers\Admin\FoodserviceItemController as AdminFoodserviceItemController;
 use App\Http\Controllers\Admin\GrammageController as AdminGrammageController;
+use App\Http\Controllers\Admin\MediaLibraryController as AdminMediaLibraryController;
 use App\Http\Controllers\Admin\NewsArticleController as AdminNewsArticleController;
 use App\Http\Controllers\Admin\NewsletterSubscriberController as AdminNewsletterSubscriberController;
 use App\Http\Controllers\Admin\OnlineStoreController as AdminOnlineStoreController;
@@ -129,6 +130,8 @@ Route::prefix('admin')
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/pdf', [AdminReportController::class, 'pdf'])->name('reports.pdf');
         Route::get('/reports/csv', [AdminReportController::class, 'csv'])->name('reports.csv');
+        Route::get('/media-library', [AdminMediaLibraryController::class, 'index'])->name('media-library.index');
+        Route::post('/media-library/upload', [AdminMediaLibraryController::class, 'upload'])->name('media-library.upload');
 
         // Struktural Situs
         Route::get('/settings', [AdminSiteSettingController::class, 'index'])->name('settings.index');

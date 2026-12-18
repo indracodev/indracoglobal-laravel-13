@@ -125,7 +125,11 @@ class ProductController extends Controller
         $validated = $this->validateData($request);
 
         MediaUploader::commit([
-            'image' => ['file' => $request->file('image'), 'directory' => 'products'],
+            'image' => [
+                'file' => $request->file('image'),
+                'directory' => 'products',
+                'selected' => $request->input('image_selected'),
+            ],
         ], static function (array $paths) use ($validated): void {
             Product::query()->create(array_merge($validated, $paths));
         });
@@ -159,6 +163,7 @@ class ProductController extends Controller
                 'directory' => 'products',
                 'previous' => $product->image,
                 'remove' => $request->boolean('remove_image'),
+                'selected' => $request->input('image_selected'),
             ],
         ], static function (array $paths) use ($product, $validated): void {
             $product->update(array_merge($validated, $paths));

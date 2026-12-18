@@ -115,38 +115,18 @@
                   </select>
                </div>
                <div class="col-md-4">
-                  <label for="circle_image" class="form-label">Ikon Lingkaran Navigasi (opsional)</label>
-                  <input type="file" id="circle_image" name="circle_image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
-                  <div class="form-text">Maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP (maks. {{ SiteData::mediaMaxDimension() }} px).</div>
-                  @if ($variant->circle_image)
-                     <div class="mt-2">
-                        <img src="{{ SiteData::mediaUrl($variant->circle_image) }}" alt="Ikon lingkaran"
-                           class="rounded-circle border" style="width: 48px; height: 48px; object-fit: cover;">
-                     </div>
-                     @if ($isEdit)
-                        <div class="form-check mt-2">
-                           <input type="checkbox" class="form-check-input" id="remove_circle_image" name="remove_circle_image" value="1">
-                           <label for="remove_circle_image" class="form-check-label small text-danger">Hapus ikon lingkaran saat disimpan</label>
-                        </div>
-                     @endif
-                  @endif
+                  <x-admin.image-picker name="circle_image" label="Ikon Lingkaran Navigasi (opsional)"
+                     :current-path="$variant->circle_image" alt="Ikon lingkaran" directory="variants/circles"
+                     :remove-name="$isEdit ? 'remove_circle_image' : null" remove-label="Hapus ikon lingkaran saat disimpan"
+                     preview-class="rounded-circle border" preview-style="width: 48px; height: 48px; object-fit: cover;"
+                     help="Maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP (maks. {{ SiteData::mediaMaxDimension() }} px)." />
                </div>
                <div class="col-md-4">
-                  <label for="map_image" class="form-label">Gambar Peta / Latar Header Varian (opsional)</label>
-                  <input type="file" id="map_image" name="map_image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
-                  <div class="form-text">Profil lebar (maks. {{ SiteData::mediaWideMaxDimension() }} px), maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP.</div>
-                  @if ($variant->map_image)
-                     <div class="mt-2">
-                        <img src="{{ SiteData::mediaUrl($variant->map_image) }}" alt="Gambar peta"
-                           class="rounded border bg-body-tertiary" style="max-height: 56px;">
-                     </div>
-                     @if ($isEdit)
-                        <div class="form-check mt-2">
-                           <input type="checkbox" class="form-check-input" id="remove_map_image" name="remove_map_image" value="1">
-                           <label for="remove_map_image" class="form-check-label small text-danger">Hapus gambar latar saat disimpan</label>
-                        </div>
-                     @endif
-                  @endif
+                  <x-admin.image-picker name="map_image" label="Gambar Peta / Latar Header Varian (opsional)"
+                     :current-path="$variant->map_image" alt="Gambar peta" directory="variants/maps" profile="wide"
+                     :remove-name="$isEdit ? 'remove_map_image' : null" remove-label="Hapus gambar latar saat disimpan"
+                     preview-style="max-height: 56px; object-fit: contain;"
+                     help="Profil lebar (maks. {{ SiteData::mediaWideMaxDimension() }} px), maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP." />
                </div>
             </div>
 

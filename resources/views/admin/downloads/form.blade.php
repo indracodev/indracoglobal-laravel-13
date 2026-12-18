@@ -59,14 +59,11 @@
 
             <div class="row g-3 mb-3">
                <div class="col-md-6">
-                  <label for="cover_image" class="form-label">Gambar Sampul (JPG/PNG/WebP, maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP)</label>
-                  <input type="file" id="cover_image" name="cover_image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
-                  @if ($download->cover_image)
-                     <div class="mt-2">
-                        <img src="{{ SiteData::mediaUrl($download->cover_image) }}" alt="{{ $download->title }}"
-                           class="rounded border" style="max-height: 90px;">
-                     </div>
-                  @endif
+                  <x-admin.image-picker name="cover_image" label="Gambar Sampul"
+                     :current-path="$download->cover_image" :alt="$download->title" directory="downloads/covers"
+                     :remove-name="$isEdit ? 'remove_cover_image' : null" remove-label="Hapus gambar sampul"
+                     preview-style="max-height: 90px; object-fit: contain;"
+                     help="JPG/PNG/WebP, maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP — atau pilih dari Galeri." />
                </div>
                <div class="col-md-6">
                   <label for="file" class="form-label">Berkas Unduhan (PDF, maks 20MB)</label>

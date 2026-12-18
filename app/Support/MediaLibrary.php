@@ -1,0 +1,459 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use SplFileInfo;
+
+class MediaLibrary
+{
+    /**
+     * Allowed upload directories mapped to human-readable Indonesian labels.
+     *
+     * @var array<string, string>
+     */
+    public const array FOLDER_LABELS = [
+        'products' => 'Produk',
+        'variants/circles' => 'Ikon Varian',
+        'variants/maps' => 'Peta / Latar Varian',
+        'brands/logos' => 'Logo Merek',
+        'brands/mega-menu' => 'Mega Menu Merek',
+        'brands' => 'Merek',
+        'banners' => 'Spanduk Produk',
+        'foodservices' => 'Jasa Boga',
+        'equipment' => 'Peralatan',
+        'news' => 'Berita',
+        'downloads/covers' => 'Sampul Unduhan',
+        'stores' => 'Toko Daring',
+        'online-stores' => 'Toko Daring',
+        'career-portals' => 'Portal Karier',
+        'factories' => 'Pabrik',
+        'pages/sections' => 'Bagian Halaman',
+        'branding' => 'Branding & SEO',
+        'media' => 'Umum',
+    ];
+
+    public const string BUILTIN_FOLDER_KEY = 'assets';
+
+    public const string BUILTIN_FOLDER_LABEL = 'Aset Bawaan';
+
+    /**
+     * @var list<string>
+     */
+    private const array IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
+
+    /**
+     * @var list<string>
+     */
+    private const array IGNORED_BUILTIN_PREFIXES = ['no-image', 'contoh-produk'];
+
+    /**
+     * List available gallery images across storage/app/public and (optionally) public/assets/images.
+     *
+     * @return array{items: list<array<string, mixed>>, folders: list<array{key: string, label: string, count: int}>, total: int}
+     */
+    public static function listItems(
+        ?string $folder = null,
+        ?string $search = null,
+        string $sort = 'newest',
+        bool $allowIco = false,
+        string $disk = 'public',
+    ): array {
+        $allowedExts = $allowIco
+            ? array_merge(self::IMAGE_EXTENSIONS, ['ico'])
+            : self::IMAGE_EXTENSIONS;
+
+        $allItems = array_merge(
+            self::scanStorageDisk($disk, $allowedExts),
+            self::scanBuiltinAssets($allowedExts),
+        );
+
+        // Hitung jumlah berkas per folder untuk dropdown filter
+        $folderCounts = [];
+        foreach ($allItems as $item) {
+            $key = $item['folder'];
+            $folderCounts[$key] = ($folderCounts[$key] ?? 0) + 1;
+        }
+
+        $folders = [];
+        foreach (self::FOLDER_LABELS as $key => $label) {
+            if (($folderCounts[$key] ?? 0) > 0) {
+                $folders[] = ['key' => $key, 'label' => $label, 'count' => $folderCounts[$key]];
+            }
+        }
+        foreach ($folderCounts as $key => $count) {
+            if ($key !== self::BUILTIN_FOLDER_KEY && ! isset(self::FOLDER_LABELS[$key])) {
+                $folders[] = ['key' => $key, 'label' => $key, 'count' => $count];
+            }
+        }
+        if (($folderCounts[self::BUILTIN_FOLDER_KEY] ?? 0) > 0) {
+            $folders[] = [
+                'key' => self::BUILTIN_FOLDER_KEY,
+                'label' => self::BUILTIN_FOLDER_LABEL,
+                'count' => $folderCounts[self::BUILTIN_FOLDER_KEY],
+            ];
+        }
+
+        $folderFilter = is_string($folder) ? trim($folder) : '';
+        $searchFilter = is_string($search) ? mb_strtolower(trim($search), 'UTF-8') : '';
+
+        $filtered = array_values(array_filter(
+            $allItems,
+            static function (array $item) use ($folderFilter, $searchFilter): bool {
+                if ($folderFilter !== '' && $folderFilter !== 'all') {
+                    if ($folderFilter === 'uploaded') {
+                        if ($item['is_builtin']) {
+                            return false;
+                        }
+                    } elseif ($item['folder'] !== $folderFilter) {
+                        return false;
+                    }
+                }
+
+                if ($searchFilter !== '') {
+                    $haystack = mb_strtolower($item['name'].' '.$item['path'].' '.$item['folder_label'], 'UTF-8');
+                    if (! str_contains($haystack, $searchFilter)) {
+                        return false;
+                    }
+                }
+
+                return true;
+            },
+        ));
+
+        usort($filtered, static function (array $a, array $b) use ($sort): int {
+            return match ($sort) {
+                'oldest' => $a['modified_at'] <=> $b['modified_at'],
+                'name_asc' => strcasecmp($a['name'], $b['name']),
+                'name_desc' => strcasecmp($b['name'], $a['name']),
+                'size_asc' => $a['size_bytes'] <=> $b['size_bytes'],
+                'size_desc' => $b['size_bytes'] <=> $a['size_bytes'],
+                default => ($a['is_builtin'] <=> $b['is_builtin']) ?: ($b['modified_at'] <=> $a['modified_at']),
+            };
+        });
+
+        return [
+            'items' => $filtered,
+            'folders' => $folders,
+            'total' => count($filtered),
+        ];
+    }
+
+    /**
+     * Build a single gallery item payload for a newly uploaded storage path.
+     *
+     * @return array<string, mixed>|null
+     */
+    public static function describeStoragePath(string $relativePath, string $disk = 'public'): ?array
+    {
+        $normalized = ltrim(trim($relativePath), '/');
+        if ($normalized === '' || ! Storage::disk($disk)->exists($normalized)) {
+            return null;
+        }
+
+        $size = (int) Storage::disk($disk)->size($normalized);
+        $modified = (int) Storage::disk($disk)->lastModified($normalized);
+        $folder = self::resolveFolderKey($normalized);
+
+        return [
+            'path' => $normalized,
+            'name' => basename($normalized),
+            'folder' => $folder,
+            'folder_label' => self::FOLDER_LABELS[$folder] ?? $folder,
+            'url' => SiteData::mediaUrl($normalized),
+            'size_bytes' => $size,
+            'size_label' => self::formatBytes($size),
+            'modified_at' => $modified,
+            'is_builtin' => false,
+        ];
+    }
+
+    /**
+     * Validate and normalize a user-selected gallery path.
+     * Only permits existing image files inside storage/app/public or public/assets/images.
+     */
+    public static function resolveSelectablePath(?string $raw, bool $allowIco = false, string $disk = 'public'): ?string
+    {
+        if ($raw === null || trim($raw) === '') {
+            return null;
+        }
+
+        $trimmed = trim($raw);
+        if (
+            preg_match('/^https?:\/\//i', $trimmed) === 1
+            || str_contains($trimmed, '..')
+            || str_contains($trimmed, '\\')
+            || str_contains($trimmed, "\0")
+        ) {
+            return null;
+        }
+
+        $normalized = ltrim($trimmed, '/');
+        if (str_starts_with($normalized, 'storage/')) {
+            $normalized = substr($normalized, strlen('storage/'));
+        }
+
+        $ext = strtolower(pathinfo($normalized, PATHINFO_EXTENSION));
+        $allowedExts = $allowIco
+            ? array_merge(self::IMAGE_EXTENSIONS, ['ico'])
+            : self::IMAGE_EXTENSIONS;
+
+        if (! in_array($ext, $allowedExts, true)) {
+            return null;
+        }
+
+        if (str_starts_with($normalized, 'assets/images/')) {
+            $publicCandidate = public_path($normalized);
+            $realBase = realpath(public_path('assets/images'));
+            $realTarget = realpath($publicCandidate);
+
+            if (
+                $realBase !== false
+                && $realTarget !== false
+                && str_starts_with($realTarget, $realBase.DIRECTORY_SEPARATOR)
+                && is_file($realTarget)
+            ) {
+                return $normalized;
+            }
+
+            return null;
+        }
+
+        if (Storage::disk($disk)->exists($normalized)) {
+            return $normalized;
+        }
+
+        return null;
+    }
+
+    /**
+     * Resolve an allowlisted upload directory key (defaults to 'media').
+     */
+    public static function sanitizeUploadDirectory(?string $directory): string
+    {
+        $clean = trim((string) $directory, "/ \t\n\r\0\x0B");
+
+        return isset(self::FOLDER_LABELS[$clean]) ? $clean : 'media';
+    }
+
+    /**
+     * Check whether a managed storage path is still referenced by ANY database record across all CMS tables.
+     */
+    public static function isReferenced(string $relativePath): bool
+    {
+        $normalized = ltrim(trim($relativePath), '/');
+        if ($normalized === '') {
+            return false;
+        }
+
+        $candidates = [$normalized, 'storage/'.$normalized];
+
+        /** @var array<string, list<string>> $directColumns */
+        $directColumns = [
+            'products' => ['image'],
+            'product_variants' => ['circle_image', 'map_image'],
+            'brands' => ['logo_light', 'logo_dark'],
+            'product_banners' => ['image'],
+            'foodservice_items' => ['image'],
+            'equipment_items' => ['image'],
+            'news_articles' => ['image'],
+            'downloads' => ['cover_image'],
+            'online_stores' => ['logo_light', 'logo_dark'],
+            'career_portals' => ['logo_light', 'logo_dark'],
+            'factories' => ['image'],
+            'page_sections' => ['image_light', 'image_dark'],
+        ];
+
+        foreach ($directColumns as $table => $columns) {
+            if (! Schema::hasTable($table)) {
+                continue;
+            }
+
+            $exists = DB::table($table)
+                ->where(static function ($query) use ($columns, $candidates): void {
+                    foreach ($columns as $idx => $col) {
+                        if ($idx === 0) {
+                            $query->whereIn($col, $candidates);
+                        } else {
+                            $query->orWhereIn($col, $candidates);
+                        }
+                    }
+                })
+                ->exists();
+
+            if ($exists) {
+                return true;
+            }
+        }
+
+        // Cek array JSON mega_menu_thumbnails pada tabel brands
+        if (Schema::hasTable('brands')) {
+            $brandThumbs = DB::table('brands')
+                ->whereNotNull('mega_menu_thumbnails')
+                ->pluck('mega_menu_thumbnails');
+
+            foreach ($brandThumbs as $rawJson) {
+                $decoded = is_string($rawJson) ? json_decode($rawJson, true) : $rawJson;
+                if (! is_array($decoded)) {
+                    continue;
+                }
+                foreach ($decoded as $entry) {
+                    if (is_string($entry) && in_array(ltrim(trim($entry), '/'), $candidates, true)) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        // Cek pengaturan gambar pada tabel site_settings
+        if (Schema::hasTable('site_settings')) {
+            $settingValues = DB::table('site_settings')
+                ->where('type', 'image')
+                ->pluck('value');
+
+            foreach ($settingValues as $rawJson) {
+                $decoded = is_string($rawJson) ? json_decode($rawJson, true) : $rawJson;
+                if (is_array($decoded)) {
+                    foreach ($decoded as $val) {
+                        if (is_string($val) && in_array(ltrim(trim($val), '/'), $candidates, true)) {
+                            return true;
+                        }
+                    }
+                } elseif (is_string($rawJson) && in_array(ltrim(trim($rawJson), '/'), $candidates, true)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param  list<string>  $allowedExts
+     * @return list<array<string, mixed>>
+     */
+    private static function scanStorageDisk(string $disk, array $allowedExts): array
+    {
+        $items = [];
+
+        foreach (Storage::disk($disk)->allFiles() as $file) {
+            $normalized = ltrim($file, '/');
+            $ext = strtolower(pathinfo($normalized, PATHINFO_EXTENSION));
+            if (! in_array($ext, $allowedExts, true)) {
+                continue;
+            }
+
+            $size = (int) Storage::disk($disk)->size($normalized);
+            $modified = (int) Storage::disk($disk)->lastModified($normalized);
+            $folder = self::resolveFolderKey($normalized);
+
+            $items[] = [
+                'path' => $normalized,
+                'name' => basename($normalized),
+                'folder' => $folder,
+                'folder_label' => self::FOLDER_LABELS[$folder] ?? $folder,
+                'url' => SiteData::mediaUrl($normalized),
+                'size_bytes' => $size,
+                'size_label' => self::formatBytes($size),
+                'modified_at' => $modified,
+                'is_builtin' => false,
+            ];
+        }
+
+        return $items;
+    }
+
+    /**
+     * @param  list<string>  $allowedExts
+     * @return list<array<string, mixed>>
+     */
+    private static function scanBuiltinAssets(array $allowedExts): array
+    {
+        $baseDir = public_path('assets/images');
+        if (! is_dir($baseDir)) {
+            return [];
+        }
+
+        $items = [];
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($baseDir, RecursiveDirectoryIterator::SKIP_DOTS),
+        );
+
+        /** @var SplFileInfo $fileInfo */
+        foreach ($iterator as $fileInfo) {
+            if (! $fileInfo->isFile()) {
+                continue;
+            }
+
+            $ext = strtolower($fileInfo->getExtension());
+            if (! in_array($ext, $allowedExts, true)) {
+                continue;
+            }
+
+            $filename = $fileInfo->getFilename();
+            $lowerName = strtolower($filename);
+            $skip = false;
+            foreach (self::IGNORED_BUILTIN_PREFIXES as $prefix) {
+                if (str_starts_with($lowerName, $prefix)) {
+                    $skip = true;
+                    break;
+                }
+            }
+            if ($skip) {
+                continue;
+            }
+
+            $relativeFromBase = ltrim(
+                str_replace('\\', '/', substr($fileInfo->getPathname(), strlen($baseDir))),
+                '/',
+            );
+            $path = 'assets/images/'.$relativeFromBase;
+            $size = (int) $fileInfo->getSize();
+            $modified = (int) $fileInfo->getMTime();
+
+            $items[] = [
+                'path' => $path,
+                'name' => $filename,
+                'folder' => self::BUILTIN_FOLDER_KEY,
+                'folder_label' => self::BUILTIN_FOLDER_LABEL,
+                'url' => asset($path),
+                'size_bytes' => $size,
+                'size_label' => self::formatBytes($size),
+                'modified_at' => $modified,
+                'is_builtin' => true,
+            ];
+        }
+
+        return $items;
+    }
+
+    private static function resolveFolderKey(string $relativePath): string
+    {
+        foreach (array_keys(self::FOLDER_LABELS) as $folderKey) {
+            if (str_starts_with($relativePath, $folderKey.'/')) {
+                return $folderKey;
+            }
+        }
+
+        $dir = dirname($relativePath);
+
+        return ($dir === '.' || $dir === '') ? 'media' : $dir;
+    }
+
+    private static function formatBytes(int $bytes): string
+    {
+        if ($bytes < 1024) {
+            return $bytes.' B';
+        }
+
+        if ($bytes < 1024 * 1024) {
+            return number_format($bytes / 1024, 1).' KB';
+        }
+
+        return number_format($bytes / (1024 * 1024), 2).' MB';
+    }
+}
