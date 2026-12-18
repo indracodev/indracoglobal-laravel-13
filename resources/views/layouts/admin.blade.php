@@ -50,6 +50,7 @@
       data-idle-logout-url="{{ route('logout') }}"
       data-idle-login-url="{{ route('login') }}"
    @endif>
+   @include('partials.page-progress')
    <a href="#main-content" class="skip-link visually-hidden-focusable btn btn-primary btn-sm">Langsung ke konten
       utama</a>
 

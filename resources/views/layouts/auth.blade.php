@@ -26,6 +26,7 @@
 
 <body class="d-flex flex-column min-vh-100"
    @if ($authBgUrl !== null) style="--auth-bg-image: url('{{ e($authBgUrl) }}');" @endif>
+   @include('partials.page-progress')
    <a href="#main-content" class="skip-link visually-hidden-focusable btn btn-primary btn-sm">Langsung ke konten
       utama</a>
 

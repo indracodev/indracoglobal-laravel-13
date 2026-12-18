@@ -69,8 +69,9 @@ Agar gaya dan skrip tidak saling tercampur antar-area, wajib mematuhi pembagian 
   - Menampung seluruh CSS khusus halaman masuk (latar, overlay, `.auth-card`).
 
 ### JavaScript (`public/assets/js/`)
-- **`theme-switcher.js` (Global — semua layout: `app`, `admin`, `auth`, `link`):**
-  - Pengalih tema global (`data-default-theme`, `[data-theme-invert]`, `[data-theme-toggle]`, `[data-theme-switcher]`, dan gambar adaptif `data-img-theme-*`).
+- **`theme-switcher.js` & `page-progress.js` (Global — semua layout: `app`, `admin`, `auth`, `link`):**
+  - `theme-switcher.js`: pengalih tema global (`data-default-theme`, `[data-theme-invert]`, `[data-theme-toggle]`, `[data-theme-switcher]`, dan gambar adaptif `data-img-theme-*`).
+  - `page-progress.js`: indikator progres pemuatan halaman global (`#page-load-progress`, `fixed-bottom`).
 - **`app.js` (Khusus halaman publik — `layouts/app.blade.php`):**
   - Seluruh interaksi area publik (header scroll, mega menu, sidebar seluler, fallback `<x-image-slot>`, modal pencarian, CAPTCHA kontak). Skrip berat khusus satu halaman (seperti GSAP di `pages/about.blade.php` atau scrollspy tab di `pages/products-supresso.blade.php`) tetap dimuat khusus pada halaman terkait.
 - **`admin.js` (Khusus panel admin — `layouts/admin.blade.php`):**

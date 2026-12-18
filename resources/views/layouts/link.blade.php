@@ -61,6 +61,7 @@
 </head>
 
 <body class="d-flex flex-column vh-100 overflow-hidden bg-body">
+   @include('partials.page-progress')
    <a href="#main-content"
       class="skip-link visually-hidden-focusable btn btn-primary btn-sm">{{ __('ui.skip_to_content') }}</a>
 

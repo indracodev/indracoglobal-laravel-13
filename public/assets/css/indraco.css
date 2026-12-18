@@ -101,3 +101,30 @@ body {
 .fs-small {
    font-size: small !important;
 }
+
+/* Indikator progres pemuatan halaman global (fixed-bottom 3px di semua layout) */
+.page-load-progress {
+   height: 3px;
+   z-index: 1080;
+   pointer-events: none;
+   opacity: 0;
+   transition: opacity 0.25s ease;
+}
+
+.page-load-progress.is-active {
+   opacity: 1;
+}
+
+.page-load-progress-bar {
+   width: 0;
+   height: 100%;
+   background-color: var(--indraco-color);
+   transition: width 0.22s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .page-load-progress,
+   .page-load-progress-bar {
+      transition: none;
+   }
+}
