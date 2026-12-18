@@ -339,14 +339,44 @@ class AdminCrudAndExportTest extends TestCase
             ->assertSee('<li>Formulasi Kustom</li>', false)
             ->assertDontSee('<script>alert(1)</script>', false);
 
-        // Deleting section removes managed uploaded image
+        // Fixed section cannot be deleted (protected against breaking public layout)
         $storedPath = $section->image_light;
         $this->actingAs($this->admin)
             ->delete(route('admin.pages.sections.destroy', [$businessesPage, $section]))
-            ->assertRedirect(route('admin.pages.edit', $businessesPage));
+            ->assertRedirect(route('admin.pages.edit', $businessesPage))
+            ->assertSessionHas('error');
 
-        Storage::disk('public')->assertMissing($storedPath);
-        $this->assertDatabaseMissing('page_sections', ['id' => $section->id]);
+        Storage::disk('public')->assertExists($storedPath);
+        $this->assertDatabaseHas('page_sections', ['id' => $section->id]);
+
+        // Dynamic prefix section (e.g. about/value_*) can be created and deleted with image cleanup
+        $dynamicImg = UploadedFile::fake()->image('value-test.png');
+        $this->actingAs($this->admin)
+            ->post(route('admin.pages.sections.store', $otherPage), [
+                'section_key' => 'value_excellence',
+                'label' => 'Keunggulan',
+                'title_id' => 'Keunggulan',
+                'body_id' => '<p>Menjaga standar tertinggi.</p>',
+                'image_light' => $dynamicImg,
+                'sort_order' => 20,
+                'is_active' => 1,
+            ])
+            ->assertRedirect(route('admin.pages.edit', $otherPage));
+
+        $dynamicSection = PageSection::query()
+            ->where('page_id', $otherPage->id)
+            ->where('section_key', 'value_excellence')
+            ->firstOrFail();
+        $dynamicStoredPath = $dynamicSection->image_light;
+        Storage::disk('public')->assertExists($dynamicStoredPath);
+
+        $this->actingAs($this->admin)
+            ->delete(route('admin.pages.sections.destroy', [$otherPage, $dynamicSection]))
+            ->assertRedirect(route('admin.pages.edit', $otherPage))
+            ->assertSessionHas('success');
+
+        Storage::disk('public')->assertMissing($dynamicStoredPath);
+        $this->assertDatabaseMissing('page_sections', ['id' => $dynamicSection->id]);
     }
 
     public function test_admin_can_crud_product_types_and_create_auto_composed_product_sku(): void

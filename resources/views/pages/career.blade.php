@@ -8,8 +8,11 @@
    $pageTitle = $cmsPage?->translated('title') ?: __('ui.career.title');
    $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
    $secHero = SiteData::pageSection('career', 'hero');
+   $hideHero = SiteData::isSectionDisabled('career', 'hero');
+   $hasStages = SiteData::hasPageSectionsWithPrefix('career', 'stage_');
    $secStages = SiteData::pageSectionsByPrefix('career', 'stage_');
    $secPortalsHeader = SiteData::pageSection('career', 'portals_header');
+   $hidePortalsHeader = SiteData::isSectionDisabled('career', 'portals_header');
 @endphp
 
 @section('title', $pageTitle)
@@ -36,6 +39,7 @@
    <section>
       <div class="container">
 
+         @unless ($hideHero)
          <div class="hero-banner text-dark mb-3" style="background-color: #f3f6f6">
             <div class="row g-0 row-cols-1 row-cols-lg-2 align-items-lg-center">
                <div class="col">
@@ -53,10 +57,14 @@
          <div class="mb-5 rich-content">
             {!! RichText::block($secHero?->translated('body') ?: __('ui.career.intro')) !!}
          </div>
+         @else
+            <h1 class="visually-hidden">{{ $pageTitle }}</h1>
+         @endunless
 
+         @if (! $hasStages || $secStages->isNotEmpty())
          <ul id="recruitment-stage"
             class="list-unstyled mb-5 row row-gap-5 row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 text-center align-items-baseline">
-            @if ($secStages->isNotEmpty())
+            @if ($hasStages)
                @foreach ($secStages as $stage)
                   @php
                      $stageNumber = $loop->iteration;
@@ -87,8 +95,11 @@
                @endforeach
             @endif
          </ul>
+         @endif
 
+         @unless ($hidePortalsHeader)
          <h2 class="fs-5 fw-bold text-center mb-5">{!! RichText::inline($secPortalsHeader?->translated('title') ?: __('ui.career.find_more')) !!}</h2>
+         @endunless
 
          <ul id="job-list" class="list-unstyled mb-5 d-flex flex-wrap justify-content-center gap-3 column-gap-lg-5">
             @foreach (($siteCareerPortals ?? collect()) as $portal)

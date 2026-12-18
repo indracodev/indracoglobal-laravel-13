@@ -73,7 +73,7 @@
             </div>
 
             <div class="mb-4">
-               <label for="image" class="form-label">Gambar Item (opsional, maks 4MB)</label>
+               <label for="image" class="form-label">Gambar Item (opsional, maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP)</label>
                <input type="file" id="image" name="image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
                @if ($item->image)
                   <div class="mt-2">

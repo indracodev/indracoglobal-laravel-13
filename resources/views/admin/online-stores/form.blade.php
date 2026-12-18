@@ -60,7 +60,7 @@
 
             <div class="row g-3 mb-3">
                <div class="col-md-6">
-                  <label for="logo_light" class="form-label">Logo Tema Terang (JPG/PNG/WebP, maks 2MB)</label>
+                  <label for="logo_light" class="form-label">Logo Tema Terang (JPG/PNG/WebP, maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP)</label>
                   <input type="file" id="logo_light" name="logo_light" class="form-control" accept=".jpg,.jpeg,.png,.webp">
                   @if ($store->logo_light)
                      <div class="mt-2 p-2 border rounded bg-light d-inline-block">

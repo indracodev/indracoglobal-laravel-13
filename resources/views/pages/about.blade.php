@@ -8,12 +8,19 @@
    $pageTitle = $cmsPage?->translated('title') ?: __('ui.about.title');
    $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
    $secIntro = SiteData::pageSection('about', 'intro');
+   $hideIntro = SiteData::isSectionDisabled('about', 'intro');
+   $hasTimelines = SiteData::hasPageSectionsWithPrefix('about', 'timeline_');
    $secTimelines = SiteData::pageSectionsByPrefix('about', 'timeline_');
    $secVision = SiteData::pageSection('about', 'vision');
+   $hideVision = SiteData::isSectionDisabled('about', 'vision');
    $secMission = SiteData::pageSection('about', 'mission');
+   $hideMission = SiteData::isSectionDisabled('about', 'mission');
    $secValuesHeader = SiteData::pageSection('about', 'values_header');
+   $hideValuesHeader = SiteData::isSectionDisabled('about', 'values_header');
+   $hasValues = SiteData::hasPageSectionsWithPrefix('about', 'value_');
    $secValues = SiteData::pageSectionsByPrefix('about', 'value_');
    $secFactoriesHeader = SiteData::pageSection('about', 'factories_header');
+   $hideFactoriesHeader = SiteData::isSectionDisabled('about', 'factories_header');
 @endphp
 
 @section('title', $pageTitle)
@@ -131,6 +138,7 @@
       </div>
    </div>
 
+   @unless ($hideIntro)
    <section class="section-content" aria-labelledby="about-title">
       <div class="section-header">
          <div class="container">
@@ -152,8 +160,9 @@
          </div>
       </div>
    </section>
+   @endunless
 
-   @if ($secTimelines->isNotEmpty())
+   @if ($hasTimelines)
       @foreach ($secTimelines as $timeline)
          @php
             $year = is_array($timeline->extra) && ! empty($timeline->extra['year'])
@@ -219,6 +228,7 @@
       @endforeach
    @endif
 
+   @if (! $hideVision || ! $hideMission)
    <section class="section-content" aria-labelledby="vision-mission-title">
       <h2 id="vision-mission-title" class="visually-hidden">{{ __('ui.about.vision_mission_sr') }}</h2>
       <div class="section-header">
@@ -229,22 +239,28 @@
       </div>
       <div class="section-body">
          <div class="container py-lg-5">
+            @unless ($hideVision)
             <div class="section-caption mb-5">
                <header class="d-flex gap-3 align-items-center mb-3">
                   <h3 class="caption-title mb-0 display-2 fw-bold text-capitalize">{!! RichText::inline($secVision?->translated('title') ?: __('ui.about.vision_title')) !!}</h3>
                </header>
                <div class="rich-content">{!! RichText::block($secVision?->translated('body') ?: __('ui.about.vision_text')) !!}</div>
             </div>
+            @endunless
+            @unless ($hideMission)
             <div class="section-caption">
                <header class="d-flex gap-3 align-items-center mb-3">
                   <h3 class="caption-title mb-0 display-2 fw-bold text-capitalize">{!! RichText::inline($secMission?->translated('title') ?: __('ui.about.mission_title')) !!}</h3>
                </header>
                <div class="rich-content">{!! RichText::block($secMission?->translated('body') ?: __('ui.about.mission_text')) !!}</div>
             </div>
+            @endunless
          </div>
       </div>
    </section>
+   @endif
 
+   @unless ($hideValuesHeader)
    <section class="section-content" aria-labelledby="value-title">
       <div class="section-header">
          <div class="container">
@@ -265,7 +281,7 @@
                </div>
                <div class="col order-lg-1">
                   <ul class="list-unstyled row row-cols-1 row-gap-5 row-cols-md-2 gx-md-5 row-cols-xl-3">
-                     @if ($secValues->isNotEmpty())
+                     @if ($hasValues)
                         @foreach ($secValues as $valSec)
                            @php
                               $valLight = SiteData::mediaUrl($valSec->image_light);
@@ -312,7 +328,9 @@
          </div>
       </div>
    </section>
+   @endunless
 
+   @unless ($hideFactoriesHeader)
    <section class="section-content mb-5" aria-labelledby="factory-title">
       <div class="section-header">
          <div class="container">
@@ -365,6 +383,7 @@
          </div>
       </div>
    </section>
+   @endunless
 @endsection
 
 @push('scripts')

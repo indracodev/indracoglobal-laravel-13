@@ -1,7 +1,15 @@
 @extends('layouts.link')
 
-@section('title', __('ui.links.title'))
-@section('meta_description', __('ui.links.meta_description'))
+@use('App\Support\SiteData')
+
+@php
+   $cmsPage = SiteData::page('links');
+   $pageTitle = $cmsPage?->translated('title') ?: __('ui.links.title');
+   $pageMetaDescription = $cmsPage?->translated('meta_description') ?: __('ui.links.meta_description');
+@endphp
+
+@section('title', $pageTitle)
+@section('meta_description', $pageMetaDescription)
 
 @push('styles')
    <style>

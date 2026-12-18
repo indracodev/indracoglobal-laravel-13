@@ -50,7 +50,7 @@
 
             <div class="row g-3 mb-4">
                <div class="col-md-5">
-                  <label for="image" class="form-label">Gambar Spanduk (JPG/PNG/WebP, maks 4MB)</label>
+                  <label for="image" class="form-label">Gambar Spanduk (JPG/PNG/WebP, maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP)</label>
                   <input type="file" id="image" name="image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
                   @if ($banner->image)
                      <div class="mt-2">

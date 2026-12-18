@@ -340,6 +340,20 @@ class PageSectionSeeder extends Seeder
                 ],
             ],
 
+            'products' => [
+                [
+                    'section_key' => 'order_cta',
+                    'title' => ['id' => 'Pesan produk kami melalui', 'en' => 'Order our products through'],
+                    'subtitle' => ['id' => 'Toko resmi kami', 'en' => 'Our official store'],
+                    'body' => [
+                        'id' => '<p>Juga tersedia di</p>',
+                        'en' => '<p>Also available on</p>',
+                    ],
+                    'extra' => ['label' => 'Ajakan Pemesanan Produk (CTA)'],
+                    'sort_order' => 1,
+                ],
+            ],
+
             'businesses' => [
                 [
                     'section_key' => 'export',

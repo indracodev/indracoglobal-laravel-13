@@ -9,13 +9,21 @@
    $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
 
    $secExport = SiteData::pageSection('businesses', 'export');
+   $hideExport = SiteData::isSectionDisabled('businesses', 'export');
    $secOem = SiteData::pageSection('businesses', 'oem');
+   $hideOem = SiteData::isSectionDisabled('businesses', 'oem');
    $secDistribution = SiteData::pageSection('businesses', 'distribution');
+   $hideDistribution = SiteData::isSectionDisabled('businesses', 'distribution');
    $secDomestic = SiteData::pageSection('businesses', 'distribution_domestic');
+   $hideDomestic = SiteData::isSectionDisabled('businesses', 'distribution_domestic');
    $secInternational = SiteData::pageSection('businesses', 'distribution_international');
+   $hideInternational = SiteData::isSectionDisabled('businesses', 'distribution_international');
    $secOnline = SiteData::pageSection('businesses', 'online');
+   $hideOnline = SiteData::isSectionDisabled('businesses', 'online');
    $secEcommerce = SiteData::pageSection('businesses', 'online_ecommerce');
+   $hideEcommerce = SiteData::isSectionDisabled('businesses', 'online_ecommerce');
    $secMarketplace = SiteData::pageSection('businesses', 'online_marketplace');
+   $hideMarketplace = SiteData::isSectionDisabled('businesses', 'online_marketplace');
 
    $exportLight = SiteData::mediaUrl($secExport?->image_light) ?? asset('assets/images/exim.png');
    $exportDark = SiteData::mediaUrl($secExport?->image_dark) ?? asset('assets/images/exim-invert.png');
@@ -52,6 +60,7 @@
    <h1 class="visually-hidden">{{ $pageTitle }}</h1>
    <div class="container">
 
+      @unless ($hideExport)
       <section class="py-5">
          <h2 class="display-5 fw-bold lh-sm">
             {!! RichText::inline($secExport?->translated('title') ?: __('ui.businesses.export_title')) !!}
@@ -84,8 +93,12 @@
             </li>
          </ul>
       </section>
+      @endunless
 
+      @unless ($hideOem)
+      @unless ($hideExport)
       <hr class="my-5">
+      @endunless
 
       <section class="py-5">
          <h2 class="display-5 fw-bold lh-sm">
@@ -120,7 +133,9 @@
             </li>
          </ul>
       </section>
+      @endunless
 
+      @if (! $hideDistribution && (! $hideDomestic || ! $hideInternational))
       <hr class="my-5">
 
       <section class="py-5">
@@ -131,6 +146,7 @@
             {!! RichText::inline($secDistribution?->translated('subtitle') ?: __('ui.businesses.distribution_lead')) !!}
          </p>
          <ul class="list-unstyled section-list">
+            @unless ($hideDomestic)
             <li>
                <article>
                   <div class="article-thumbnail ratio ratio-1x1">
@@ -142,6 +158,8 @@
                   <div class="rich-content">{!! RichText::block($secDomestic?->translated('body') ?: __('ui.businesses.domestic_text')) !!}</div>
                </article>
             </li>
+            @endunless
+            @unless ($hideInternational)
             <li>
                <article>
                   <div class="article-thumbnail ratio ratio-1x1">
@@ -153,9 +171,12 @@
                   <div class="rich-content">{!! RichText::block($secInternational?->translated('body') ?: __('ui.businesses.international_text')) !!}</div>
                </article>
             </li>
+            @endunless
          </ul>
       </section>
+      @endif
 
+      @if (! $hideOnline && (! $hideEcommerce || ! $hideMarketplace))
       <hr class="my-5">
 
       <section class="py-5 mb-5">
@@ -166,6 +187,7 @@
             {!! RichText::inline($secOnline?->translated('subtitle') ?: __('ui.businesses.online_lead')) !!}
          </p>
          <ul class="list-unstyled section-list">
+            @unless ($hideEcommerce)
             <li>
                <article>
                   <div class="article-thumbnail ratio ratio-1x1">
@@ -202,6 +224,8 @@
                   </ul>
                </article>
             </li>
+            @endunless
+            @unless ($hideMarketplace)
             <li>
                <article>
                   <div class="article-thumbnail ratio ratio-1x1">
@@ -238,8 +262,10 @@
                   </ul>
                </article>
             </li>
+            @endunless
          </ul>
       </section>
+      @endif
 
    </div><!-- end container -->
 @endsection

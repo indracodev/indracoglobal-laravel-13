@@ -770,11 +770,11 @@ class SiteData
     }
 
     /**
-     * Retrieve all active sections for a CMS page keyed by section_key (plain-array cached).
+     * Retrieve ALL sections (active and inactive) for a CMS page keyed by section_key (plain-array cached).
      *
      * @return Collection<string, PageSection>
      */
-    public static function pageSections(string $pageSlug): Collection
+    public static function allPageSections(string $pageSlug): Collection
     {
         if (! isset(self::$memo['page_sections'])) {
             $rows = Cache::remember(self::CACHE_KEY_PREFIX.'page_sections', 3600, static function (): array {
@@ -782,7 +782,8 @@ class SiteData
                     return [];
                 }
 
-                return PageSection::active()
+                return PageSection::query()
+                    ->orderBy('sort_order')
                     ->orderBy('id')
                     ->get()
                     ->map(static fn (PageSection $model): array => $model->getAttributes())
@@ -807,11 +808,41 @@ class SiteData
     }
 
     /**
+     * Retrieve all active sections for a CMS page keyed by section_key (plain-array cached).
+     *
+     * @return Collection<string, PageSection>
+     */
+    public static function pageSections(string $pageSlug): Collection
+    {
+        return self::allPageSections($pageSlug)
+            ->filter(static fn (PageSection $section): bool => (bool) $section->is_active);
+    }
+
+    /**
      * Retrieve a single active section for a CMS page by its section_key.
      */
     public static function pageSection(string $pageSlug, string $sectionKey): ?PageSection
     {
         return self::pageSections($pageSlug)->get($sectionKey);
+    }
+
+    /**
+     * Determine whether a section record exists in DB and was explicitly deactivated by an admin.
+     */
+    public static function isSectionDisabled(string $pageSlug, string $sectionKey): bool
+    {
+        $record = self::allPageSections($pageSlug)->get($sectionKey);
+
+        return $record instanceof PageSection && ! $record->is_active;
+    }
+
+    /**
+     * Determine whether any section (active or inactive) exists for a page with the given key prefix.
+     */
+    public static function hasPageSectionsWithPrefix(string $pageSlug, string $prefix): bool
+    {
+        return self::allPageSections($pageSlug)
+            ->contains(static fn (PageSection $section): bool => str_starts_with($section->section_key, $prefix));
     }
 
     /**

@@ -5,12 +5,16 @@ namespace Tests\Feature;
 use App\Mail\ContactMessageReceived;
 use App\Models\NewsArticle;
 use App\Models\OnlineStore;
+use App\Models\Page;
+use App\Models\PageSection;
 use App\Models\SalesContact;
 use App\Models\SiteSetting;
 use App\Models\User;
 use App\Support\ContactCaptcha;
 use App\Support\MediaUploader;
 use App\Support\SiteData;
+use Database\Seeders\PageSectionSeeder;
+use Database\Seeders\PublicationsAndPagesSeeder;
 use Database\Seeders\SiteStructureSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -462,5 +466,128 @@ class CmsEditabilityAndAdminAccountsTest extends TestCase
         $settingsPage->assertOk();
         $settingsPage->assertSee('class="collapse show" id="navTreeSettings"', false);
         $settingsPage->assertSee('class="collapse " id="navTreeCatalog"', false);
+    }
+
+    public function test_static_page_section_tracing_smart_fields_and_deactivation(): void
+    {
+        $this->seed(PublicationsAndPagesSeeder::class);
+        $this->seed(PageSectionSeeder::class);
+        SiteData::clearCache();
+
+        $homePage = Page::query()->where('slug', 'home')->firstOrFail();
+        $privacyPage = Page::query()->where('slug', 'privacy')->firstOrFail();
+        $productsPage = Page::query()->where('slug', 'products')->firstOrFail();
+        $linksPage = Page::query()->where('slug', 'links')->firstOrFail();
+
+        // 1. Editor dokumen hanya muncul di privacy/terms, tidak di home
+        $this->actingAs($this->admin)
+            ->get(route('admin.pages.edit', $homePage))
+            ->assertOk()
+            ->assertDontSee('Konten Dokumen Kustom (ID)')
+            ->assertSee('Lihat Halaman Publik');
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.pages.edit', $privacyPage))
+            ->assertOk()
+            ->assertSee('Konten Dokumen Kustom (ID)');
+
+        // 2. Form section newsletter hanya menampilkan field judul (tanpa year/gambar)
+        $newsletterSec = PageSection::query()
+            ->where('page_id', $homePage->id)
+            ->where('section_key', 'newsletter')
+            ->firstOrFail();
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.pages.sections.edit', [$homePage, $newsletterSec]))
+            ->assertOk()
+            ->assertSee('Judul Bagian (ID)')
+            ->assertDontSee('name="year"', false)
+            ->assertDontSee('name="image_light"', false)
+            ->assertDontSee('name="image_dark"', false);
+
+        // 3. Kunci section tidak dikenali di home ditolak, sedangkan prefiks focus_* diterima & tampil di beranda
+        $this->actingAs($this->admin)
+            ->post(route('admin.pages.sections.store', $homePage), [
+                'section_key' => 'random_unused_block',
+                'title_id' => 'Tidak Valid',
+                'is_active' => '1',
+            ])
+            ->assertSessionHasErrors('section_key');
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.pages.sections.store', $homePage), [
+                'section_key' => 'focus_export_global',
+                'label' => 'Fokus Ekspor Global',
+                'title_id' => 'Ekspor Global Dinamis',
+                'body_id' => '<p>Menjangkau pasar dunia.</p>',
+                'sort_order' => 8,
+                'is_active' => '1',
+            ])
+            ->assertRedirect(route('admin.pages.edit', $homePage));
+
+        $this->get('/id')
+            ->assertOk()
+            ->assertSee('Ekspor Global Dinamis');
+
+        // 4. Menonaktifkan section fixed (store_promo) benar-benar menyembunyikan blok di beranda
+        $storePromo = PageSection::query()
+            ->where('page_id', $homePage->id)
+            ->where('section_key', 'store_promo')
+            ->firstOrFail();
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.pages.sections.update', [$homePage, $storePromo]), [
+                'section_key' => 'tampered_key', // harus diabaikan karena fixed
+                'label' => 'Promo INDRACO Store',
+                'body_id' => '<p>Promo disembunyikan.</p>',
+                'sort_order' => 9,
+                'is_active' => '0',
+            ])
+            ->assertRedirect(route('admin.pages.edit', $homePage));
+
+        $storePromo->refresh();
+        $this->assertSame('store_promo', $storePromo->section_key);
+        $this->assertFalse($storePromo->is_active);
+
+        $this->get('/id')
+            ->assertOk()
+            ->assertDontSee('cart-indracostore.png');
+
+        // 5. Halaman links & CTA products dapat diubah via Halaman Statis
+        $this->actingAs($this->admin)
+            ->put(route('admin.pages.update', $linksPage), [
+                'title_id' => 'Pusat Tautan INDRACO',
+                'meta_description_id' => 'Meta tautan kustom INDRACO',
+                'is_active' => '1',
+            ])
+            ->assertRedirect(route('admin.pages.edit', $linksPage));
+
+        $this->get('/id/links')
+            ->assertOk()
+            ->assertSee('Pusat Tautan INDRACO')
+            ->assertSee('Meta tautan kustom INDRACO');
+
+        $orderCta = PageSection::query()
+            ->where('page_id', $productsPage->id)
+            ->where('section_key', 'order_cta')
+            ->firstOrFail();
+
+        $this->actingAs($this->admin)
+            ->put(route('admin.pages.sections.update', [$productsPage, $orderCta]), [
+                'section_key' => 'order_cta',
+                'label' => 'Ajakan Pemesanan Produk',
+                'title_id' => 'Belanja Produk Resmi Kami',
+                'subtitle_id' => 'Gerai Online Utama',
+                'body_id' => '<p>Tersedia juga di marketplace pilihan</p>',
+                'sort_order' => 1,
+                'is_active' => '1',
+            ])
+            ->assertRedirect(route('admin.pages.edit', $productsPage));
+
+        $this->get('/id/products')
+            ->assertOk()
+            ->assertSee('Belanja Produk Resmi Kami')
+            ->assertSee('Gerai Online Utama')
+            ->assertSee('Tersedia juga di marketplace pilihan');
     }
 }

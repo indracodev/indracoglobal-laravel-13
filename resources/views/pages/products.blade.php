@@ -1,11 +1,14 @@
 @extends('layouts.app')
 
+@use('App\Support\RichText')
 @use('App\Support\SiteData')
 
 @php
    $cmsPage = SiteData::page('products');
    $pageTitle = $cmsPage?->translated('title') ?: __('ui.products.title');
    $pageMetaDescription = $cmsPage?->translated('meta_description') ?: '';
+   $secOrderCta = SiteData::pageSection('products', 'order_cta');
+   $hideOrderCta = SiteData::isSectionDisabled('products', 'order_cta');
    $indracoStore = SiteData::indracoStore();
    $indracoStoreUrl = SiteData::indracoStoreUrl();
    $indracoStoreName = $indracoStore?->name ?: 'INDRACO Store';
@@ -120,12 +123,13 @@
       </div><!-- end container -->
    </section>
 
+   @unless ($hideOrderCta)
    <section class="text-center py-5 text-light" style="background-color: var(--indraco-color-secondary);">
       <div class="container-fluid py-5">
          <h2 class="fs-3 fw-bold mb-5">
-            {{ __('ui.products.order_heading') }}
+            {!! RichText::inline($secOrderCta?->translated('title') ?: __('ui.products.order_heading')) !!}
          </h2>
-         <div>{{ __('ui.products.indraco_store_label') }}</div>
+         <div>{!! RichText::inline($secOrderCta?->translated('subtitle') ?: __('ui.products.indraco_store_label')) !!}</div>
          @if ($indracoStoreUrl)
             <a href="{{ $indracoStoreUrl }}" target="_blank" rel="noopener noreferrer"
                class="link-body-emphasis text-decoration-none"
@@ -137,7 +141,9 @@
             <img src="{{ $indracoStoreLogo }}" alt="Logo {{ $indracoStoreName }}" loading="lazy" decoding="async"
                class="w-100 h-auto" style="max-width: 360px;">
          @endif
-         <div class="mt-5 mb-3">{{ __('ui.products.also_available') }}</div>
+         <div class="mt-5 mb-3">
+            {!! RichText::inline($secOrderCta?->translated('body') ? RichText::plainText($secOrderCta->translated('body')) : __('ui.products.also_available')) !!}
+         </div>
          <ul class="list-unstyled olshop-list justify-content-center column-gap-xl-5">
             @foreach ($siteMarketplaces ?? collect() as $shop)
                @php $logoInvert = SiteData::mediaUrl($shop->logo_dark) ?? SiteData::mediaUrl($shop->logo_light); @endphp
@@ -160,4 +166,5 @@
          </ul>
       </div><!-- end container -->
    </section>
+   @endunless
 @endsection

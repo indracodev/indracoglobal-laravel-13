@@ -11,7 +11,8 @@
 
 @section('title', __('ui.products.brand_prefix') . ' ' . $brand->name)
 @php
-   $supressoMetaDesc = $brand->translated('description') ?: $brand->name . ' — ' . __('ui.seo.default_description');
+   $supressoMetaDesc = $brand->translated('description')
+       ?: $brand->name . ' — ' . (SiteData::setting('seo_default_description') ?: __('ui.seo.default_description'));
 @endphp
 @section('meta_description', \Illuminate\Support\Str::limit(strip_tags($supressoMetaDesc), 160))
 

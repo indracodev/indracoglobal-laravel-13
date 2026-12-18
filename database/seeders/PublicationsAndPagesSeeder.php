@@ -116,6 +116,14 @@ class PublicationsAndPagesSeeder extends Seeder
                     'en' => 'Terms and Conditions governing access to and use of the official website and services of PT. INDRACO GLOBAL INDONESIA.',
                 ],
             ],
+            [
+                'slug' => 'links',
+                'title' => ['id' => 'Tautan Resmi', 'en' => 'Official Links'],
+                'meta_description' => [
+                    'id' => 'Akses seluruh tautan resmi INDRACO Global Indonesia: situs web, toko daring, lokapasar, dan media sosial.',
+                    'en' => 'Access all official links of INDRACO Global Indonesia: website, online stores, marketplaces, and social media.',
+                ],
+            ],
         ];
 
         foreach ($pages as $page) {

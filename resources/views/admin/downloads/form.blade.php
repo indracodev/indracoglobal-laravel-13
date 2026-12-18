@@ -59,7 +59,7 @@
 
             <div class="row g-3 mb-3">
                <div class="col-md-6">
-                  <label for="cover_image" class="form-label">Gambar Sampul (JPG/PNG/WebP, maks 4MB)</label>
+                  <label for="cover_image" class="form-label">Gambar Sampul (JPG/PNG/WebP, maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP)</label>
                   <input type="file" id="cover_image" name="cover_image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
                   @if ($download->cover_image)
                      <div class="mt-2">

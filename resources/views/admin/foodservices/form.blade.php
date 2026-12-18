@@ -60,7 +60,7 @@
                      value="{{ old('slug', $item->slug) }}" placeholder="Otomatis dari nama ID">
                </div>
                <div class="col-md-6">
-                  <label for="image" class="form-label">Gambar Ilustrasi (opsional, maks 4MB)</label>
+                  <label for="image" class="form-label">Gambar Ilustrasi (opsional, maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP)</label>
                   <input type="file" id="image" name="image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
                   @if ($item->image)
                      <div class="mt-2">

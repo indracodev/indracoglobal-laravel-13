@@ -73,7 +73,7 @@
                      value="{{ old('maps_url', $factory->maps_url) }}" placeholder="https://maps.app.goo.gl/...">
                </div>
                <div class="col-md-6">
-                  <label for="image" class="form-label">Foto Pabrik (JPG/PNG/WebP, maks 4MB)</label>
+                  <label for="image" class="form-label">Foto Pabrik (JPG/PNG/WebP, maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP)</label>
                   <input type="file" id="image" name="image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
                   @if ($factory->image)
                      <div class="mt-2">
