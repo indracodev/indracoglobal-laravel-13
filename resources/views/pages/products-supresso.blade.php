@@ -69,7 +69,7 @@
             top: 2rem;
             right: 0;
             margin-bottom: 0;
-            filter: blur(1px) opacity(.75);
+            filter: opacity(.5);
          }
 
          .variant-header {

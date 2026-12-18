@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'slug',
     'name',
     'color_hex',
+    'text_color_mode',
     'circle_image',
     'map_image',
     'description',
@@ -32,6 +33,21 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ProductVariant extends Model
 {
     use HasTranslations;
+
+    public const string TEXT_COLOR_AUTO = 'auto';
+
+    public const string TEXT_COLOR_LIGHT = 'light';
+
+    public const string TEXT_COLOR_DARK = 'dark';
+
+    /**
+     * @var list<string>
+     */
+    public const array TEXT_COLOR_MODES = [
+        self::TEXT_COLOR_AUTO,
+        self::TEXT_COLOR_LIGHT,
+        self::TEXT_COLOR_DARK,
+    ];
 
     /**
      * @return array<string, string>
@@ -93,11 +109,19 @@ class ProductVariant extends Model
     }
 
     /**
-     * Return the WCAG-optimal Bootstrap text utility class ('text-white' or 'text-dark')
+     * Return the configured or WCAG-optimal Bootstrap text utility class ('text-white' or 'text-dark')
      * for text rendered directly over this variant's theme background color.
      */
     public function contrastTextClass(string $fallback = '#0c86ad'): string
     {
+        if ($this->text_color_mode === self::TEXT_COLOR_LIGHT) {
+            return 'text-white';
+        }
+
+        if ($this->text_color_mode === self::TEXT_COLOR_DARK) {
+            return 'text-dark';
+        }
+
         $hex = ltrim($this->safeColorHex($fallback), '#');
         $channels = [
             hexdec(substr($hex, 0, 2)) / 255,

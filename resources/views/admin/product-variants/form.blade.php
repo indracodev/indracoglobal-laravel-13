@@ -97,6 +97,22 @@
                         value="{{ $colorValue }}" placeholder="#0c86ad" pattern="^#[0-9a-fA-F]{6}$">
                   </div>
                   <div class="form-text">Kosongkan bila tidak memakai warna khusus. Contoh Aceh Gayo: <code>#0c86ad</code>.</div>
+
+                  @php
+                     $selectedTextColorMode = old('text_color_mode', $variant->text_color_mode ?: \App\Models\ProductVariant::TEXT_COLOR_AUTO);
+                  @endphp
+                  <label for="text_color_mode" class="form-label mt-3">Warna Teks Header (Supresso)</label>
+                  <select id="text_color_mode" name="text_color_mode" class="form-select">
+                     <option value="{{ \App\Models\ProductVariant::TEXT_COLOR_AUTO }}" @selected($selectedTextColorMode === \App\Models\ProductVariant::TEXT_COLOR_AUTO)>
+                        Otomatis (sesuaikan kontras)
+                     </option>
+                     <option value="{{ \App\Models\ProductVariant::TEXT_COLOR_LIGHT }}" @selected($selectedTextColorMode === \App\Models\ProductVariant::TEXT_COLOR_LIGHT)>
+                        Putih (Terang)
+                     </option>
+                     <option value="{{ \App\Models\ProductVariant::TEXT_COLOR_DARK }}" @selected($selectedTextColorMode === \App\Models\ProductVariant::TEXT_COLOR_DARK)>
+                        Gelap
+                     </option>
+                  </select>
                </div>
                <div class="col-md-4">
                   <label for="circle_image" class="form-label">Ikon Lingkaran Navigasi (opsional)</label>

@@ -39,6 +39,19 @@ class ProductCatalogAuditImprovementsTest extends TestCase
         $this->assertSame('text-dark', $lightBeige->contrastTextClass());
         $this->assertSame('text-white', $darkGreen->contrastTextClass());
         $this->assertSame('text-white', $darkPlum->contrastTextClass());
+
+        // Override manual Warna Teks Header (Putih / Gelap / Otomatis)
+        $lightYellowForcedWhite = new ProductVariant([
+            'color_hex' => '#facd00',
+            'text_color_mode' => ProductVariant::TEXT_COLOR_LIGHT,
+        ]);
+        $darkPlumForcedDark = new ProductVariant([
+            'color_hex' => '#483749',
+            'text_color_mode' => ProductVariant::TEXT_COLOR_DARK,
+        ]);
+
+        $this->assertSame('text-white', $lightYellowForcedWhite->contrastTextClass());
+        $this->assertSame('text-dark', $darkPlumForcedDark->contrastTextClass());
     }
 
     public function test_admin_can_filter_products_by_missing_image_search_and_return_to_same_filters(): void
@@ -259,6 +272,7 @@ class ProductCatalogAuditImprovementsTest extends TestCase
                 'name_id' => 'Toraja Kalosi',
                 'name_en' => 'Toraja Kalosi',
                 'color_hex' => '#facd00',
+                'text_color_mode' => ProductVariant::TEXT_COLOR_LIGHT,
                 'circle_image' => $circle,
                 'map_image' => $wideMap,
                 'is_active' => '1',
@@ -266,6 +280,8 @@ class ProductCatalogAuditImprovementsTest extends TestCase
             ->assertRedirect();
 
         $variant->refresh();
+        $this->assertSame(ProductVariant::TEXT_COLOR_LIGHT, $variant->text_color_mode);
+        $this->assertSame('text-white', $variant->contrastTextClass());
         $this->assertNotNull($variant->circle_image);
         $this->assertNotNull($variant->map_image);
 
