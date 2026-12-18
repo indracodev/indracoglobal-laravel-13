@@ -18,7 +18,12 @@
    </div>
 
    <form method="get" action="{{ route('admin.products.index') }}" class="row g-2 align-items-end mb-3">
-      <div class="col-sm-6 col-md-4">
+      <div class="col-sm-6 col-lg-3">
+         <label for="filter_q" class="form-label small text-body-secondary mb-1">Cari Produk / Slug</label>
+         <input type="search" id="filter_q" name="q" class="form-control form-control-sm"
+            value="{{ $search ?? '' }}" placeholder="Nama, varian, atau slug...">
+      </div>
+      <div class="col-sm-6 col-lg-3">
          <label for="filter_brand_id" class="form-label small text-body-secondary mb-1">Filter Merek</label>
          <select id="filter_brand_id" name="brand_id" class="form-select form-select-sm">
             <option value="">Semua Merek</option>
@@ -29,9 +34,31 @@
             @endforeach
          </select>
       </div>
+      <div class="col-sm-6 col-lg-2">
+         <label for="filter_variant_id" class="form-label small text-body-secondary mb-1">Filter Varian</label>
+         <select id="filter_variant_id" name="variant_id" class="form-select form-select-sm">
+            <option value="">Semua Varian</option>
+            @foreach ($variants as $variant)
+               <option value="{{ $variant->id }}" @selected((string) ($selectedVariantId ?? '') === (string) $variant->id)>
+                  @if (! $selectedBrandId)
+                     {{ $variant->brand?->name }} —
+                  @endif
+                  {{ $variant->translated('name', 'id') }}
+               </option>
+            @endforeach
+         </select>
+      </div>
+      <div class="col-sm-6 col-lg-2">
+         <label for="filter_image_status" class="form-label small text-body-secondary mb-1">Status Foto</label>
+         <select id="filter_image_status" name="image_status" class="form-select form-select-sm">
+            <option value="">Semua</option>
+            <option value="missing" @selected(($selectedImageStatus ?? '') === 'missing')>Belum Ada Foto</option>
+            <option value="present" @selected(($selectedImageStatus ?? '') === 'present')>Sudah Ada Foto</option>
+         </select>
+      </div>
       <div class="col-auto">
          <button type="submit" class="btn btn-outline-primary btn-sm">Terapkan</button>
-         @if ($selectedBrandId)
+         @if ($selectedBrandId || ($selectedVariantId ?? null) || ($selectedImageStatus ?? '') !== '' || ($search ?? '') !== '')
             <a href="{{ route('admin.products.index') }}" class="btn btn-outline-secondary btn-sm">Atur Ulang</a>
          @endif
       </div>
@@ -64,7 +91,12 @@
                            @if ($product->image)
                               <img src="{{ SiteData::mediaUrl($product->image) }}"
                                  alt="{{ $displayTitle }}"
-                                 class="rounded border bg-body-tertiary" style="width: 44px; height: 44px; object-fit: contain;">
+                                 class="rounded border bg-body-tertiary flex-shrink-0" style="width: 44px; height: 44px; object-fit: contain;">
+                           @else
+                              <span class="rounded border bg-body-tertiary text-body-secondary d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                                 style="width: 44px; height: 44px;" title="Belum ada foto" aria-label="Belum ada foto">
+                                 <i class="bi bi-image" aria-hidden="true"></i>
+                              </span>
                            @endif
                            <div>
                               <div class="fw-medium">{{ $displayTitle }}</div>
@@ -106,7 +138,8 @@
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.products.create', ['duplicate' => $product->id]) }}"
                            class="btn btn-outline-secondary btn-sm">Duplikat</a>
-                        <a href="{{ route('admin.products.edit', $product) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>
+                        <a href="{{ route('admin.products.edit', array_merge(['product' => $product], $returnFilters ?? [])) }}"
+                           class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.products.destroy', $product) }}"
                            class="d-inline" onsubmit="return confirm('Hapus produk ini?');">
                            @csrf

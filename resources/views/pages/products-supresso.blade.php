@@ -213,7 +213,7 @@
                                $ingredient !== '';
                         @endphp
                         <li class="variant-item" id="{{ $variantAnchor }}">
-                           <header class="variant-header overflow-hidden text-white position-relative"
+                           <header class="variant-header overflow-hidden {{ $variant->contrastTextClass() }} position-relative"
                               style="background-color: {{ $variantColor }};">
                               <div class="container">
                                  <div class="row align-items-lg-end">
@@ -243,10 +243,7 @@
                                                 @endif
                                                 @if ($variant->acidity_score !== null)
                                                    <br>
-                                                   <span
-                                                      aria-label="{{ __('ui.products.out_of_five', ['score' => $variant->acidity_score]) }}">
-                                                      {{ SiteData::ratingDots((float) $variant->acidity_score) }}
-                                                   </span>
+                                                   <x-rating-dots :score="$variant->acidity_score" />
                                                 @endif
                                              </p>
                                           @endif
@@ -257,10 +254,7 @@
                                                 @endif
                                                 @if ($variant->body_score !== null)
                                                    <br>
-                                                   <span
-                                                      aria-label="{{ __('ui.products.out_of_five', ['score' => $variant->body_score]) }}">
-                                                      {{ SiteData::ratingDots((float) $variant->body_score) }}
-                                                   </span>
+                                                   <x-rating-dots :score="$variant->body_score" />
                                                 @endif
                                              </p>
                                           @endif

@@ -18,7 +18,12 @@
    </div>
 
    <form method="get" action="{{ route('admin.product-variants.index') }}" class="row g-2 align-items-end mb-3">
-      <div class="col-sm-6 col-md-4">
+      <div class="col-sm-6 col-lg-3">
+         <label for="filter_q" class="form-label small text-body-secondary mb-1">Cari Varian / Slug</label>
+         <input type="search" id="filter_q" name="q" class="form-control form-control-sm"
+            value="{{ $search ?? '' }}" placeholder="Nama varian atau slug...">
+      </div>
+      <div class="col-sm-6 col-lg-3">
          <label for="filter_brand_id" class="form-label small text-body-secondary mb-1">Filter Merek</label>
          <select id="filter_brand_id" name="brand_id" class="form-select form-select-sm">
             <option value="">Semua Merek</option>
@@ -29,9 +34,17 @@
             @endforeach
          </select>
       </div>
+      <div class="col-sm-6 col-lg-3">
+         <label for="filter_image_status" class="form-label small text-body-secondary mb-1">Status Media</label>
+         <select id="filter_image_status" name="image_status" class="form-select form-select-sm">
+            <option value="">Semua</option>
+            <option value="missing" @selected(($selectedImageStatus ?? '') === 'missing')>Ikon / Latar Belum Lengkap</option>
+            <option value="present" @selected(($selectedImageStatus ?? '') === 'present')>Sudah Ada Ikon</option>
+         </select>
+      </div>
       <div class="col-auto">
          <button type="submit" class="btn btn-outline-primary btn-sm">Terapkan</button>
-         @if ($selectedBrandId)
+         @if ($selectedBrandId || ($selectedImageStatus ?? '') !== '' || ($search ?? '') !== '')
             <a href="{{ route('admin.product-variants.index') }}" class="btn btn-outline-secondary btn-sm">Atur Ulang</a>
          @endif
       </div>
@@ -66,11 +79,21 @@
                            @if ($variant->circle_image)
                               <img src="{{ SiteData::mediaUrl($variant->circle_image) }}"
                                  alt="{{ $variant->translated('name', 'id') }}"
-                                 class="rounded-circle border" style="width: 32px; height: 32px; object-fit: cover;">
+                                 class="rounded-circle border flex-shrink-0" style="width: 32px; height: 32px; object-fit: cover;">
+                           @else
+                              <span class="rounded-circle border bg-body-tertiary text-body-secondary d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                                 style="width: 32px; height: 32px;" title="Belum ada ikon lingkaran" aria-label="Belum ada ikon lingkaran">
+                                 <i class="bi bi-image small" aria-hidden="true"></i>
+                              </span>
                            @endif
                            <div>
                               <div class="fw-medium">{{ $variant->rawTranslation('name', 'id') }}</div>
-                              <div class="small text-body-secondary"><code>{{ $variant->slug }}</code></div>
+                              <div class="small text-body-secondary">
+                                 <code>{{ $variant->slug }}</code>
+                                 @if ($variant->brand?->layout_type === \App\Models\Brand::LAYOUT_SUPRESSO)
+                                    &middot; Latar: {{ $variant->map_image ? 'Ada' : 'Belum' }}
+                                 @endif
+                              </div>
                            </div>
                         </div>
                      </td>
@@ -97,7 +120,8 @@
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.product-variants.create', ['duplicate' => $variant->id]) }}"
                            class="btn btn-outline-secondary btn-sm">Duplikat</a>
-                        <a href="{{ route('admin.product-variants.edit', $variant) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>
+                        <a href="{{ route('admin.product-variants.edit', array_merge(['product_variant' => $variant], $returnFilters ?? [])) }}"
+                           class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.product-variants.destroy', $variant) }}"
                            class="d-inline" onsubmit="return confirm('Hapus varian ini? Produk di bawahnya akan dilepas dari varian ini.');">
                            @csrf

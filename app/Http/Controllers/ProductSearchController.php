@@ -33,49 +33,57 @@ class ProductSearchController extends Controller
             });
 
         if ($query !== '') {
-            $escaped = addcslashes(mb_strtolower($query, 'UTF-8'), '%_\\');
-            $lowerPattern = '%'.$escaped.'%';
+            $tokens = array_values(array_unique(array_filter(
+                preg_split('/\s+/u', mb_strtolower($query, 'UTF-8')) ?: [],
+                static fn (string $token): bool => $token !== '',
+            )));
+            $tokens = array_slice($tokens, 0, 6);
             $escapeClause = $this->likeEscapeClause($builder->getConnection()->getDriverName());
 
-            $builder->where(function (Builder $sub) use ($lowerPattern, $escapeClause): void {
-                $this->whereJsonLikeInsensitive($sub, 'products.name', 'id', $lowerPattern, 'and');
-                $this->whereJsonLikeInsensitive($sub, 'products.name', 'en', $lowerPattern, 'or');
-                $this->whereJsonLikeInsensitive($sub, 'products.pack_label', 'id', $lowerPattern, 'or');
-                $this->whereJsonLikeInsensitive($sub, 'products.pack_label', 'en', $lowerPattern, 'or');
+            foreach ($tokens as $token) {
+                $escaped = addcslashes($token, '%_\\');
+                $lowerPattern = '%'.$escaped.'%';
 
-                $sub->orWhereHas('brand', static function (Builder $b) use ($lowerPattern, $escapeClause): void {
-                    $b->whereRaw("LOWER(brands.name) LIKE ?{$escapeClause}", [$lowerPattern]);
-                });
+                $builder->where(function (Builder $sub) use ($lowerPattern, $escapeClause): void {
+                    $this->whereJsonLikeInsensitive($sub, 'products.name', 'id', $lowerPattern, 'and');
+                    $this->whereJsonLikeInsensitive($sub, 'products.name', 'en', $lowerPattern, 'or');
+                    $this->whereJsonLikeInsensitive($sub, 'products.pack_label', 'id', $lowerPattern, 'or');
+                    $this->whereJsonLikeInsensitive($sub, 'products.pack_label', 'en', $lowerPattern, 'or');
 
-                $sub->orWhereHas('variant', function (Builder $v) use ($lowerPattern): void {
-                    $v->where('is_active', true);
-                    $v->where(function (Builder $vn) use ($lowerPattern): void {
-                        $this->whereJsonLikeInsensitive($vn, 'product_variants.name', 'id', $lowerPattern, 'and');
-                        $this->whereJsonLikeInsensitive($vn, 'product_variants.name', 'en', $lowerPattern, 'or');
+                    $sub->orWhereHas('brand', static function (Builder $b) use ($lowerPattern, $escapeClause): void {
+                        $b->whereRaw("LOWER(brands.name) LIKE ?{$escapeClause}", [$lowerPattern]);
+                    });
+
+                    $sub->orWhereHas('variant', function (Builder $v) use ($lowerPattern): void {
+                        $v->where('is_active', true);
+                        $v->where(function (Builder $vn) use ($lowerPattern): void {
+                            $this->whereJsonLikeInsensitive($vn, 'product_variants.name', 'id', $lowerPattern, 'and');
+                            $this->whereJsonLikeInsensitive($vn, 'product_variants.name', 'en', $lowerPattern, 'or');
+                        });
+                    });
+
+                    $sub->orWhereHas('productType', function (Builder $t) use ($lowerPattern): void {
+                        $t->where('is_active', true);
+                        $t->where(function (Builder $tn) use ($lowerPattern): void {
+                            $this->whereJsonLikeInsensitive($tn, 'product_types.name', 'id', $lowerPattern, 'and');
+                            $this->whereJsonLikeInsensitive($tn, 'product_types.name', 'en', $lowerPattern, 'or');
+                        });
+                    });
+
+                    $sub->orWhereHas('packagingType', function (Builder $p) use ($lowerPattern): void {
+                        $p->where('is_active', true);
+                        $p->where(function (Builder $pn) use ($lowerPattern): void {
+                            $this->whereJsonLikeInsensitive($pn, 'packaging_types.name', 'id', $lowerPattern, 'and');
+                            $this->whereJsonLikeInsensitive($pn, 'packaging_types.name', 'en', $lowerPattern, 'or');
+                        });
+                    });
+
+                    $sub->orWhereHas('grammage', static function (Builder $g) use ($lowerPattern, $escapeClause): void {
+                        $g->where('is_active', true)
+                            ->whereRaw("LOWER(grammages.label) LIKE ?{$escapeClause}", [$lowerPattern]);
                     });
                 });
-
-                $sub->orWhereHas('productType', function (Builder $t) use ($lowerPattern): void {
-                    $t->where('is_active', true);
-                    $t->where(function (Builder $tn) use ($lowerPattern): void {
-                        $this->whereJsonLikeInsensitive($tn, 'product_types.name', 'id', $lowerPattern, 'and');
-                        $this->whereJsonLikeInsensitive($tn, 'product_types.name', 'en', $lowerPattern, 'or');
-                    });
-                });
-
-                $sub->orWhereHas('packagingType', function (Builder $p) use ($lowerPattern): void {
-                    $p->where('is_active', true);
-                    $p->where(function (Builder $pn) use ($lowerPattern): void {
-                        $this->whereJsonLikeInsensitive($pn, 'packaging_types.name', 'id', $lowerPattern, 'and');
-                        $this->whereJsonLikeInsensitive($pn, 'packaging_types.name', 'en', $lowerPattern, 'or');
-                    });
-                });
-
-                $sub->orWhereHas('grammage', static function (Builder $g) use ($lowerPattern, $escapeClause): void {
-                    $g->where('is_active', true)
-                        ->whereRaw("LOWER(grammages.label) LIKE ?{$escapeClause}", [$lowerPattern]);
-                });
-            });
+            }
         }
 
         $products = $builder->limit(15)->get();

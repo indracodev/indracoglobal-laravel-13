@@ -18,6 +18,8 @@ class ProductVariantController extends Controller
     public function index(Request $request): View
     {
         $brandId = $request->integer('brand_id');
+        $imageStatus = $request->string('image_status')->toString();
+        $search = trim($request->string('q')->toString());
 
         $query = ProductVariant::query()
             ->with(['brand', 'collection'])
@@ -31,10 +33,36 @@ class ProductVariantController extends Controller
             $query->where('brand_id', $brandId);
         }
 
+        if ($imageStatus === 'missing') {
+            $query->where(static function ($q): void {
+                $q->whereNull('circle_image')
+                    ->orWhere('circle_image', '')
+                    ->orWhereNull('map_image')
+                    ->orWhere('map_image', '');
+            });
+        } elseif ($imageStatus === 'present') {
+            $query->whereNotNull('circle_image')->where('circle_image', '!=', '');
+        }
+
+        if ($search !== '') {
+            $escaped = addcslashes(mb_strtolower($search, 'UTF-8'), '%_\\');
+            $pattern = '%'.$escaped.'%';
+            $query->where(static function ($sub) use ($pattern): void {
+                $sub->whereRaw('LOWER(slug) LIKE ?', [$pattern])
+                    ->orWhereRaw('LOWER(COALESCE(name, \'\')) LIKE ?', [$pattern])
+                    ->orWhereHas('brand', static function ($b) use ($pattern): void {
+                        $b->whereRaw('LOWER(name) LIKE ?', [$pattern]);
+                    });
+            });
+        }
+
         return view('admin.product-variants.index', [
             'variants' => $query->paginate(25)->withQueryString(),
             'brands' => Brand::query()->orderBy('sort_order')->get(),
             'selectedBrandId' => $brandId > 0 ? $brandId : null,
+            'selectedImageStatus' => in_array($imageStatus, ['missing', 'present'], true) ? $imageStatus : '',
+            'search' => $search,
+            'returnFilters' => $this->extractReturnFilters($request),
         ]);
     }
 
@@ -75,7 +103,11 @@ class ProductVariantController extends Controller
 
         MediaUploader::commit([
             'circle_image' => ['file' => $request->file('circle_image'), 'directory' => 'variants/circles'],
-            'map_image' => ['file' => $request->file('map_image'), 'directory' => 'variants/maps'],
+            'map_image' => [
+                'file' => $request->file('map_image'),
+                'directory' => 'variants/maps',
+                'profile' => MediaUploader::PROFILE_WIDE,
+            ],
         ], static function (array $paths) use ($validated): void {
             ProductVariant::query()->create(array_merge($validated, $paths));
         });
@@ -85,10 +117,11 @@ class ProductVariantController extends Controller
             ->with('success', 'Varian produk berhasil ditambahkan.');
     }
 
-    public function edit(ProductVariant $productVariant): View
+    public function edit(Request $request, ProductVariant $productVariant): View
     {
         return view('admin.product-variants.form', [
             'variant' => $productVariant,
+            'returnFilters' => $this->extractReturnFilters($request),
             'brands' => Brand::query()->orderBy('sort_order')->get(),
             'collections' => BrandCollection::query()->with('brand')->orderBy('sort_order')->get(),
         ]);
@@ -99,15 +132,71 @@ class ProductVariantController extends Controller
         $validated = $this->validateData($request, $productVariant);
 
         MediaUploader::commit([
-            'circle_image' => ['file' => $request->file('circle_image'), 'directory' => 'variants/circles', 'previous' => $productVariant->circle_image],
-            'map_image' => ['file' => $request->file('map_image'), 'directory' => 'variants/maps', 'previous' => $productVariant->map_image],
+            'circle_image' => [
+                'file' => $request->file('circle_image'),
+                'directory' => 'variants/circles',
+                'previous' => $productVariant->circle_image,
+                'remove' => $request->boolean('remove_circle_image'),
+            ],
+            'map_image' => [
+                'file' => $request->file('map_image'),
+                'directory' => 'variants/maps',
+                'previous' => $productVariant->map_image,
+                'remove' => $request->boolean('remove_map_image'),
+                'profile' => MediaUploader::PROFILE_WIDE,
+            ],
         ], static function (array $paths) use ($productVariant, $validated): void {
             $productVariant->update(array_merge($validated, $paths));
         });
 
+        $returnFilters = $this->extractReturnFilters($request);
+        if ($returnFilters === []) {
+            $returnFilters = ['brand_id' => $validated['brand_id']];
+        }
+
         return redirect()
-            ->route('admin.product-variants.index', ['brand_id' => $validated['brand_id']])
+            ->route('admin.product-variants.index', $returnFilters)
             ->with('success', 'Varian produk berhasil diperbarui.');
+    }
+
+    /**
+     * Extract an allowlisted set of list-filter parameters so saving returns to the same filtered page.
+     *
+     * @return array<string, string|int>
+     */
+    private function extractReturnFilters(Request $request): array
+    {
+        $params = [];
+
+        $brandId = $request->has('return_brand_id')
+            ? $request->integer('return_brand_id')
+            : $request->integer('brand_id');
+        if ($brandId > 0) {
+            $params['brand_id'] = $brandId;
+        }
+
+        $imageStatus = $request->has('return_image_status')
+            ? $request->string('return_image_status')->toString()
+            : $request->string('image_status')->toString();
+        if (in_array($imageStatus, ['missing', 'present'], true)) {
+            $params['image_status'] = $imageStatus;
+        }
+
+        $q = trim($request->has('return_q')
+            ? $request->string('return_q')->toString()
+            : $request->string('q')->toString());
+        if ($q !== '') {
+            $params['q'] = $q;
+        }
+
+        $page = $request->has('return_page')
+            ? $request->integer('return_page')
+            : $request->integer('page');
+        if ($page > 1) {
+            $params['page'] = $page;
+        }
+
+        return $params;
     }
 
     public function destroy(ProductVariant $productVariant): RedirectResponse

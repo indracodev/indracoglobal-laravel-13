@@ -16,7 +16,7 @@
 
    <div class="d-flex justify-content-between align-items-center mb-4">
       <h1 class="h4 fw-semibold mb-0">{{ $isEdit ? 'Ubah Varian Produk' : 'Tambah Varian Produk' }}</h1>
-      <a href="{{ route('admin.product-variants.index', array_filter(['brand_id' => $variant->brand_id])) }}"
+      <a href="{{ route('admin.product-variants.index', ! empty($returnFilters) ? $returnFilters : array_filter(['brand_id' => $variant->brand_id])) }}"
          class="btn btn-outline-secondary btn-sm">Kembali</a>
    </div>
 
@@ -29,6 +29,12 @@
             @csrf
             @if ($isEdit)
                @method('PUT')
+               @if (! empty($returnFilters))
+                  <input type="hidden" name="return_brand_id" value="{{ $returnFilters['brand_id'] ?? '' }}">
+                  <input type="hidden" name="return_image_status" value="{{ $returnFilters['image_status'] ?? '' }}">
+                  <input type="hidden" name="return_q" value="{{ $returnFilters['q'] ?? '' }}">
+                  <input type="hidden" name="return_page" value="{{ $returnFilters['page'] ?? '' }}">
+               @endif
             @endif
 
             <h2 class="h6 fw-semibold mb-3">Identitas Varian</h2>
@@ -95,21 +101,35 @@
                <div class="col-md-4">
                   <label for="circle_image" class="form-label">Ikon Lingkaran Navigasi (opsional)</label>
                   <input type="file" id="circle_image" name="circle_image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
+                  <div class="form-text">Maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP (maks. {{ SiteData::mediaMaxDimension() }} px).</div>
                   @if ($variant->circle_image)
                      <div class="mt-2">
                         <img src="{{ SiteData::mediaUrl($variant->circle_image) }}" alt="Ikon lingkaran"
                            class="rounded-circle border" style="width: 48px; height: 48px; object-fit: cover;">
                      </div>
+                     @if ($isEdit)
+                        <div class="form-check mt-2">
+                           <input type="checkbox" class="form-check-input" id="remove_circle_image" name="remove_circle_image" value="1">
+                           <label for="remove_circle_image" class="form-check-label small text-danger">Hapus ikon lingkaran saat disimpan</label>
+                        </div>
+                     @endif
                   @endif
                </div>
                <div class="col-md-4">
-                  <label for="map_image" class="form-label">Gambar Peta / Ilustrasi Asal (opsional)</label>
+                  <label for="map_image" class="form-label">Gambar Peta / Latar Header Varian (opsional)</label>
                   <input type="file" id="map_image" name="map_image" class="form-control" accept=".jpg,.jpeg,.png,.webp">
+                  <div class="form-text">Profil lebar (maks. {{ SiteData::mediaWideMaxDimension() }} px), maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis WebP.</div>
                   @if ($variant->map_image)
                      <div class="mt-2">
                         <img src="{{ SiteData::mediaUrl($variant->map_image) }}" alt="Gambar peta"
-                           class="rounded border" style="max-height: 56px;">
+                           class="rounded border bg-body-tertiary" style="max-height: 56px;">
                      </div>
+                     @if ($isEdit)
+                        <div class="form-check mt-2">
+                           <input type="checkbox" class="form-check-input" id="remove_map_image" name="remove_map_image" value="1">
+                           <label for="remove_map_image" class="form-check-label small text-danger">Hapus gambar latar saat disimpan</label>
+                        </div>
+                     @endif
                   @endif
                </div>
             </div>

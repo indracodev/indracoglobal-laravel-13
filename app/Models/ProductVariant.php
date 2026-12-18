@@ -91,4 +91,31 @@ class ProductVariant extends Model
 
         return preg_match('/^#[0-9a-fA-F]{6}$/', $hex) === 1 ? $hex : $fallback;
     }
+
+    /**
+     * Return the WCAG-optimal Bootstrap text utility class ('text-white' or 'text-dark')
+     * for text rendered directly over this variant's theme background color.
+     */
+    public function contrastTextClass(string $fallback = '#0c86ad'): string
+    {
+        $hex = ltrim($this->safeColorHex($fallback), '#');
+        $channels = [
+            hexdec(substr($hex, 0, 2)) / 255,
+            hexdec(substr($hex, 2, 2)) / 255,
+            hexdec(substr($hex, 4, 2)) / 255,
+        ];
+
+        $linear = array_map(
+            static fn (float $c): float => $c <= 0.03928 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4,
+            $channels,
+        );
+
+        $luminance = (0.2126 * $linear[0]) + (0.7152 * $linear[1]) + (0.0722 * $linear[2]);
+
+        // Contrast ratio against pure white (#ffffff, L=1.0) vs Bootstrap dark (#212529, L≈0.0176)
+        $contrastWhite = (1.0 + 0.05) / ($luminance + 0.05);
+        $contrastDark = ($luminance + 0.05) / (0.0176 + 0.05);
+
+        return $contrastWhite >= $contrastDark ? 'text-white' : 'text-dark';
+    }
 }

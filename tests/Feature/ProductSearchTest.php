@@ -259,5 +259,16 @@ class ProductSearchTest extends TestCase
             ->assertJsonPath('count', 1)
             ->assertJsonPath('data.0.name', 'Supresso Aceh Gayo Biji Kopi')
             ->assertJsonPath('data.0.pack', 'Can 200 g');
+
+        // Pencarian gabungan lintas kolom (Merek + Varian + Tipe + Gramatur) pada produk mode auto-compose
+        $this->getJson('/id/search/products?q=supresso+aceh+gayo')
+            ->assertOk()
+            ->assertJsonPath('count', 1)
+            ->assertJsonPath('data.0.name', 'Supresso Aceh Gayo Biji Kopi');
+
+        $this->getJson('/en/search/products?q=aceh+gayo+beans+200')
+            ->assertOk()
+            ->assertJsonPath('count', 1)
+            ->assertJsonPath('data.0.name', 'Supresso Aceh Gayo Coffee Beans');
     }
 }

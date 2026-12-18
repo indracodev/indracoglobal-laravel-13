@@ -22,10 +22,14 @@ class ProductController extends Controller
     public function index(Request $request): View
     {
         $brandId = $request->integer('brand_id');
+        $variantId = $request->integer('variant_id');
+        $imageStatus = $request->string('image_status')->toString();
+        $search = trim($request->string('q')->toString());
 
         $query = Product::query()
             ->with(['brand.category', 'category', 'variant', 'productType', 'packagingType', 'grammage'])
             ->orderBy('brand_id')
+            ->orderBy('product_variant_id')
             ->orderBy('sort_order')
             ->orderBy('id');
 
@@ -33,10 +37,51 @@ class ProductController extends Controller
             $query->where('brand_id', $brandId);
         }
 
+        if ($variantId > 0) {
+            $query->where('product_variant_id', $variantId);
+        }
+
+        if ($imageStatus === 'missing') {
+            $query->where(static function ($q): void {
+                $q->whereNull('image')->orWhere('image', '');
+            });
+        } elseif ($imageStatus === 'present') {
+            $query->whereNotNull('image')->where('image', '!=', '');
+        }
+
+        if ($search !== '') {
+            $escaped = addcslashes(mb_strtolower($search, 'UTF-8'), '%_\\');
+            $pattern = '%'.$escaped.'%';
+            $query->where(static function ($sub) use ($pattern): void {
+                $sub->whereRaw('LOWER(slug) LIKE ?', [$pattern])
+                    ->orWhereRaw('LOWER(COALESCE(name, \'\')) LIKE ?', [$pattern])
+                    ->orWhereHas('variant', static function ($v) use ($pattern): void {
+                        $v->whereRaw('LOWER(slug) LIKE ?', [$pattern])
+                            ->orWhereRaw('LOWER(COALESCE(name, \'\')) LIKE ?', [$pattern]);
+                    })
+                    ->orWhereHas('brand', static function ($b) use ($pattern): void {
+                        $b->whereRaw('LOWER(name) LIKE ?', [$pattern]);
+                    });
+            });
+        }
+
+        $variantsQuery = ProductVariant::query()
+            ->with('brand')
+            ->orderBy('brand_id')
+            ->orderBy('sort_order');
+        if ($brandId > 0) {
+            $variantsQuery->where('brand_id', $brandId);
+        }
+
         return view('admin.products.index', [
             'products' => $query->paginate(25)->withQueryString(),
             'brands' => Brand::query()->orderBy('sort_order')->get(),
+            'variants' => $variantsQuery->get(),
             'selectedBrandId' => $brandId > 0 ? $brandId : null,
+            'selectedVariantId' => $variantId > 0 ? $variantId : null,
+            'selectedImageStatus' => in_array($imageStatus, ['missing', 'present'], true) ? $imageStatus : '',
+            'search' => $search,
+            'returnFilters' => $this->extractReturnFilters($request),
         ]);
     }
 
@@ -90,10 +135,11 @@ class ProductController extends Controller
             ->with('success', 'Produk berhasil ditambahkan.');
     }
 
-    public function edit(Product $product): View
+    public function edit(Request $request, Product $product): View
     {
         return view('admin.products.form', [
             'product' => $product,
+            'returnFilters' => $this->extractReturnFilters($request),
             'categories' => ProductCategory::query()->orderBy('sort_order')->get(),
             'brands' => Brand::query()->orderBy('sort_order')->get(),
             'variants' => ProductVariant::query()->with('brand')->orderBy('brand_id')->orderBy('sort_order')->get(),
@@ -108,13 +154,23 @@ class ProductController extends Controller
         $validated = $this->validateData($request, $product);
 
         MediaUploader::commit([
-            'image' => ['file' => $request->file('image'), 'directory' => 'products', 'previous' => $product->image],
+            'image' => [
+                'file' => $request->file('image'),
+                'directory' => 'products',
+                'previous' => $product->image,
+                'remove' => $request->boolean('remove_image'),
+            ],
         ], static function (array $paths) use ($product, $validated): void {
             $product->update(array_merge($validated, $paths));
         });
 
+        $returnFilters = $this->extractReturnFilters($request);
+        if ($returnFilters === []) {
+            $returnFilters = ['brand_id' => $validated['brand_id']];
+        }
+
         return redirect()
-            ->route('admin.products.index', ['brand_id' => $validated['brand_id']])
+            ->route('admin.products.index', $returnFilters)
             ->with('success', 'Produk berhasil diperbarui.');
     }
 
@@ -128,6 +184,54 @@ class ProductController extends Controller
         return redirect()
             ->route('admin.products.index', ['brand_id' => $brandId])
             ->with('success', 'Produk berhasil dihapus.');
+    }
+
+    /**
+     * Extract an allowlisted set of list-filter parameters so saving returns to the same filtered page.
+     *
+     * @return array<string, string|int>
+     */
+    private function extractReturnFilters(Request $request): array
+    {
+        $params = [];
+
+        $brandId = $request->integer('return_brand_id') ?: $request->integer('brand_id');
+        if ($request->has('return_brand_id')) {
+            $brandId = $request->integer('return_brand_id');
+        }
+        if ($brandId > 0) {
+            $params['brand_id'] = $brandId;
+        }
+
+        $variantId = $request->has('return_variant_id')
+            ? $request->integer('return_variant_id')
+            : $request->integer('variant_id');
+        if ($variantId > 0) {
+            $params['variant_id'] = $variantId;
+        }
+
+        $imageStatus = $request->has('return_image_status')
+            ? $request->string('return_image_status')->toString()
+            : $request->string('image_status')->toString();
+        if (in_array($imageStatus, ['missing', 'present'], true)) {
+            $params['image_status'] = $imageStatus;
+        }
+
+        $q = trim($request->has('return_q')
+            ? $request->string('return_q')->toString()
+            : $request->string('q')->toString());
+        if ($q !== '') {
+            $params['q'] = $q;
+        }
+
+        $page = $request->has('return_page')
+            ? $request->integer('return_page')
+            : $request->integer('page');
+        if ($page > 1) {
+            $params['page'] = $page;
+        }
+
+        return $params;
     }
 
     /**
@@ -145,19 +249,23 @@ class ProductController extends Controller
         $nameId = trim($request->string('name_id')->toString());
         $nameEn = trim($request->string('name_en')->toString());
 
-        $slugSource = $nameId;
-        if ($slugInput === '' && $slugSource === '') {
+        $slugSource = '';
+        if ($slugInput === '') {
             $slugParts = [];
-            if ($variantId !== null) {
-                $variant = ProductVariant::query()->find($variantId);
-                if ($variant !== null) {
-                    $slugParts[] = $variant->translated('name', 'id');
+            if ($nameId !== '') {
+                $slugParts[] = $nameId;
+            } else {
+                if ($variantId !== null) {
+                    $variant = ProductVariant::query()->find($variantId);
+                    if ($variant !== null) {
+                        $slugParts[] = $variant->translated('name', 'id');
+                    }
                 }
-            }
-            if ($productTypeId !== null) {
-                $type = ProductType::query()->find($productTypeId);
-                if ($type !== null) {
-                    $slugParts[] = $type->translated('name', 'id');
+                if ($productTypeId !== null) {
+                    $type = ProductType::query()->find($productTypeId);
+                    if ($type !== null) {
+                        $slugParts[] = $type->translated('name', 'id');
+                    }
                 }
             }
             if ($packagingTypeId !== null) {

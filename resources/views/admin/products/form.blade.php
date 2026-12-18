@@ -12,7 +12,7 @@
 
    <div class="d-flex justify-content-between align-items-center mb-4">
       <h1 class="h4 fw-semibold mb-0">{{ $isEdit ? 'Ubah Produk Konsumen' : 'Tambah Produk Konsumen' }}</h1>
-      <a href="{{ route('admin.products.index', array_filter(['brand_id' => $product->brand_id])) }}"
+      <a href="{{ route('admin.products.index', ! empty($returnFilters) ? $returnFilters : array_filter(['brand_id' => $product->brand_id])) }}"
          class="btn btn-outline-secondary btn-sm">Kembali</a>
    </div>
 
@@ -25,6 +25,13 @@
             @csrf
             @if ($isEdit)
                @method('PUT')
+               @if (! empty($returnFilters))
+                  <input type="hidden" name="return_brand_id" value="{{ $returnFilters['brand_id'] ?? '' }}">
+                  <input type="hidden" name="return_variant_id" value="{{ $returnFilters['variant_id'] ?? '' }}">
+                  <input type="hidden" name="return_image_status" value="{{ $returnFilters['image_status'] ?? '' }}">
+                  <input type="hidden" name="return_q" value="{{ $returnFilters['q'] ?? '' }}">
+                  <input type="hidden" name="return_page" value="{{ $returnFilters['page'] ?? '' }}">
+               @endif
             @endif
 
             <div class="row g-3 mb-3">
@@ -156,6 +163,12 @@
                         <img src="{{ SiteData::mediaUrl($product->image) }}" alt="{{ $product->displayName('id') }}"
                            style="max-height: 96px; object-fit: contain;">
                      </div>
+                     @if ($isEdit)
+                        <div class="form-check mt-2">
+                           <input type="checkbox" class="form-check-input" id="remove_image" name="remove_image" value="1">
+                           <label for="remove_image" class="form-check-label small text-danger">Hapus foto produk saat disimpan</label>
+                        </div>
+                     @endif
                   @endif
                </div>
                <div class="col-md-6">
