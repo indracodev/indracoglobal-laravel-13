@@ -16,7 +16,7 @@ class NewsController extends Controller
      */
     public const array PER_PAGE_OPTIONS = [5, 6, 7, 8, 9, 10];
 
-    public const int DEFAULT_PER_PAGE = 5;
+    public const int DEFAULT_PER_PAGE = 7;
 
     public function index(Request $request, ?string $locale = null, ?string $slug = null): View
     {

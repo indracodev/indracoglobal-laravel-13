@@ -111,10 +111,10 @@
             <div class="col-12 col-lg-auto">
                <div class="news-list-column sticky-lg-top" style="top: 1.5rem;">
                   @php
-                     $activePerPage = $perPage ?? 5;
+                     $activePerPage = $perPage ?? 7;
                      $availablePerPage = $perPageOptions ?? [5, 6, 7, 8, 9, 10];
                      $listQuery = [];
-                     if ($activePerPage !== 5) {
+                     if ($activePerPage !== 7) {
                          $listQuery['per_page'] = $activePerPage;
                      }
                      if ($articles->currentPage() > 1) {

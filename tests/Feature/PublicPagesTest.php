@@ -166,9 +166,9 @@ class PublicPagesTest extends TestCase
         $perTen->assertSee('option value="10" selected', false);
         $perTen->assertSee('per_page=10', false);
 
-        // Nilai per_page tidak valid aman kembali ke default (5)
+        // Nilai per_page tidak valid aman kembali ke default (7)
         $invalid = $this->get('/id/news?per_page=999');
         $invalid->assertOk();
-        $invalid->assertSee('option value="5" selected', false);
+        $invalid->assertSee('option value="7" selected', false);
     }
 }
