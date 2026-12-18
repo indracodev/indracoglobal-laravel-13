@@ -11,8 +11,9 @@
 
 @section('title', __('ui.products.brand_prefix') . ' ' . $brand->name)
 @php
-   $supressoMetaDesc = $brand->translated('description')
-       ?: $brand->name . ' — ' . (SiteData::setting('seo_default_description') ?: __('ui.seo.default_description'));
+   $supressoMetaDesc =
+       $brand->translated('description') ?:
+       $brand->name . ' — ' . (SiteData::setting('seo_default_description') ?: __('ui.seo.default_description'));
 @endphp
 @section('meta_description', \Illuminate\Support\Str::limit(strip_tags($supressoMetaDesc), 160))
 
@@ -68,7 +69,7 @@
             top: 2rem;
             right: 0;
             margin-bottom: 0;
-            filter: blur(1px) opacity(.5);
+            filter: blur(1px) opacity(.75);
          }
 
          .variant-header {
@@ -213,17 +214,18 @@
                                $ingredient !== '';
                         @endphp
                         <li class="variant-item" id="{{ $variantAnchor }}">
-                           <header class="variant-header overflow-hidden {{ $variant->contrastTextClass() }} position-relative"
+                           <header
+                              class="variant-header overflow-hidden {{ $variant->contrastTextClass() }} position-relative"
                               style="background-color: {{ $variantColor }};">
                               <div class="container">
                                  <div class="row align-items-lg-end">
                                     @if ($mapImage)
                                        <div class="col-12">
                                           <img src="{{ $mapImage }}" alt="" loading="lazy" aria-hidden="true"
-                                             class="map-img w-100 h-auto">
+                                             class="map-img w-100 h-auto z-0 pe-none">
                                        </div>
                                     @endif
-                                    <div class="col-12 col-lg-5">
+                                    <div class="col-12 col-lg-5 position-relative z-1">
                                        <h3 class="product-title display-5 fw-bold text-capitalize">
                                           {{ $variant->translated('name') }}
                                        </h3>
@@ -231,11 +233,11 @@
                                           <p class="product-description">{{ $description }}</p>
                                        @endif
                                        @if ($tasteNotes !== '')
-                                          <p class="product-taste text-capitalize">{{ $tasteNotes }}</p>
+                                          <p class="product-taste text-uppercase fw-bold">{{ $tasteNotes }}</p>
                                        @endif
                                     </div>
                                     @if ($hasProfileMeta)
-                                       <div class="col-12 col-lg-auto ms-lg-auto">
+                                       <div class="col-12 col-lg-auto ms-lg-auto position-relative z-1">
                                           @if ($acidityLabel !== '' || $variant->acidity_score !== null)
                                              <p class="product-acidity text-capitalize">
                                                 @if ($acidityLabel !== '')
@@ -272,7 +274,7 @@
                            </header>
 
                            @if ($variant->products->isNotEmpty())
-                              <div class="variant-body container">
+                              <div class="variant-body container position-relative z-1">
                                  <ul
                                     class="product-list list-unstyled row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 py-4 g-3">
                                     @foreach ($variant->products as $product)

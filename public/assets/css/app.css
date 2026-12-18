@@ -353,11 +353,11 @@
 }
 
 .rating-dot {
-   display: inline-block;
-   width: 0.65em;
-   height: 0.65em;
+   display: grid;
+   width: 10px;
+   height: 10px;
    border-radius: 50%;
-   border: 1.5px solid currentColor;
+   outline: 1.5px solid currentColor;
    box-sizing: border-box;
    flex-shrink: 0;
 }
