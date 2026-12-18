@@ -3,6 +3,108 @@
 @php
    $sidebarLogoLight = SiteData::brandingUrl('logo_main_light');
    $sidebarLogoDark = SiteData::brandingUrl('logo_main_dark');
+   $unreadCount = (int) ($unreadMessagesCount ?? 0);
+
+   $catalogGroups = [
+       [
+           'id' => 'navTreeConsumerProducts',
+           'label' => 'Produk Konsumen',
+           'icon' => 'bi-box-seam',
+           'items' => [
+               ['label' => 'Merek Konsumen', 'icon' => 'bi-award', 'route' => 'admin.brands.index', 'pattern' => 'admin.brands.*'],
+               ['label' => 'Koleksi / Seri Merek', 'icon' => 'bi-collection', 'route' => 'admin.brand-collections.index', 'pattern' => 'admin.brand-collections.*'],
+               ['label' => 'Varian Produk', 'icon' => 'bi-palette', 'route' => 'admin.product-variants.index', 'pattern' => 'admin.product-variants.*'],
+               ['label' => 'SKU / Produk', 'icon' => 'bi-box-seam', 'route' => 'admin.products.index', 'pattern' => 'admin.products.*'],
+               ['label' => 'Spanduk Produk', 'icon' => 'bi-images', 'route' => 'admin.product-banners.index', 'pattern' => 'admin.product-banners.*'],
+           ],
+       ],
+       [
+           'id' => 'navTreeFoodEquipment',
+           'label' => 'Jasa Boga & Peralatan',
+           'icon' => 'bi-cup-hot',
+           'items' => [
+               ['label' => 'Jasa Boga', 'icon' => 'bi-cup-hot', 'route' => 'admin.foodservices.index', 'pattern' => 'admin.foodservices.*'],
+               ['label' => 'Kategori Peralatan', 'icon' => 'bi-diagram-3', 'route' => 'admin.equipment-categories.index', 'pattern' => 'admin.equipment-categories.*'],
+               ['label' => 'Mesin & Peralatan', 'icon' => 'bi-cpu', 'route' => 'admin.equipment-items.index', 'pattern' => 'admin.equipment-items.*'],
+           ],
+       ],
+       [
+           'id' => 'navTreeMasterAttributes',
+           'label' => 'Master Atribut',
+           'icon' => 'bi-tags',
+           'items' => [
+               ['label' => 'Kategori Konsumen', 'icon' => 'bi-tags', 'route' => 'admin.product-categories.index', 'pattern' => 'admin.product-categories.*'],
+               ['label' => 'Jenis Produk', 'icon' => 'bi-layers', 'route' => 'admin.product-types.index', 'pattern' => 'admin.product-types.*'],
+               ['label' => 'Jenis Kemasan', 'icon' => 'bi-bag', 'route' => 'admin.packaging-types.index', 'pattern' => 'admin.packaging-types.*'],
+               ['label' => 'Gramatur', 'icon' => 'bi-rulers', 'route' => 'admin.grammages.index', 'pattern' => 'admin.grammages.*'],
+           ],
+       ],
+   ];
+
+   $isCatalogOpen = false;
+   foreach ($catalogGroups as &$subGroup) {
+       $subPatterns = array_column($subGroup['items'], 'pattern');
+       $subGroup['open'] = request()->routeIs(...$subPatterns);
+       if ($subGroup['open']) {
+           $isCatalogOpen = true;
+       }
+   }
+   unset($subGroup);
+
+   $treeBranches = [
+       [
+           'id' => 'navTreeContent',
+           'label' => 'Konten & Publikasi',
+           'icon' => 'bi-file-earmark-richtext',
+           'badge' => 0,
+           'items' => [
+               ['label' => 'Halaman Statis', 'icon' => 'bi-file-earmark-text', 'route' => 'admin.pages.index', 'pattern' => 'admin.pages.*'],
+               ['label' => 'Berita & Acara', 'icon' => 'bi-newspaper', 'route' => 'admin.news.index', 'pattern' => 'admin.news.*'],
+               ['label' => 'Unduhan / Brosur', 'icon' => 'bi-file-earmark-pdf', 'route' => 'admin.downloads.index', 'pattern' => 'admin.downloads.*'],
+           ],
+       ],
+       [
+           'id' => 'navTreeChannels',
+           'label' => 'Saluran & Perusahaan',
+           'icon' => 'bi-buildings',
+           'badge' => 0,
+           'items' => [
+               ['label' => 'Toko Daring', 'icon' => 'bi-shop', 'route' => 'admin.online-stores.index', 'pattern' => 'admin.online-stores.*'],
+               ['label' => 'Media Sosial', 'icon' => 'bi-share', 'route' => 'admin.social-links.index', 'pattern' => 'admin.social-links.*'],
+               ['label' => 'Daftar Tautan', 'icon' => 'bi-link-45deg', 'route' => 'admin.links.index', 'pattern' => 'admin.links.*'],
+               ['label' => 'Kontak Penjualan', 'icon' => 'bi-headset', 'route' => 'admin.sales-contacts.index', 'pattern' => 'admin.sales-contacts.*'],
+               ['label' => 'Lokasi Pabrik', 'icon' => 'bi-building', 'route' => 'admin.factories.index', 'pattern' => 'admin.factories.*'],
+               ['label' => 'Portal Karir', 'icon' => 'bi-briefcase', 'route' => 'admin.career-portals.index', 'pattern' => 'admin.career-portals.*'],
+           ],
+       ],
+       [
+           'id' => 'navTreeInteractions',
+           'label' => 'Interaksi',
+           'icon' => 'bi-chat-left-text',
+           'badge' => $unreadCount,
+           'items' => [
+               ['label' => 'Pesan Kontak', 'icon' => 'bi-envelope', 'route' => 'admin.contact-messages.index', 'pattern' => 'admin.contact-messages.*', 'badge' => $unreadCount],
+               ['label' => 'Pelanggan Buletin', 'icon' => 'bi-people', 'route' => 'admin.subscribers.index', 'pattern' => 'admin.subscribers.*'],
+           ],
+       ],
+       [
+           'id' => 'navTreeSettings',
+           'label' => 'Pengaturan & Akun',
+           'icon' => 'bi-sliders',
+           'badge' => 0,
+           'items' => [
+               ['label' => 'Pengaturan Situs', 'icon' => 'bi-gear', 'route' => 'admin.settings.index', 'pattern' => 'admin.settings.*'],
+               ['label' => 'Pengguna Admin', 'icon' => 'bi-person-badge', 'route' => 'admin.users.index', 'pattern' => 'admin.users.*'],
+               ['label' => 'Profil & Kata Sandi', 'icon' => 'bi-shield-lock', 'route' => 'admin.profile.edit', 'pattern' => 'admin.profile.*'],
+           ],
+       ],
+   ];
+
+   foreach ($treeBranches as &$branch) {
+       $patterns = array_column($branch['items'], 'pattern');
+       $branch['open'] = request()->routeIs(...$patterns);
+   }
+   unset($branch);
 @endphp
 
 <aside class="admin-sidebar offcanvas-lg offcanvas-start bg-body border-end d-flex flex-column" tabindex="-1"
@@ -10,10 +112,8 @@
    <div class="admin-header d-flex align-items-center justify-content-between px-3 justify-content-lg-center">
       <a href="{{ route('admin.dashboard') }}" id="adminSidebarLabel"
          class="text-decoration-none d-inline-flex align-items-center gap-2">
-         <img src="{{ $sidebarLogoDark }}"
-            data-img-theme-light="{{ $sidebarLogoLight }}"
-            data-img-theme-dark="{{ $sidebarLogoDark }}" alt="Logo INDRACO" class="h-auto"
-            style="max-width: 120px;">
+         <img src="{{ $sidebarLogoDark }}" data-img-theme-light="{{ $sidebarLogoLight }}"
+            data-img-theme-dark="{{ $sidebarLogoDark }}" alt="Logo INDRACO" class="h-auto" style="max-width: 120px;">
          <span class="visually-hidden">{{ SiteData::setting('admin_title') }}</span>
       </a>
       <button type="button" class="btn-close rounded-0 border-0 shadow-none d-lg-none" data-bs-dismiss="offcanvas"
@@ -21,10 +121,8 @@
    </div>
 
    <nav class="p-3 flex-grow-1 overflow-y-auto" aria-label="Navigasi admin">
-      <div class="admin-sidebar-section text-uppercase text-body-secondary fw-semibold px-2 mb-2">
-         Utama
-      </div>
-      <ul class="nav flex-column gap-1 mb-4">
+      {{-- Utama (Selalu Terlihat) --}}
+      <ul class="nav flex-column gap-1 mb-3">
          <li class="nav-item">
             <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.dashboard') }}"
                href="{{ route('admin.dashboard') }}" {{ Nav::ariaCurrent('admin.dashboard') }}>
@@ -41,230 +139,104 @@
          </li>
       </ul>
 
-      <div class="admin-sidebar-section text-uppercase text-body-secondary fw-semibold px-2 mb-2">
-         Katalog Produk
-      </div>
-      <ul class="nav flex-column gap-1 mb-4">
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.brands.*') }}"
-               href="{{ route('admin.brands.index') }}" {{ Nav::ariaCurrent('admin.brands.*') }}>
-               <i class="bi bi-award" aria-hidden="true"></i>
-               <span>Merek Konsumen</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.brand-collections.*') }}"
-               href="{{ route('admin.brand-collections.index') }}"
-               {{ Nav::ariaCurrent('admin.brand-collections.*') }}>
-               <i class="bi bi-collection" aria-hidden="true"></i>
-               <span>Koleksi / Seri Merek</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.product-variants.*') }}"
-               href="{{ route('admin.product-variants.index') }}" {{ Nav::ariaCurrent('admin.product-variants.*') }}>
-               <i class="bi bi-palette" aria-hidden="true"></i>
-               <span>Varian Produk</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.products.*') }}"
-               href="{{ route('admin.products.index') }}" {{ Nav::ariaCurrent('admin.products.*') }}>
-               <i class="bi bi-box-seam" aria-hidden="true"></i>
-               <span>SKU / Produk</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.product-banners.*') }}"
-               href="{{ route('admin.product-banners.index') }}" {{ Nav::ariaCurrent('admin.product-banners.*') }}>
-               <i class="bi bi-images" aria-hidden="true"></i>
-               <span>Spanduk Produk</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.foodservices.*') }}"
-               href="{{ route('admin.foodservices.index') }}" {{ Nav::ariaCurrent('admin.foodservices.*') }}>
-               <i class="bi bi-cup-hot" aria-hidden="true"></i>
-               <span>Jasa Boga</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.equipment-categories.*') }}"
-               href="{{ route('admin.equipment-categories.index') }}"
-               {{ Nav::ariaCurrent('admin.equipment-categories.*') }}>
-               <i class="bi bi-diagram-3" aria-hidden="true"></i>
-               <span>Kategori Peralatan</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.equipment-items.*') }}"
-               href="{{ route('admin.equipment-items.index') }}" {{ Nav::ariaCurrent('admin.equipment-items.*') }}>
-               <i class="bi bi-cpu" aria-hidden="true"></i>
-               <span>Mesin &amp; Peralatan</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.product-categories.*') }}"
-               href="{{ route('admin.product-categories.index') }}"
-               {{ Nav::ariaCurrent('admin.product-categories.*') }}>
-               <i class="bi bi-tags" aria-hidden="true"></i>
-               <span>Kategori Konsumen</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.product-types.*') }}"
-               href="{{ route('admin.product-types.index') }}" {{ Nav::ariaCurrent('admin.product-types.*') }}>
-               <i class="bi bi-layers" aria-hidden="true"></i>
-               <span>Jenis Produk</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.packaging-types.*') }}"
-               href="{{ route('admin.packaging-types.index') }}" {{ Nav::ariaCurrent('admin.packaging-types.*') }}>
-               <i class="bi bi-bag" aria-hidden="true"></i>
-               <span>Jenis Kemasan</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.grammages.*') }}"
-               href="{{ route('admin.grammages.index') }}" {{ Nav::ariaCurrent('admin.grammages.*') }}>
-               <i class="bi bi-rulers" aria-hidden="true"></i>
-               <span>Gramatur</span>
-            </a>
-         </li>
-      </ul>
+      <hr class="my-2 opacity-25">
 
-      <div class="admin-sidebar-section text-uppercase text-body-secondary fw-semibold px-2 mb-2">
-         Struktural Situs
-      </div>
-      <ul class="nav flex-column gap-1 mb-4">
+      {{-- Struktur Pohon Menu (Mode Bebas) --}}
+      <ul class="nav flex-column gap-1 my-2">
+         {{-- Cabang 2 Tingkat: Katalog Produk --}}
          <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.settings.*') }}"
-               href="{{ route('admin.settings.index') }}" {{ Nav::ariaCurrent('admin.settings.*') }}>
-               <i class="bi bi-gear" aria-hidden="true"></i>
-               <span>Pengaturan Situs</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.social-links.*') }}"
-               href="{{ route('admin.social-links.index') }}" {{ Nav::ariaCurrent('admin.social-links.*') }}>
-               <i class="bi bi-share" aria-hidden="true"></i>
-               <span>Media Sosial</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.links.*') }}"
-               href="{{ route('admin.links.index') }}" {{ Nav::ariaCurrent('admin.links.*') }}>
-               <i class="bi bi-link-45deg" aria-hidden="true"></i>
-               <span>Daftar Tautan</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.online-stores.*') }}"
-               href="{{ route('admin.online-stores.index') }}" {{ Nav::ariaCurrent('admin.online-stores.*') }}>
-               <i class="bi bi-shop" aria-hidden="true"></i>
-               <span>Toko Daring</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.career-portals.*') }}"
-               href="{{ route('admin.career-portals.index') }}" {{ Nav::ariaCurrent('admin.career-portals.*') }}>
-               <i class="bi bi-briefcase" aria-hidden="true"></i>
-               <span>Portal Karir</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.factories.*') }}"
-               href="{{ route('admin.factories.index') }}" {{ Nav::ariaCurrent('admin.factories.*') }}>
-               <i class="bi bi-building" aria-hidden="true"></i>
-               <span>Lokasi Pabrik</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.sales-contacts.*') }}"
-               href="{{ route('admin.sales-contacts.index') }}" {{ Nav::ariaCurrent('admin.sales-contacts.*') }}>
-               <i class="bi bi-headset" aria-hidden="true"></i>
-               <span>Kontak Penjualan</span>
-            </a>
-         </li>
-      </ul>
-
-      <div class="admin-sidebar-section text-uppercase text-body-secondary fw-semibold px-2 mb-2">
-         Konten &amp; Publikasi
-      </div>
-      <ul class="nav flex-column gap-1 mb-4">
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.pages.*') }}"
-               href="{{ route('admin.pages.index') }}" {{ Nav::ariaCurrent('admin.pages.*') }}>
-               <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
-               <span>Halaman Statis</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.news.*') }}"
-               href="{{ route('admin.news.index') }}" {{ Nav::ariaCurrent('admin.news.*') }}>
-               <i class="bi bi-newspaper" aria-hidden="true"></i>
-               <span>Berita &amp; Acara</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.downloads.*') }}"
-               href="{{ route('admin.downloads.index') }}" {{ Nav::ariaCurrent('admin.downloads.*') }}>
-               <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
-               <span>Unduhan / Brosur</span>
-            </a>
-         </li>
-      </ul>
-
-      <div class="admin-sidebar-section text-uppercase text-body-secondary fw-semibold px-2 mb-2">
-         Interaksi
-      </div>
-      <ul class="nav flex-column gap-1 mb-4">
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center justify-content-between {{ Nav::activeClass('admin.contact-messages.*') }}"
-               href="{{ route('admin.contact-messages.index') }}" {{ Nav::ariaCurrent('admin.contact-messages.*') }}>
-               <span class="d-inline-flex align-items-center gap-2">
-                  <i class="bi bi-envelope" aria-hidden="true"></i>
-                  <span>Pesan Kontak</span>
+            <button type="button"
+               class="nav-link admin-tree-toggle d-flex align-items-center justify-content-between gap-2 w-100 {{ $isCatalogOpen ? 'is-branch-active' : 'collapsed' }}"
+               data-bs-toggle="collapse" data-bs-target="#navTreeCatalog"
+               aria-expanded="{{ $isCatalogOpen ? 'true' : 'false' }}" aria-controls="navTreeCatalog">
+               <span class="d-inline-flex align-items-center gap-2 text-truncate">
+                  <i class="bi bi-grid" aria-hidden="true"></i>
+                  <span class="text-truncate">Katalog Produk</span>
                </span>
-               @if (($unreadMessagesCount ?? 0) > 0)
-                  <span class="badge text-bg-danger rounded-pill">{{ $unreadMessagesCount }}</span>
-               @endif
-            </a>
+               <i class="bi bi-chevron-right admin-tree-chevron flex-shrink-0" aria-hidden="true"></i>
+            </button>
+
+            <div class="collapse {{ $isCatalogOpen ? 'show' : '' }}" id="navTreeCatalog">
+               <ul class="nav flex-column gap-1 admin-tree-branch mt-1">
+                  @foreach ($catalogGroups as $subGroup)
+                     <li class="nav-item">
+                        <button type="button"
+                           class="nav-link admin-tree-toggle admin-tree-subtoggle d-flex align-items-center justify-content-between gap-2 w-100 {{ $subGroup['open'] ? 'is-branch-active' : 'collapsed' }}"
+                           data-bs-toggle="collapse" data-bs-target="#{{ $subGroup['id'] }}"
+                           aria-expanded="{{ $subGroup['open'] ? 'true' : 'false' }}"
+                           aria-controls="{{ $subGroup['id'] }}">
+                           <span class="d-inline-flex align-items-center gap-2 text-truncate">
+                              <i class="bi {{ $subGroup['icon'] }}" aria-hidden="true"></i>
+                              <span class="text-truncate">{{ $subGroup['label'] }}</span>
+                           </span>
+                           <i class="bi bi-chevron-right admin-tree-chevron flex-shrink-0" aria-hidden="true"></i>
+                        </button>
+
+                        <div class="collapse {{ $subGroup['open'] ? 'show' : '' }}" id="{{ $subGroup['id'] }}">
+                           <ul class="nav flex-column gap-1 admin-tree-branch mt-1">
+                              @foreach ($subGroup['items'] as $item)
+                                 <li class="nav-item">
+                                    <a class="nav-link admin-tree-leaf d-flex align-items-center gap-2 {{ Nav::activeClass($item['pattern']) }}"
+                                       href="{{ route($item['route']) }}" {{ Nav::ariaCurrent($item['pattern']) }}>
+                                       <i class="bi {{ $item['icon'] }}" aria-hidden="true"></i>
+                                       <span class="text-truncate">{{ $item['label'] }}</span>
+                                    </a>
+                                 </li>
+                              @endforeach
+                           </ul>
+                        </div>
+                     </li>
+                  @endforeach
+               </ul>
+            </div>
          </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.subscribers.*') }}"
-               href="{{ route('admin.subscribers.index') }}" {{ Nav::ariaCurrent('admin.subscribers.*') }}>
-               <i class="bi bi-people" aria-hidden="true"></i>
-               <span>Pelanggan Buletin</span>
-            </a>
-         </li>
+
+         {{-- Cabang 1 Tingkat Lainnya --}}
+         @foreach ($treeBranches as $branch)
+            <li class="nav-item">
+               <button type="button"
+                  class="nav-link admin-tree-toggle d-flex align-items-center justify-content-between gap-2 w-100 {{ $branch['open'] ? 'is-branch-active' : 'collapsed' }}"
+                  data-bs-toggle="collapse" data-bs-target="#{{ $branch['id'] }}"
+                  aria-expanded="{{ $branch['open'] ? 'true' : 'false' }}" aria-controls="{{ $branch['id'] }}">
+                  <span class="d-inline-flex align-items-center gap-2 text-truncate">
+                     <i class="bi {{ $branch['icon'] }}" aria-hidden="true"></i>
+                     <span class="text-truncate">{{ $branch['label'] }}</span>
+                  </span>
+                  <span class="d-inline-flex align-items-center gap-2 flex-shrink-0">
+                     @if ($branch['badge'] > 0)
+                        <span class="badge text-bg-danger rounded-pill">{{ $branch['badge'] }}</span>
+                     @endif
+                     <i class="bi bi-chevron-right admin-tree-chevron" aria-hidden="true"></i>
+                  </span>
+               </button>
+
+               <div class="collapse {{ $branch['open'] ? 'show' : '' }}" id="{{ $branch['id'] }}">
+                  <ul class="nav flex-column gap-1 admin-tree-branch mt-1">
+                     @foreach ($branch['items'] as $item)
+                        @php $itemBadge = (int) ($item['badge'] ?? 0); @endphp
+                        <li class="nav-item">
+                           <a class="nav-link admin-tree-leaf d-flex align-items-center justify-content-between gap-2 {{ Nav::activeClass($item['pattern']) }}"
+                              href="{{ route($item['route']) }}" {{ Nav::ariaCurrent($item['pattern']) }}>
+                              <span class="d-inline-flex align-items-center gap-2 text-truncate">
+                                 <i class="bi {{ $item['icon'] }}" aria-hidden="true"></i>
+                                 <span class="text-truncate">{{ $item['label'] }}</span>
+                              </span>
+                              @if ($itemBadge > 0)
+                                 <span class="badge text-bg-danger rounded-pill flex-shrink-0">{{ $itemBadge }}</span>
+                              @endif
+                           </a>
+                        </li>
+                     @endforeach
+                  </ul>
+               </div>
+            </li>
+         @endforeach
       </ul>
 
-      <div class="admin-sidebar-section text-uppercase text-body-secondary fw-semibold px-2 mb-2">
-         Akun &amp; Sistem
-      </div>
-      <ul class="nav flex-column gap-1 mb-4">
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.users.*') }}"
-               href="{{ route('admin.users.index') }}" {{ Nav::ariaCurrent('admin.users.*') }}>
-               <i class="bi bi-person-badge" aria-hidden="true"></i>
-               <span>Pengguna Admin</span>
-            </a>
-         </li>
-         <li class="nav-item">
-            <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.profile.*') }}"
-               href="{{ route('admin.profile.edit') }}" {{ Nav::ariaCurrent('admin.profile.*') }}>
-               <i class="bi bi-shield-lock" aria-hidden="true"></i>
-               <span>Profil &amp; Kata Sandi</span>
-            </a>
-         </li>
-      </ul>
+      <hr class="my-2 opacity-25">
 
-      <div class="admin-sidebar-section text-uppercase text-body-secondary fw-semibold px-2 mb-2">
-         Navigasi Cepat
-      </div>
-      <ul class="nav flex-column gap-1">
+      {{-- Pintasan Luar --}}
+      <ul class="nav flex-column gap-1 mt-2">
          <li class="nav-item">
             <a class="nav-link d-flex align-items-center gap-2" href="{{ route('home') }}" target="_blank"
                rel="noopener noreferrer">

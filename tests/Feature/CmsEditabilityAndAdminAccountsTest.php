@@ -448,4 +448,19 @@ class CmsEditabilityAndAdminAccountsTest extends TestCase
             'settings.media_upload_max_mb',
         ]);
     }
+
+    public function test_admin_sidebar_tree_auto_expands_active_nested_branch_only(): void
+    {
+        $productsPage = $this->actingAs($this->admin)->get(route('admin.products.index'));
+        $productsPage->assertOk();
+        $productsPage->assertSee('class="collapse show" id="navTreeCatalog"', false);
+        $productsPage->assertSee('class="collapse show" id="navTreeConsumerProducts"', false);
+        $productsPage->assertSee('class="collapse " id="navTreeMasterAttributes"', false);
+        $productsPage->assertSee('class="collapse " id="navTreeSettings"', false);
+
+        $settingsPage = $this->actingAs($this->admin)->get(route('admin.settings.index'));
+        $settingsPage->assertOk();
+        $settingsPage->assertSee('class="collapse show" id="navTreeSettings"', false);
+        $settingsPage->assertSee('class="collapse " id="navTreeCatalog"', false);
+    }
 }

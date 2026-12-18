@@ -101,6 +101,38 @@ html[data-admin-font="lg"] {
    letter-spacing: 0.04em;
 }
 
+.admin-sidebar .admin-tree-toggle {
+   background-color: transparent;
+   border: 0;
+   text-align: left;
+}
+
+.admin-sidebar .admin-tree-toggle.is-branch-active {
+   font-weight: 600;
+}
+
+.admin-sidebar .admin-tree-subtoggle,
+.admin-sidebar .admin-tree-leaf {
+   padding: 0.38rem 0.65rem;
+   font-size: 0.92rem;
+}
+
+.admin-sidebar .admin-tree-branch {
+   margin-left: 1.05rem;
+   padding-left: 0.55rem;
+   border-left: 1px solid var(--bs-border-color);
+}
+
+.admin-sidebar .admin-tree-chevron {
+   font-size: 0.75rem;
+   color: var(--bs-secondary-color);
+   transition: transform 0.2s ease;
+}
+
+.admin-sidebar .admin-tree-toggle[aria-expanded="true"] .admin-tree-chevron {
+   transform: rotate(90deg);
+}
+
 @media (min-width: 992px) {
    .admin-sidebar {
       position: sticky;
@@ -119,6 +151,7 @@ html[data-admin-font="lg"] {
 @media (prefers-reduced-motion: reduce) {
 
    .admin-sidebar,
+   .admin-sidebar .admin-tree-chevron,
    .admin-stat-card {
       transition: none;
    }
