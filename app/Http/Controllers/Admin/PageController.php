@@ -51,8 +51,8 @@ class PageController extends Controller
         ];
 
         if ($hasDocumentContent) {
-            $rules['content_id'] = ['nullable', 'string', 'max:50000'];
-            $rules['content_en'] = ['nullable', 'string', 'max:50000'];
+            $rules['content_id'] = ['nullable', 'string', 'max:100000'];
+            $rules['content_en'] = ['nullable', 'string', 'max:100000'];
         }
 
         $validated = $request->validate($rules);

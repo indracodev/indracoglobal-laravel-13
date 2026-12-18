@@ -217,6 +217,27 @@
    margin-bottom: 0;
 }
 
+.rich-content h2 {
+   font-size: calc(1.3rem + 0.6vw);
+   font-weight: 700;
+   margin-top: 2.5rem;
+   margin-bottom: 0.85rem;
+}
+
+.rich-content h3 {
+   font-size: 1.25rem;
+   font-weight: 700;
+   margin-top: 1.75rem;
+   margin-bottom: 0.6rem;
+}
+
+.rich-content h4 {
+   font-size: 1rem;
+   font-weight: 700;
+   margin-top: 1.25rem;
+   margin-bottom: 0.5rem;
+}
+
 .rich-bullet-list ul {
    list-style: none;
    padding-left: 0;

@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Download;
 use App\Models\NewsArticle;
 use App\Models\Page;
+use App\Support\DefaultLegalDocuments;
 use Illuminate\Database\Seeder;
 
 class PublicationsAndPagesSeeder extends Seeder
@@ -127,7 +128,7 @@ class PublicationsAndPagesSeeder extends Seeder
         ];
 
         foreach ($pages as $page) {
-            Page::query()->updateOrCreate(
+            $record = Page::query()->updateOrCreate(
                 ['slug' => $page['slug']],
                 [
                     'title' => $page['title'],
@@ -135,6 +136,24 @@ class PublicationsAndPagesSeeder extends Seeder
                     'is_active' => true,
                 ],
             );
+
+            if (in_array($page['slug'], ['privacy', 'terms'], true)) {
+                $existingContent = is_array($record->content) ? $record->content : [];
+                $hasId = trim((string) ($existingContent['id'] ?? '')) !== '';
+                $hasEn = trim((string) ($existingContent['en'] ?? '')) !== '';
+
+                if (! $hasId || ! $hasEn) {
+                    $defaultDoc = DefaultLegalDocuments::forSlug($page['slug']);
+                    if ($defaultDoc !== null) {
+                        $record->update([
+                            'content' => [
+                                'id' => $hasId ? $existingContent['id'] : $defaultDoc['id'],
+                                'en' => $hasEn ? $existingContent['en'] : $defaultDoc['en'],
+                            ],
+                        ]);
+                    }
+                }
+            }
         }
 
         $downloads = [

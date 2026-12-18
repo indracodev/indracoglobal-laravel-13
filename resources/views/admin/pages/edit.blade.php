@@ -11,9 +11,21 @@
    @include('admin.partials.flash-alerts')
 
    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      @php
+         $subtitleParts = ['metadata SEO'];
+         if ($hasDocumentContent) {
+             $subtitleParts[] = 'konten dokumen';
+         }
+         if ($supportsSections) {
+             $subtitleParts[] = 'setiap bagian (teks & gambar)';
+         }
+         $subtitleSummary = count($subtitleParts) > 1
+             ? implode(', ', array_slice($subtitleParts, 0, -1)) . ' dan ' . end($subtitleParts)
+             : $subtitleParts[0];
+      @endphp
       <div>
          <h1 class="h4 fw-semibold mb-1">Ubah Halaman: <code>{{ $page->slug }}</code></h1>
-         <p class="text-body-secondary small mb-0">Kelola metadata SEO{{ $hasDocumentContent ? ', konten dokumen,' : '' }}{{ $supportsSections ? ' serta setiap bagian (teks & gambar)' : '' }} pada halaman ini.</p>
+         <p class="text-body-secondary small mb-0">Kelola {{ $subtitleSummary }} pada halaman ini.</p>
       </div>
       <div class="d-flex align-items-center gap-2">
          @if ($publicUrl)
