@@ -95,6 +95,8 @@
                         </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
+                        <a href="{{ route('admin.product-variants.create', ['duplicate' => $variant->id]) }}"
+                           class="btn btn-outline-secondary btn-sm">Duplikat</a>
                         <a href="{{ route('admin.product-variants.edit', $variant) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.product-variants.destroy', $variant) }}"
                            class="d-inline" onsubmit="return confirm('Hapus varian ini? Produk di bawahnya akan dilepas dari varian ini.');">

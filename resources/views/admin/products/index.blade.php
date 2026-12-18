@@ -104,6 +104,8 @@
                         </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
+                        <a href="{{ route('admin.products.create', ['duplicate' => $product->id]) }}"
+                           class="btn btn-outline-secondary btn-sm">Duplikat</a>
                         <a href="{{ route('admin.products.edit', $product) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.products.destroy', $product) }}"
                            class="d-inline" onsubmit="return confirm('Hapus produk ini?');">

@@ -27,14 +27,29 @@ class EquipmentItemController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('admin.equipment-items.form', [
-            'item' => new EquipmentItem([
+        $duplicateId = $request->integer('duplicate');
+        $duplicateSource = $duplicateId > 0 ? EquipmentItem::query()->find($duplicateId) : null;
+
+        if ($duplicateSource instanceof EquipmentItem) {
+            $item = $duplicateSource->replicate(['slug', 'image']);
+            $item->slug = null;
+            $item->image = null;
+            $item->sort_order = (int) $duplicateSource->sort_order + 1;
+            $duplicateSourceLabel = $duplicateSource->translated('name', 'id');
+        } else {
+            $item = new EquipmentItem([
                 'is_foreign_term' => false,
                 'is_active' => true,
                 'sort_order' => 0,
-            ]),
+            ]);
+            $duplicateSourceLabel = null;
+        }
+
+        return view('admin.equipment-items.form', [
+            'item' => $item,
+            'duplicateSourceLabel' => $duplicateSourceLabel,
             'categories' => EquipmentCategory::query()->orderBy('sort_order')->get(),
         ]);
     }

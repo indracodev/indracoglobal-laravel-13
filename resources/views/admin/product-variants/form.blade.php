@@ -20,6 +20,8 @@
          class="btn btn-outline-secondary btn-sm">Kembali</a>
    </div>
 
+   @include('admin.partials.duplicate-banner')
+
    <div class="card shadow-sm">
       <div class="card-body">
          <form method="post" enctype="multipart/form-data"

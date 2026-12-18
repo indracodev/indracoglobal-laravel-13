@@ -62,6 +62,8 @@
                         </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
+                        <a href="{{ route('admin.equipment-items.create', ['duplicate' => $item->id]) }}"
+                           class="btn btn-outline-secondary btn-sm">Duplikat</a>
                         <a href="{{ route('admin.equipment-items.edit', $item) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.equipment-items.destroy', $item) }}"
                            class="d-inline" onsubmit="return confirm('Hapus item peralatan ini?');">

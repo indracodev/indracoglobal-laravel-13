@@ -3,10 +3,15 @@
 namespace Tests\Feature;
 
 use App\Mail\ContactMessageReceived;
+use App\Models\Brand;
+use App\Models\EquipmentCategory;
+use App\Models\EquipmentItem;
 use App\Models\NewsArticle;
 use App\Models\OnlineStore;
 use App\Models\Page;
 use App\Models\PageSection;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\SalesContact;
 use App\Models\SiteSetting;
 use App\Models\User;
@@ -589,5 +594,108 @@ class CmsEditabilityAndAdminAccountsTest extends TestCase
             ->assertSee('Belanja Produk Resmi Kami')
             ->assertSee('Gerai Online Utama')
             ->assertSee('Tersedia juga di marketplace pilihan');
+    }
+
+    public function test_admin_can_prefill_duplicate_forms_for_products_variants_equipment_and_news(): void
+    {
+        $brand = Brand::query()->create([
+            'name' => 'Supresso',
+            'slug' => 'supresso',
+            'layout_type' => Brand::LAYOUT_SUPRESSO,
+            'is_active' => true,
+        ]);
+
+        $variant = ProductVariant::query()->create([
+            'brand_id' => $brand->id,
+            'slug' => 'aceh-gayo',
+            'name' => ['id' => 'Aceh Gayo', 'en' => 'Aceh Gayo'],
+            'color_hex' => '#1a6b54',
+            'roast_level' => 'Full City Roast',
+            'circle_image' => 'variants/circles/orig.webp',
+            'sort_order' => 3,
+            'is_active' => true,
+        ]);
+
+        $product = Product::query()->create([
+            'brand_id' => $brand->id,
+            'product_variant_id' => $variant->id,
+            'slug' => 'supresso-aceh-gayo-200g',
+            'name' => ['id' => 'Supresso Aceh Gayo 200g', 'en' => 'Supresso Aceh Gayo 200g'],
+            'buy_url' => 'https://indracostore.com/aceh-gayo',
+            'image' => 'products/orig.webp',
+            'sort_order' => 5,
+            'is_active' => true,
+        ]);
+
+        $eqCat = EquipmentCategory::query()->create([
+            'slug' => 'mesin-kapsul',
+            'name' => ['id' => 'Mesin Kapsul', 'en' => 'Capsule Machines'],
+            'is_active' => true,
+        ]);
+
+        $eqItem = EquipmentItem::query()->create([
+            'equipment_category_id' => $eqCat->id,
+            'slug' => 'mesin-pro-x1',
+            'name' => ['id' => 'Mesin Pro X1', 'en' => 'Pro X1 Machine'],
+            'description' => ['id' => 'Tekanan 19 bar.', 'en' => '19 bar pressure.'],
+            'image' => 'equipment/orig.webp',
+            'sort_order' => 2,
+            'is_active' => true,
+        ]);
+
+        $news = NewsArticle::query()->create([
+            'slug' => 'ciie-shanghai-2025',
+            'title' => ['id' => 'CIIE Shanghai 2025', 'en' => 'CIIE Shanghai 2025'],
+            'body' => ['id' => 'Laporan pameran CIIE.', 'en' => 'CIIE exhibition report.'],
+            'image' => 'news/orig.webp',
+            'published_at' => '2025-11-10',
+            'is_published' => true,
+        ]);
+
+        // 1. Produk duplikat prefill + slug & gambar kosong
+        $this->actingAs($this->admin)
+            ->get(route('admin.products.create', ['duplicate' => $product->id]))
+            ->assertOk()
+            ->assertSee('Menyalin data dari:')
+            ->assertSee('Supresso Aceh Gayo 200g')
+            ->assertSee('https://indracostore.com/aceh-gayo')
+            ->assertDontSee('supresso-aceh-gayo-200g')
+            ->assertDontSee('products/orig.webp');
+
+        // 2. Varian duplikat prefill + slug & gambar kosong
+        $this->actingAs($this->admin)
+            ->get(route('admin.product-variants.create', ['duplicate' => $variant->id]))
+            ->assertOk()
+            ->assertSee('Menyalin data dari:')
+            ->assertSee('Full City Roast')
+            ->assertSee('#1a6b54')
+            ->assertDontSee('variants/circles/orig.webp');
+
+        // 3. Peralatan duplikat prefill + slug & gambar kosong
+        $this->actingAs($this->admin)
+            ->get(route('admin.equipment-items.create', ['duplicate' => $eqItem->id]))
+            ->assertOk()
+            ->assertSee('Menyalin data dari:')
+            ->assertSee('Mesin Pro X1')
+            ->assertSee('Tekanan 19 bar.')
+            ->assertDontSee('mesin-pro-x1')
+            ->assertDontSee('equipment/orig.webp');
+
+        // 4. Berita duplikat prefill + default draf (tidak tercentang) + slug & gambar kosong
+        $newsRes = $this->actingAs($this->admin)
+            ->get(route('admin.news.create', ['duplicate' => $news->id]));
+        $newsRes->assertOk()
+            ->assertSee('Menyalin data dari:')
+            ->assertSee('CIIE Shanghai 2025')
+            ->assertSee('Laporan pameran CIIE.')
+            ->assertDontSee('ciie-shanghai-2025')
+            ->assertDontSee('news/orig.webp');
+        $this->assertFalse((bool) $newsRes->viewData('article')->is_published);
+
+        // 5. ID duplikat tidak ditemukan aman membuka form tambah kosong
+        $this->actingAs($this->admin)
+            ->get(route('admin.products.create', ['duplicate' => 99999]))
+            ->assertOk()
+            ->assertDontSee('Menyalin data dari:');
     }
 }

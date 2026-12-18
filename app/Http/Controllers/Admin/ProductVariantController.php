@@ -40,15 +40,30 @@ class ProductVariantController extends Controller
 
     public function create(Request $request): View
     {
-        $defaultBrandId = $request->integer('brand_id') ?: Brand::query()->orderBy('sort_order')->value('id');
+        $duplicateId = $request->integer('duplicate');
+        $duplicateSource = $duplicateId > 0 ? ProductVariant::query()->find($duplicateId) : null;
 
-        return view('admin.product-variants.form', [
-            'variant' => new ProductVariant([
+        if ($duplicateSource instanceof ProductVariant) {
+            $variant = $duplicateSource->replicate(['slug', 'circle_image', 'map_image']);
+            $variant->slug = null;
+            $variant->circle_image = null;
+            $variant->map_image = null;
+            $variant->sort_order = (int) $duplicateSource->sort_order + 1;
+            $duplicateSourceLabel = $duplicateSource->translated('name', 'id');
+        } else {
+            $defaultBrandId = $request->integer('brand_id') ?: Brand::query()->orderBy('sort_order')->value('id');
+            $variant = new ProductVariant([
                 'brand_id' => $defaultBrandId,
                 'color_hex' => '#0c86ad',
                 'is_active' => true,
                 'sort_order' => 0,
-            ]),
+            ]);
+            $duplicateSourceLabel = null;
+        }
+
+        return view('admin.product-variants.form', [
+            'variant' => $variant,
+            'duplicateSourceLabel' => $duplicateSourceLabel,
             'brands' => Brand::query()->orderBy('sort_order')->get(),
             'collections' => BrandCollection::query()->with('brand')->orderBy('sort_order')->get(),
         ]);

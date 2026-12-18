@@ -42,14 +42,30 @@ class ProductController extends Controller
 
     public function create(Request $request): View
     {
-        $defaultBrandId = $request->integer('brand_id') ?: Brand::query()->orderBy('sort_order')->value('id');
+        $duplicateId = $request->integer('duplicate');
+        $duplicateSource = $duplicateId > 0
+            ? Product::query()->with(['brand', 'variant', 'productType', 'packagingType', 'grammage'])->find($duplicateId)
+            : null;
 
-        return view('admin.products.form', [
-            'product' => new Product([
+        if ($duplicateSource instanceof Product) {
+            $product = $duplicateSource->replicate(['slug', 'image']);
+            $product->slug = null;
+            $product->image = null;
+            $product->sort_order = (int) $duplicateSource->sort_order + 1;
+            $duplicateSourceLabel = $duplicateSource->displayName('id');
+        } else {
+            $defaultBrandId = $request->integer('brand_id') ?: Brand::query()->orderBy('sort_order')->value('id');
+            $product = new Product([
                 'brand_id' => $defaultBrandId,
                 'is_active' => true,
                 'sort_order' => 0,
-            ]),
+            ]);
+            $duplicateSourceLabel = null;
+        }
+
+        return view('admin.products.form', [
+            'product' => $product,
+            'duplicateSourceLabel' => $duplicateSourceLabel,
             'categories' => ProductCategory::query()->orderBy('sort_order')->get(),
             'brands' => Brand::query()->orderBy('sort_order')->get(),
             'variants' => ProductVariant::query()->with('brand')->orderBy('brand_id')->orderBy('sort_order')->get(),

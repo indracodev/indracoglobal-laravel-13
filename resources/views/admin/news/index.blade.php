@@ -46,6 +46,8 @@
                         </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
+                        <a href="{{ route('admin.news.create', ['duplicate' => $article->id]) }}"
+                           class="btn btn-outline-secondary btn-sm">Duplikat</a>
                         <a href="{{ route('admin.news.edit', $article) }}"
                            class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.news.destroy', $article) }}" class="d-inline"

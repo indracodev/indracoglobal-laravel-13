@@ -24,13 +24,30 @@ class NewsArticleController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('admin.news.form', [
-            'article' => new NewsArticle([
+        $duplicateId = $request->integer('duplicate');
+        $duplicateSource = $duplicateId > 0 ? NewsArticle::query()->find($duplicateId) : null;
+
+        if ($duplicateSource instanceof NewsArticle) {
+            $article = $duplicateSource->replicate(['slug', 'image', 'views_count']);
+            $article->slug = null;
+            $article->image = null;
+            $article->views_count = 0;
+            $article->published_at = now()->toDateString();
+            $article->is_published = false;
+            $duplicateSourceLabel = $duplicateSource->translated('title', 'id');
+        } else {
+            $article = new NewsArticle([
                 'published_at' => now()->toDateString(),
                 'is_published' => true,
-            ]),
+            ]);
+            $duplicateSourceLabel = null;
+        }
+
+        return view('admin.news.form', [
+            'article' => $article,
+            'duplicateSourceLabel' => $duplicateSourceLabel,
         ]);
     }
 
