@@ -333,6 +333,230 @@ class MediaLibrary
     }
 
     /**
+     * Build a single-pass map of every referenced public image path to the module labels using it.
+     *
+     * @return array<string, array{count: int, modules: list<string>}>
+     */
+    public static function usageMap(): array
+    {
+        $map = [];
+
+        $record = static function (?string $raw, string $moduleLabel) use (&$map): void {
+            if (! is_string($raw) || trim($raw) === '') {
+                return;
+            }
+
+            $normalized = ltrim(trim($raw), '/');
+            if (str_starts_with($normalized, 'storage/')) {
+                $normalized = substr($normalized, strlen('storage/'));
+            }
+
+            if ($normalized === '') {
+                return;
+            }
+
+            if (! isset($map[$normalized])) {
+                $map[$normalized] = ['count' => 0, 'modules' => []];
+            }
+
+            $map[$normalized]['count']++;
+            if (! in_array($moduleLabel, $map[$normalized]['modules'], true)) {
+                $map[$normalized]['modules'][] = $moduleLabel;
+            }
+        };
+
+        /** @var array<string, array{label: string, columns: list<string>}> $directTables */
+        $directTables = [
+            'products' => ['label' => 'Produk', 'columns' => ['image']],
+            'product_variants' => ['label' => 'Varian', 'columns' => ['circle_image', 'map_image']],
+            'brands' => ['label' => 'Merek', 'columns' => ['logo_light', 'logo_dark']],
+            'product_banners' => ['label' => 'Spanduk', 'columns' => ['image']],
+            'foodservice_items' => ['label' => 'Jasa Boga', 'columns' => ['image']],
+            'equipment_items' => ['label' => 'Peralatan', 'columns' => ['image']],
+            'news_articles' => ['label' => 'Berita', 'columns' => ['image']],
+            'downloads' => ['label' => 'Unduhan', 'columns' => ['cover_image']],
+            'online_stores' => ['label' => 'Toko Daring', 'columns' => ['logo_light', 'logo_dark']],
+            'career_portals' => ['label' => 'Portal Karir', 'columns' => ['logo_light', 'logo_dark']],
+            'factories' => ['label' => 'Pabrik', 'columns' => ['image']],
+            'page_sections' => ['label' => 'Halaman Statis', 'columns' => ['image_light', 'image_dark']],
+        ];
+
+        foreach ($directTables as $table => $spec) {
+            if (! Schema::hasTable($table)) {
+                continue;
+            }
+
+            foreach (DB::table($table)->get($spec['columns']) as $row) {
+                foreach ($spec['columns'] as $col) {
+                    $val = $row->{$col} ?? null;
+                    if (is_string($val)) {
+                        $record($val, $spec['label']);
+                    }
+                }
+            }
+        }
+
+        if (Schema::hasTable('brands')) {
+            foreach (DB::table('brands')->whereNotNull('mega_menu_thumbnails')->pluck('mega_menu_thumbnails') as $rawJson) {
+                $decoded = is_string($rawJson) ? json_decode($rawJson, true) : $rawJson;
+                if (! is_array($decoded)) {
+                    continue;
+                }
+                foreach ($decoded as $entry) {
+                    if (is_string($entry)) {
+                        $record($entry, 'Mega Menu Merek');
+                    }
+                }
+            }
+        }
+
+        if (Schema::hasTable('site_settings')) {
+            foreach (DB::table('site_settings')->where('type', 'image')->pluck('value') as $rawJson) {
+                $decoded = is_string($rawJson) ? json_decode($rawJson, true) : $rawJson;
+                if (is_array($decoded)) {
+                    foreach ($decoded as $val) {
+                        if (is_string($val)) {
+                            $record($val, 'Pengaturan Situs');
+                        }
+                    }
+                } elseif (is_string($rawJson)) {
+                    $record($rawJson, 'Pengaturan Situs');
+                }
+            }
+        }
+
+        return $map;
+    }
+
+    /**
+     * List gallery media enriched with cross-module usage counts and storage summary stats for the admin manager page.
+     *
+     * @return array{
+     *   items: list<array<string, mixed>>,
+     *   folders: list<array{key: string, label: string, count: int}>,
+     *   stats: array{uploaded_count: int, uploaded_bytes: int, uploaded_size_label: string, used_count: int, unused_count: int, unused_bytes: int, unused_size_label: string}
+     * }
+     */
+    public static function listForManager(
+        ?string $folder = 'uploaded',
+        ?string $search = null,
+        string $sort = 'newest',
+        string $usageFilter = 'all',
+        string $disk = 'public',
+    ): array {
+        $usage = self::usageMap();
+        $base = self::listItems('all', null, $sort, allowIco: true, disk: $disk);
+
+        $uploadedCount = 0;
+        $uploadedBytes = 0;
+        $usedCount = 0;
+        $unusedCount = 0;
+        $unusedBytes = 0;
+
+        $enrichedAll = [];
+        foreach ($base['items'] as $item) {
+            $info = $usage[$item['path']] ?? ['count' => 0, 'modules' => []];
+            $refCount = (int) $info['count'];
+            $isBuiltin = (bool) $item['is_builtin'];
+
+            if (! $isBuiltin) {
+                $uploadedCount++;
+                $uploadedBytes += (int) $item['size_bytes'];
+                if ($refCount > 0) {
+                    $usedCount++;
+                } else {
+                    $unusedCount++;
+                    $unusedBytes += (int) $item['size_bytes'];
+                }
+            }
+
+            $enrichedAll[] = array_merge($item, [
+                'used_count' => $refCount,
+                'used_in' => $info['modules'],
+                'can_delete' => ! $isBuiltin && $refCount === 0,
+            ]);
+        }
+
+        $folderFilter = is_string($folder) && trim($folder) !== '' ? trim($folder) : 'uploaded';
+        $searchFilter = is_string($search) ? mb_strtolower(trim($search), 'UTF-8') : '';
+
+        $filtered = array_values(array_filter(
+            $enrichedAll,
+            static function (array $item) use ($folderFilter, $searchFilter, $usageFilter): bool {
+                if ($folderFilter !== 'all') {
+                    if ($folderFilter === 'uploaded') {
+                        if ($item['is_builtin']) {
+                            return false;
+                        }
+                    } elseif ($item['folder'] !== $folderFilter) {
+                        return false;
+                    }
+                }
+
+                if ($usageFilter === 'used' && $item['used_count'] === 0) {
+                    return false;
+                }
+
+                if ($usageFilter === 'unused' && ($item['is_builtin'] || $item['used_count'] > 0)) {
+                    return false;
+                }
+
+                if ($searchFilter !== '') {
+                    $haystack = mb_strtolower($item['name'].' '.$item['path'].' '.$item['folder_label'].' '.implode(' ', $item['used_in']), 'UTF-8');
+                    if (! str_contains($haystack, $searchFilter)) {
+                        return false;
+                    }
+                }
+
+                return true;
+            },
+        ));
+
+        return [
+            'items' => $filtered,
+            'folders' => $base['folders'],
+            'stats' => [
+                'uploaded_count' => $uploadedCount,
+                'uploaded_bytes' => $uploadedBytes,
+                'uploaded_size_label' => self::formatBytes($uploadedBytes),
+                'used_count' => $usedCount,
+                'unused_count' => $unusedCount,
+                'unused_bytes' => $unusedBytes,
+                'unused_size_label' => self::formatBytes($unusedBytes),
+            ],
+        ];
+    }
+
+    /**
+     * Safely delete a single managed storage image only when it is not built-in and not referenced anywhere.
+     *
+     * @return array{deleted: bool, message: string}
+     */
+    public static function deleteIfUnused(string $rawPath, string $disk = 'public'): array
+    {
+        $valid = self::resolveSelectablePath($rawPath, allowIco: true, disk: $disk);
+        if ($valid === null) {
+            return ['deleted' => false, 'message' => 'Berkas media tidak ditemukan atau path tidak valid.'];
+        }
+
+        if (str_starts_with($valid, 'assets/')) {
+            return ['deleted' => false, 'message' => 'Aset bawaan template tidak dapat dihapus dari Pustaka Media.'];
+        }
+
+        if (self::isReferenced($valid)) {
+            return ['deleted' => false, 'message' => 'Gambar masih digunakan oleh konten aktif. Lepas atau ganti terlebih dahulu sebelum menghapus.'];
+        }
+
+        if (! Storage::disk($disk)->exists($valid)) {
+            return ['deleted' => false, 'message' => 'Berkas sudah tidak tersedia di penyimpanan.'];
+        }
+
+        Storage::disk($disk)->delete($valid);
+
+        return ['deleted' => true, 'message' => 'Berkas media berhasil dihapus dari penyimpanan.'];
+    }
+
+    /**
      * @param  list<string>  $allowedExts
      * @return list<array<string, mixed>>
      */

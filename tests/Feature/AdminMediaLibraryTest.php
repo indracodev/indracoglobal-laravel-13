@@ -255,4 +255,68 @@ class AdminMediaLibraryTest extends TestCase
 
         $this->assertSame($validPath, SiteSetting::query()->where('key', 'logo_main_light')->firstOrFail()->resolvedValue(null, ''));
     }
+
+    public function test_admin_media_manager_supports_bulk_upload_usage_filter_and_safe_deletion(): void
+    {
+        Storage::fake('public');
+        $admin = $this->createAdmin();
+
+        // 1. Bulk upload 2 gambar sekaligus ke folder products
+        $this->actingAs($admin)
+            ->post(route('admin.media.bulk-upload'), [
+                'directory' => 'products',
+                'profile' => 'standard',
+                'files' => [
+                    UploadedFile::fake()->image('Bulk Produk Satu.png', 500, 500),
+                    UploadedFile::fake()->image('Bulk Produk Dua.png', 500, 500),
+                ],
+            ])
+            ->assertRedirect(route('admin.media.index', ['folder' => 'products']));
+
+        $files = Storage::disk('public')->allFiles('products');
+        $this->assertCount(2, $files);
+        [$firstPath, $secondPath] = $files;
+
+        // 2. Kaitkan file pertama ke sebuah berita agar berstatus "Dipakai"
+        NewsArticle::query()->create([
+            'slug' => 'berita-pakai-gambar',
+            'title' => ['id' => 'Berita Pakai Gambar', 'en' => 'News Using Image'],
+            'excerpt' => ['id' => '', 'en' => ''],
+            'body' => ['id' => 'Isi berita.', 'en' => ''],
+            'image' => $firstPath,
+            'published_at' => now()->toDateString(),
+            'is_published' => true,
+        ]);
+
+        // 3. Halaman Pustaka Media menampilkan filter dipakai & tidak terpakai dengan tepat
+        $this->actingAs($admin)
+            ->get(route('admin.media.index', ['folder' => 'products', 'usage' => 'used']))
+            ->assertOk()
+            ->assertSee(basename($firstPath))
+            ->assertDontSee(basename($secondPath));
+
+        $this->actingAs($admin)
+            ->get(route('admin.media.index', ['folder' => 'products', 'usage' => 'unused']))
+            ->assertOk()
+            ->assertSee(basename($secondPath))
+            ->assertDontSee(basename($firstPath));
+
+        // 4. Mencoba hapus file yang masih dipakai -> ditolak & file tetap ada
+        $this->actingAs($admin)
+            ->delete(route('admin.media.destroy'), ['path' => $firstPath])
+            ->assertSessionHas('error');
+        Storage::disk('public')->assertExists($firstPath);
+
+        // 5. Mencoba hapus aset bawaan statis -> ditolak & file statis tetap ada
+        $this->actingAs($admin)
+            ->delete(route('admin.media.destroy'), ['path' => 'assets/images/map-aceh.png'])
+            ->assertSessionHas('error');
+        $this->assertFileExists(public_path('assets/images/map-aceh.png'));
+
+        // 6. Hapus file yang tidak terpakai -> berhasil & terhapus dari penyimpanan
+        $this->actingAs($admin)
+            ->delete(route('admin.media.destroy'), ['path' => $secondPath])
+            ->assertSessionHas('success');
+        Storage::disk('public')->assertMissing($secondPath);
+    }
 }

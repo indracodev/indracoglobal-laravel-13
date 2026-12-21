@@ -37,6 +37,7 @@ class AdminBreadcrumb
         'admin.pages' => ['label' => 'Halaman Statis', 'index' => 'admin.pages.index'],
         'admin.news' => ['label' => 'Berita & Acara', 'index' => 'admin.news.index'],
         'admin.downloads' => ['label' => 'Unduhan / Brosur', 'index' => 'admin.downloads.index'],
+        'admin.media' => ['label' => 'Pustaka Media', 'index' => 'admin.media.index'],
         'admin.contact-messages' => ['label' => 'Pesan Kontak', 'index' => 'admin.contact-messages.index'],
         'admin.subscribers' => ['label' => 'Pelanggan Buletin', 'index' => 'admin.subscribers.index'],
         'admin.reports' => ['label' => 'Laporan Situs', 'index' => 'admin.reports.index'],

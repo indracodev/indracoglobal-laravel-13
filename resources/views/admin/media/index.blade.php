@@ -1,0 +1,226 @@
+@extends('layouts.admin')
+
+@use('App\Support\SiteData')
+
+@section('title', 'Pustaka Media')
+@section('page-title', 'Pustaka Media')
+
+@section('content')
+   @include('admin.partials.flash-alerts')
+
+   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+         <h1 class="h4 fw-semibold mb-1">Pustaka Media</h1>
+         <p class="text-body-secondary small mb-0">
+            Kelola gambar unggahan, unggah banyak berkas sekaligus, pantau status pemakaian lintas modul, dan bersihkan berkas yang tidak terpakai.
+         </p>
+      </div>
+      <a href="{{ route('admin.settings.index') }}" class="btn btn-outline-secondary btn-sm">
+         <i class="bi bi-sliders me-1" aria-hidden="true"></i>Pengaturan Optimasi
+      </a>
+   </div>
+
+   <!-- Ringkasan Penyimpanan -->
+   <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+         <div class="card shadow-sm h-100">
+            <div class="card-body py-3">
+               <div class="small text-body-secondary">Total Unggahan</div>
+               <div class="fs-5 fw-semibold">{{ $stats['uploaded_count'] }} berkas</div>
+            </div>
+         </div>
+      </div>
+      <div class="col-6 col-lg-3">
+         <div class="card shadow-sm h-100">
+            <div class="card-body py-3">
+               <div class="small text-body-secondary">Ukuran Penyimpanan</div>
+               <div class="fs-5 fw-semibold">{{ $stats['uploaded_size_label'] }}</div>
+            </div>
+         </div>
+      </div>
+      <div class="col-6 col-lg-3">
+         <div class="card shadow-sm h-100">
+            <div class="card-body py-3">
+               <div class="small text-body-secondary">Sedang Dipakai</div>
+               <div class="fs-5 fw-semibold text-success">{{ $stats['used_count'] }} berkas</div>
+            </div>
+         </div>
+      </div>
+      <div class="col-6 col-lg-3">
+         <div class="card shadow-sm h-100">
+            <div class="card-body py-3">
+               <div class="small text-body-secondary">Tidak Terpakai</div>
+               <div class="fs-5 fw-semibold text-warning-emphasis">
+                  {{ $stats['unused_count'] }} berkas
+                  @if ($stats['unused_count'] > 0)
+                     <span class="small fw-normal text-body-secondary">({{ $stats['unused_size_label'] }})</span>
+                  @endif
+               </div>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <!-- Unggah Banyak Gambar Sekaligus -->
+   <div class="card shadow-sm mb-4">
+      <div class="card-body">
+         <h2 class="h6 fw-semibold mb-3">Unggah Media Baru (Hingga 20 Gambar Sekaligus)</h2>
+         <form method="post" action="{{ route('admin.media.bulk-upload') }}" enctype="multipart/form-data"
+            class="row g-2 align-items-end">
+            @csrf
+            <div class="col-md-5">
+               <label for="bulk_files" class="form-label small text-body-secondary mb-1">
+                  Pilih Gambar (JPG, PNG, WebP — maks. {{ SiteData::mediaUploadMaxMb() }} MB/berkas)
+               </label>
+               <input type="file" id="bulk_files" name="files[]" class="form-control form-control-sm"
+                  accept=".jpg,.jpeg,.png,.webp,.ico" multiple required>
+            </div>
+            <div class="col-6 col-md-3">
+               <label for="bulk_directory" class="form-label small text-body-secondary mb-1">Folder Tujuan</label>
+               <select id="bulk_directory" name="directory" class="form-select form-select-sm">
+                  @foreach ($uploadDirectories as $dirKey => $dirLabel)
+                     <option value="{{ $dirKey }}" @selected($selectedFolder === $dirKey || ($selectedFolder === 'uploaded' && $dirKey === 'products'))>
+                        {{ $dirLabel }}
+                     </option>
+                  @endforeach
+               </select>
+            </div>
+            <div class="col-6 col-md-2">
+               <label for="bulk_profile" class="form-label small text-body-secondary mb-1">Profil Kompresi</label>
+               <select id="bulk_profile" name="profile" class="form-select form-select-sm">
+                  <option value="standard">Standar ({{ SiteData::mediaMaxDimension() }} px)</option>
+                  <option value="wide">Lebar / Latar ({{ SiteData::mediaWideMaxDimension() }} px)</option>
+                  <option value="preserve_format">Jaga Format Asli</option>
+               </select>
+            </div>
+            <div class="col-md-2 d-grid">
+               <button type="submit" class="btn btn-primary btn-sm">
+                  <i class="bi bi-cloud-arrow-up me-1" aria-hidden="true"></i>Unggah
+               </button>
+            </div>
+         </form>
+      </div>
+   </div>
+
+   <!-- Filter & Pencarian Instan -->
+   <form method="get" action="{{ route('admin.media.index') }}" class="row g-2 align-items-end mb-3"
+      data-live-filter-form>
+      <div class="col-sm-6 col-lg-3">
+         <label for="media_q" class="form-label small text-body-secondary mb-1">Cari Nama / Modul</label>
+         <input type="search" id="media_q" name="q" class="form-control form-control-sm"
+            value="{{ $search }}" placeholder="Nama berkas atau modul...">
+      </div>
+      <div class="col-6 col-lg-3">
+         <label for="media_folder" class="form-label small text-body-secondary mb-1">Folder</label>
+         <select id="media_folder" name="folder" class="form-select form-select-sm">
+            <option value="uploaded" @selected($selectedFolder === 'uploaded')>Semua Unggahan Admin</option>
+            <option value="all" @selected($selectedFolder === 'all')>Semua (Termasuk Aset Bawaan)</option>
+            @foreach ($folders as $f)
+               <option value="{{ $f['key'] }}" @selected($selectedFolder === $f['key'])>
+                  {{ $f['label'] }} ({{ $f['count'] }})
+               </option>
+            @endforeach
+         </select>
+      </div>
+      <div class="col-6 col-lg-2">
+         <label for="media_usage" class="form-label small text-body-secondary mb-1">Pemakaian</label>
+         <select id="media_usage" name="usage" class="form-select form-select-sm">
+            <option value="all" @selected($selectedUsage === 'all')>Semua Status</option>
+            <option value="used" @selected($selectedUsage === 'used')>Sedang Dipakai</option>
+            <option value="unused" @selected($selectedUsage === 'unused')>Tidak Terpakai</option>
+         </select>
+      </div>
+      <div class="col-6 col-lg-2">
+         <label for="media_sort" class="form-label small text-body-secondary mb-1">Urutkan</label>
+         <select id="media_sort" name="sort" class="form-select form-select-sm">
+            <option value="newest" @selected($selectedSort === 'newest')>Terbaru</option>
+            <option value="oldest" @selected($selectedSort === 'oldest')>Terlama</option>
+            <option value="name_asc" @selected($selectedSort === 'name_asc')>Nama A–Z</option>
+            <option value="name_desc" @selected($selectedSort === 'name_desc')>Nama Z–A</option>
+            <option value="size_desc" @selected($selectedSort === 'size_desc')>Ukuran Terbesar</option>
+            <option value="size_asc" @selected($selectedSort === 'size_asc')>Ukuran Terkecil</option>
+         </select>
+      </div>
+      <div class="col-auto d-flex align-items-center gap-1" data-live-filter-actions>
+         <button type="submit" class="btn btn-outline-primary btn-sm">Terapkan</button>
+         @if ($selectedFolder !== 'uploaded' || $selectedUsage !== 'all' || $selectedSort !== 'newest' || $search !== '')
+            <a href="{{ route('admin.media.index') }}" class="btn btn-outline-secondary btn-sm">Atur Ulang</a>
+         @endif
+      </div>
+   </form>
+
+   <!-- Grid Media -->
+   <div class="card shadow-sm" data-live-filter-results>
+      <div class="card-body">
+         @if ($mediaItems->isEmpty())
+            <div class="text-center text-body-secondary py-5">
+               <i class="bi bi-images fs-2 d-block mb-2" aria-hidden="true"></i>
+               <p class="mb-0 small">Tidak ada berkas media yang cocok dengan filter ini.</p>
+            </div>
+         @else
+            <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-xl-6 g-3">
+               @foreach ($mediaItems as $item)
+                  <div class="col">
+                     <article class="border rounded p-2 h-100 d-flex flex-column bg-body">
+                        <a href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer"
+                           class="admin-media-card-thumb mb-2 text-decoration-none" title="Buka gambar ukuran penuh">
+                           <img src="{{ $item['url'] }}" alt="{{ $item['name'] }}" loading="lazy">
+                        </a>
+
+                        <div class="small fw-medium text-truncate" title="{{ $item['path'] }}">
+                           {{ $item['name'] }}
+                        </div>
+                        <div class="text-body-secondary mb-2" style="font-size: 0.74rem;">
+                           {{ $item['folder_label'] }} &middot; {{ $item['size_label'] }}
+                        </div>
+
+                        <div class="mb-2">
+                           @if ($item['is_builtin'])
+                              <x-admin.badge tone="secondary">Aset Bawaan</x-admin.badge>
+                           @elseif ($item['used_count'] > 0)
+                              <x-admin.badge tone="success" title="Dipakai pada: {{ implode(', ', $item['used_in']) }}">
+                                 Dipakai ({{ $item['used_count'] }})
+                              </x-admin.badge>
+                              <div class="text-body-secondary text-truncate mt-1" style="font-size: 0.72rem;"
+                                 title="{{ implode(', ', $item['used_in']) }}">
+                                 {{ implode(', ', $item['used_in']) }}
+                              </div>
+                           @else
+                              <x-admin.badge tone="warning">Tidak Terpakai</x-admin.badge>
+                           @endif
+                        </div>
+
+                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center gap-1">
+                           <a href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer"
+                              class="btn btn-outline-secondary btn-sm py-0 px-2" title="Lihat penuh" aria-label="Lihat penuh {{ $item['name'] }}">
+                              <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                           </a>
+
+                           @if ($item['can_delete'])
+                              <form method="post" action="{{ route('admin.media.destroy') }}" class="d-inline"
+                                 onsubmit="return confirm('Hapus berkas media ini secara permanen dari penyimpanan?');">
+                                 @csrf
+                                 @method('DELETE')
+                                 <input type="hidden" name="path" value="{{ $item['path'] }}">
+                                 <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-2">Hapus</button>
+                              </form>
+                           @else
+                              <span class="small text-body-secondary" style="font-size: 0.72rem;">
+                                 {{ $item['is_builtin'] ? 'Statis' : 'Terlindungi' }}
+                              </span>
+                           @endif
+                        </div>
+                     </article>
+                  </div>
+               @endforeach
+            </div>
+         @endif
+      </div>
+
+      @if ($mediaItems->hasPages())
+         <div class="card-footer">
+            {{ $mediaItems->links('pagination::bootstrap-5') }}
+         </div>
+      @endif
+   </div>
+@endsection

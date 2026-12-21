@@ -61,6 +61,7 @@
                ['label' => 'Halaman Statis', 'icon' => 'bi-file-earmark-text', 'route' => 'admin.pages.index', 'pattern' => 'admin.pages.*'],
                ['label' => 'Berita & Acara', 'icon' => 'bi-newspaper', 'route' => 'admin.news.index', 'pattern' => 'admin.news.*'],
                ['label' => 'Unduhan / Brosur', 'icon' => 'bi-file-earmark-pdf', 'route' => 'admin.downloads.index', 'pattern' => 'admin.downloads.*'],
+               ['label' => 'Pustaka Media', 'icon' => 'bi-images', 'route' => 'admin.media.index', 'pattern' => 'admin.media.*'],
            ],
        ],
        [
