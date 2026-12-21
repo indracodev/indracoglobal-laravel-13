@@ -185,7 +185,7 @@
                               data-allow-ico="{{ $setting->key === 'site_favicon' ? '1' : '0' }}"
                               data-initial-path="{{ $currentSettingPath }}">
                               <div class="d-flex justify-content-between align-items-center gap-2">
-                                 <label for="image-{{ $setting->key }}" class="form-label fw-medium mb-0">{{ $label }}</label>
+                                 <label for="image-btn-{{ $setting->key }}" class="form-label fw-medium mb-0">{{ $label }}</label>
                                  <x-admin.badge :tone="$isCustom ? 'primary' : 'secondary'">
                                     {{ $isCustom ? 'Kustom' : 'Bawaan' }}
                                  </x-admin.badge>
@@ -201,15 +201,19 @@
 
                               <div>
                                  <div class="input-group input-group-sm">
-                                    <input type="file" id="image-{{ $setting->key }}" name="images[{{ $setting->key }}]"
-                                       accept="{{ $acceptAttr }}"
-                                       class="form-control @error($errKey) is-invalid @enderror"
-                                       data-media-file-input
-                                       @error($errKey) aria-invalid="true" aria-describedby="{{ $errId }} {{ $helpId }}" @else aria-describedby="{{ $helpId }}" @enderror>
-                                    <button type="button" class="btn btn-outline-secondary text-nowrap" data-media-picker-open>
-                                       <i class="bi bi-images me-1" aria-hidden="true"></i>Galeri
+                                    <button type="button" id="image-btn-{{ $setting->key }}"
+                                       class="btn btn-outline-primary text-nowrap" data-media-picker-open>
+                                       <i class="bi bi-images me-1" aria-hidden="true"></i>Pilih / Unggah Media
                                     </button>
+                                    <input type="text" class="form-control bg-body-tertiary" readonly
+                                       value="{{ $currentSettingPath !== '' ? basename($currentSettingPath) : '' }}"
+                                       placeholder="Aset bawaan — klik untuk buka galeri"
+                                       aria-label="Berkas gambar terpilih untuk {{ $label }}"
+                                       data-media-display-input data-media-picker-open style="cursor: pointer;">
                                  </div>
+                                 <input type="file" id="image-{{ $setting->key }}" name="images[{{ $setting->key }}]"
+                                    accept="{{ $acceptAttr }}" class="d-none" tabindex="-1" aria-hidden="true"
+                                    data-media-file-input>
                                  <input type="hidden" name="selected_images[{{ $setting->key }}]" value="" data-media-selected-input>
                                  <div class="small mt-1 d-none" data-media-selected-meta>
                                     <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle me-1">Galeri</span>

@@ -469,6 +469,7 @@
          if (!activeField || !item) return;
 
          const selectedInput = activeField.querySelector('[data-media-selected-input]');
+         const displayInput = activeField.querySelector('[data-media-display-input]');
          const fileInput = activeField.querySelector('[data-media-file-input]');
          const previewWrap = activeField.querySelector('[data-media-preview-wrap]');
          const previewImg = activeField.querySelector('[data-media-preview-img]');
@@ -479,6 +480,9 @@
 
          if (selectedInput) {
             selectedInput.value = item.path;
+         }
+         if (displayInput) {
+            displayInput.value = item.name;
          }
          if (fileInput) {
             fileInput.value = '';
@@ -837,7 +841,8 @@
          if (field.dataset.pickerBound === 'true') return;
          field.dataset.pickerBound = 'true';
 
-         const openBtn = field.querySelector('[data-media-picker-open]');
+         const openTriggers = Array.from(field.querySelectorAll('[data-media-picker-open]'));
+         const displayInput = field.querySelector('[data-media-display-input]');
          const fileInput = field.querySelector('[data-media-file-input]');
          const selectedInput = field.querySelector('[data-media-selected-input]');
          const previewWrap = field.querySelector('[data-media-preview-wrap]');
@@ -847,33 +852,36 @@
          const removeCheckbox = field.querySelector('[data-media-remove-checkbox]');
 
          const originalPreviewSrc = previewImg ? (previewImg.getAttribute('src') || '') : '';
+         const originalDisplayValue = displayInput ? (displayInput.value || '') : '';
          const hadOriginalPreview = originalPreviewSrc !== '';
 
-         if (openBtn) {
-            openBtn.addEventListener('click', function () {
-               activeField = field;
-               activeDirectory = field.getAttribute('data-directory') || 'media';
-               activeProfile = field.getAttribute('data-profile') || 'standard';
-               activeAllowIco = field.getAttribute('data-allow-ico') === '1';
+         function openMediaModal() {
+            activeField = field;
+            activeDirectory = field.getAttribute('data-directory') || 'media';
+            activeProfile = field.getAttribute('data-profile') || 'standard';
+            activeAllowIco = field.getAttribute('data-allow-ico') === '1';
 
-               if (dropInput) {
-                  dropInput.accept = activeAllowIco ? '.ico,.jpg,.jpeg,.png,.webp' : '.jpg,.jpeg,.png,.webp';
-               }
-               if (searchInput) searchInput.value = '';
-               if (folderSelect) folderSelect.value = 'all';
-               setUploadStatus('', false);
+            if (dropInput) {
+               dropInput.accept = activeAllowIco ? '.ico,.jpg,.jpeg,.png,.webp' : '.jpg,.jpeg,.png,.webp';
+            }
+            if (searchInput) searchInput.value = '';
+            if (folderSelect) folderSelect.value = 'all';
+            setUploadStatus('', false);
 
-               const currentPath = (selectedInput && selectedInput.value)
-                  || field.getAttribute('data-initial-path')
-                  || '';
-               selectedItem = null;
+            const currentPath = (selectedInput && selectedInput.value)
+               || field.getAttribute('data-initial-path')
+               || '';
+            selectedItem = null;
 
-               if (typeof window.bootstrap !== 'undefined') {
-                  window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
-               }
-               loadMediaList(currentPath);
-            });
+            if (typeof window.bootstrap !== 'undefined') {
+               window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+            loadMediaList(currentPath);
          }
+
+         openTriggers.forEach(function (trigger) {
+            trigger.addEventListener('click', openMediaModal);
+         });
 
          if (fileInput) {
             fileInput.addEventListener('change', function () {
@@ -894,6 +902,7 @@
          if (clearBtn) {
             clearBtn.addEventListener('click', function () {
                if (selectedInput) selectedInput.value = '';
+               if (displayInput) displayInput.value = originalDisplayValue;
                if (selectedMeta) selectedMeta.classList.add('d-none');
                clearBtn.classList.add('d-none');
                if (previewImg) {

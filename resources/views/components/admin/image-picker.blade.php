@@ -22,10 +22,12 @@
 
 @php
    $inputId = $id ?: preg_replace('/[^a-zA-Z0-9_-]+/', '_', $name);
+   $triggerId = $inputId . '_picker_btn';
    $resolvedSelectedName = $selectedName ?: $name . '_selected';
    $oldSelectedKey = trim(str_replace(['[', ']'], ['.', ''], $resolvedSelectedName), '.');
    $oldSelectedValue = old($oldSelectedKey, '');
    $initialPath = $oldSelectedValue !== '' ? $oldSelectedValue : (string) ($currentPath ?? '');
+   $initialFilename = $initialPath !== '' ? basename($initialPath) : '';
    $resolvedPreviewUrl =
        $oldSelectedValue !== ''
            ? SiteData::mediaUrl($oldSelectedValue)
@@ -35,17 +37,20 @@
 <div class="admin-media-field" data-media-picker data-directory="{{ $directory }}" data-profile="{{ $profile }}"
    data-allow-ico="{{ $allowIco ? '1' : '0' }}" data-initial-path="{{ $initialPath }}">
    @if ($label)
-      <label for="{{ $inputId }}" class="form-label {{ $compact ? 'small' : '' }}">{{ $label }}</label>
+      <label for="{{ $triggerId }}" class="form-label {{ $compact ? 'small' : '' }}">{{ $label }}</label>
    @endif
 
    <div class="input-group {{ $compact ? 'input-group-sm' : '' }}">
-      <input type="file" id="{{ $inputId }}" name="{{ $name }}" class="form-control"
-         accept="{{ $accept }}" data-media-file-input>
-      <button type="button" class="btn btn-outline-secondary text-nowrap" data-media-picker-open>
-         <i class="bi bi-images me-1" aria-hidden="true"></i>Galeri
+      <button type="button" id="{{ $triggerId }}" class="btn btn-outline-primary text-nowrap" data-media-picker-open>
+         <i class="bi bi-images me-1" aria-hidden="true"></i>Pilih / Unggah Media
       </button>
+      <input type="text" class="form-control bg-body-tertiary" readonly
+         value="{{ $initialFilename }}" placeholder="Belum ada gambar — klik untuk buka galeri"
+         aria-label="Berkas gambar terpilih" data-media-display-input data-media-picker-open style="cursor: pointer;">
    </div>
 
+   <input type="file" id="{{ $inputId }}" name="{{ $name }}" class="d-none" accept="{{ $accept }}"
+      tabindex="-1" aria-hidden="true" data-media-file-input>
    <input type="hidden" name="{{ $resolvedSelectedName }}" value="{{ $oldSelectedValue }}" data-media-selected-input>
 
    @if ($help)
