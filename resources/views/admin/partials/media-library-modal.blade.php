@@ -3,7 +3,7 @@
 <div class="modal fade" id="adminMediaLibraryModal" tabindex="-1" aria-labelledby="adminMediaLibraryTitle"
    aria-hidden="true" data-list-url="{{ route('admin.media-library.index') }}"
    data-upload-url="{{ route('admin.media-library.upload') }}">
-   <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+   <div class="modal-dialog modal-xl modal-dialog-centered align-items-stretch modal-dialog-scrollable">
       <div class="modal-content">
          <div class="modal-header py-3">
             <h2 class="modal-title h5 fw-semibold mb-0" id="adminMediaLibraryTitle">Pilih Media</h2>
@@ -15,9 +15,10 @@
             <div class="row g-2 align-items-center mb-3">
                <div class="col-md-5">
                   <div class="input-group input-group-sm">
-                     <span class="input-group-text bg-body-tertiary" aria-hidden="true"><i class="bi bi-search"></i></span>
-                     <input type="search" id="adminMediaSearch" class="form-control"
-                        placeholder="Cari nama berkas..." aria-label="Cari nama berkas">
+                     <span class="input-group-text bg-body-tertiary" aria-hidden="true"><i
+                           class="bi bi-search"></i></span>
+                     <input type="search" id="adminMediaSearch" class="form-control" placeholder="Cari nama berkas..."
+                        aria-label="Cari nama berkas">
                   </div>
                </div>
                <div class="col-6 col-md-3">
@@ -59,7 +60,8 @@
                   </button>
                </div>
                <p class="small text-body-secondary mb-0">
-                  Seret dan lepas gambar ke sini (JPG, PNG, WebP — maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis dioptimalkan ke WebP).
+                  Seret dan lepas gambar ke sini (JPG, PNG, WebP — maks. {{ SiteData::mediaUploadMaxMb() }} MB, otomatis
+                  dioptimalkan ke WebP).
                </p>
                <div id="adminMediaUploadStatus" class="small mt-2 d-none" aria-live="polite"></div>
             </div>
