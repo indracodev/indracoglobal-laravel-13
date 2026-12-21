@@ -318,4 +318,70 @@ class ProductCatalogAuditImprovementsTest extends TestCase
         Storage::disk('public')->assertMissing($storedCircle);
         Storage::disk('public')->assertMissing($storedMap);
     }
+
+    public function test_bilingual_grammage_renders_and_searches_per_locale(): void
+    {
+        $admin = $this->createAdmin();
+
+        $this->actingAs($admin)
+            ->post(route('admin.grammages.store'), [
+                'label' => '60 g (10 kapsul * 6 g)',
+                'label_en' => '60 g (10 capsules * 6 g)',
+                'grams' => 60,
+                'sort_order' => 1,
+                'is_active' => '1',
+            ])
+            ->assertRedirect(route('admin.grammages.index'));
+
+        $grammage = Grammage::query()->where('label', '60 g (10 kapsul * 6 g)')->firstOrFail();
+        $this->assertSame('60 g (10 kapsul * 6 g)', $grammage->displayLabel('id'));
+        $this->assertSame('60 g (10 capsules * 6 g)', $grammage->displayLabel('en'));
+
+        $category = ProductCategory::query()->create([
+            'slug' => 'kopi',
+            'name' => ['id' => 'Kopi', 'en' => 'Coffee'],
+            'display_group' => ProductCategory::GROUP_COFFEE,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $brand = Brand::query()->create([
+            'product_category_id' => $category->id,
+            'slug' => 'supresso',
+            'name' => 'Supresso',
+            'layout_type' => Brand::LAYOUT_SUPRESSO,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $packBox = PackagingType::query()->create([
+            'slug' => 'box',
+            'name' => ['id' => 'Kotak', 'en' => 'Box'],
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $product = Product::query()->create([
+            'brand_id' => $brand->id,
+            'packaging_type_id' => $packBox->id,
+            'grammage_id' => $grammage->id,
+            'slug' => 'supresso-test-kapsul',
+            'name' => ['id' => 'Supresso Tes Kapsul', 'en' => 'Supresso Test Capsules'],
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $this->assertSame('Kotak 60 g (10 kapsul * 6 g)', $product->displayPackLabel('id'));
+        $this->assertSame('Box 60 g (10 capsules * 6 g)', $product->displayPackLabel('en'));
+
+        $this->getJson('/id/search/products?q=kapsul')
+            ->assertOk()
+            ->assertJsonPath('count', 1)
+            ->assertJsonPath('data.0.pack', 'Kotak 60 g (10 kapsul * 6 g)');
+
+        $this->getJson('/en/search/products?q=capsules')
+            ->assertOk()
+            ->assertJsonPath('count', 1)
+            ->assertJsonPath('data.0.pack', 'Box 60 g (10 capsules * 6 g)');
+    }
 }

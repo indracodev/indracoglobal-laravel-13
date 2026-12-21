@@ -23,11 +23,20 @@
             @endif
 
             <div class="row g-3 mb-3">
-               <div class="col-md-4">
-                  <label for="label" class="form-label">Label*</label>
+               <div class="col-md-6">
+                  <label for="label" class="form-label">Label (ID)*</label>
                   <input type="text" id="label" name="label" class="form-control"
-                     value="{{ old('label', $grammage->label) }}" placeholder="200 g" required>
+                     value="{{ old('label', $grammage->label) }}" placeholder="mis. 200 g atau 50 g (5 saset * 10 g)" required>
                </div>
+               <div class="col-md-6">
+                  <label for="label_en" class="form-label">Label (EN, opsional)</label>
+                  <input type="text" id="label_en" name="label_en" class="form-control"
+                     value="{{ old('label_en', $grammage->label_en) }}" placeholder="Kosongkan jika sama (mis. 50 g (5 sachets * 10 g))">
+                  <div class="form-text">Kosongkan untuk satuan universal seperti <code>200 g</code>; isi bila berbeda bahasa (mis. <code>sachets</code> / <code>capsules</code>).</div>
+               </div>
+            </div>
+
+            <div class="row g-3 mb-3">
                <div class="col-md-4">
                   <label for="grams" class="form-label">Nilai Gram (opsional)</label>
                   <input type="number" id="grams" name="grams" class="form-control" min="0"
@@ -38,12 +47,11 @@
                   <input type="number" id="sort_order" name="sort_order" class="form-control" min="0"
                      value="{{ old('sort_order', $grammage->sort_order) }}">
                </div>
-            </div>
-
-            <div class="mb-3">
-               <label for="slug" class="form-label">Slug (opsional)</label>
-               <input type="text" id="slug" name="slug" class="form-control"
-                  value="{{ old('slug', $grammage->slug) }}">
+               <div class="col-md-4">
+                  <label for="slug" class="form-label">Slug (opsional)</label>
+                  <input type="text" id="slug" name="slug" class="form-control"
+                     value="{{ old('slug', $grammage->slug) }}">
+               </div>
             </div>
 
             <div class="form-check mb-4">

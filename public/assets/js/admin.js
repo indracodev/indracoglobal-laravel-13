@@ -909,6 +909,113 @@
       });
    }
 
+   function initLiveAdminFilters() {
+      document.querySelectorAll('form[data-live-filter-form]').forEach(function (form) {
+         if (form.dataset.liveFilterBound === 'true') return;
+         form.dataset.liveFilterBound = 'true';
+
+         const resultsEl = document.querySelector('[data-live-filter-results]');
+         if (!resultsEl) return;
+
+         let debounceTimer = null;
+         let activeAbort = null;
+
+         function buildFilterUrl() {
+            const url = new URL(form.action, window.location.origin);
+            const formData = new FormData(form);
+            formData.forEach(function (value, key) {
+               const str = typeof value === 'string' ? value.trim() : '';
+               if (str !== '') {
+                  url.searchParams.set(key, str);
+               }
+            });
+            return url.toString();
+         }
+
+         async function runLiveFilter(targetUrl, syncVariants) {
+            if (activeAbort) {
+               activeAbort.abort();
+            }
+            activeAbort = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            resultsEl.style.opacity = '0.6';
+
+            try {
+               const response = await fetch(targetUrl, {
+                  headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                  credentials: 'same-origin',
+                  signal: activeAbort ? activeAbort.signal : undefined,
+               });
+               if (!response.ok) return;
+
+               const html = await response.text();
+               const doc = new DOMParser().parseFromString(html, 'text/html');
+
+               const nextResults = doc.querySelector('[data-live-filter-results]');
+               if (nextResults) {
+                  resultsEl.replaceChildren(...Array.from(nextResults.childNodes).map(function (node) {
+                     return document.importNode(node, true);
+                  }));
+               }
+
+               const currentActions = form.querySelector('[data-live-filter-actions]');
+               const nextActions = doc.querySelector('form[data-live-filter-form] [data-live-filter-actions]');
+               if (currentActions && nextActions) {
+                  currentActions.replaceChildren(...Array.from(nextActions.childNodes).map(function (node) {
+                     return document.importNode(node, true);
+                  }));
+               }
+
+               if (syncVariants) {
+                  const currentVariant = form.querySelector('select[name="variant_id"]');
+                  const nextVariant = doc.querySelector('form[data-live-filter-form] select[name="variant_id"]');
+                  if (currentVariant && nextVariant) {
+                     currentVariant.replaceChildren(...Array.from(nextVariant.childNodes).map(function (node) {
+                        return document.importNode(node, true);
+                     }));
+                  }
+               }
+
+               if (window.history && typeof window.history.replaceState === 'function') {
+                  window.history.replaceState(null, '', targetUrl);
+               }
+            } catch (err) {
+               if (err && err.name === 'AbortError') return;
+            } finally {
+               resultsEl.style.opacity = '';
+            }
+         }
+
+         form.querySelectorAll('input[type="search"], input[type="text"]').forEach(function (input) {
+            input.addEventListener('input', function () {
+               window.clearTimeout(debounceTimer);
+               debounceTimer = window.setTimeout(function () {
+                  runLiveFilter(buildFilterUrl(), false);
+               }, 320);
+            });
+         });
+
+         form.querySelectorAll('select').forEach(function (select) {
+            select.addEventListener('change', function () {
+               const isBrandSelect = select.name === 'brand_id';
+               if (isBrandSelect) {
+                  const variantSelect = form.querySelector('select[name="variant_id"]');
+                  if (variantSelect) {
+                     variantSelect.value = '';
+                  }
+               }
+               window.clearTimeout(debounceTimer);
+               runLiveFilter(buildFilterUrl(), isBrandSelect);
+            });
+         });
+
+         form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            window.clearTimeout(debounceTimer);
+            runLiveFilter(buildFilterUrl(), true);
+         });
+      });
+   }
+
    function initAdmin() {
       const isCollapsed = getSidebarCollapsed();
       setSidebarCollapsed(isCollapsed);
@@ -950,6 +1057,7 @@
       initSubscriberEmailCopy();
       initColorPickerSync();
       initBrandFilteredSelects();
+      initLiveAdminFilters();
       initMediaLibraryModal();
    }
 

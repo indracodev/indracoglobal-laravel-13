@@ -79,14 +79,18 @@ class GrammageController extends Controller
         $validated = $request->validate([
             'slug' => ['required', 'string', 'max:100', Rule::unique('grammages', 'slug')->ignore($grammage?->id)],
             'label' => ['required', 'string', 'max:64'],
+            'label_en' => ['nullable', 'string', 'max:64'],
             'grams' => ['nullable', 'integer', 'min:0', 'max:1000000'],
             'sort_order' => ['nullable', 'integer', 'min:0', 'max:9999'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
+        $labelEn = trim((string) ($validated['label_en'] ?? ''));
+
         return [
             'slug' => $validated['slug'],
             'label' => $validated['label'],
+            'label_en' => $labelEn !== '' ? $labelEn : null,
             'grams' => isset($validated['grams']) ? (int) $validated['grams'] : null,
             'sort_order' => (int) ($validated['sort_order'] ?? 0),
             'is_active' => $request->boolean('is_active'),

@@ -127,7 +127,7 @@
                      <option value="">— Pilih Gramatur —</option>
                      @foreach ($grammages as $gram)
                         <option value="{{ $gram->id }}" @selected((string) old('grammage_id', $product->grammage_id) === (string) $gram->id)>
-                           {{ $gram->label }}
+                           {{ $gram->label }}@if ($gram->label_en && $gram->label_en !== $gram->label) ({{ $gram->label_en }})@endif
                         </option>
                      @endforeach
                   </select>

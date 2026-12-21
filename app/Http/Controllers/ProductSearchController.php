@@ -80,7 +80,10 @@ class ProductSearchController extends Controller
 
                     $sub->orWhereHas('grammage', static function (Builder $g) use ($lowerPattern, $escapeClause): void {
                         $g->where('is_active', true)
-                            ->whereRaw("LOWER(grammages.label) LIKE ?{$escapeClause}", [$lowerPattern]);
+                            ->where(static function (Builder $gl) use ($lowerPattern, $escapeClause): void {
+                                $gl->whereRaw("LOWER(grammages.label) LIKE ?{$escapeClause}", [$lowerPattern])
+                                    ->orWhereRaw("LOWER(COALESCE(grammages.label_en, '')) LIKE ?{$escapeClause}", [$lowerPattern]);
+                            });
                     });
                 });
             }

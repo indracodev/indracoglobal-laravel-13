@@ -144,7 +144,7 @@ class Product extends Model
 
         return collect([
             $this->packagingType?->translated('name', $locale),
-            $this->grammage?->label,
+            $this->grammage?->displayLabel($locale),
         ])
             ->map(static fn ($value): string => is_string($value) ? trim($value) : '')
             ->filter(static fn (string $value): bool => $value !== '')

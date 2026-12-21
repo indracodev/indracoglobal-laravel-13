@@ -17,7 +17,8 @@
          class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah Varian</a>
    </div>
 
-   <form method="get" action="{{ route('admin.product-variants.index') }}" class="row g-2 align-items-end mb-3">
+   <form method="get" action="{{ route('admin.product-variants.index') }}" class="row g-2 align-items-end mb-3"
+      data-live-filter-form>
       <div class="col-sm-6 col-lg-3">
          <label for="filter_q" class="form-label small text-body-secondary mb-1">Cari Varian / Slug</label>
          <input type="search" id="filter_q" name="q" class="form-control form-control-sm"
@@ -42,7 +43,7 @@
             <option value="present" @selected(($selectedImageStatus ?? '') === 'present')>Sudah Ada Ikon</option>
          </select>
       </div>
-      <div class="col-auto">
+      <div class="col-auto d-flex align-items-center gap-1" data-live-filter-actions>
          <button type="submit" class="btn btn-outline-primary btn-sm">Terapkan</button>
          @if ($selectedBrandId || ($selectedImageStatus ?? '') !== '' || ($search ?? '') !== '')
             <a href="{{ route('admin.product-variants.index') }}" class="btn btn-outline-secondary btn-sm">Atur Ulang</a>
@@ -50,7 +51,7 @@
       </div>
    </form>
 
-   <div class="card shadow-sm">
+   <div class="card shadow-sm" data-live-filter-results>
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar varian produk</caption>

@@ -23,7 +23,7 @@
                         <thead>
                <tr>
                   <th scope="col">Urutan</th>
-                  <th scope="col">Label</th>
+                  <th scope="col">Label (ID / EN)</th>
                   <th scope="col">Berat (gram)</th>
                   <th scope="col">Dipakai Produk</th>
                   <th scope="col">Status</th>
@@ -34,7 +34,12 @@
                @forelse ($grammages as $grammage)
                   <tr>
                      <td>{{ $grammage->sort_order }}</td>
-                     <td class="fw-medium">{{ $grammage->label }}</td>
+                     <td>
+                        <div class="fw-medium">{{ $grammage->label }}</div>
+                        @if ($grammage->label_en)
+                           <div class="small text-body-secondary" lang="en">{{ $grammage->label_en }}</div>
+                        @endif
+                     </td>
                      <td>{{ $grammage->grams ?? '—' }}</td>
                      <td>{{ $grammage->products_count }}</td>
                      <td>
