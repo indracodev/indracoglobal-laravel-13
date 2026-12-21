@@ -222,7 +222,7 @@
                                     @if ($mapImage)
                                        <div class="col-12">
                                           <img src="{{ $mapImage }}" alt="" loading="lazy" aria-hidden="true"
-                                             class="map-img w-100 h-auto z-0 pe-none">
+                                             class="map-img object-fit-contain w-100 h-auto z-0 pe-none">
                                        </div>
                                     @endif
                                     <div class="col-12 col-lg-5 position-relative z-1">
