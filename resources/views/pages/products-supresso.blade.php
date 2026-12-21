@@ -65,6 +65,7 @@
       @media (min-width: 992px) {
          .map-img {
             max-width: 60vw;
+            max-height: 100%;
             position: absolute;
             top: 2rem;
             right: 0;
