@@ -12,6 +12,8 @@ use Throwable;
 
 class MediaUploader
 {
+    public const string DEFAULT_MEDIA_DIRECTORY = 'media';
+
     public const string PROFILE_STANDARD = 'standard';
 
     public const string PROFILE_WIDE = 'wide';
@@ -40,22 +42,54 @@ class MediaUploader
 
     /**
      * Store an uploaded file on the target storage disk (auto-optimizing raster images by default).
+     * All public image uploads are consolidated into the single `media/` folder with automatic deduplication.
      */
     public static function store(
         UploadedFile $file,
-        string $directory,
+        string $directory = self::DEFAULT_MEDIA_DIRECTORY,
         string $disk = 'public',
         string $profile = self::PROFILE_STANDARD,
     ): string {
+        return self::storeDetailed($file, $directory, $disk, $profile)['path'];
+    }
+
+    /**
+     * Store an uploaded file and report whether an identical file was already present (deduplicated).
+     *
+     * @return array{path: string, deduplicated: bool}
+     */
+    public static function storeDetailed(
+        UploadedFile $file,
+        string $directory = self::DEFAULT_MEDIA_DIRECTORY,
+        string $disk = 'public',
+        string $profile = self::PROFILE_STANDARD,
+    ): array {
+        $targetDirectory = $disk === 'public'
+            ? self::DEFAULT_MEDIA_DIRECTORY
+            : trim($directory, '/');
+
         if ($profile !== self::PROFILE_ORIGINAL) {
-            $optimizedPath = self::storeOptimizedImage($file, $directory, $disk, $profile);
-            if ($optimizedPath !== null) {
-                return $optimizedPath;
+            $optimized = self::storeOptimizedImage($file, $targetDirectory, $disk, $profile);
+            if ($optimized !== null) {
+                return $optimized;
+            }
+        }
+
+        if ($disk === 'public') {
+            $realPath = $file->getRealPath();
+            if ($realPath !== false && is_file($realPath)) {
+                $rawBytes = @file_get_contents($realPath);
+                if (is_string($rawBytes) && $rawBytes !== '') {
+                    $duplicate = self::findDuplicateOnDisk($rawBytes, $disk);
+                    if ($duplicate !== null) {
+                        return ['path' => $duplicate, 'deduplicated' => true];
+                    }
+                }
             }
         }
 
         $storedPath = $file->storeAs(
-            trim($directory, '/'),
+            $targetDirectory,
             self::buildReadableFilename($file, strtolower($file->getClientOriginalExtension() ?: $file->extension() ?: 'bin')),
             $disk,
         );
@@ -64,7 +98,7 @@ class MediaUploader
             throw new RuntimeException('Gagal menyimpan berkas yang diunggah ke penyimpanan.');
         }
 
-        return $storedPath;
+        return ['path' => $storedPath, 'deduplicated' => false];
     }
 
     /**
@@ -93,8 +127,11 @@ class MediaUploader
                 $profile = (string) ($spec['profile'] ?? self::PROFILE_STANDARD);
 
                 if ($file instanceof UploadedFile) {
-                    $stored = self::store($file, $spec['directory'], $disk, $profile);
-                    $newlyStored[] = ['path' => $stored, 'disk' => $disk];
+                    $storedResult = self::storeDetailed($file, $spec['directory'], $disk, $profile);
+                    $stored = $storedResult['path'];
+                    if (! $storedResult['deduplicated']) {
+                        $newlyStored[] = ['path' => $stored, 'disk' => $disk];
+                    }
                     $resolvedPaths[$key] = $stored;
 
                     if (is_string($previous) && $previous !== '' && $previous !== $stored) {
@@ -209,13 +246,15 @@ class MediaUploader
     /**
      * Resize proportionally, auto-orient EXIF, and compress JPEG/PNG/WebP uploads via PHP GD.
      * Returns null when the file is not a supported raster image (e.g. PDF or ICO) so caller falls back to raw store.
+     *
+     * @return array{path: string, deduplicated: bool}|null
      */
     private static function storeOptimizedImage(
         UploadedFile $file,
         string $directory,
         string $disk,
         string $profile,
-    ): ?string {
+    ): ?array {
         if (! extension_loaded('gd') || ! function_exists('imagewebp')) {
             return null;
         }
@@ -275,6 +314,13 @@ class MediaUploader
             return null;
         }
 
+        if ($disk === 'public') {
+            $duplicate = self::findDuplicateOnDisk($binary, $disk);
+            if ($duplicate !== null) {
+                return ['path' => $duplicate, 'deduplicated' => true];
+            }
+        }
+
         $cleanDir = trim($directory, '/');
         $relativePath = ($cleanDir !== '' ? $cleanDir.'/' : '').self::buildReadableFilename($file, $extension);
 
@@ -282,7 +328,40 @@ class MediaUploader
             throw new RuntimeException('Gagal menyimpan gambar teroptimasi ke penyimpanan.');
         }
 
-        return $relativePath;
+        return ['path' => $relativePath, 'deduplicated' => false];
+    }
+
+    /**
+     * Look up an existing file on the target disk with identical byte size and SHA-1 digest.
+     */
+    private static function findDuplicateOnDisk(string $binary, string $disk): ?string
+    {
+        $targetSize = strlen($binary);
+        if ($targetSize === 0) {
+            return null;
+        }
+
+        $targetHash = sha1($binary);
+        $storage = Storage::disk($disk);
+
+        foreach ($storage->allFiles() as $candidate) {
+            $normalized = ltrim($candidate, '/');
+            $ext = strtolower(pathinfo($normalized, PATHINFO_EXTENSION));
+            if (! in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'ico'], true)) {
+                continue;
+            }
+
+            if ((int) $storage->size($normalized) !== $targetSize) {
+                continue;
+            }
+
+            $existingBytes = $storage->get($normalized);
+            if (is_string($existingBytes) && sha1($existingBytes) === $targetHash) {
+                return $normalized;
+            }
+        }
+
+        return null;
     }
 
     /**

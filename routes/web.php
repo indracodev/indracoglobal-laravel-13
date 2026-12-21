@@ -119,6 +119,7 @@ Route::prefix('admin')
         Route::get('/reports/csv', [AdminReportController::class, 'csv'])->name('reports.csv');
         Route::get('/media', [AdminMediaLibraryController::class, 'manage'])->name('media.index');
         Route::post('/media/upload', [AdminMediaLibraryController::class, 'bulkUpload'])->name('media.bulk-upload');
+        Route::put('/media/settings', [AdminMediaLibraryController::class, 'updateSettings'])->name('media.settings.update');
         Route::delete('/media', [AdminMediaLibraryController::class, 'destroy'])->name('media.destroy');
         Route::get('/media-library', [AdminMediaLibraryController::class, 'index'])->name('media-library.index');
         Route::post('/media-library/upload', [AdminMediaLibraryController::class, 'upload'])->name('media-library.upload');

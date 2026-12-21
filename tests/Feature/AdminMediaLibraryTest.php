@@ -64,14 +64,14 @@ class AdminMediaLibraryTest extends TestCase
         $path = (string) $uploadRes->json('item.path');
         $name = (string) $uploadRes->json('item.name');
 
-        $this->assertStringStartsWith('products/aceh-gayo-can-200g-', $path);
+        $this->assertStringStartsWith('media/aceh-gayo-can-200g-', $path);
         $this->assertStringEndsWith('.webp', $path);
         $this->assertStringStartsWith('aceh-gayo-can-200g-', $name);
         Storage::disk('public')->assertExists($path);
 
         // Pencarian berdasarkan nama berkas
         $this->actingAs($admin)
-            ->getJson(route('admin.media-library.index', ['folder' => 'products', 'q' => 'aceh-gayo']))
+            ->getJson(route('admin.media-library.index', ['folder' => 'uploaded', 'q' => 'aceh-gayo']))
             ->assertOk()
             ->assertJsonPath('total', 1)
             ->assertJsonPath('items.0.path', $path);
@@ -261,19 +261,18 @@ class AdminMediaLibraryTest extends TestCase
         Storage::fake('public');
         $admin = $this->createAdmin();
 
-        // 1. Bulk upload 2 gambar sekaligus ke folder products
+        // 1. Bulk upload 2 gambar berbeda sekaligus ke folder tunggal media/
         $this->actingAs($admin)
             ->post(route('admin.media.bulk-upload'), [
-                'directory' => 'products',
                 'profile' => 'standard',
                 'files' => [
                     UploadedFile::fake()->image('Bulk Produk Satu.png', 500, 500),
-                    UploadedFile::fake()->image('Bulk Produk Dua.png', 500, 500),
+                    UploadedFile::fake()->image('Bulk Produk Dua.png', 480, 420),
                 ],
             ])
-            ->assertRedirect(route('admin.media.index', ['folder' => 'products']));
+            ->assertRedirect(route('admin.media.index', ['folder' => 'uploaded']));
 
-        $files = Storage::disk('public')->allFiles('products');
+        $files = Storage::disk('public')->allFiles('media');
         $this->assertCount(2, $files);
         [$firstPath, $secondPath] = $files;
 
@@ -290,13 +289,13 @@ class AdminMediaLibraryTest extends TestCase
 
         // 3. Halaman Pustaka Media menampilkan filter dipakai & tidak terpakai dengan tepat
         $this->actingAs($admin)
-            ->get(route('admin.media.index', ['folder' => 'products', 'usage' => 'used']))
+            ->get(route('admin.media.index', ['folder' => 'uploaded', 'usage' => 'used']))
             ->assertOk()
             ->assertSee(basename($firstPath))
             ->assertDontSee(basename($secondPath));
 
         $this->actingAs($admin)
-            ->get(route('admin.media.index', ['folder' => 'products', 'usage' => 'unused']))
+            ->get(route('admin.media.index', ['folder' => 'uploaded', 'usage' => 'unused']))
             ->assertOk()
             ->assertSee(basename($secondPath))
             ->assertDontSee(basename($firstPath));

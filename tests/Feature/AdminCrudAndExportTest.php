@@ -350,7 +350,7 @@ class AdminCrudAndExportTest extends TestCase
         $this->assertDatabaseHas('page_sections', ['id' => $section->id]);
 
         // Dynamic prefix section (e.g. about/value_*) can be created and deleted with image cleanup
-        $dynamicImg = UploadedFile::fake()->image('value-test.png');
+        $dynamicImg = UploadedFile::fake()->image('value-test.png', 120, 80);
         $this->actingAs($this->admin)
             ->post(route('admin.pages.sections.store', $otherPage), [
                 'section_key' => 'value_excellence',

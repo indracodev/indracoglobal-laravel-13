@@ -81,3 +81,20 @@ Agar gaya dan skrip tidak saling tercampur antar-area, wajib mematuhi pembagian 
   - Interaksi khusus halaman masuk (toggle lihat/sembunyikan kata sandi & validasi form).
 - **Skrip inline di Blade:** hanya diperbolehkan untuk skrip mikro anti-kedip (*no-FOUC*) di `<head>` / sinkronisasi awal tema-logo, data JSON-LD SEO (`application/ld+json`), atau inisialisasi khusus satu halaman dengan pustaka opsional (GSAP).
 
+## 7. Standar Operasional Panel Admin, Media, & Kesiapan Produksi
+- **Pustaka Media Terpusat & Anti-Duplikat:**
+  - Seluruh unggahan gambar publik (`disk => 'public'`) wajib masuk satu folder tunggal `storage/app/public/media/` melalui `MediaUploader::store()` / `storeDetailed()` / `commit()` dengan deteksi duplikat otomatis (ukuran + SHA-1) agar tidak menimbulkan berkas ganda.
+  - Berkas privat (seperti PDF brosur unduhan) tetap disimpan terpisah pada `disk => 'local'` (`storage/app/private/downloads/files/`).
+  - Pengaturan kompresi & batas media dikelola langsung dari halaman **Pustaka Media** (`/admin/media`), bukan menumpuk di Pengaturan Situs.
+  - Semua komponen pemilih gambar admin memakai `<x-admin.image-picker />` (selalu membuka modal Pilih Media terlebih dahulu) dan penghapusan berkas wajib melalui pengecekan referensi lintas tabel (`MediaLibrary::isReferenced()`).
+- **Navigasi & Pengalaman Admin Ringkas:**
+  - **Pengaturan Situs** (`/admin/settings`) ditata dalam tab ber-ARIA lengkap (`Perusahaan`, `Logo & Visual`, `SEO`, `Tampilan & Global`, `Notifikasi Surel`) dan mempertahankan tab aktif saat disimpan.
+  - **Pusat Notifikasi** (ikon lonceng) ditempatkan di navbar admin antara pengalih tema dan menu akun, memanfaatkan data ter-cache (`SiteData::unreadMessagesCount()` & `SiteData::contactNotificationEmail()`) tanpa query tambahan.
+  - Kolom angka relasi pada tabel master (mis. jumlah varian/SKU di Merek & Varian) dijadikan tautan *drill-down* 1 klik menuju daftar tujuan yang sudah terfilter.
+  - Daftar admin yang bertumbuh memakai pola *live filter* (`data-live-filter-form` / `data-live-filter-results`) dan mempertahankan filter aktif saat ubah/hapus.
+- **Kesiapan Rilis Produksi (LAMP / Apache2):**
+  - **Dilarang** menaruh rute berbasis *Closure* di `routes/web.php` agar `php artisan route:cache` dan `php artisan optimize` selalu berhasil.
+  - Seluruh aset CSS/JS kustom dimuat via `SiteData::assetUrl(...)` agar otomatis mendapat *cache-busting* `?v=<filemtime>`.
+  - Gunakan `CACHE_STORE=database` dan izin *group-writable* (`0664`/`0775`) pada `config/filesystems.php` disk `public` agar tidak terjadi bentrok izin antara Apache (`www-data`) dan user CLI.
+
+

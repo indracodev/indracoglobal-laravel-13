@@ -8,6 +8,15 @@
 @section('content')
    @include('admin.partials.flash-alerts')
 
+   @php
+      $hasMediaSettingsError = $errors->hasAny([
+         'media_max_dimension',
+         'media_wide_max_dimension',
+         'media_target_max_kb',
+         'media_upload_max_mb',
+      ]);
+   @endphp
+
    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
       <div>
          <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2">
@@ -15,12 +24,86 @@
             <span>Pustaka Media</span>
          </h1>
          <p class="text-body-secondary small mb-0">
-            Kelola gambar unggahan, unggah banyak berkas sekaligus, pantau status pemakaian lintas modul, dan bersihkan berkas yang tidak terpakai.
+            Kelola seluruh gambar unggahan dalam satu folder <code>media/</code> dengan deteksi duplikat otomatis, pantau pemakaian lintas modul, dan atur kompresi gambar langsung di sini.
          </p>
       </div>
-      <a href="{{ route('admin.settings.index') }}" class="btn btn-outline-secondary btn-sm">
-         <i class="bi bi-sliders me-1" aria-hidden="true"></i>Pengaturan Optimasi
-      </a>
+      <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse"
+         data-bs-target="#mediaCompressionSettings" aria-expanded="{{ $hasMediaSettingsError ? 'true' : 'false' }}"
+         aria-controls="mediaCompressionSettings">
+         <i class="bi bi-sliders me-1" aria-hidden="true"></i>Pengaturan Kompresi
+      </button>
+   </div>
+
+   <!-- Panel Pengaturan Kompresi & Batas Media (dipindah dari Pengaturan Situs) -->
+   <div class="collapse {{ $hasMediaSettingsError ? 'show' : '' }} mb-4" id="mediaCompressionSettings">
+      <div class="card shadow-sm border-primary-subtle">
+         <div class="card-header bg-body d-flex align-items-center justify-content-between gap-2">
+            <div>
+               <h2 class="h6 fw-semibold mb-0 d-flex align-items-center gap-2">
+                  <i class="bi bi-sliders text-primary" aria-hidden="true"></i>
+                  <span>Pengaturan Kompresi &amp; Batas Media Gambar</span>
+               </h2>
+               <p class="small text-body-secondary mb-0 mt-1">
+                  Setiap gambar baru otomatis diperkecil proporsional dan dikonversi ke WebP sesuai batas ini (kecuali Favicon, OG Image SEO, dan Logo Utama Terang).
+               </p>
+            </div>
+         </div>
+         <div class="card-body">
+            <form method="post" action="{{ route('admin.media.settings.update') }}" class="row g-3">
+               @csrf
+               @method('PUT')
+               <div class="col-sm-6 col-lg-3">
+                  <label for="media_max_dimension" class="form-label small fw-medium">Dimensi Standar (px)</label>
+                  <input type="number" id="media_max_dimension" name="media_max_dimension"
+                     class="form-control form-control-sm @error('media_max_dimension') is-invalid @enderror"
+                     min="600" max="2400" step="50" required
+                     value="{{ old('media_max_dimension', $mediaSettings['media_max_dimension']) }}">
+                  <div class="form-text">600–2400 px (produk, berita, logo).</div>
+               </div>
+               <div class="col-sm-6 col-lg-3">
+                  <label for="media_wide_max_dimension" class="form-label small fw-medium">Dimensi Lebar / Latar (px)</label>
+                  <input type="number" id="media_wide_max_dimension" name="media_wide_max_dimension"
+                     class="form-control form-control-sm @error('media_wide_max_dimension') is-invalid @enderror"
+                     min="1200" max="2560" step="50" required
+                     value="{{ old('media_wide_max_dimension', $mediaSettings['media_wide_max_dimension']) }}">
+                  <div class="form-text">1200–2560 px (spanduk, peta, latar).</div>
+               </div>
+               <div class="col-sm-6 col-lg-3">
+                  <label for="media_target_max_kb" class="form-label small fw-medium">Target Ukuran Hasil (KB)</label>
+                  <select id="media_target_max_kb" name="media_target_max_kb"
+                     class="form-select form-select-sm @error('media_target_max_kb') is-invalid @enderror">
+                     @foreach ([300 => '300 KB (Sangat Ringan)', 500 => '500 KB (Disarankan)', 750 => '750 KB (Seimbang)', 1000 => '1.000 KB / 1 MB (Tinggi)'] as $kb => $label)
+                        <option value="{{ $kb }}" @selected((int) old('media_target_max_kb', $mediaSettings['media_target_max_kb']) === $kb)>
+                           {{ $label }}
+                        </option>
+                     @endforeach
+                  </select>
+                  <div class="form-text">Kualitas WebP disesuaikan otomatis.</div>
+               </div>
+               <div class="col-sm-6 col-lg-3">
+                  <label for="media_upload_max_mb" class="form-label small fw-medium">Batas File Mentah (MB)</label>
+                  <select id="media_upload_max_mb" name="media_upload_max_mb"
+                     class="form-select form-select-sm @error('media_upload_max_mb') is-invalid @enderror">
+                     @foreach ([2 => '2 MB', 4 => '4 MB (Disarankan)', 6 => '6 MB', 8 => '8 MB'] as $mb => $label)
+                        <option value="{{ $mb }}" @selected((int) old('media_upload_max_mb', $mediaSettings['media_upload_max_mb']) === $mb)>
+                           {{ $label }}
+                        </option>
+                     @endforeach
+                  </select>
+                  <div class="form-text">
+                     Sebelum dikompresi.@if ($mediaSettings['php_limit_info'] !== '') Server PHP: {{ $mediaSettings['php_limit_info'] }}.@endif
+                  </div>
+               </div>
+               <div class="col-12 d-flex justify-content-end gap-2">
+                  <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse"
+                     data-bs-target="#mediaCompressionSettings">Tutup</button>
+                  <button type="submit" class="btn btn-primary btn-sm">
+                     <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Simpan Pengaturan Kompresi
+                  </button>
+               </div>
+            </form>
+         </div>
+      </div>
    </div>
 
    <!-- Ringkasan Penyimpanan -->
@@ -94,29 +177,19 @@
          <form method="post" action="{{ route('admin.media.bulk-upload') }}" enctype="multipart/form-data"
             class="row g-2 align-items-end">
             @csrf
-            <div class="col-md-5">
+            <div class="col-md-6">
                <label for="bulk_files" class="form-label small text-body-secondary mb-1">
-                  Pilih Gambar (JPG, PNG, WebP — maks. {{ SiteData::mediaUploadMaxMb() }} MB/berkas)
+                  Pilih Gambar (JPG, PNG, WebP — maks. {{ SiteData::mediaUploadMaxMb() }} MB/berkas, duplikat otomatis dilewati)
                </label>
                <input type="file" id="bulk_files" name="files[]" class="form-control form-control-sm"
                   accept=".jpg,.jpeg,.png,.webp,.ico" multiple required>
             </div>
-            <div class="col-6 col-md-3">
-               <label for="bulk_directory" class="form-label small text-body-secondary mb-1">Folder Tujuan</label>
-               <select id="bulk_directory" name="directory" class="form-select form-select-sm">
-                  @foreach ($uploadDirectories as $dirKey => $dirLabel)
-                     <option value="{{ $dirKey }}" @selected($selectedFolder === $dirKey || ($selectedFolder === 'uploaded' && $dirKey === 'products'))>
-                        {{ $dirLabel }}
-                     </option>
-                  @endforeach
-               </select>
-            </div>
-            <div class="col-6 col-md-2">
+            <div class="col-md-4">
                <label for="bulk_profile" class="form-label small text-body-secondary mb-1">Profil Kompresi</label>
                <select id="bulk_profile" name="profile" class="form-select form-select-sm">
-                  <option value="standard">Standar ({{ SiteData::mediaMaxDimension() }} px)</option>
-                  <option value="wide">Lebar / Latar ({{ SiteData::mediaWideMaxDimension() }} px)</option>
-                  <option value="preserve_format">Jaga Format Asli</option>
+                  <option value="standard">Standar (maks. {{ SiteData::mediaMaxDimension() }} px, WebP ~{{ SiteData::mediaTargetMaxKb() }} KB)</option>
+                  <option value="wide">Lebar / Latar (maks. {{ SiteData::mediaWideMaxDimension() }} px, WebP ~{{ SiteData::mediaTargetMaxKb() }} KB)</option>
+                  <option value="preserve_format">Jaga Format Asli (JPG/PNG)</option>
                </select>
             </div>
             <div class="col-md-2 d-grid">
@@ -141,14 +214,21 @@
                value="{{ $search }}" placeholder="Nama berkas atau modul...">
          </div>
       </div>
-      <div class="col-6 col-lg-3">
-         <label for="media_folder" class="form-label small text-body-secondary mb-1">Folder</label>
+      <div class="col-6 col-lg-2">
+         <label for="media_folder" class="form-label small text-body-secondary mb-1">Sumber</label>
          <select id="media_folder" name="folder" class="form-select form-select-sm">
-            <option value="uploaded" @selected($selectedFolder === 'uploaded')>Semua Unggahan Admin</option>
-            <option value="all" @selected($selectedFolder === 'all')>Semua (Termasuk Aset Bawaan)</option>
-            @foreach ($folders as $f)
-               <option value="{{ $f['key'] }}" @selected($selectedFolder === $f['key'])>
-                  {{ $f['label'] }} ({{ $f['count'] }})
+            <option value="uploaded" @selected($selectedFolder === 'uploaded')>Unggahan Admin</option>
+            <option value="all" @selected($selectedFolder === 'all')>Semua Media</option>
+            <option value="assets" @selected($selectedFolder === 'assets')>Aset Bawaan</option>
+         </select>
+      </div>
+      <div class="col-6 col-lg-2">
+         <label for="media_module" class="form-label small text-body-secondary mb-1">Dipakai di Modul</label>
+         <select id="media_module" name="module" class="form-select form-select-sm">
+            <option value="all" @selected(($selectedModule ?? 'all') === 'all')>Semua Modul</option>
+            @foreach ($modules as $mod)
+               <option value="{{ $mod['label'] }}" @selected(($selectedModule ?? 'all') === $mod['label'])>
+                  {{ $mod['label'] }} ({{ $mod['count'] }})
                </option>
             @endforeach
          </select>
@@ -174,7 +254,7 @@
       </div>
       <div class="col-auto d-flex align-items-center gap-1" data-live-filter-actions>
          <button type="submit" class="btn btn-outline-primary btn-sm">Terapkan</button>
-         @if ($selectedFolder !== 'uploaded' || $selectedUsage !== 'all' || $selectedSort !== 'newest' || $search !== '')
+         @if ($selectedFolder !== 'uploaded' || ($selectedModule ?? 'all') !== 'all' || $selectedUsage !== 'all' || $selectedSort !== 'newest' || $search !== '')
             <a href="{{ route('admin.media.index') }}" class="btn btn-outline-secondary btn-sm">Atur Ulang</a>
          @endif
       </div>

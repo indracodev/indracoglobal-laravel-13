@@ -22,7 +22,6 @@ class SiteSettingController extends Controller
     private const array GROUP_ORDER = [
         'company',
         'branding',
-        'media',
         'seo',
         'structural',
         'notifications',
@@ -31,7 +30,7 @@ class SiteSettingController extends Controller
     public function index(): View
     {
         $grouped = SiteSetting::query()
-            ->where('group', '!=', 'sales')
+            ->whereNotIn('group', ['sales', 'media'])
             ->orderBy('sort_order')
             ->get()
             ->groupBy('group');
@@ -178,8 +177,11 @@ class SiteSettingController extends Controller
 
         SiteData::clearCache();
 
+        $activeTab = $request->string('active_tab')->toString();
+        $redirectParams = in_array($activeTab, self::GROUP_ORDER, true) ? ['tab' => $activeTab] : [];
+
         return redirect()
-            ->route('admin.settings.index')
+            ->route('admin.settings.index', $redirectParams)
             ->with('success', 'Pengaturan situs berhasil diperbarui.');
     }
 

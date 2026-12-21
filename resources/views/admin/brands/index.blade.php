@@ -45,7 +45,19 @@
                            {{ $brand->layout_type === 'supresso' ? 'Supresso (Koleksi)' : 'Standar' }}
                         </x-admin.badge>
                      </td>
-                     <td class="small">{{ $brand->variants_count }} varian &middot; {{ $brand->products_count }} SKU</td>
+                     <td class="small text-nowrap">
+                        <a href="{{ route('admin.product-variants.index', ['brand_id' => $brand->id]) }}"
+                           class="link-body-emphasis text-decoration-none link-opacity-75-hover fw-medium"
+                           title="Lihat daftar varian {{ $brand->name }}">
+                           {{ $brand->variants_count }} varian
+                        </a>
+                        <span class="text-body-secondary mx-1">&middot;</span>
+                        <a href="{{ route('admin.products.index', ['brand_id' => $brand->id]) }}"
+                           class="link-body-emphasis text-decoration-none link-opacity-75-hover fw-medium"
+                           title="Lihat daftar SKU {{ $brand->name }}">
+                           {{ $brand->products_count }} SKU
+                        </a>
+                     </td>
                      <td>
                         <x-admin.badge :tone="$brand->is_active ? 'success' : 'secondary'">
                            {{ $brand->is_active ? 'Aktif' : 'Nonaktif' }}

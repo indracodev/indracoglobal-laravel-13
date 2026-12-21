@@ -119,7 +119,13 @@
                            <span class="text-body-secondary small">—</span>
                         @endif
                      </td>
-                     <td>{{ $variant->products_count }}</td>
+                     <td>
+                        <a href="{{ route('admin.products.index', ['brand_id' => $variant->brand_id, 'variant_id' => $variant->id]) }}"
+                           class="badge bg-body-tertiary text-body border text-decoration-none fw-medium"
+                           title="Lihat SKU produk untuk varian ini">
+                           {{ $variant->products_count }} SKU
+                        </a>
+                     </td>
                      <td>{{ $variant->sort_order }}</td>
                      <td>
                         <x-admin.badge :tone="$variant->is_active ? 'success' : 'secondary'">

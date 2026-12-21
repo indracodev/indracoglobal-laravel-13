@@ -1,3 +1,8 @@
+@use('App\Support\SiteData')
+@php
+   $headerUnreadCount = (int) ($unreadMessagesCount ?? SiteData::unreadMessagesCount());
+   $headerNotifyEmail = SiteData::contactNotificationEmail();
+@endphp
 <header
    class="admin-header bg-body border-bottom px-3 px-lg-4 d-flex align-items-center justify-content-between gap-2 sticky-top">
    <div class="d-flex align-items-center gap-2 min-w-0 flex-grow-1 overflow-hidden">
@@ -21,6 +26,68 @@
 
    <div class="d-flex align-items-center gap-2 flex-shrink-0">
       <x-theme-control variant="admin" />
+
+      <div class="dropdown">
+         <button
+            class="btn rounded-0 border-0 shadow-none btn-sm position-relative d-inline-flex align-items-center"
+            type="button" data-bs-toggle="dropdown" aria-expanded="false"
+            aria-label="Pusat notifikasi{{ $headerUnreadCount > 0 ? ', '.$headerUnreadCount.' pesan belum dibaca' : '' }}"
+            title="Pusat notifikasi">
+            <i class="bi {{ $headerUnreadCount > 0 ? 'bi-bell-fill' : 'bi-bell' }}" aria-hidden="true"></i>
+            @if ($headerUnreadCount > 0)
+               <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                  style="font-size: 0.62rem;">
+                  {{ $headerUnreadCount > 99 ? '99+' : $headerUnreadCount }}
+               </span>
+            @endif
+         </button>
+         <div class="dropdown-menu dropdown-menu-end shadow-sm p-0 admin-notif-menu">
+            <div class="px-3 py-2 border-bottom d-flex align-items-center justify-content-between gap-2">
+               <span class="fw-semibold small d-inline-flex align-items-center gap-1">
+                  <i class="bi bi-bell text-primary" aria-hidden="true"></i>
+                  <span>Pusat Notifikasi</span>
+               </span>
+               @if ($headerUnreadCount > 0)
+                  <span class="badge text-bg-danger rounded-pill">{{ $headerUnreadCount }} baru</span>
+               @endif
+            </div>
+            <div class="list-group list-group-flush">
+               <a href="{{ route('admin.contact-messages.index', $headerUnreadCount > 0 ? ['status' => 'unread'] : []) }}"
+                  class="list-group-item list-group-item-action py-2 px-3 d-flex align-items-start gap-2">
+                  <i class="bi {{ $headerUnreadCount > 0 ? 'bi-envelope-exclamation text-danger' : 'bi-envelope-check text-success' }} mt-1 flex-shrink-0"
+                     aria-hidden="true"></i>
+                  <div class="min-w-0">
+                     <div class="small fw-medium">
+                        @if ($headerUnreadCount > 0)
+                           {{ number_format($headerUnreadCount) }} Pesan Kontak Belum Dibaca
+                        @else
+                           Semua Pesan Kontak Sudah Dibaca
+                        @endif
+                     </div>
+                     <div class="text-body-secondary" style="font-size: 0.75rem;">
+                        Klik untuk membuka daftar pesan masuk.
+                     </div>
+                  </div>
+               </a>
+               <a href="{{ route('admin.settings.index', ['tab' => 'notifications']) }}"
+                  class="list-group-item list-group-item-action py-2 px-3 d-flex align-items-start gap-2">
+                  <i class="bi bi-gear text-body-secondary mt-1 flex-shrink-0" aria-hidden="true"></i>
+                  <div class="min-w-0">
+                     <div class="small fw-medium d-flex align-items-center gap-2">
+                        <span>Notifikasi Surel</span>
+                        <span class="badge {{ $headerNotifyEmail !== null ? 'bg-success-subtle text-success-emphasis border border-success-subtle' : 'bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle' }}"
+                           style="font-size: 0.68rem;">
+                           {{ $headerNotifyEmail !== null ? 'Aktif' : 'Nonaktif' }}
+                        </span>
+                     </div>
+                     <div class="text-body-secondary text-truncate" style="font-size: 0.75rem;">
+                        {{ $headerNotifyEmail ?? 'Atur surel penerima notifikasi kontak' }}
+                     </div>
+                  </div>
+               </a>
+            </div>
+         </div>
+      </div>
 
       <div class="vr"></div>
 

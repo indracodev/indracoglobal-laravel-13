@@ -16,6 +16,7 @@ use App\Support\MediaLibrary;
 use App\Support\SiteData;
 use Closure;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -286,5 +287,107 @@ class ProductionReadinessAndAdminUxAuditTest extends TestCase
             ->assertOk()
             ->assertSee('alpha.coffee@example.com')
             ->assertDontSee('beta.tea@example.com');
+    }
+
+    public function test_unified_media_upload_deduplicates_identical_files_and_media_settings_update_from_media_page(): void
+    {
+        Storage::fake('public');
+
+        $imgA = UploadedFile::fake()->image('dup-sample.png', 160, 160);
+        $imgB = UploadedFile::fake()->image('dup-sample-copy.png', 160, 160);
+
+        $first = $this->actingAs($this->admin)
+            ->postJson(route('admin.media-library.upload'), [
+                'file' => $imgA,
+                'directory' => 'products',
+                'profile' => 'standard',
+            ])
+            ->assertCreated()
+            ->assertJsonPath('deduplicated', false);
+
+        $firstPath = (string) $first->json('item.path');
+        $this->assertStringStartsWith('media/', $firstPath);
+
+        $second = $this->actingAs($this->admin)
+            ->postJson(route('admin.media-library.upload'), [
+                'file' => $imgB,
+                'directory' => 'news',
+                'profile' => 'standard',
+            ])
+            ->assertOk()
+            ->assertJsonPath('deduplicated', true)
+            ->assertJsonPath('item.path', $firstPath);
+
+        $this->assertCount(1, Storage::disk('public')->allFiles());
+
+        // Pembaruan pengaturan kompresi langsung dari halaman Pustaka Media
+        $this->actingAs($this->admin)
+            ->put(route('admin.media.settings.update'), [
+                'media_max_dimension' => 1400,
+                'media_wide_max_dimension' => 2000,
+                'media_target_max_kb' => 750,
+                'media_upload_max_mb' => 6,
+            ])
+            ->assertRedirect(route('admin.media.index'));
+
+        $this->assertSame(1400, SiteData::mediaMaxDimension());
+        $this->assertSame(2000, SiteData::mediaWideMaxDimension());
+        $this->assertSame(750, SiteData::mediaTargetMaxKb());
+        $this->assertSame(6, SiteData::mediaUploadMaxMb());
+    }
+
+    public function test_tabbed_settings_navbar_notification_center_and_catalog_drilldown_links(): void
+    {
+        ContactMessage::query()->create([
+            'name' => 'Pengunjung Uji',
+            'email' => 'uji@example.com',
+            'title' => 'Tanya Produk',
+            'message' => 'Halo',
+            'is_read' => false,
+        ]);
+        SiteData::clearUnreadMessagesCache();
+
+        // Pusat notifikasi muncul di header admin dengan jumlah pesan belum dibaca & tautan tab notifikasi
+        $this->actingAs($this->admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Pusat Notifikasi')
+            ->assertSee('1 Pesan Kontak Belum Dibaca')
+            ->assertSee(route('admin.settings.index', ['tab' => 'notifications']), false);
+
+        // Pengaturan situs menggunakan tab & grup media tidak lagi tampil di halaman pengaturan situs
+        $this->actingAs($this->admin)
+            ->get(route('admin.settings.index', ['tab' => 'notifications']))
+            ->assertOk()
+            ->assertSee('id="settings-tab-notifications"', false)
+            ->assertDontSee('id="settings-tab-media"', false);
+
+        // Tautan drill-down 1 klik pada daftar Merek & Varian
+        $brand = Brand::query()->create([
+            'name' => 'Drilldown Brand',
+            'slug' => 'drilldown-brand',
+            'layout_type' => Brand::LAYOUT_STANDARD,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $variant = ProductVariant::query()->create([
+            'brand_id' => $brand->id,
+            'slug' => 'drilldown-var',
+            'name' => ['id' => 'Drilldown Var', 'en' => 'Drilldown Var'],
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.brands.index'))
+            ->assertOk()
+            ->assertSee(route('admin.product-variants.index', ['brand_id' => $brand->id]), false)
+            ->assertSee(route('admin.products.index', ['brand_id' => $brand->id]), false);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.product-variants.index'))
+            ->assertOk()
+            ->assertSee(route('admin.products.index', ['brand_id' => $brand->id, 'variant_id' => $variant->id]));
     }
 }

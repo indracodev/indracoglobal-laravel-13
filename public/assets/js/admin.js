@@ -508,7 +508,7 @@
          }
       }
 
-      function syncFolderOptions(folders, activeFolder) {
+      function syncFolderOptions(folders, activeFolder, modules) {
          if (!folderSelect) return;
          const target = activeFolder || folderSelect.value || 'all';
          folderSelect.textContent = '';
@@ -516,6 +516,7 @@
          const baseOptions = [
             { value: 'all', label: 'Semua Media' },
             { value: 'uploaded', label: 'Unggahan Admin' },
+            { value: 'assets', label: 'Aset Bawaan' },
          ];
          baseOptions.forEach(function (opt) {
             const el = document.createElement('option');
@@ -524,10 +525,18 @@
             folderSelect.appendChild(el);
          });
 
+         (modules || []).forEach(function (m) {
+            const el = document.createElement('option');
+            el.value = 'module:' + m.label;
+            el.textContent = 'Dipakai di: ' + m.label + ' (' + m.count + ')';
+            folderSelect.appendChild(el);
+         });
+
          (folders || []).forEach(function (f) {
+            if (f.key === 'assets' || f.key === 'media') return;
             const el = document.createElement('option');
             el.value = f.key;
-            el.textContent = f.label + ' (' + f.count + ')';
+            el.textContent = 'Folder: ' + f.label + ' (' + f.count + ')';
             folderSelect.appendChild(el);
          });
 
@@ -704,7 +713,7 @@
                throw new Error('Gagal memuat galeri media.');
             }
             const data = await response.json();
-            syncFolderOptions(data.folders || [], data.active_folder || null);
+            syncFolderOptions(data.folders || [], data.active_folder || null, data.modules || []);
             currentItems = Array.isArray(data.items) ? data.items : [];
 
             const targetPath = preserveSelectionPath || (selectedItem ? selectedItem.path : '');
@@ -757,12 +766,11 @@
             }
 
             const newItem = payload.item || null;
-            setUploadStatus('Gambar berhasil diunggah dan dipilih.', false);
-            const currentFolder = folderSelect ? folderSelect.value : 'all';
-            const uploadedFolder = newItem && newItem.folder ? newItem.folder : activeDirectory;
-            const nextFolder = (currentFolder === 'all' || currentFolder === 'uploaded' || currentFolder === uploadedFolder)
+            setUploadStatus(payload.message || 'Gambar berhasil diunggah dan dipilih.', false);
+            const currentFolder = folderSelect ? folderSelect.value : 'uploaded';
+            const nextFolder = (currentFolder === 'all' || currentFolder === 'uploaded')
                ? currentFolder
-               : uploadedFolder;
+               : 'uploaded';
             await loadMediaList(newItem ? newItem.path : '', { folderOverride: nextFolder });
          } catch (err) {
             setUploadStatus(err && err.message ? err.message : 'Gagal mengunggah gambar.', true);
@@ -1048,6 +1056,27 @@
       });
    }
 
+   function initSettingsTabs() {
+      const tabList = document.querySelector('[data-admin-settings-tabs]');
+      if (!tabList || tabList.dataset.tabsBound === 'true') return;
+      tabList.dataset.tabsBound = 'true';
+
+      const hiddenInput = document.getElementById('settingsActiveTabInput');
+      tabList.querySelectorAll('button[data-settings-tab-key]').forEach(function (btn) {
+         btn.addEventListener('shown.bs.tab', function () {
+            const key = btn.getAttribute('data-settings-tab-key') || '';
+            if (hiddenInput && key) {
+               hiddenInput.value = key;
+            }
+            if (key && window.history && typeof window.history.replaceState === 'function') {
+               const url = new URL(window.location.href);
+               url.searchParams.set('tab', key);
+               window.history.replaceState(null, '', url.toString());
+            }
+         });
+      });
+   }
+
    function initAdmin() {
       const isCollapsed = getSidebarCollapsed();
       setSidebarCollapsed(isCollapsed);
@@ -1091,6 +1120,7 @@
       initBrandFilteredSelects();
       initLiveAdminFilters();
       initMediaLibraryModal();
+      initSettingsTabs();
    }
 
    initAdmin();

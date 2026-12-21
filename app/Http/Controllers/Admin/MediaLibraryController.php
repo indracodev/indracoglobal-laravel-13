@@ -3,12 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\SiteSetting;
 use App\Support\MediaLibrary;
 use App\Support\MediaUploader;
+use App\Support\SiteData;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -17,6 +20,7 @@ class MediaLibraryController extends Controller
     public function manage(Request $request): View
     {
         $folder = $request->string('folder', 'uploaded')->toString();
+        $module = $request->string('module', 'all')->toString();
         $search = trim($request->string('q')->toString());
         $sort = $request->string('sort', 'newest')->toString();
         $usage = $request->string('usage', 'all')->toString();
@@ -29,7 +33,7 @@ class MediaLibraryController extends Controller
             $usage = 'all';
         }
 
-        $result = MediaLibrary::listForManager($folder, $search, $sort, $usage);
+        $result = MediaLibrary::listForManager($folder, $search, $sort, $usage, 'public', $module);
 
         $perPage = 24;
         $page = max(1, $request->integer('page', 1));
@@ -50,12 +54,20 @@ class MediaLibraryController extends Controller
         return view('admin.media.index', [
             'mediaItems' => $paginator,
             'folders' => $result['folders'],
-            'uploadDirectories' => MediaLibrary::FOLDER_LABELS,
+            'modules' => $result['modules'],
             'stats' => $result['stats'],
             'selectedFolder' => $folder,
+            'selectedModule' => $module,
             'selectedUsage' => $usage,
             'selectedSort' => $sort,
             'search' => $search,
+            'mediaSettings' => [
+                'media_max_dimension' => SiteData::mediaMaxDimension(),
+                'media_wide_max_dimension' => SiteData::mediaWideMaxDimension(),
+                'media_target_max_kb' => SiteData::mediaTargetMaxKb(),
+                'media_upload_max_mb' => SiteData::mediaUploadMaxMb(),
+                'php_limit_info' => SiteData::phpUploadMaxLabel(),
+            ],
         ]);
     }
 
@@ -67,7 +79,6 @@ class MediaLibraryController extends Controller
                 ['required'],
                 array_slice(MediaUploader::imageValidationRules(allowIco: true), 1),
             ),
-            'directory' => ['nullable', 'string', 'max:60'],
             'profile' => ['nullable', Rule::in([
                 MediaUploader::PROFILE_STANDARD,
                 MediaUploader::PROFILE_WIDE,
@@ -79,20 +90,65 @@ class MediaLibraryController extends Controller
             'files.max' => 'Maksimal 20 gambar dalam sekali unggah.',
         ]);
 
-        $directory = MediaLibrary::sanitizeUploadDirectory($validated['directory'] ?? null);
         $profile = (string) ($validated['profile'] ?? MediaUploader::PROFILE_STANDARD);
 
         $uploadedCount = 0;
+        $duplicateCount = 0;
         foreach ($request->file('files', []) as $file) {
             if ($file !== null) {
-                MediaUploader::store($file, $directory, 'public', $profile);
-                $uploadedCount++;
+                $stored = MediaUploader::storeDetailed($file, MediaUploader::DEFAULT_MEDIA_DIRECTORY, 'public', $profile);
+                if ($stored['deduplicated']) {
+                    $duplicateCount++;
+                } else {
+                    $uploadedCount++;
+                }
             }
         }
 
+        if ($uploadedCount > 0 && $duplicateCount > 0) {
+            $message = "{$uploadedCount} gambar baru berhasil diunggah, {$duplicateCount} berkas identik dilewati karena sudah ada di Pustaka Media.";
+        } elseif ($uploadedCount === 0 && $duplicateCount > 0) {
+            $message = "{$duplicateCount} gambar yang diunggah sudah ada di Pustaka Media (tidak dibuat file ganda).";
+        } else {
+            $message = "{$uploadedCount} gambar berhasil diunggah ke Pustaka Media.";
+        }
+
         return redirect()
-            ->route('admin.media.index', ['folder' => $directory])
-            ->with('success', $uploadedCount.' gambar berhasil diunggah ke Pustaka Media.');
+            ->route('admin.media.index', ['folder' => 'uploaded'])
+            ->with('success', $message);
+    }
+
+    public function updateSettings(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'media_max_dimension' => ['required', 'integer', 'min:600', 'max:2400'],
+            'media_wide_max_dimension' => ['required', 'integer', 'min:1200', 'max:2560'],
+            'media_target_max_kb' => ['required', 'integer', Rule::in([300, 500, 750, 1000])],
+            'media_upload_max_mb' => ['required', 'integer', Rule::in([2, 4, 6, 8])],
+        ]);
+
+        DB::transaction(static function () use ($validated): void {
+            $sort = 1;
+            foreach ($validated as $key => $value) {
+                $type = in_array($key, ['media_target_max_kb', 'media_upload_max_mb'], true) ? 'select' : 'number';
+                SiteSetting::query()->updateOrCreate(
+                    ['key' => $key],
+                    [
+                        'group' => 'media',
+                        'type' => $type,
+                        'is_translatable' => false,
+                        'sort_order' => $sort++,
+                        'value' => ['value' => (string) $value],
+                    ],
+                );
+            }
+        });
+
+        SiteData::clearCache();
+
+        return redirect()
+            ->route('admin.media.index')
+            ->with('success', 'Pengaturan kompresi dan batas media berhasil diperbarui.');
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -139,15 +195,17 @@ class MediaLibraryController extends Controller
             ])],
         ]);
 
-        $directory = MediaLibrary::sanitizeUploadDirectory($validated['directory'] ?? null);
         $profile = (string) ($validated['profile'] ?? MediaUploader::PROFILE_STANDARD);
 
-        $storedPath = MediaUploader::store($request->file('file'), $directory, 'public', $profile);
-        $item = MediaLibrary::describeStoragePath($storedPath);
+        $stored = MediaUploader::storeDetailed($request->file('file'), MediaUploader::DEFAULT_MEDIA_DIRECTORY, 'public', $profile);
+        $item = MediaLibrary::describeStoragePath($stored['path']);
 
         return response()->json([
-            'message' => 'Gambar berhasil diunggah ke pustaka media.',
+            'message' => $stored['deduplicated']
+                ? 'Gambar identik sudah ada di pustaka media dan langsung dipilih.'
+                : 'Gambar berhasil diunggah ke pustaka media.',
+            'deduplicated' => $stored['deduplicated'],
             'item' => $item,
-        ], 201);
+        ], $stored['deduplicated'] ? 200 : 201);
     }
 }

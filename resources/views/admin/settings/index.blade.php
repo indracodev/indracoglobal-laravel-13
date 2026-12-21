@@ -16,9 +16,14 @@
          </h1>
          <p class="text-body-secondary small mb-0">Kelola informasi perusahaan, identitas visual &amp; logo, SEO, konfigurasi global, dan notifikasi surel.</p>
       </div>
-      <a href="{{ route('admin.sales-contacts.index') }}" class="btn btn-outline-secondary btn-sm">
-         <i class="bi bi-headset me-1" aria-hidden="true"></i> Kelola Kontak Penjualan
-      </a>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+         <a href="{{ route('admin.media.index') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-images me-1" aria-hidden="true"></i> Kompresi &amp; Pustaka Media
+         </a>
+         <a href="{{ route('admin.sales-contacts.index') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-headset me-1" aria-hidden="true"></i> Kelola Kontak Penjualan
+         </a>
+      </div>
    </div>
 
    @php
@@ -149,25 +154,82 @@
          'contact_notify_enabled' => 'Bila diaktifkan dan SMTP belum siap, pesan pengunjung tetap aman tersimpan di panel admin.',
          'contact_notify_email' => 'Kosongkan untuk memakai Surel Utama perusahaan secara otomatis.',
       ];
+      $tabShortLabels = [
+         'company' => 'Perusahaan',
+         'branding' => 'Logo & Visual',
+         'seo' => 'SEO',
+         'structural' => 'Tampilan & Global',
+         'notifications' => 'Notifikasi Surel',
+      ];
       $darkPreviewKeys = ['logo_main_dark', 'logo_navbar_dark', 'logo_footer_dark'];
+
+      $groupHasErrors = [];
+      foreach ($settingGroups as $gKey => $gItems) {
+         $hasErr = false;
+         foreach ($gItems as $gSetting) {
+            if (
+               $errors->has("settings.{$gSetting->key}")
+               || $errors->has("settings.{$gSetting->key}.id")
+               || $errors->has("settings.{$gSetting->key}.en")
+               || $errors->has("images.{$gSetting->key}")
+            ) {
+               $hasErr = true;
+               break;
+            }
+         }
+         $groupHasErrors[$gKey] = $hasErr;
+      }
+
+      $groupKeys = $settingGroups->keys()->all();
+      $requestedTab = (string) old('active_tab', request()->query('tab', ''));
+      $firstErrorGroup = collect($groupHasErrors)->filter()->keys()->first();
+      $activeTab = is_string($firstErrorGroup)
+         ? $firstErrorGroup
+         : (in_array($requestedTab, $groupKeys, true) ? $requestedTab : ($groupKeys[0] ?? 'company'));
    @endphp
 
    <form method="post" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data">
       @csrf
       @method('PUT')
+      <input type="hidden" name="active_tab" id="settingsActiveTabInput" value="{{ $activeTab }}">
 
-      @foreach ($settingGroups as $group => $items)
-         <section class="card shadow-sm mb-4" aria-labelledby="setting-group-{{ $group }}">
-            <div class="card-header bg-body">
-               <h2 id="setting-group-{{ $group }}" class="h6 mb-0 fw-semibold d-flex align-items-center gap-2">
-                  <i class="bi {{ $groupIcons[$group] ?? 'bi-sliders' }} text-primary" aria-hidden="true"></i>
-                  <span>{{ $groupLabels[$group] ?? ucfirst($group) }}</span>
-               </h2>
-               @if (isset($groupDescriptions[$group]))
-                  <p class="small text-body-secondary mb-0 mt-1">{{ $groupDescriptions[$group] }}</p>
-               @endif
-            </div>
-            <div class="card-body">
+      <ul class="nav nav-tabs mb-3 flex-nowrap overflow-x-auto" id="adminSettingsTabs" role="tablist"
+         data-admin-settings-tabs>
+         @foreach ($settingGroups as $group => $items)
+            @php $isTabActive = $activeTab === $group; @endphp
+            <li class="nav-item flex-shrink-0" role="presentation">
+               <button type="button"
+                  class="nav-link d-inline-flex align-items-center gap-2 {{ $isTabActive ? 'active' : '' }}"
+                  id="settings-tab-{{ $group }}" data-bs-toggle="tab"
+                  data-bs-target="#settings-pane-{{ $group }}" data-settings-tab-key="{{ $group }}"
+                  role="tab" aria-controls="settings-pane-{{ $group }}"
+                  aria-selected="{{ $isTabActive ? 'true' : 'false' }}">
+                  <i class="bi {{ $groupIcons[$group] ?? 'bi-sliders' }}" aria-hidden="true"></i>
+                  <span>{{ $tabShortLabels[$group] ?? ($groupLabels[$group] ?? ucfirst($group)) }}</span>
+                  @if (! empty($groupHasErrors[$group]))
+                     <span class="badge text-bg-danger rounded-pill" style="font-size: 0.65rem;">!</span>
+                  @endif
+               </button>
+            </li>
+         @endforeach
+      </ul>
+
+      <div class="tab-content" id="adminSettingsTabContent">
+         @foreach ($settingGroups as $group => $items)
+            @php $isTabActive = $activeTab === $group; @endphp
+            <div class="tab-pane fade {{ $isTabActive ? 'show active' : '' }}" id="settings-pane-{{ $group }}"
+               role="tabpanel" aria-labelledby="settings-tab-{{ $group }}" tabindex="0">
+               <section class="card shadow-sm mb-4" aria-labelledby="setting-group-{{ $group }}">
+                  <div class="card-header bg-body">
+                     <h2 id="setting-group-{{ $group }}" class="h6 mb-0 fw-semibold d-flex align-items-center gap-2">
+                        <i class="bi {{ $groupIcons[$group] ?? 'bi-sliders' }} text-primary" aria-hidden="true"></i>
+                        <span>{{ $groupLabels[$group] ?? ucfirst($group) }}</span>
+                     </h2>
+                     @if (isset($groupDescriptions[$group]))
+                        <p class="small text-body-secondary mb-0 mt-1">{{ $groupDescriptions[$group] }}</p>
+                     @endif
+                  </div>
+                  <div class="card-body">
                @if ($group === 'branding')
                   <div class="row g-4">
                      @foreach ($items as $setting)
@@ -357,12 +419,16 @@
                      @endif
                   @endforeach
                @endif
+                  </div>
+               </section>
             </div>
-         </section>
-      @endforeach
+         @endforeach
+      </div>
 
       <div class="text-end">
-         <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+         <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg me-1" aria-hidden="true"></i>Simpan Pengaturan
+         </button>
       </div>
    </form>
 @endsection

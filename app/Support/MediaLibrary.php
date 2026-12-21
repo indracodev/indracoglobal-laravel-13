@@ -17,6 +17,7 @@ class MediaLibrary
      * @var array<string, string>
      */
     public const array FOLDER_LABELS = [
+        'media' => 'Pustaka Media',
         'products' => 'Produk',
         'variants/circles' => 'Ikon Varian',
         'variants/maps' => 'Peta / Latar Varian',
@@ -33,7 +34,6 @@ class MediaLibrary
         'factories' => 'Pabrik',
         'pages/sections' => 'Bagian Halaman',
         'branding' => 'Branding & SEO',
-        'media' => 'Umum',
     ];
 
     public const string BUILTIN_FOLDER_KEY = 'assets';
@@ -53,7 +53,7 @@ class MediaLibrary
     /**
      * List available gallery images across storage/app/public and (optionally) public/assets/images.
      *
-     * @return array{items: list<array<string, mixed>>, folders: list<array{key: string, label: string, count: int}>, total: int, active_folder: string}
+     * @return array{items: list<array<string, mixed>>, folders: list<array{key: string, label: string, count: int}>, modules: list<array{label: string, count: int}>, total: int, active_folder: string}
      */
     public static function listItems(
         ?string $folder = null,
@@ -67,10 +67,25 @@ class MediaLibrary
             ? array_merge(self::IMAGE_EXTENSIONS, ['ico'])
             : self::IMAGE_EXTENSIONS;
 
-        $allItems = array_merge(
+        $usage = self::usageMap();
+        $rawItems = array_merge(
             self::scanStorageDisk($disk, $allowedExts),
             self::scanBuiltinAssets($allowedExts),
         );
+
+        $allItems = [];
+        $moduleCounts = [];
+        foreach ($rawItems as $item) {
+            $info = $usage[$item['path']] ?? ['count' => 0, 'modules' => []];
+            $modules = $info['modules'];
+            foreach ($modules as $modLabel) {
+                $moduleCounts[$modLabel] = ($moduleCounts[$modLabel] ?? 0) + 1;
+            }
+            $allItems[] = array_merge($item, [
+                'used_count' => (int) $info['count'],
+                'used_in' => $modules,
+            ]);
+        }
 
         // Hitung jumlah berkas per folder untuk dropdown filter
         $folderCounts = [];
@@ -98,12 +113,22 @@ class MediaLibrary
             ];
         }
 
+        ksort($moduleCounts);
+        $modulesList = [];
+        foreach ($moduleCounts as $label => $count) {
+            $modulesList[] = ['label' => $label, 'count' => $count];
+        }
+
         $folderFilter = is_string($folder) ? trim($folder) : '';
         $preferred = is_string($preferredFolder) ? trim($preferredFolder) : '';
         if ($folderFilter === 'auto') {
-            $folderFilter = ($preferred !== '' && ($folderCounts[$preferred] ?? 0) > 0)
-                ? $preferred
-                : 'all';
+            if ($preferred !== '' && ($folderCounts[$preferred] ?? 0) > 0) {
+                $folderFilter = $preferred;
+            } elseif (($folderCounts['media'] ?? 0) > 0) {
+                $folderFilter = 'uploaded';
+            } else {
+                $folderFilter = 'all';
+            }
         }
         $activeFolder = $folderFilter !== '' ? $folderFilter : 'all';
         $searchFilter = is_string($search) ? mb_strtolower(trim($search), 'UTF-8') : '';
@@ -116,13 +141,18 @@ class MediaLibrary
                         if ($item['is_builtin']) {
                             return false;
                         }
+                    } elseif (str_starts_with($folderFilter, 'module:')) {
+                        $mod = substr($folderFilter, strlen('module:'));
+                        if (! in_array($mod, $item['used_in'], true)) {
+                            return false;
+                        }
                     } elseif ($item['folder'] !== $folderFilter) {
                         return false;
                     }
                 }
 
                 if ($searchFilter !== '') {
-                    $haystack = mb_strtolower($item['name'].' '.$item['path'].' '.$item['folder_label'], 'UTF-8');
+                    $haystack = mb_strtolower($item['name'].' '.$item['path'].' '.$item['folder_label'].' '.implode(' ', $item['used_in']), 'UTF-8');
                     if (! str_contains($haystack, $searchFilter)) {
                         return false;
                     }
@@ -146,6 +176,7 @@ class MediaLibrary
         return [
             'items' => $filtered,
             'folders' => $folders,
+            'modules' => $modulesList,
             'total' => count($filtered),
             'active_folder' => $activeFolder,
         ];
@@ -239,13 +270,11 @@ class MediaLibrary
     }
 
     /**
-     * Resolve an allowlisted upload directory key (defaults to 'media').
+     * All public image uploads are consolidated into the single `media` directory.
      */
     public static function sanitizeUploadDirectory(?string $directory): string
     {
-        $clean = trim((string) $directory, "/ \t\n\r\0\x0B");
-
-        return isset(self::FOLDER_LABELS[$clean]) ? $clean : 'media';
+        return MediaUploader::DEFAULT_MEDIA_DIRECTORY;
     }
 
     /**
@@ -442,6 +471,7 @@ class MediaLibrary
      * @return array{
      *   items: list<array<string, mixed>>,
      *   folders: list<array{key: string, label: string, count: int}>,
+     *   modules: list<array{label: string, count: int}>,
      *   stats: array{uploaded_count: int, uploaded_bytes: int, uploaded_size_label: string, used_count: int, unused_count: int, unused_bytes: int, unused_size_label: string}
      * }
      */
@@ -451,8 +481,8 @@ class MediaLibrary
         string $sort = 'newest',
         string $usageFilter = 'all',
         string $disk = 'public',
+        ?string $moduleFilter = null,
     ): array {
-        $usage = self::usageMap();
         $base = self::listItems('all', null, $sort, allowIco: true, disk: $disk);
 
         $uploadedCount = 0;
@@ -463,8 +493,7 @@ class MediaLibrary
 
         $enrichedAll = [];
         foreach ($base['items'] as $item) {
-            $info = $usage[$item['path']] ?? ['count' => 0, 'modules' => []];
-            $refCount = (int) $info['count'];
+            $refCount = (int) ($item['used_count'] ?? 0);
             $isBuiltin = (bool) $item['is_builtin'];
 
             if (! $isBuiltin) {
@@ -479,24 +508,29 @@ class MediaLibrary
             }
 
             $enrichedAll[] = array_merge($item, [
-                'used_count' => $refCount,
-                'used_in' => $info['modules'],
                 'can_delete' => ! $isBuiltin && $refCount === 0,
             ]);
         }
 
         $folderFilter = is_string($folder) && trim($folder) !== '' ? trim($folder) : 'uploaded';
+        $moduleValue = is_string($moduleFilter) ? trim($moduleFilter) : '';
         $searchFilter = is_string($search) ? mb_strtolower(trim($search), 'UTF-8') : '';
 
         $filtered = array_values(array_filter(
             $enrichedAll,
-            static function (array $item) use ($folderFilter, $searchFilter, $usageFilter): bool {
+            static function (array $item) use ($folderFilter, $moduleValue, $searchFilter, $usageFilter): bool {
                 if ($folderFilter !== 'all') {
                     if ($folderFilter === 'uploaded') {
                         if ($item['is_builtin']) {
                             return false;
                         }
                     } elseif ($item['folder'] !== $folderFilter) {
+                        return false;
+                    }
+                }
+
+                if ($moduleValue !== '' && $moduleValue !== 'all') {
+                    if (! in_array($moduleValue, $item['used_in'], true)) {
                         return false;
                     }
                 }
@@ -523,6 +557,7 @@ class MediaLibrary
         return [
             'items' => $filtered,
             'folders' => $base['folders'],
+            'modules' => $base['modules'],
             'stats' => [
                 'uploaded_count' => $uploadedCount,
                 'uploaded_bytes' => $uploadedBytes,
@@ -562,6 +597,186 @@ class MediaLibrary
         Storage::disk($disk)->delete($valid);
 
         return ['deleted' => true, 'message' => 'Berkas media berhasil dihapus dari penyimpanan.'];
+    }
+
+    /**
+     * Move all legacy public subfolder image uploads into the single `media/` folder and update all DB references.
+     *
+     * @return array{moved: int, deduplicated: int, updated_rows: int, removed_dirs: int}
+     */
+    public static function consolidatePublicMediaToSingleFolder(string $disk = 'public'): array
+    {
+        $storage = Storage::disk($disk);
+        $allowedExts = array_merge(self::IMAGE_EXTENSIONS, ['ico']);
+
+        // Index existing files already in media/ by SHA-1 hash for deduplication
+        $existingMediaHashes = [];
+        foreach ($storage->files('media') as $existing) {
+            $normalized = ltrim($existing, '/');
+            $bytes = $storage->get($normalized);
+            if (is_string($bytes) && $bytes !== '') {
+                $existingMediaHashes[sha1($bytes)] = $normalized;
+            }
+        }
+
+        $pathMap = [];
+        $moved = 0;
+        $deduplicated = 0;
+
+        foreach ($storage->allFiles() as $file) {
+            $normalized = ltrim($file, '/');
+            $ext = strtolower(pathinfo($normalized, PATHINFO_EXTENSION));
+            if (! in_array($ext, $allowedExts, true)) {
+                continue;
+            }
+
+            if (str_starts_with($normalized, 'media/') && dirname($normalized) === 'media') {
+                continue;
+            }
+
+            $bytes = $storage->get($normalized);
+            if (! is_string($bytes) || $bytes === '') {
+                continue;
+            }
+
+            $hash = sha1($bytes);
+            if (isset($existingMediaHashes[$hash])) {
+                $targetPath = $existingMediaHashes[$hash];
+                $storage->delete($normalized);
+                $pathMap[$normalized] = $targetPath;
+                $deduplicated++;
+
+                continue;
+            }
+
+            $basename = basename($normalized);
+            $targetPath = 'media/'.$basename;
+            if ($storage->exists($targetPath)) {
+                $nameOnly = pathinfo($basename, PATHINFO_FILENAME);
+                $targetPath = 'media/'.$nameOnly.'-'.substr($hash, 0, 6).'.'.$ext;
+            }
+
+            if ($storage->move($normalized, $targetPath)) {
+                $existingMediaHashes[$hash] = $targetPath;
+                $pathMap[$normalized] = $targetPath;
+                $moved++;
+            }
+        }
+
+        $updatedRows = 0;
+        if ($pathMap !== []) {
+            DB::transaction(static function () use ($pathMap, &$updatedRows): void {
+                $directTables = [
+                    'products' => ['image'],
+                    'product_variants' => ['circle_image', 'map_image'],
+                    'brands' => ['logo_light', 'logo_dark'],
+                    'product_banners' => ['image'],
+                    'foodservice_items' => ['image'],
+                    'equipment_items' => ['image'],
+                    'news_articles' => ['image'],
+                    'downloads' => ['cover_image'],
+                    'online_stores' => ['logo_light', 'logo_dark'],
+                    'career_portals' => ['logo_light', 'logo_dark'],
+                    'factories' => ['image'],
+                    'page_sections' => ['image_light', 'image_dark'],
+                ];
+
+                foreach ($directTables as $table => $columns) {
+                    if (! Schema::hasTable($table)) {
+                        continue;
+                    }
+                    foreach ($columns as $col) {
+                        foreach ($pathMap as $old => $new) {
+                            $updatedRows += DB::table($table)
+                                ->whereIn($col, [$old, 'storage/'.$old])
+                                ->update([$col => $new]);
+                        }
+                    }
+                }
+
+                if (Schema::hasTable('brands')) {
+                    foreach (DB::table('brands')->whereNotNull('mega_menu_thumbnails')->get(['id', 'mega_menu_thumbnails']) as $row) {
+                        $decoded = json_decode((string) $row->mega_menu_thumbnails, true);
+                        if (! is_array($decoded)) {
+                            continue;
+                        }
+                        $changed = false;
+                        foreach ($decoded as $i => $entry) {
+                            if (! is_string($entry)) {
+                                continue;
+                            }
+                            $clean = ltrim(trim($entry), '/');
+                            if (str_starts_with($clean, 'storage/')) {
+                                $clean = substr($clean, strlen('storage/'));
+                            }
+                            if (isset($pathMap[$clean])) {
+                                $decoded[$i] = $pathMap[$clean];
+                                $changed = true;
+                            }
+                        }
+                        if ($changed) {
+                            DB::table('brands')->where('id', $row->id)->update([
+                                'mega_menu_thumbnails' => json_encode($decoded, JSON_UNESCAPED_SLASHES),
+                            ]);
+                            $updatedRows++;
+                        }
+                    }
+                }
+
+                if (Schema::hasTable('site_settings')) {
+                    foreach (DB::table('site_settings')->whereIn('type', ['image', 'icon'])->get(['id', 'value']) as $row) {
+                        $decoded = json_decode((string) $row->value, true);
+                        if (! is_array($decoded)) {
+                            continue;
+                        }
+                        $changed = false;
+                        foreach ($decoded as $k => $val) {
+                            if (! is_string($val)) {
+                                continue;
+                            }
+                            $clean = ltrim(trim($val), '/');
+                            if (str_starts_with($clean, 'storage/')) {
+                                $clean = substr($clean, strlen('storage/'));
+                            }
+                            if (isset($pathMap[$clean])) {
+                                $decoded[$k] = $pathMap[$clean];
+                                $changed = true;
+                            }
+                        }
+                        if ($changed) {
+                            DB::table('site_settings')->where('id', $row->id)->update([
+                                'value' => json_encode($decoded, JSON_UNESCAPED_SLASHES),
+                            ]);
+                            $updatedRows++;
+                        }
+                    }
+                }
+            });
+        }
+
+        // Hapus subfolder lama yang kini kosong (kecuali folder 'media')
+        $removedDirs = 0;
+        $dirs = $storage->allDirectories();
+        usort($dirs, static fn (string $a, string $b): int => substr_count($b, '/') <=> substr_count($a, '/'));
+        foreach ($dirs as $dir) {
+            $cleanDir = trim($dir, '/');
+            if ($cleanDir === '' || $cleanDir === 'media') {
+                continue;
+            }
+            if ($storage->allFiles($cleanDir) === [] && $storage->allDirectories($cleanDir) === []) {
+                $storage->deleteDirectory($cleanDir);
+                $removedDirs++;
+            }
+        }
+
+        SiteData::clearCache();
+
+        return [
+            'moved' => $moved,
+            'deduplicated' => $deduplicated,
+            'updated_rows' => $updatedRows,
+            'removed_dirs' => $removedDirs,
+        ];
     }
 
     /**
