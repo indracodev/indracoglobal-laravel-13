@@ -58,21 +58,7 @@
          padding-bottom: 3rem;
       }
 
-      .map-img {
-         margin-bottom: 1.5rem;
-      }
-
       @media (min-width: 992px) {
-         .map-img {
-            max-width: 60vw;
-            max-height: 100%;
-            position: absolute;
-            top: 2rem;
-            right: 0;
-            margin-bottom: 0;
-            filter: opacity(.5);
-         }
-
          .variant-header {
             padding: 12rem 0;
          }
@@ -95,6 +81,28 @@
          .variant-item {
             padding-top: calc(192px - 2vw);
          }
+      }
+
+      .bg-variant-product {
+         position: relative;
+         margin-bottom: 2rem;
+      }
+
+      @media (min-width: 992px) {
+         .bg-variant-product {
+            position: absolute;
+            top: -10%;
+            right: 0;
+            height: 100%;
+            width: 75%;
+            filter: opacity(0.5);
+         }
+      }
+
+      .img-bg-variant-product {
+         width: 100%;
+         height: 100%;
+         object-fit: contain;
       }
    </style>
 @endpush
@@ -222,8 +230,10 @@
                                  <div class="row align-items-lg-end">
                                     @if ($mapImage)
                                        <div class="col-12">
-                                          <img src="{{ $mapImage }}" alt="" loading="lazy" aria-hidden="true"
-                                             class="map-img object-fit-contain w-100 h-auto z-0 pe-none">
+                                          <div class="bg-variant-product">
+                                             <img src="{{ $mapImage }}" alt="" loading="lazy"
+                                                aria-hidden="true" class="img-bg-variant-product">
+                                          </div>
                                        </div>
                                     @endif
                                     <div class="col-12 col-lg-5 position-relative z-1">
