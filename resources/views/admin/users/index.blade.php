@@ -8,7 +8,7 @@
 
    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
       <div>
-         <h1 class="h4 fw-semibold mb-1">Pengguna Admin</h1>
+         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2"><i class="bi bi-person-gear text-primary" aria-hidden="true"></i><span>Pengguna Admin</span></h1>
          <p class="text-body-secondary small mb-0">Kelola akun pengelola (PIC) yang memiliki akses masuk ke panel admin.</p>
       </div>
       <a href="{{ route('admin.users.create') }}" class="btn btn-primary btn-sm">

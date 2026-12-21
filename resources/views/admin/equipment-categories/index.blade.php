@@ -8,7 +8,7 @@
 
    <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
-         <h1 class="h4 fw-semibold mb-1">Kategori Mesin &amp; Peralatan</h1>
+         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2"><i class="bi bi-grid text-primary" aria-hidden="true"></i><span>Kategori Mesin &amp; Peralatan</span></h1>
          <p class="text-body-secondary small mb-0">Kelola kelompok peralatan seperti Mesin Kopi, Dispenser Minuman, dan Aksesoris.</p>
       </div>
       <a href="{{ route('admin.equipment-categories.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah Kategori</a>

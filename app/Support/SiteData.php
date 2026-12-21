@@ -909,4 +909,31 @@ class SiteData
 
         return asset('storage/'.$normalized);
     }
+
+    /**
+     * Resolve a local public asset URL with an automatic filemtime cache-busting query string.
+     */
+    public static function assetUrl(string $path): string
+    {
+        $normalized = ltrim(trim($path), '/');
+        if ($normalized === '' || str_contains($normalized, '..') || str_contains($normalized, "\0")) {
+            return asset($normalized);
+        }
+
+        $memoKey = 'asset_url:'.$normalized;
+        if (isset(self::$memo[$memoKey]) && is_string(self::$memo[$memoKey])) {
+            return self::$memo[$memoKey];
+        }
+
+        $url = asset($normalized);
+        $fullPath = public_path($normalized);
+        if (is_file($fullPath)) {
+            $mtime = @filemtime($fullPath);
+            if ($mtime !== false) {
+                $url .= '?v='.$mtime;
+            }
+        }
+
+        return self::$memo[$memoKey] = $url;
+    }
 }

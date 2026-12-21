@@ -29,7 +29,10 @@
 
    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
       <div>
-         <h1 class="h4 fw-semibold mb-1">Laporan Situs</h1>
+         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2">
+            <i class="bi bi-file-earmark-bar-graph text-primary" aria-hidden="true"></i>
+            <span>Laporan Situs</span>
+         </h1>
          <p class="text-body-secondary small mb-0">
             Periode <strong>{{ $filters['period_label'] }}</strong> &middot; {{ $filters['locale_label'] }}
          </p>
@@ -98,7 +101,10 @@
       <div class="col">
          <div class="card h-100">
             <div class="card-body py-3">
-               <div class="text-body-secondary small mb-1">Kunjungan</div>
+               <div class="d-flex align-items-center justify-content-between text-body-secondary small mb-1">
+                  <span>Kunjungan</span>
+                  <i class="bi bi-bar-chart text-primary" aria-hidden="true"></i>
+               </div>
                <div class="fs-4 fw-semibold">{{ number_format($visits['total_views']) }}</div>
                <div class="text-body-secondary" style="font-size: 0.75rem;">
                   Rata-rata {{ number_format($visits['avg_daily_views'], 1) }}/hari
@@ -110,7 +116,10 @@
       <div class="col">
          <div class="card h-100">
             <div class="card-body py-3">
-               <div class="text-body-secondary small mb-1">Pengunjung Unik</div>
+               <div class="d-flex align-items-center justify-content-between text-body-secondary small mb-1">
+                  <span>Pengunjung Unik</span>
+                  <i class="bi bi-person-check text-info" aria-hidden="true"></i>
+               </div>
                <div class="fs-4 fw-semibold">{{ number_format($visits['total_unique']) }}</div>
                <div class="text-body-secondary" style="font-size: 0.75rem;">
                   Dalam {{ $filters['days_count'] }} hari
@@ -122,7 +131,10 @@
       <div class="col">
          <div class="card h-100">
             <div class="card-body py-3">
-               <div class="text-body-secondary small mb-1">Pembaca Berita</div>
+               <div class="d-flex align-items-center justify-content-between text-body-secondary small mb-1">
+                  <span>Pembaca Berita</span>
+                  <i class="bi bi-eye text-success" aria-hidden="true"></i>
+               </div>
                <div class="fs-4 fw-semibold">{{ number_format($news['total_views']) }}</div>
                <div class="text-body-secondary" style="font-size: 0.75rem;">
                   {{ number_format($news['published_articles']) }} berita terbit
@@ -134,7 +146,10 @@
       <div class="col">
          <div class="card h-100">
             <div class="card-body py-3">
-               <div class="text-body-secondary small mb-1">Unduhan Brosur</div>
+               <div class="d-flex align-items-center justify-content-between text-body-secondary small mb-1">
+                  <span>Unduhan Brosur</span>
+                  <i class="bi bi-file-earmark-arrow-down text-primary" aria-hidden="true"></i>
+               </div>
                <div class="fs-4 fw-semibold">{{ number_format($downloads['total_downloads']) }}</div>
                <div class="text-body-secondary" style="font-size: 0.75rem;">
                   {{ number_format($downloads['total_files']) }} berkas PDF
@@ -146,7 +161,10 @@
       <div class="col">
          <div class="card h-100">
             <div class="card-body py-3">
-               <div class="text-body-secondary small mb-1">Klik Tautan</div>
+               <div class="d-flex align-items-center justify-content-between text-body-secondary small mb-1">
+                  <span>Klik Tautan</span>
+                  <i class="bi bi-link-45deg text-warning" aria-hidden="true"></i>
+               </div>
                <div class="fs-4 fw-semibold">{{ number_format($links['total_clicks']) }}</div>
                <div class="text-body-secondary" style="font-size: 0.75rem;">
                   {{ number_format($links['total_links']) }} tautan resmi
@@ -158,7 +176,10 @@
       <div class="col">
          <div class="card h-100">
             <div class="card-body py-3">
-               <div class="text-body-secondary small mb-1">Pencarian Produk</div>
+               <div class="d-flex align-items-center justify-content-between text-body-secondary small mb-1">
+                  <span>Pencarian Produk</span>
+                  <i class="bi bi-search text-secondary" aria-hidden="true"></i>
+               </div>
                <div class="fs-4 fw-semibold">{{ number_format($searches['total_searches']) }}</div>
                <div class="text-body-secondary" style="font-size: 0.75rem;">
                   {{ number_format($searches['unique_queries']) }} kata kunci

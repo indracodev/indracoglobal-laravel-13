@@ -6,16 +6,40 @@ use App\Http\Controllers\Controller;
 use App\Models\ContactMessage;
 use App\Support\SiteData;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ContactMessageController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = trim($request->string('q')->toString());
+        $status = $request->string('status')->toString();
+
+        $query = ContactMessage::query()->latest();
+
+        if ($status === 'unread') {
+            $query->where('is_read', false);
+        } elseif ($status === 'read') {
+            $query->where('is_read', true);
+        } else {
+            $status = '';
+        }
+
+        if ($search !== '') {
+            $escaped = addcslashes(mb_strtolower($search, 'UTF-8'), '%_\\');
+            $pattern = '%'.$escaped.'%';
+            $query->where(static function ($sub) use ($pattern): void {
+                $sub->whereRaw('LOWER(name) LIKE ?', [$pattern])
+                    ->orWhereRaw('LOWER(email) LIKE ?', [$pattern])
+                    ->orWhereRaw('LOWER(title) LIKE ?', [$pattern]);
+            });
+        }
+
         return view('admin.contact-messages.index', [
-            'messages' => ContactMessage::query()
-                ->latest()
-                ->paginate(20),
+            'messages' => $query->paginate(20)->withQueryString(),
+            'search' => $search,
+            'selectedStatus' => $status,
         ]);
     }
 

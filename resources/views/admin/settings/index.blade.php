@@ -10,7 +10,10 @@
 
    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
       <div>
-         <h1 class="h4 fw-semibold mb-1">Pengaturan Struktural &amp; Situs</h1>
+         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2">
+            <i class="bi bi-gear text-primary" aria-hidden="true"></i>
+            <span>Pengaturan Struktural &amp; Situs</span>
+         </h1>
          <p class="text-body-secondary small mb-0">Kelola informasi perusahaan, identitas visual &amp; logo, SEO, konfigurasi global, dan notifikasi surel.</p>
       </div>
       <a href="{{ route('admin.sales-contacts.index') }}" class="btn btn-outline-secondary btn-sm">
@@ -26,6 +29,14 @@
          'seo' => 'SEO & Integrasi Eksternal',
          'structural' => 'Struktural & Global',
          'notifications' => 'Notifikasi Surel',
+      ];
+      $groupIcons = [
+         'company' => 'bi-building',
+         'branding' => 'bi-palette2',
+         'media' => 'bi-images',
+         'seo' => 'bi-search',
+         'structural' => 'bi-sliders',
+         'notifications' => 'bi-bell',
       ];
       $groupDescriptions = [
          'branding' => 'Unggah logo perusahaan, ikon tab browser (favicon), gambar pratinjau media sosial (OG Image), dan latar halaman masuk. Bila dikosongkan atau dikembalikan ke bawaan, situs memakai aset bawaan secara otomatis.',
@@ -148,8 +159,9 @@
       @foreach ($settingGroups as $group => $items)
          <section class="card shadow-sm mb-4" aria-labelledby="setting-group-{{ $group }}">
             <div class="card-header bg-body">
-               <h2 id="setting-group-{{ $group }}" class="h6 mb-0 fw-semibold">
-                  {{ $groupLabels[$group] ?? ucfirst($group) }}
+               <h2 id="setting-group-{{ $group }}" class="h6 mb-0 fw-semibold d-flex align-items-center gap-2">
+                  <i class="bi {{ $groupIcons[$group] ?? 'bi-sliders' }} text-primary" aria-hidden="true"></i>
+                  <span>{{ $groupLabels[$group] ?? ucfirst($group) }}</span>
                </h2>
                @if (isset($groupDescriptions[$group]))
                   <p class="small text-body-secondary mb-0 mt-1">{{ $groupDescriptions[$group] }}</p>
@@ -178,12 +190,17 @@
                               default => 'standard',
                            };
                            $currentSettingPath = $setting->resolvedValue(null, '');
+                           $oldSelectedSetting = (string) old("selected_images.{$setting->key}", '');
+                           $effectiveSettingPath = $oldSelectedSetting !== '' ? $oldSelectedSetting : $currentSettingPath;
+                           $effectivePreviewUrl = $oldSelectedSetting !== ''
+                              ? (SiteData::mediaUrl($oldSelectedSetting) ?? $previewUrl)
+                              : $previewUrl;
                         @endphp
                         <div class="col-12 col-md-6">
                            <div class="border rounded p-3 h-100 d-flex flex-column gap-2" data-media-picker
                               data-directory="branding" data-profile="{{ $settingProfile }}"
                               data-allow-ico="{{ $setting->key === 'site_favicon' ? '1' : '0' }}"
-                              data-initial-path="{{ $currentSettingPath }}">
+                              data-initial-path="{{ $effectiveSettingPath }}">
                               <div class="d-flex justify-content-between align-items-center gap-2">
                                  <label for="image-btn-{{ $setting->key }}" class="form-label fw-medium mb-0">{{ $label }}</label>
                                  <x-admin.badge :tone="$isCustom ? 'primary' : 'secondary'">
@@ -193,8 +210,8 @@
 
                               <div class="border rounded d-flex align-items-center justify-content-center p-3 {{ $isDarkPreview ? 'bg-dark' : 'bg-light' }}"
                                  style="min-height: 92px;" data-media-preview-wrap>
-                                 <img src="{{ $previewUrl }}" alt="Pratinjau {{ $label }}"
-                                    class="{{ $isWide ? 'img-fluid rounded' : 'object-fit-contain' }} {{ $previewUrl === '' ? 'd-none' : '' }}"
+                                 <img src="{{ $effectivePreviewUrl }}" alt="Pratinjau {{ $label }}"
+                                    class="{{ $isWide ? 'img-fluid rounded' : 'object-fit-contain' }} {{ $effectivePreviewUrl === '' ? 'd-none' : '' }}"
                                     style="max-height: {{ $setting->key === 'site_favicon' ? '40px' : ($isWide ? '110px' : '56px') }}; max-width: 100%;"
                                     data-media-preview-img>
                               </div>
@@ -206,7 +223,7 @@
                                        <i class="bi bi-images me-1" aria-hidden="true"></i>Pilih / Unggah Media
                                     </button>
                                     <input type="text" class="form-control bg-body-tertiary" readonly
-                                       value="{{ $currentSettingPath !== '' ? basename($currentSettingPath) : '' }}"
+                                       value="{{ $effectiveSettingPath !== '' ? basename($effectiveSettingPath) : '' }}"
                                        placeholder="Aset bawaan — klik untuk buka galeri"
                                        aria-label="Berkas gambar terpilih untuk {{ $label }}"
                                        data-media-display-input data-media-picker-open style="cursor: pointer;">
@@ -214,11 +231,11 @@
                                  <input type="file" id="image-{{ $setting->key }}" name="images[{{ $setting->key }}]"
                                     accept="{{ $acceptAttr }}" class="d-none" tabindex="-1" aria-hidden="true"
                                     data-media-file-input>
-                                 <input type="hidden" name="selected_images[{{ $setting->key }}]" value="" data-media-selected-input>
-                                 <div class="small mt-1 d-none" data-media-selected-meta>
+                                 <input type="hidden" name="selected_images[{{ $setting->key }}]" value="{{ $oldSelectedSetting }}" data-media-selected-input>
+                                 <div class="small mt-1 {{ $oldSelectedSetting !== '' ? '' : 'd-none' }}" data-media-selected-meta>
                                     <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle me-1">Galeri</span>
-                                    <code data-media-selected-name></code>
-                                    <button type="button" class="btn btn-link btn-sm p-0 ms-2 text-decoration-none text-secondary d-none"
+                                    <code data-media-selected-name>{{ $oldSelectedSetting !== '' ? basename($oldSelectedSetting) : '' }}</code>
+                                    <button type="button" class="btn btn-link btn-sm p-0 ms-2 text-decoration-none text-secondary {{ $oldSelectedSetting !== '' ? '' : 'd-none' }}"
                                        data-media-clear-selection>Batalkan</button>
                                  </div>
                                  @error($errKey)

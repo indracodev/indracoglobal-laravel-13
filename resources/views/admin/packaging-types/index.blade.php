@@ -8,7 +8,7 @@
 
    <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
-         <h1 class="h4 fw-semibold mb-1">Jenis Kemasan</h1>
+         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2"><i class="bi bi-bag text-primary" aria-hidden="true"></i><span>Jenis Kemasan</span></h1>
          <p class="text-body-secondary small mb-0">Master kemasan produk konsumen (Can, Strip Pack, Sachet, Bag, Pouch, Tupper).</p>
       </div>
       <a href="{{ route('admin.packaging-types.create') }}" class="btn btn-primary btn-sm">

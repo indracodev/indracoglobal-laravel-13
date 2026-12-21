@@ -1,0 +1,290 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Brand;
+use App\Models\ContactMessage;
+use App\Models\Grammage;
+use App\Models\NewsArticle;
+use App\Models\NewsletterSubscriber;
+use App\Models\PackagingType;
+use App\Models\Product;
+use App\Models\ProductType;
+use App\Models\ProductVariant;
+use App\Models\User;
+use App\Support\MediaLibrary;
+use App\Support\SiteData;
+use Closure;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class ProductionReadinessAndAdminUxAuditTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->admin = User::factory()->create([
+            'is_admin' => true,
+        ]);
+    }
+
+    public function test_application_web_routes_contain_no_closures_and_redirects_work(): void
+    {
+        foreach (Route::getRoutes() as $route) {
+            if (in_array($route->uri(), ['up', 'storage/{path}'], true)) {
+                continue;
+            }
+
+            $action = $route->getAction('uses');
+            $this->assertFalse(
+                $action instanceof Closure,
+                sprintf('Route [%s] (%s) still uses a Closure and blocks php artisan route:cache.', $route->uri(), implode('|', $route->methods())),
+            );
+        }
+
+        $this->withHeader('Accept-Language', 'id-ID,id;q=0.9')
+            ->get('/')
+            ->assertRedirect('/id');
+
+        $this->withHeader('Accept-Language', 'id-ID,id;q=0.9')
+            ->get('/links')
+            ->assertRedirect('/id/links');
+
+        $this->actingAs($this->admin)
+            ->get('/admin')
+            ->assertRedirect(route('admin.dashboard'));
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.session.ping'))
+            ->assertNoContent();
+    }
+
+    public function test_asset_url_appends_filemtime_cache_buster_in_layouts(): void
+    {
+        SiteData::resetMemo();
+        $url = SiteData::assetUrl('assets/css/app.css');
+
+        $this->assertStringContainsString('assets/css/app.css?v=', $url);
+
+        $this->get('/id')
+            ->assertOk()
+            ->assertSee('assets/css/app.css?v=', false)
+            ->assertSee('assets/js/app.js?v=', false);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('assets/css/admin.css?v=', false)
+            ->assertSee('assets/js/admin.js?v=', false);
+    }
+
+    public function test_media_library_auto_focuses_preferred_folder_when_non_empty_and_falls_back_to_all(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('products/gayo-can.webp', 'fake-image');
+
+        $this->assertArrayNotHasKey('online-stores', MediaLibrary::FOLDER_LABELS);
+
+        $this->actingAs($this->admin)
+            ->getJson(route('admin.media-library.index', [
+                'folder' => 'auto',
+                'preferred_folder' => 'products',
+            ]))
+            ->assertOk()
+            ->assertJsonPath('active_folder', 'products')
+            ->assertJsonPath('total', 1);
+
+        $this->actingAs($this->admin)
+            ->getJson(route('admin.media-library.index', [
+                'folder' => 'auto',
+                'preferred_folder' => 'news',
+            ]))
+            ->assertOk()
+            ->assertJsonPath('active_folder', 'all');
+    }
+
+    public function test_admin_product_search_matches_type_packaging_and_grammage_and_destroy_preserves_filters(): void
+    {
+        $brand = Brand::query()->create([
+            'name' => 'Supresso Audit',
+            'slug' => 'supresso-audit',
+            'layout_type' => Brand::LAYOUT_SUPRESSO,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $type = ProductType::query()->create([
+            'slug' => 'kapsul-audit',
+            'name' => ['id' => 'Kapsul Kopi', 'en' => 'Coffee Capsules'],
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $pack = PackagingType::query()->create([
+            'slug' => 'kaleng-audit',
+            'name' => ['id' => 'Kaleng', 'en' => 'Can'],
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $gram = Grammage::query()->create([
+            'slug' => '60g-audit',
+            'label' => '60 g (10 kapsul * 6 g)',
+            'label_en' => '60 g (10 capsules * 6 g)',
+            'weight_grams' => 60,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $product = Product::query()->create([
+            'brand_id' => $brand->id,
+            'product_type_id' => $type->id,
+            'packaging_type_id' => $pack->id,
+            'grammage_id' => $gram->id,
+            'slug' => 'audit-sku-1',
+            'name' => ['id' => 'Aceh Audit', 'en' => 'Aceh Audit'],
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.products.index', ['q' => 'kaleng kapsul 60']))
+            ->assertOk()
+            ->assertSee('audit-sku-1');
+
+        $this->actingAs($this->admin)
+            ->delete(route('admin.products.destroy', $product), [
+                'return_brand_id' => $brand->id,
+                'return_image_status' => 'missing',
+                'return_q' => 'kaleng',
+            ])
+            ->assertRedirect(route('admin.products.index', [
+                'brand_id' => $brand->id,
+                'image_status' => 'missing',
+                'q' => 'kaleng',
+            ]));
+    }
+
+    public function test_admin_variant_image_status_filter_respects_supresso_vs_non_supresso_map_requirement(): void
+    {
+        $supresso = Brand::query()->create([
+            'name' => 'Supresso Filter Brand',
+            'slug' => 'supresso-filter-brand',
+            'layout_type' => Brand::LAYOUT_SUPRESSO,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $standard = Brand::query()->create([
+            'name' => 'Standard Filter Brand',
+            'slug' => 'standard-filter-brand',
+            'layout_type' => Brand::LAYOUT_STANDARD,
+            'is_active' => true,
+            'sort_order' => 2,
+        ]);
+
+        ProductVariant::query()->create([
+            'brand_id' => $supresso->id,
+            'slug' => 'sup-missing-map',
+            'name' => ['id' => 'Sup Tanpa Peta', 'en' => 'Sup No Map'],
+            'circle_image' => 'variants/circles/a.webp',
+            'map_image' => null,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        ProductVariant::query()->create([
+            'brand_id' => $standard->id,
+            'slug' => 'std-complete-no-map',
+            'name' => ['id' => 'Std Lengkap', 'en' => 'Std Complete'],
+            'circle_image' => 'variants/circles/b.webp',
+            'map_image' => null,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.product-variants.index', ['image_status' => 'missing']))
+            ->assertOk()
+            ->assertSee('sup-missing-map')
+            ->assertDontSee('std-complete-no-map');
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.product-variants.index', ['image_status' => 'present']))
+            ->assertOk()
+            ->assertSee('std-complete-no-map')
+            ->assertDontSee('sup-missing-map');
+    }
+
+    public function test_admin_news_contact_messages_and_subscribers_support_live_filters(): void
+    {
+        NewsArticle::query()->create([
+            'slug' => 'berita-kopi-terbit',
+            'title' => ['id' => 'Festival Kopi Surabaya', 'en' => 'Surabaya Coffee Festival'],
+            'body' => ['id' => '<p>Konten</p>', 'en' => '<p>Content</p>'],
+            'published_at' => now()->toDateString(),
+            'is_published' => true,
+        ]);
+
+        NewsArticle::query()->create([
+            'slug' => 'berita-kopi-draf',
+            'title' => ['id' => 'Draf Internal Kopi', 'en' => 'Internal Draft'],
+            'body' => ['id' => '<p>Draf</p>', 'en' => '<p>Draft</p>'],
+            'published_at' => now()->toDateString(),
+            'is_published' => false,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.news.index', ['q' => 'Surabaya', 'status' => 'published']))
+            ->assertOk()
+            ->assertSee('berita-kopi-terbit')
+            ->assertDontSee('berita-kopi-draf');
+
+        ContactMessage::query()->create([
+            'name' => 'Budi Santoso',
+            'email' => 'budi@example.com',
+            'title' => 'Penawaran Kerjasama B2B',
+            'message' => 'Halo INDRACO',
+            'is_read' => false,
+        ]);
+
+        ContactMessage::query()->create([
+            'name' => 'Siti Aminah',
+            'email' => 'siti@example.com',
+            'title' => 'Sudah Ditindaklanjuti',
+            'message' => 'Terima kasih',
+            'is_read' => true,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.contact-messages.index', ['q' => 'Budi', 'status' => 'unread']))
+            ->assertOk()
+            ->assertSee('budi@example.com')
+            ->assertDontSee('siti@example.com');
+
+        NewsletterSubscriber::query()->create([
+            'email' => 'alpha.coffee@example.com',
+            'locale' => 'id',
+            'subscribed_at' => now(),
+        ]);
+
+        NewsletterSubscriber::query()->create([
+            'email' => 'beta.tea@example.com',
+            'locale' => 'id',
+            'subscribed_at' => now(),
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.subscribers.index', ['locale' => 'id', 'q' => 'alpha.coffee']))
+            ->assertOk()
+            ->assertSee('alpha.coffee@example.com')
+            ->assertDontSee('beta.tea@example.com');
+    }
+}

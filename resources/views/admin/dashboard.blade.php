@@ -8,7 +8,10 @@
 
    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
       <div>
-         <h1 class="h4 fw-semibold mb-1">Dasbor</h1>
+         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2">
+            <i class="bi bi-speedometer2 text-primary" aria-hidden="true"></i>
+            <span>Dasbor</span>
+         </h1>
          <p class="text-body-secondary mb-0 small">Ringkasan efektivitas situs, statistik pembaca, dan pesan masuk INDRACO Global.</p>
       </div>
       <a href="{{ route('admin.reports.index') }}" class="btn btn-outline-secondary btn-sm">
@@ -23,7 +26,9 @@
             <div class="card-body">
                <div class="d-flex align-items-center justify-content-between text-body-secondary small mb-2">
                   <span>Kunjungan (30 Hari)</span>
-                  <i class="bi bi-bar-chart" aria-hidden="true"></i>
+                  <span class="admin-icon-badge-sm bg-primary-subtle text-primary-emphasis" aria-hidden="true">
+                     <i class="bi bi-bar-chart"></i>
+                  </span>
                </div>
                <div class="fs-3 fw-semibold mb-1">{{ number_format($stats['views_30d']) }}</div>
                <div class="small text-body-secondary">
@@ -39,7 +44,9 @@
             <div class="card-body">
                <div class="d-flex align-items-center justify-content-between text-body-secondary small mb-2">
                   <span>Pembaca Berita</span>
-                  <i class="bi bi-eye" aria-hidden="true"></i>
+                  <span class="admin-icon-badge-sm bg-info-subtle text-info-emphasis" aria-hidden="true">
+                     <i class="bi bi-eye"></i>
+                  </span>
                </div>
                <div class="fs-3 fw-semibold mb-1">
                   <a href="{{ route('admin.news.index') }}" class="stretched-link link-body-emphasis text-decoration-none">
@@ -58,7 +65,9 @@
             <div class="card-body">
                <div class="d-flex align-items-center justify-content-between text-body-secondary small mb-2">
                   <span>Pelanggan Buletin</span>
-                  <i class="bi bi-people" aria-hidden="true"></i>
+                  <span class="admin-icon-badge-sm bg-success-subtle text-success-emphasis" aria-hidden="true">
+                     <i class="bi bi-people"></i>
+                  </span>
                </div>
                <div class="fs-3 fw-semibold mb-1">
                   <a href="{{ route('admin.subscribers.index') }}" class="stretched-link link-body-emphasis text-decoration-none">
@@ -77,7 +86,10 @@
             <div class="card-body">
                <div class="d-flex align-items-center justify-content-between text-body-secondary small mb-2">
                   <span>Pesan Masuk</span>
-                  <i class="bi bi-envelope" aria-hidden="true"></i>
+                  <span class="admin-icon-badge-sm {{ $stats['unread_messages'] > 0 ? 'bg-danger-subtle text-danger-emphasis' : 'bg-warning-subtle text-warning-emphasis' }}"
+                     aria-hidden="true">
+                     <i class="bi bi-envelope"></i>
+                  </span>
                </div>
                <div class="fs-3 fw-semibold mb-1">
                   <a href="{{ route('admin.contact-messages.index') }}" class="stretched-link link-body-emphasis text-decoration-none">
@@ -145,7 +157,9 @@
                      </div>
                      <div class="text-body-secondary" style="font-size: 0.75rem;">{{ $card['meta'] }}</div>
                   </div>
-                  <i class="bi {{ $card['icon'] }} fs-5 text-body-secondary" aria-hidden="true"></i>
+                  <span class="admin-icon-badge bg-body-tertiary text-body-secondary border" aria-hidden="true">
+                     <i class="bi {{ $card['icon'] }}"></i>
+                  </span>
                </div>
             </div>
          </div>
@@ -155,7 +169,10 @@
    {{-- Tren Kunjungan 14 Hari Terakhir --}}
    <section class="card mb-4" aria-labelledby="visitTrendHeading">
       <div class="card-header bg-body d-flex flex-wrap align-items-center justify-content-between gap-2">
-         <h2 id="visitTrendHeading" class="h6 mb-0 fw-semibold">Tren Kunjungan (14 Hari Terakhir)</h2>
+         <h2 id="visitTrendHeading" class="h6 mb-0 fw-semibold d-flex align-items-center gap-2">
+            <i class="bi bi-graph-up text-primary" aria-hidden="true"></i>
+            <span>Tren Kunjungan (14 Hari Terakhir)</span>
+         </h2>
          <div class="small text-body-secondary">
             Total: <strong class="text-body">{{ number_format($trendSummary['views']) }}</strong> kunjungan
             &middot; <strong class="text-body">{{ number_format($trendSummary['unique']) }}</strong> pengunjung unik
@@ -198,7 +215,10 @@
       <div class="col-12 col-lg-6">
          <section class="card h-100" aria-labelledby="topNewsHeading">
             <div class="card-header bg-body d-flex align-items-center justify-content-between">
-               <h2 id="topNewsHeading" class="h6 mb-0 fw-semibold">Berita Terpopuler</h2>
+               <h2 id="topNewsHeading" class="h6 mb-0 fw-semibold d-flex align-items-center gap-2">
+                  <i class="bi bi-newspaper text-primary" aria-hidden="true"></i>
+                  <span>Berita Terpopuler</span>
+               </h2>
                <a href="{{ route('admin.news.index') }}" class="btn btn-outline-secondary btn-sm">Kelola</a>
             </div>
             <div class="table-responsive">
@@ -238,7 +258,10 @@
       <div class="col-12 col-lg-6">
          <section class="card h-100" aria-labelledby="topPagesHeading">
             <div class="card-header bg-body d-flex align-items-center justify-content-between">
-               <h2 id="topPagesHeading" class="h6 mb-0 fw-semibold">Halaman Populer (30 Hari)</h2>
+               <h2 id="topPagesHeading" class="h6 mb-0 fw-semibold d-flex align-items-center gap-2">
+                  <i class="bi bi-compass text-primary" aria-hidden="true"></i>
+                  <span>Halaman Populer (30 Hari)</span>
+               </h2>
                <span class="small text-body-secondary">Berdasarkan kunjungan</span>
             </div>
             <div class="card-body">
@@ -263,7 +286,10 @@
    {{-- Pesan Kontak Terbaru --}}
    <section class="card" aria-labelledby="recentMessagesHeading">
       <div class="card-header bg-body d-flex align-items-center justify-content-between">
-         <h2 id="recentMessagesHeading" class="h6 mb-0 fw-semibold">Pesan Kontak Terbaru</h2>
+         <h2 id="recentMessagesHeading" class="h6 mb-0 fw-semibold d-flex align-items-center gap-2">
+            <i class="bi bi-inbox text-primary" aria-hidden="true"></i>
+            <span>Pesan Kontak Terbaru</span>
+         </h2>
          <a href="{{ route('admin.contact-messages.index') }}" class="btn btn-outline-secondary btn-sm">Lihat Semua</a>
       </div>
       <div class="table-responsive">

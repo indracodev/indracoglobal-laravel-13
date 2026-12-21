@@ -71,8 +71,8 @@
    <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">
    <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-icons-1.13.1/bootstrap-icons.min.css') }}">
    <link rel="stylesheet" href="{{ asset('assets/fonts/myFont.css') }}">
-   <link rel="stylesheet" href="{{ asset('assets/css/indraco.css') }}">
-   <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}">
+   <link rel="stylesheet" href="{{ SiteData::assetUrl('assets/css/indraco.css') }}">
+   <link rel="stylesheet" href="{{ SiteData::assetUrl('assets/css/app.css') }}">
    @stack('styles')
 </head>
 
@@ -89,8 +89,8 @@
    @include('partials.app-modal-search')
 
    <script src="{{ asset('assets/vendor/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js') }}"></script>
-   <script src="{{ asset('assets/js/theme-switcher.js') }}"></script>
-   <script src="{{ asset('assets/js/app.js') }}"></script>
+   <script src="{{ SiteData::assetUrl('assets/js/theme-switcher.js') }}"></script>
+   <script src="{{ SiteData::assetUrl('assets/js/app.js') }}"></script>
    @stack('scripts')
 </body>
 

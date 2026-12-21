@@ -14,8 +14,11 @@
                </li>
             @else
                <li class="breadcrumb-item">
-                  <a href="{{ $crumb['url'] }}" class="link-opacity-50-hover">
-                     {{ $crumb['label'] }}
+                  <a href="{{ $crumb['url'] }}" class="link-opacity-50-hover d-inline-flex align-items-center gap-1">
+                     @if ($loop->first)
+                        <i class="bi bi-house" aria-hidden="true"></i>
+                     @endif
+                     <span>{{ $crumb['label'] }}</span>
                   </a>
                </li>
             @endif

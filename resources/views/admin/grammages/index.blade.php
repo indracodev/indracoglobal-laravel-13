@@ -8,7 +8,7 @@
 
    <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
-         <h1 class="h4 fw-semibold mb-1">Gramatur Produk</h1>
+         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2"><i class="bi bi-rulers text-primary" aria-hidden="true"></i><span>Gramatur Produk</span></h1>
          <p class="text-body-secondary small mb-0">Master ukuran berat bersih (200 g, 500 g, 1000 g, dll.).</p>
       </div>
       <a href="{{ route('admin.grammages.create') }}" class="btn btn-primary btn-sm">

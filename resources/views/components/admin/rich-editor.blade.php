@@ -80,5 +80,5 @@
 </div>
 
 @pushOnce('scripts')
-   <script src="{{ asset('assets/js/rich-editor.js') }}"></script>
+   <script src="{{ \App\Support\SiteData::assetUrl('assets/js/rich-editor.js') }}"></script>
 @endPushOnce

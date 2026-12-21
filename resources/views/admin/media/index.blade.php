@@ -10,7 +10,10 @@
 
    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
       <div>
-         <h1 class="h4 fw-semibold mb-1">Pustaka Media</h1>
+         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2">
+            <i class="bi bi-images text-primary" aria-hidden="true"></i>
+            <span>Pustaka Media</span>
+         </h1>
          <p class="text-body-secondary small mb-0">
             Kelola gambar unggahan, unggah banyak berkas sekaligus, pantau status pemakaian lintas modul, dan bersihkan berkas yang tidak terpakai.
          </p>
@@ -24,38 +27,58 @@
    <div class="row g-3 mb-4">
       <div class="col-6 col-lg-3">
          <div class="card shadow-sm h-100">
-            <div class="card-body py-3">
-               <div class="small text-body-secondary">Total Unggahan</div>
-               <div class="fs-5 fw-semibold">{{ $stats['uploaded_count'] }} berkas</div>
-            </div>
-         </div>
-      </div>
-      <div class="col-6 col-lg-3">
-         <div class="card shadow-sm h-100">
-            <div class="card-body py-3">
-               <div class="small text-body-secondary">Ukuran Penyimpanan</div>
-               <div class="fs-5 fw-semibold">{{ $stats['uploaded_size_label'] }}</div>
-            </div>
-         </div>
-      </div>
-      <div class="col-6 col-lg-3">
-         <div class="card shadow-sm h-100">
-            <div class="card-body py-3">
-               <div class="small text-body-secondary">Sedang Dipakai</div>
-               <div class="fs-5 fw-semibold text-success">{{ $stats['used_count'] }} berkas</div>
-            </div>
-         </div>
-      </div>
-      <div class="col-6 col-lg-3">
-         <div class="card shadow-sm h-100">
-            <div class="card-body py-3">
-               <div class="small text-body-secondary">Tidak Terpakai</div>
-               <div class="fs-5 fw-semibold text-warning-emphasis">
-                  {{ $stats['unused_count'] }} berkas
-                  @if ($stats['unused_count'] > 0)
-                     <span class="small fw-normal text-body-secondary">({{ $stats['unused_size_label'] }})</span>
-                  @endif
+            <div class="card-body py-3 d-flex align-items-center justify-content-between gap-2">
+               <div>
+                  <div class="small text-body-secondary">Total Unggahan</div>
+                  <div class="fs-5 fw-semibold">{{ $stats['uploaded_count'] }} berkas</div>
                </div>
+               <span class="admin-icon-badge bg-primary-subtle text-primary-emphasis" aria-hidden="true">
+                  <i class="bi bi-images"></i>
+               </span>
+            </div>
+         </div>
+      </div>
+      <div class="col-6 col-lg-3">
+         <div class="card shadow-sm h-100">
+            <div class="card-body py-3 d-flex align-items-center justify-content-between gap-2">
+               <div>
+                  <div class="small text-body-secondary">Ukuran Penyimpanan</div>
+                  <div class="fs-5 fw-semibold">{{ $stats['uploaded_size_label'] }}</div>
+               </div>
+               <span class="admin-icon-badge bg-info-subtle text-info-emphasis" aria-hidden="true">
+                  <i class="bi bi-hdd"></i>
+               </span>
+            </div>
+         </div>
+      </div>
+      <div class="col-6 col-lg-3">
+         <div class="card shadow-sm h-100">
+            <div class="card-body py-3 d-flex align-items-center justify-content-between gap-2">
+               <div>
+                  <div class="small text-body-secondary">Sedang Dipakai</div>
+                  <div class="fs-5 fw-semibold text-success">{{ $stats['used_count'] }} berkas</div>
+               </div>
+               <span class="admin-icon-badge bg-success-subtle text-success-emphasis" aria-hidden="true">
+                  <i class="bi bi-check2-circle"></i>
+               </span>
+            </div>
+         </div>
+      </div>
+      <div class="col-6 col-lg-3">
+         <div class="card shadow-sm h-100">
+            <div class="card-body py-3 d-flex align-items-center justify-content-between gap-2">
+               <div>
+                  <div class="small text-body-secondary">Tidak Terpakai</div>
+                  <div class="fs-5 fw-semibold text-warning-emphasis">
+                     {{ $stats['unused_count'] }} berkas
+                     @if ($stats['unused_count'] > 0)
+                        <span class="small fw-normal text-body-secondary">({{ $stats['unused_size_label'] }})</span>
+                     @endif
+                  </div>
+               </div>
+               <span class="admin-icon-badge bg-warning-subtle text-warning-emphasis" aria-hidden="true">
+                  <i class="bi bi-archive"></i>
+               </span>
             </div>
          </div>
       </div>
@@ -64,7 +87,10 @@
    <!-- Unggah Banyak Gambar Sekaligus -->
    <div class="card shadow-sm mb-4">
       <div class="card-body">
-         <h2 class="h6 fw-semibold mb-3">Unggah Media Baru (Hingga 20 Gambar Sekaligus)</h2>
+         <h2 class="h6 fw-semibold mb-3 d-flex align-items-center gap-2">
+            <i class="bi bi-cloud-arrow-up text-primary" aria-hidden="true"></i>
+            <span>Unggah Media Baru (Hingga 20 Gambar Sekaligus)</span>
+         </h2>
          <form method="post" action="{{ route('admin.media.bulk-upload') }}" enctype="multipart/form-data"
             class="row g-2 align-items-end">
             @csrf
@@ -107,8 +133,13 @@
       data-live-filter-form>
       <div class="col-sm-6 col-lg-3">
          <label for="media_q" class="form-label small text-body-secondary mb-1">Cari Nama / Modul</label>
-         <input type="search" id="media_q" name="q" class="form-control form-control-sm"
-            value="{{ $search }}" placeholder="Nama berkas atau modul...">
+         <div class="input-group input-group-sm">
+            <span class="input-group-text bg-body-tertiary text-body-secondary" aria-hidden="true">
+               <i class="bi bi-search"></i>
+            </span>
+            <input type="search" id="media_q" name="q" class="form-control"
+               value="{{ $search }}" placeholder="Nama berkas atau modul...">
+         </div>
       </div>
       <div class="col-6 col-lg-3">
          <label for="media_folder" class="form-label small text-body-secondary mb-1">Folder</label>

@@ -12,10 +12,22 @@ use App\Models\NewsletterSubscriber;
 use App\Models\Product;
 use App\Support\SiteAnalytics;
 use App\Support\SiteData;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    public function redirectToDashboard(): RedirectResponse
+    {
+        return redirect()->route('admin.dashboard');
+    }
+
+    public function ping(): Response
+    {
+        return response()->noContent();
+    }
+
     public function index(): View
     {
         $today = today();

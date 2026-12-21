@@ -10,7 +10,7 @@
 
    <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
-         <h1 class="h4 fw-semibold mb-1">Produk Jasa Boga (<span lang="en">Foodservice</span>)</h1>
+         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2"><i class="bi bi-cup-hot text-primary" aria-hidden="true"></i><span>Produk Jasa Boga (<span lang="en">Foodservice</span>)</span></h1>
          <p class="text-body-secondary small mb-0">Kelola kategori dan deskripsi produk untuk halaman Jasa Boga serta mega-menu.</p>
       </div>
       <a href="{{ route('admin.foodservices.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah Item</a>

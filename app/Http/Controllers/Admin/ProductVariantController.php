@@ -37,11 +37,22 @@ class ProductVariantController extends Controller
             $query->where(static function ($q): void {
                 $q->whereNull('circle_image')
                     ->orWhere('circle_image', '')
-                    ->orWhereNull('map_image')
-                    ->orWhere('map_image', '');
+                    ->orWhere(static function ($sup): void {
+                        $sup->whereHas('brand', static fn ($b) => $b->where('layout_type', Brand::LAYOUT_SUPRESSO))
+                            ->where(static function ($m): void {
+                                $m->whereNull('map_image')->orWhere('map_image', '');
+                            });
+                    });
             });
         } elseif ($imageStatus === 'present') {
-            $query->whereNotNull('circle_image')->where('circle_image', '!=', '');
+            $query->whereNotNull('circle_image')
+                ->where('circle_image', '!=', '')
+                ->where(static function ($q): void {
+                    $q->whereHas('brand', static fn ($b) => $b->where('layout_type', '!=', Brand::LAYOUT_SUPRESSO))
+                        ->orWhere(static function ($m): void {
+                            $m->whereNotNull('map_image')->where('map_image', '!=', '');
+                        });
+                });
         }
 
         if ($search !== '') {

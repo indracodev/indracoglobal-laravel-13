@@ -8,7 +8,7 @@
 
    <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
-         <h1 class="h4 fw-semibold mb-1">Kategori Produk Konsumen</h1>
+         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2"><i class="bi bi-tags text-primary" aria-hidden="true"></i><span>Kategori Produk Konsumen</span></h1>
          <p class="text-body-secondary small mb-0">Master kategori seperti Kopi, Jahe, Santan, Cokelat, dan Krimer &amp; Gula.</p>
       </div>
       <a href="{{ route('admin.product-categories.create') }}" class="btn btn-primary btn-sm">

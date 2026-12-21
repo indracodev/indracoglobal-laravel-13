@@ -7,11 +7,42 @@
    @include('admin.partials.flash-alerts')
 
    <div class="mb-4">
-      <h1 class="h4 fw-semibold mb-1">Pesan Kontak Masuk</h1>
+      <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2">
+         <i class="bi bi-envelope text-primary" aria-hidden="true"></i>
+         <span>Pesan Kontak Masuk</span>
+      </h1>
       <p class="text-body-secondary small mb-0">Daftar pesan yang dikirim pengunjung melalui halaman Kontak.</p>
    </div>
 
-   <div class="card shadow-sm">
+   <form method="get" action="{{ route('admin.contact-messages.index') }}" class="row g-2 align-items-end mb-3"
+      data-live-filter-form>
+      <div class="col-sm-6 col-lg-4">
+         <label for="msg_filter_q" class="form-label small text-body-secondary mb-1">Cari Pengirim / Judul</label>
+         <div class="input-group input-group-sm">
+            <span class="input-group-text bg-body-tertiary text-body-secondary" aria-hidden="true">
+               <i class="bi bi-search"></i>
+            </span>
+            <input type="search" id="msg_filter_q" name="q" class="form-control"
+               value="{{ $search ?? '' }}" placeholder="Nama, surel, atau subjek pesan...">
+         </div>
+      </div>
+      <div class="col-sm-4 col-lg-2">
+         <label for="msg_filter_status" class="form-label small text-body-secondary mb-1">Status</label>
+         <select id="msg_filter_status" name="status" class="form-select form-select-sm">
+            <option value="">Semua Pesan</option>
+            <option value="unread" @selected(($selectedStatus ?? '') === 'unread')>Belum Dibaca</option>
+            <option value="read" @selected(($selectedStatus ?? '') === 'read')>Sudah Dibaca</option>
+         </select>
+      </div>
+      <div class="col-auto d-flex align-items-center gap-1" data-live-filter-actions>
+         <button type="submit" class="btn btn-outline-primary btn-sm">Terapkan</button>
+         @if (($search ?? '') !== '' || ($selectedStatus ?? '') !== '')
+            <a href="{{ route('admin.contact-messages.index') }}" class="btn btn-outline-secondary btn-sm">Atur Ulang</a>
+         @endif
+      </div>
+   </form>
+
+   <div class="card shadow-sm" data-live-filter-results>
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar pesan kontak pengunjung</caption>

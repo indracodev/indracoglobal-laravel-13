@@ -508,9 +508,9 @@
          }
       }
 
-      function syncFolderOptions(folders) {
+      function syncFolderOptions(folders, activeFolder) {
          if (!folderSelect) return;
-         const previous = folderSelect.value || 'all';
+         const target = activeFolder || folderSelect.value || 'all';
          folderSelect.textContent = '';
 
          const baseOptions = [
@@ -532,9 +532,9 @@
          });
 
          const stillExists = Array.from(folderSelect.options).some(function (o) {
-            return o.value === previous;
+            return o.value === target;
          });
-         folderSelect.value = stillExists ? previous : 'all';
+         folderSelect.value = stillExists ? target : 'all';
       }
 
       function renderItems() {
@@ -669,7 +669,7 @@
          updateFooter();
       }
 
-      async function loadMediaList(preserveSelectionPath) {
+      async function loadMediaList(preserveSelectionPath, options) {
          if (!listUrl) return;
          if (fetchAbort) {
             fetchAbort.abort();
@@ -680,8 +680,16 @@
          if (emptyEl) emptyEl.classList.add('d-none');
          if (gridEl) gridEl.textContent = '';
 
+         const opts = options || {};
          const params = new URLSearchParams();
-         if (folderSelect && folderSelect.value) params.set('folder', folderSelect.value);
+         if (opts.folderOverride) {
+            params.set('folder', opts.folderOverride);
+            if (opts.preferredFolder) {
+               params.set('preferred_folder', opts.preferredFolder);
+            }
+         } else if (folderSelect && folderSelect.value) {
+            params.set('folder', folderSelect.value);
+         }
          if (searchInput && searchInput.value.trim() !== '') params.set('q', searchInput.value.trim());
          if (sortSelect && sortSelect.value) params.set('sort', sortSelect.value);
          if (activeAllowIco) params.set('allow_ico', '1');
@@ -696,7 +704,7 @@
                throw new Error('Gagal memuat galeri media.');
             }
             const data = await response.json();
-            syncFolderOptions(data.folders || []);
+            syncFolderOptions(data.folders || [], data.active_folder || null);
             currentItems = Array.isArray(data.items) ? data.items : [];
 
             const targetPath = preserveSelectionPath || (selectedItem ? selectedItem.path : '');
@@ -750,10 +758,12 @@
 
             const newItem = payload.item || null;
             setUploadStatus('Gambar berhasil diunggah dan dipilih.', false);
-            if (folderSelect && folderSelect.value === 'assets') {
-               folderSelect.value = 'all';
-            }
-            await loadMediaList(newItem ? newItem.path : '');
+            const currentFolder = folderSelect ? folderSelect.value : 'all';
+            const uploadedFolder = newItem && newItem.folder ? newItem.folder : activeDirectory;
+            const nextFolder = (currentFolder === 'all' || currentFolder === 'uploaded' || currentFolder === uploadedFolder)
+               ? currentFolder
+               : uploadedFolder;
+            await loadMediaList(newItem ? newItem.path : '', { folderOverride: nextFolder });
          } catch (err) {
             setUploadStatus(err && err.message ? err.message : 'Gagal mengunggah gambar.', true);
          } finally {
@@ -873,10 +883,23 @@
                || '';
             selectedItem = null;
 
+            let preferredFolder = activeDirectory;
+            if (currentPath !== '') {
+               const normalized = currentPath.replace(/^\/+/, '');
+               if (normalized.startsWith('assets/')) {
+                  preferredFolder = 'assets';
+               } else {
+                  const slashIdx = normalized.lastIndexOf('/');
+                  if (slashIdx > 0) {
+                     preferredFolder = normalized.slice(0, slashIdx);
+                  }
+               }
+            }
+
             if (typeof window.bootstrap !== 'undefined') {
                window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
             }
-            loadMediaList(currentPath);
+            loadMediaList(currentPath, { folderOverride: 'auto', preferredFolder: preferredFolder });
          }
 
          openTriggers.forEach(function (trigger) {

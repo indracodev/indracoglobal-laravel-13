@@ -144,7 +144,7 @@
                   <label for="pack_label_id" class="form-label">Label Kemasan Kustom (ID, opsional)</label>
                   <input type="text" id="pack_label_id" name="pack_label_id" class="form-control"
                      value="{{ old('pack_label_id', $product->rawTranslation('pack_label', 'id')) }}"
-                     placeholder="Kosongkan untuk otomatis: Kemasan + Gramatur (mis. Can 200 g)">
+                     placeholder="Kosongkan untuk otomatis: Kemasan + Gramatur (mis. Kaleng 200 g)">
                </div>
                <div class="col-md-6">
                   <label for="pack_label_en" class="form-label">Label Kemasan Kustom (EN, opsional)</label>

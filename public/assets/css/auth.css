@@ -25,3 +25,23 @@ body {
    width: 100%;
    max-width: 420px;
 }
+
+.auth-login-card {
+   border-top: 3px solid var(--indraco-color);
+   box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.08);
+}
+
+[data-bs-theme="dark"] .auth-login-card {
+   box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.35);
+}
+
+.auth-icon-badge {
+   width: 2.5rem;
+   height: 2.5rem;
+   border-radius: var(--bs-border-radius);
+   display: inline-flex;
+   align-items: center;
+   justify-content: center;
+   flex-shrink: 0;
+   font-size: 1.15rem;
+}

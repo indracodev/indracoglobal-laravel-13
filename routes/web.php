@@ -34,34 +34,21 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\ContactSubmissionController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\LinkPageController;
+use App\Http\Controllers\LocaleRedirectController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewsletterSubscriptionController;
 use App\Http\Controllers\ProductCatalogController;
 use App\Http\Controllers\ProductSearchController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StaticPageController;
-use App\Support\LocaleDetector;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Sitemap XML Publik (Multi-Bahasa)
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 // Redirect root "/" otomatis ke "/id" atau "/en" berdasarkan preferensi / negara pengunjung
-Route::get('/', function (Request $request): RedirectResponse {
-    return redirect()
-        ->route('home', ['locale' => LocaleDetector::detect($request)])
-        ->header('Cache-Control', 'private, no-store')
-        ->header('Vary', 'Accept-Language, Cookie');
-});
-
-Route::get('/links', function (Request $request): RedirectResponse {
-    return redirect()
-        ->route('links', ['locale' => LocaleDetector::detect($request)])
-        ->header('Cache-Control', 'private, no-store')
-        ->header('Vary', 'Accept-Language, Cookie');
-});
+Route::get('/', [LocaleRedirectController::class, 'home']);
+Route::get('/links', [LocaleRedirectController::class, 'links']);
 
 // Halaman Publik Multi-Bahasa SEO (/id/... dan /en/...)
 Route::prefix('{locale}')
@@ -124,9 +111,9 @@ Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'admin', 'admin.idle'])
     ->group(function (): void {
-        Route::get('/', fn (): RedirectResponse => redirect()->route('admin.dashboard'))->name('index');
+        Route::get('/', [DashboardController::class, 'redirectToDashboard'])->name('index');
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-        Route::post('/session/ping', fn () => response()->noContent())->name('session.ping');
+        Route::post('/session/ping', [DashboardController::class, 'ping'])->name('session.ping');
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/pdf', [AdminReportController::class, 'pdf'])->name('reports.pdf');
         Route::get('/reports/csv', [AdminReportController::class, 'csv'])->name('reports.csv');

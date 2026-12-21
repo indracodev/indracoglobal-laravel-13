@@ -8,7 +8,7 @@
 
    <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
-         <h1 class="h4 fw-semibold mb-1">Portal Karir</h1>
+         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2"><i class="bi bi-briefcase text-primary" aria-hidden="true"></i><span>Portal Karir</span></h1>
          <p class="text-body-secondary small mb-0">Kelola tautan portal lowongan pekerjaan (JobStreet, LinkedIn, dll.).</p>
       </div>
       <a href="{{ route('admin.career-portals.create') }}" class="btn btn-primary btn-sm">

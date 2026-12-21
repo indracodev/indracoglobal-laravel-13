@@ -29,7 +29,6 @@ class MediaLibrary
         'news' => 'Berita',
         'downloads/covers' => 'Sampul Unduhan',
         'stores' => 'Toko Daring',
-        'online-stores' => 'Toko Daring',
         'career-portals' => 'Portal Karier',
         'factories' => 'Pabrik',
         'pages/sections' => 'Bagian Halaman',
@@ -54,7 +53,7 @@ class MediaLibrary
     /**
      * List available gallery images across storage/app/public and (optionally) public/assets/images.
      *
-     * @return array{items: list<array<string, mixed>>, folders: list<array{key: string, label: string, count: int}>, total: int}
+     * @return array{items: list<array<string, mixed>>, folders: list<array{key: string, label: string, count: int}>, total: int, active_folder: string}
      */
     public static function listItems(
         ?string $folder = null,
@@ -62,6 +61,7 @@ class MediaLibrary
         string $sort = 'newest',
         bool $allowIco = false,
         string $disk = 'public',
+        ?string $preferredFolder = null,
     ): array {
         $allowedExts = $allowIco
             ? array_merge(self::IMAGE_EXTENSIONS, ['ico'])
@@ -99,6 +99,13 @@ class MediaLibrary
         }
 
         $folderFilter = is_string($folder) ? trim($folder) : '';
+        $preferred = is_string($preferredFolder) ? trim($preferredFolder) : '';
+        if ($folderFilter === 'auto') {
+            $folderFilter = ($preferred !== '' && ($folderCounts[$preferred] ?? 0) > 0)
+                ? $preferred
+                : 'all';
+        }
+        $activeFolder = $folderFilter !== '' ? $folderFilter : 'all';
         $searchFilter = is_string($search) ? mb_strtolower(trim($search), 'UTF-8') : '';
 
         $filtered = array_values(array_filter(
@@ -140,6 +147,7 @@ class MediaLibrary
             'items' => $filtered,
             'folders' => $folders,
             'total' => count($filtered),
+            'active_folder' => $activeFolder,
         ];
     }
 

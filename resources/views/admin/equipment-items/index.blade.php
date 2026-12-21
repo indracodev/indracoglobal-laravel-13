@@ -10,7 +10,7 @@
 
    <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
-         <h1 class="h4 fw-semibold mb-1">Item Mesin &amp; Peralatan Khusus</h1>
+         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2"><i class="bi bi-tools text-primary" aria-hidden="true"></i><span>Item Mesin &amp; Peralatan Khusus</span></h1>
          <p class="text-body-secondary small mb-0">Kelola daftar mesin kopi, dispenser minuman, serta aksesoris penyeduhan.</p>
       </div>
       <a href="{{ route('admin.equipment-items.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah Item</a>

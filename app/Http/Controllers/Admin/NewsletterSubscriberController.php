@@ -19,6 +19,7 @@ class NewsletterSubscriberController extends Controller
     public function index(Request $request): View
     {
         $selectedLocale = $this->resolveLocaleFilter($request);
+        $search = trim($request->string('q')->toString());
 
         $localeCounts = NewsletterSubscriber::query()
             ->selectRaw('locale, COUNT(*) as total')
@@ -29,12 +30,13 @@ class NewsletterSubscriberController extends Controller
         $enCount = (int) ($localeCounts['en'] ?? 0);
 
         return view('admin.subscribers.index', [
-            'subscribers' => $this->filteredQuery($selectedLocale)
+            'subscribers' => $this->filteredQuery($selectedLocale, $search)
                 ->latest('subscribed_at')
                 ->orderByDesc('id')
                 ->paginate(25)
                 ->withQueryString(),
             'selectedLocale' => $selectedLocale,
+            'search' => $search,
             'counts' => [
                 'all' => (int) $localeCounts->sum(),
                 'id' => $idCount,
@@ -121,9 +123,13 @@ class NewsletterSubscriberController extends Controller
     /**
      * @return Builder<NewsletterSubscriber>
      */
-    private function filteredQuery(?string $locale): Builder
+    private function filteredQuery(?string $locale, string $search = ''): Builder
     {
         return NewsletterSubscriber::query()
-            ->when($locale !== null, static fn (Builder $query) => $query->where('locale', $locale));
+            ->when($locale !== null, static fn (Builder $query) => $query->where('locale', $locale))
+            ->when($search !== '', static function (Builder $query) use ($search): void {
+                $escaped = addcslashes(mb_strtolower($search, 'UTF-8'), '%_\\');
+                $query->whereRaw('LOWER(email) LIKE ?', ['%'.$escaped.'%']);
+            });
     }
 }

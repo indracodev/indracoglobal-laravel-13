@@ -8,7 +8,10 @@
 
    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
       <div>
-         <h1 class="h4 fw-semibold mb-1">Pelanggan Buletin</h1>
+         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2">
+            <i class="bi bi-people text-primary" aria-hidden="true"></i>
+            <span>Pelanggan Buletin</span>
+         </h1>
          <p class="text-body-secondary small mb-0">Daftar alamat surel pelanggan buletin, siap disaring dan diekspor untuk pengiriman buletin massal.</p>
       </div>
       <div class="d-flex flex-wrap align-items-center gap-2">
@@ -24,28 +27,52 @@
       </div>
    </div>
 
-   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+   <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
       <div class="btn-group btn-group-sm" role="group" aria-label="Filter bahasa pelanggan buletin">
-         <a href="{{ route('admin.subscribers.index') }}"
+         <a href="{{ route('admin.subscribers.index', array_filter(['q' => ($search ?? '') !== '' ? $search : null])) }}"
             class="btn {{ $selectedLocale === null ? 'btn-secondary' : 'btn-outline-secondary' }}"
             @if ($selectedLocale === null) aria-current="true" @endif>
             Semua ({{ number_format($counts['all']) }})
          </a>
-         <a href="{{ route('admin.subscribers.index', ['locale' => 'id']) }}"
+         <a href="{{ route('admin.subscribers.index', array_filter(['locale' => 'id', 'q' => ($search ?? '') !== '' ? $search : null])) }}"
             class="btn {{ $selectedLocale === 'id' ? 'btn-secondary' : 'btn-outline-secondary' }}"
             @if ($selectedLocale === 'id') aria-current="true" @endif>
             ID ({{ number_format($counts['id']) }})
          </a>
-         <a href="{{ route('admin.subscribers.index', ['locale' => 'en']) }}"
+         <a href="{{ route('admin.subscribers.index', array_filter(['locale' => 'en', 'q' => ($search ?? '') !== '' ? $search : null])) }}"
             class="btn {{ $selectedLocale === 'en' ? 'btn-secondary' : 'btn-outline-secondary' }}"
             @if ($selectedLocale === 'en') aria-current="true" @endif>
             EN ({{ number_format($counts['en']) }})
          </a>
       </div>
+
+      <form method="get" action="{{ route('admin.subscribers.index') }}" class="d-flex align-items-center gap-2"
+         data-live-filter-form>
+         @if ($selectedLocale !== null)
+            <input type="hidden" name="locale" value="{{ $selectedLocale }}">
+         @endif
+         <label for="sub_filter_q" class="visually-hidden">Cari alamat surel pelanggan</label>
+         <div class="input-group input-group-sm" style="min-width: 240px;">
+            <span class="input-group-text bg-body-tertiary text-body-secondary" aria-hidden="true">
+               <i class="bi bi-search"></i>
+            </span>
+            <input type="search" id="sub_filter_q" name="q" class="form-control"
+               value="{{ $search ?? '' }}" placeholder="Cari surel pelanggan...">
+         </div>
+         <div class="d-flex align-items-center gap-1" data-live-filter-actions>
+            <button type="submit" class="btn btn-outline-primary btn-sm">Cari</button>
+            @if (($search ?? '') !== '')
+               <a href="{{ route('admin.subscribers.index', array_filter(['locale' => $selectedLocale])) }}"
+                  class="btn btn-outline-secondary btn-sm">Atur Ulang</a>
+            @endif
+         </div>
+      </form>
+   </div>
+   <div class="mb-2">
       <span id="copyEmailsStatus" class="small text-body-secondary" role="status" aria-live="polite"></span>
    </div>
 
-   <div class="card shadow-sm">
+   <div class="card shadow-sm" data-live-filter-results>
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar pelanggan buletin</caption>

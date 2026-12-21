@@ -8,7 +8,10 @@
 
    <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
-         <h1 class="h4 fw-semibold mb-1">Berita &amp; Acara</h1>
+         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2">
+            <i class="bi bi-newspaper text-primary" aria-hidden="true"></i>
+            <span>Berita &amp; Acara</span>
+         </h1>
          <p class="text-body-secondary small mb-0">Kelola artikel berita dan kalender acara (ID &amp; EN).</p>
       </div>
       <a href="{{ route('admin.news.create') }}" class="btn btn-primary btn-sm">
@@ -16,7 +19,35 @@
       </a>
    </div>
 
-   <div class="card shadow-sm">
+   <form method="get" action="{{ route('admin.news.index') }}" class="row g-2 align-items-end mb-3"
+      data-live-filter-form>
+      <div class="col-sm-6 col-lg-4">
+         <label for="news_filter_q" class="form-label small text-body-secondary mb-1">Cari Judul / Slug</label>
+         <div class="input-group input-group-sm">
+            <span class="input-group-text bg-body-tertiary text-body-secondary" aria-hidden="true">
+               <i class="bi bi-search"></i>
+            </span>
+            <input type="search" id="news_filter_q" name="q" class="form-control"
+               value="{{ $search ?? '' }}" placeholder="Ketik judul atau slug berita...">
+         </div>
+      </div>
+      <div class="col-sm-4 col-lg-2">
+         <label for="news_filter_status" class="form-label small text-body-secondary mb-1">Status</label>
+         <select id="news_filter_status" name="status" class="form-select form-select-sm">
+            <option value="">Semua Status</option>
+            <option value="published" @selected(($selectedStatus ?? '') === 'published')>Terbit</option>
+            <option value="draft" @selected(($selectedStatus ?? '') === 'draft')>Draf</option>
+         </select>
+      </div>
+      <div class="col-auto d-flex align-items-center gap-1" data-live-filter-actions>
+         <button type="submit" class="btn btn-outline-primary btn-sm">Terapkan</button>
+         @if (($search ?? '') !== '' || ($selectedStatus ?? '') !== '')
+            <a href="{{ route('admin.news.index') }}" class="btn btn-outline-secondary btn-sm">Atur Ulang</a>
+         @endif
+      </div>
+   </form>
+
+   <div class="card shadow-sm" data-live-filter-results>
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar berita dan acara</caption>

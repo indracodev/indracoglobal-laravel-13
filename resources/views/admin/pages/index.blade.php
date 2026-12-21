@@ -9,7 +9,7 @@
    @include('admin.partials.flash-alerts')
 
    <div class="mb-4">
-      <h1 class="h4 fw-semibold mb-1">Halaman Statis (Bilingual)</h1>
+      <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2"><i class="bi bi-file-earmark-richtext text-primary" aria-hidden="true"></i><span>Halaman Statis (Bilingual)</span></h1>
       <p class="text-body-secondary small mb-0">Kelola judul, meta deskripsi SEO, bagian konten (teks &amp; gambar), serta dokumen kustom per halaman situs.</p>
    </div>
 

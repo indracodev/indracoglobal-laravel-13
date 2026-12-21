@@ -50,19 +50,38 @@ class ProductController extends Controller
         }
 
         if ($search !== '') {
-            $escaped = addcslashes(mb_strtolower($search, 'UTF-8'), '%_\\');
-            $pattern = '%'.$escaped.'%';
-            $query->where(static function ($sub) use ($pattern): void {
-                $sub->whereRaw('LOWER(slug) LIKE ?', [$pattern])
-                    ->orWhereRaw('LOWER(COALESCE(name, \'\')) LIKE ?', [$pattern])
-                    ->orWhereHas('variant', static function ($v) use ($pattern): void {
-                        $v->whereRaw('LOWER(slug) LIKE ?', [$pattern])
-                            ->orWhereRaw('LOWER(COALESCE(name, \'\')) LIKE ?', [$pattern]);
-                    })
-                    ->orWhereHas('brand', static function ($b) use ($pattern): void {
-                        $b->whereRaw('LOWER(name) LIKE ?', [$pattern]);
-                    });
-            });
+            $tokens = array_values(array_unique(array_filter(
+                preg_split('/\s+/u', mb_strtolower($search, 'UTF-8')) ?: [],
+                static fn (string $token): bool => $token !== '',
+            )));
+            $tokens = array_slice($tokens, 0, 5);
+
+            foreach ($tokens as $token) {
+                $escaped = addcslashes($token, '%_\\');
+                $pattern = '%'.$escaped.'%';
+                $query->where(static function ($sub) use ($pattern): void {
+                    $sub->whereRaw('LOWER(slug) LIKE ?', [$pattern])
+                        ->orWhereRaw('LOWER(COALESCE(name, \'\')) LIKE ?', [$pattern])
+                        ->orWhereRaw('LOWER(COALESCE(pack_label, \'\')) LIKE ?', [$pattern])
+                        ->orWhereHas('variant', static function ($v) use ($pattern): void {
+                            $v->whereRaw('LOWER(slug) LIKE ?', [$pattern])
+                                ->orWhereRaw('LOWER(COALESCE(name, \'\')) LIKE ?', [$pattern]);
+                        })
+                        ->orWhereHas('brand', static function ($b) use ($pattern): void {
+                            $b->whereRaw('LOWER(name) LIKE ?', [$pattern]);
+                        })
+                        ->orWhereHas('productType', static function ($t) use ($pattern): void {
+                            $t->whereRaw('LOWER(COALESCE(name, \'\')) LIKE ?', [$pattern]);
+                        })
+                        ->orWhereHas('packagingType', static function ($p) use ($pattern): void {
+                            $p->whereRaw('LOWER(COALESCE(name, \'\')) LIKE ?', [$pattern]);
+                        })
+                        ->orWhereHas('grammage', static function ($g) use ($pattern): void {
+                            $g->whereRaw('LOWER(label) LIKE ?', [$pattern])
+                                ->orWhereRaw('LOWER(COALESCE(label_en, \'\')) LIKE ?', [$pattern]);
+                        });
+                });
+            }
         }
 
         $variantsQuery = ProductVariant::query()
@@ -179,15 +198,20 @@ class ProductController extends Controller
             ->with('success', 'Produk berhasil diperbarui.');
     }
 
-    public function destroy(Product $product): RedirectResponse
+    public function destroy(Request $request, Product $product): RedirectResponse
     {
         $brandId = $product->brand_id;
         $imagePath = $product->image;
         $product->delete();
         MediaUploader::deleteIfManaged($imagePath);
 
+        $returnFilters = $this->extractReturnFilters($request);
+        if ($returnFilters === []) {
+            $returnFilters = ['brand_id' => $brandId];
+        }
+
         return redirect()
-            ->route('admin.products.index', ['brand_id' => $brandId])
+            ->route('admin.products.index', $returnFilters)
             ->with('success', 'Produk berhasil dihapus.');
     }
 

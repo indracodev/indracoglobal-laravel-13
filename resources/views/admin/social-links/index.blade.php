@@ -8,7 +8,7 @@
 
    <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
-         <h1 class="h4 fw-semibold mb-1">Media Sosial</h1>
+         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2"><i class="bi bi-share text-primary" aria-hidden="true"></i><span>Media Sosial</span></h1>
          <p class="text-body-secondary small mb-0">Kelola tautan media sosial yang tampil di footer situs.</p>
       </div>
       <a href="{{ route('admin.social-links.create') }}" class="btn btn-primary btn-sm">

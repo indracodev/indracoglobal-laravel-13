@@ -10,7 +10,10 @@
 
    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
       <div>
-         <h1 class="h4 fw-semibold mb-1">Varian Produk &amp; Profil Rasa</h1>
+         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2">
+            <i class="bi bi-palette text-primary" aria-hidden="true"></i>
+            <span>Varian Produk &amp; Profil Rasa</span>
+         </h1>
          <p class="text-body-secondary small mb-0">Kelola varian produk beserta warna tema, ikon lingkaran, peta asal, serta tingkat keasaman &amp; kekentalan (Supresso).</p>
       </div>
       <a href="{{ route('admin.product-variants.create', array_filter(['brand_id' => $selectedBrandId])) }}"
@@ -21,8 +24,13 @@
       data-live-filter-form>
       <div class="col-sm-6 col-lg-3">
          <label for="filter_q" class="form-label small text-body-secondary mb-1">Cari Varian / Slug</label>
-         <input type="search" id="filter_q" name="q" class="form-control form-control-sm"
-            value="{{ $search ?? '' }}" placeholder="Nama varian atau slug...">
+         <div class="input-group input-group-sm">
+            <span class="input-group-text bg-body-tertiary text-body-secondary" aria-hidden="true">
+               <i class="bi bi-search"></i>
+            </span>
+            <input type="search" id="filter_q" name="q" class="form-control"
+               value="{{ $search ?? '' }}" placeholder="Nama varian atau slug...">
+         </div>
       </div>
       <div class="col-sm-6 col-lg-3">
          <label for="filter_brand_id" class="form-label small text-body-secondary mb-1">Filter Merek</label>

@@ -14,13 +14,36 @@ use Illuminate\View\View;
 
 class NewsArticleController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = trim($request->string('q')->toString());
+        $status = $request->string('status')->toString();
+
+        $query = NewsArticle::query()
+            ->orderByDesc('published_at')
+            ->orderByDesc('id');
+
+        if ($status === 'published') {
+            $query->where('is_published', true);
+        } elseif ($status === 'draft') {
+            $query->where('is_published', false);
+        } else {
+            $status = '';
+        }
+
+        if ($search !== '') {
+            $escaped = addcslashes(mb_strtolower($search, 'UTF-8'), '%_\\');
+            $pattern = '%'.$escaped.'%';
+            $query->where(static function ($sub) use ($pattern): void {
+                $sub->whereRaw('LOWER(slug) LIKE ?', [$pattern])
+                    ->orWhereRaw('LOWER(COALESCE(title, \'\')) LIKE ?', [$pattern]);
+            });
+        }
+
         return view('admin.news.index', [
-            'articles' => NewsArticle::query()
-                ->orderByDesc('published_at')
-                ->orderByDesc('id')
-                ->paginate(15),
+            'articles' => $query->paginate(15)->withQueryString(),
+            'search' => $search,
+            'selectedStatus' => $status,
         ]);
     }
 

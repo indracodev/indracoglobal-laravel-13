@@ -111,12 +111,13 @@ class MediaLibraryController extends Controller
     public function index(Request $request): JsonResponse
     {
         $folder = $request->string('folder')->toString();
+        $preferredFolder = $request->string('preferred_folder')->toString();
         $search = $request->string('q')->toString();
         $sort = $request->string('sort', 'newest')->toString();
         $allowIco = $request->boolean('allow_ico');
 
         return response()->json(
-            MediaLibrary::listItems($folder, $search, $sort, $allowIco),
+            MediaLibrary::listItems($folder, $search, $sort, $allowIco, 'public', $preferredFolder !== '' ? $preferredFolder : null),
         );
     }
 

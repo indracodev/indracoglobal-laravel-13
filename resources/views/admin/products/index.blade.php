@@ -10,7 +10,10 @@
 
    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
       <div>
-         <h1 class="h4 fw-semibold mb-1">Daftar Produk Konsumen</h1>
+         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2">
+            <i class="bi bi-box-seam text-primary" aria-hidden="true"></i>
+            <span>Daftar Produk Konsumen</span>
+         </h1>
          <p class="text-body-secondary small mb-0">Kelola SKU produk konsumen, jenis produk, kemasan, gramatur, foto produk, serta tautan beli (opsional).</p>
       </div>
       <a href="{{ route('admin.products.create', array_filter(['brand_id' => $selectedBrandId])) }}"
@@ -21,8 +24,13 @@
       data-live-filter-form>
       <div class="col-sm-6 col-lg-3">
          <label for="filter_q" class="form-label small text-body-secondary mb-1">Cari Produk / Slug</label>
-         <input type="search" id="filter_q" name="q" class="form-control form-control-sm"
-            value="{{ $search ?? '' }}" placeholder="Nama, varian, atau slug...">
+         <div class="input-group input-group-sm">
+            <span class="input-group-text bg-body-tertiary text-body-secondary" aria-hidden="true">
+               <i class="bi bi-search"></i>
+            </span>
+            <input type="search" id="filter_q" name="q" class="form-control"
+               value="{{ $search ?? '' }}" placeholder="Nama, varian, kemasan, atau slug...">
+         </div>
       </div>
       <div class="col-sm-6 col-lg-3">
          <label for="filter_brand_id" class="form-label small text-body-secondary mb-1">Filter Merek</label>
@@ -145,6 +153,13 @@
                            class="d-inline" onsubmit="return confirm('Hapus produk ini?');">
                            @csrf
                            @method('DELETE')
+                           @if (! empty($returnFilters))
+                              <input type="hidden" name="return_brand_id" value="{{ $returnFilters['brand_id'] ?? '' }}">
+                              <input type="hidden" name="return_variant_id" value="{{ $returnFilters['variant_id'] ?? '' }}">
+                              <input type="hidden" name="return_image_status" value="{{ $returnFilters['image_status'] ?? '' }}">
+                              <input type="hidden" name="return_q" value="{{ $returnFilters['q'] ?? '' }}">
+                              <input type="hidden" name="return_page" value="{{ $returnFilters['page'] ?? '' }}">
+                           @endif
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
                         </form>
                      </td>
