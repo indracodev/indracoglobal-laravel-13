@@ -18,19 +18,49 @@ class ProductVariantController extends Controller
     public function index(Request $request): View
     {
         $brandId = $request->integer('brand_id');
+        $collectionId = $request->integer('collection_id');
         $imageStatus = $request->string('image_status')->toString();
         $search = trim($request->string('q')->toString());
 
-        $query = ProductVariant::query()
-            ->with(['brand', 'collection'])
-            ->withCount('products')
+        $brands = Brand::query()->orderBy('sort_order')->orderBy('id')->get();
+        $selectedBrand = $brandId > 0 ? $brands->firstWhere('id', $brandId) : null;
+
+        $collectionsQuery = BrandCollection::query()
+            ->with('brand')
             ->orderBy('brand_id')
-            ->orderBy('brand_collection_id')
             ->orderBy('sort_order')
             ->orderBy('id');
+        if ($brandId > 0) {
+            $collectionsQuery->where('brand_id', $brandId);
+        }
+        $collections = $collectionsQuery->get();
+
+        $canDragReorder = $search === ''
+            && ! in_array($imageStatus, ['missing', 'present'], true)
+            && (
+                $collectionId > 0
+                || ($selectedBrand !== null && $selectedBrand->layout_type !== Brand::LAYOUT_SUPRESSO)
+            );
+
+        $query = ProductVariant::query()
+            ->with(['brand', 'collection'])
+            ->withCount('products');
+
+        if ($canDragReorder) {
+            $query->orderBy('sort_order')->orderBy('id');
+        } else {
+            $query->orderBy('brand_id')
+                ->orderBy('brand_collection_id')
+                ->orderBy('sort_order')
+                ->orderBy('id');
+        }
 
         if ($brandId > 0) {
             $query->where('brand_id', $brandId);
+        }
+
+        if ($collectionId > 0) {
+            $query->where('brand_collection_id', $collectionId);
         }
 
         if ($imageStatus === 'missing') {
@@ -68,11 +98,14 @@ class ProductVariantController extends Controller
         }
 
         return view('admin.product-variants.index', [
-            'variants' => $query->paginate(25)->withQueryString(),
-            'brands' => Brand::query()->orderBy('sort_order')->get(),
+            'variants' => $query->paginate($canDragReorder ? 100 : 25)->withQueryString(),
+            'brands' => $brands,
+            'collections' => $collections,
             'selectedBrandId' => $brandId > 0 ? $brandId : null,
+            'selectedCollectionId' => $collectionId > 0 ? $collectionId : null,
             'selectedImageStatus' => in_array($imageStatus, ['missing', 'present'], true) ? $imageStatus : '',
             'search' => $search,
+            'canDragReorder' => $canDragReorder,
             'returnFilters' => $this->extractReturnFilters($request),
         ]);
     }
@@ -191,6 +224,13 @@ class ProductVariantController extends Controller
             : $request->integer('brand_id');
         if ($brandId > 0) {
             $params['brand_id'] = $brandId;
+        }
+
+        $collectionId = $request->has('return_collection_id')
+            ? $request->integer('return_collection_id')
+            : $request->integer('collection_id');
+        if ($collectionId > 0) {
+            $params['collection_id'] = $collectionId;
         }
 
         $imageStatus = $request->has('return_image_status')

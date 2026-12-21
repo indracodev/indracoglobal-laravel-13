@@ -32,7 +32,7 @@
                value="{{ $search ?? '' }}" placeholder="Nama varian atau slug...">
          </div>
       </div>
-      <div class="col-sm-6 col-lg-3">
+      <div class="col-sm-6 col-lg-2">
          <label for="filter_brand_id" class="form-label small text-body-secondary mb-1">Filter Merek</label>
          <select id="filter_brand_id" name="brand_id" class="form-select form-select-sm">
             <option value="">Semua Merek</option>
@@ -44,6 +44,20 @@
          </select>
       </div>
       <div class="col-sm-6 col-lg-3">
+         <label for="filter_collection_id" class="form-label small text-body-secondary mb-1">Filter Koleksi / Seri</label>
+         <select id="filter_collection_id" name="collection_id" class="form-select form-select-sm">
+            <option value="">Semua Koleksi</option>
+            @foreach ($collections as $collection)
+               <option value="{{ $collection->id }}" @selected((string) ($selectedCollectionId ?? '') === (string) $collection->id)>
+                  @if (! $selectedBrandId)
+                     {{ $collection->brand?->name }} —
+                  @endif
+                  {{ $collection->translated('name', 'id') }}
+               </option>
+            @endforeach
+         </select>
+      </div>
+      <div class="col-sm-6 col-lg-2">
          <label for="filter_image_status" class="form-label small text-body-secondary mb-1">Status Media</label>
          <select id="filter_image_status" name="image_status" class="form-select form-select-sm">
             <option value="">Semua</option>
@@ -53,30 +67,45 @@
       </div>
       <div class="col-auto d-flex align-items-center gap-1" data-live-filter-actions>
          <button type="submit" class="btn btn-outline-primary btn-sm">Terapkan</button>
-         @if ($selectedBrandId || ($selectedImageStatus ?? '') !== '' || ($search ?? '') !== '')
+         @if ($selectedBrandId || ($selectedCollectionId ?? null) || ($selectedImageStatus ?? '') !== '' || ($search ?? '') !== '')
             <a href="{{ route('admin.product-variants.index') }}" class="btn btn-outline-secondary btn-sm">Atur Ulang</a>
          @endif
       </div>
    </form>
 
    <div class="card shadow-sm" data-live-filter-results>
+      <div class="card-header bg-body py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+         <span class="small text-body-secondary">
+            @if ($canDragReorder ?? false)
+               <i class="bi bi-grip-vertical me-1" aria-hidden="true"></i>Seret baris, gunakan panah, atau ubah angka urutan — tersimpan otomatis.
+            @else
+               <i class="bi bi-info-circle me-1" aria-hidden="true"></i>Pilih <strong>Koleksi/Seri</strong> (Supresso) atau <strong>Merek</strong> (non-Supresso) untuk seret &amp; lepas; ubah angka urutan langsung tetap aktif.
+            @endif
+         </span>
+         <span data-sort-status class="small text-body-secondary" role="status" aria-live="polite"></span>
+      </div>
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar varian produk</caption>
-                        <thead>
+            <thead>
                <tr>
+                  <th scope="col">Urutan</th>
                   <th scope="col">Merek / Koleksi</th>
                   <th scope="col">Varian</th>
                   <th scope="col">Warna Tema</th>
                   <th scope="col">Produk</th>
-                  <th scope="col">Urutan</th>
                   <th scope="col">Status</th>
                   <th scope="col" class="text-end">Aksi</th>
                </tr>
             </thead>
-            <tbody>
+            <tbody data-sort-table data-sort-url="{{ route('admin.catalog-sort.update', 'product-variants') }}"
+               data-sort-draggable="{{ ($canDragReorder ?? false) ? '1' : '0' }}">
                @forelse ($variants as $variant)
-                  <tr>
+                  <tr data-sort-id="{{ $variant->id }}">
+                     <td class="text-nowrap">
+                        <x-admin.sort-cell :id="$variant->id" :order="$variant->sort_order"
+                           :label="$variant->rawTranslation('name', 'id')" :draggable="(bool) ($canDragReorder ?? false)" />
+                     </td>
                      <td>
                         <div class="fw-medium">{{ $variant->brand?->name ?? '—' }}</div>
                         @if ($variant->collection)
@@ -126,7 +155,6 @@
                            {{ $variant->products_count }} SKU
                         </a>
                      </td>
-                     <td>{{ $variant->sort_order }}</td>
                      <td>
                         <x-admin.badge :tone="$variant->is_active ? 'success' : 'secondary'">
                            {{ $variant->is_active ? 'Aktif' : 'Nonaktif' }}

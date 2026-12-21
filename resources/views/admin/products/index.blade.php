@@ -74,11 +74,22 @@
    </form>
 
    <div class="card shadow-sm" data-live-filter-results>
+      <div class="card-header bg-body py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+         <span class="small text-body-secondary">
+            @if ($canDragReorder ?? false)
+               <i class="bi bi-grip-vertical me-1" aria-hidden="true"></i>Seret baris, gunakan panah, atau ubah angka urutan — tersimpan otomatis.
+            @else
+               <i class="bi bi-info-circle me-1" aria-hidden="true"></i>Pilih <strong>Merek</strong> (non-Supresso) atau <strong>Merek + Varian</strong> (Supresso) untuk seret &amp; lepas; ubah angka urutan langsung tetap aktif.
+            @endif
+         </span>
+         <span data-sort-status class="small text-body-secondary" role="status" aria-live="polite"></span>
+      </div>
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar katalog produk</caption>
             <thead>
                <tr>
+                  <th scope="col">Urutan</th>
                   <th scope="col">Produk</th>
                   <th scope="col">Merek / Varian / Jenis</th>
                   <th scope="col">Kemasan &amp; Gramatur</th>
@@ -87,14 +98,19 @@
                   <th scope="col" class="text-end">Aksi</th>
                </tr>
             </thead>
-            <tbody>
+            <tbody data-sort-table data-sort-url="{{ route('admin.catalog-sort.update', 'products') }}"
+               data-sort-draggable="{{ ($canDragReorder ?? false) ? '1' : '0' }}">
                @forelse ($products as $product)
                   @php
                      $displayTitle = $product->displayName('id');
                      $displayPack = $product->displayPackLabel('id');
                      $resolvedCategory = $product->resolvedCategory();
                   @endphp
-                  <tr>
+                  <tr data-sort-id="{{ $product->id }}">
+                     <td class="text-nowrap">
+                        <x-admin.sort-cell :id="$product->id" :order="$product->sort_order"
+                           :label="$displayTitle" :draggable="(bool) ($canDragReorder ?? false)" />
+                     </td>
                      <td>
                         <div class="d-flex align-items-center gap-2">
                            @if ($product->image)
@@ -166,7 +182,7 @@
                   </tr>
                @empty
                   <tr>
-                     <td colspan="6" class="text-center text-body-secondary py-4">Belum ada produk konsumen.</td>
+                     <td colspan="7" class="text-center text-body-secondary py-4">Belum ada produk konsumen.</td>
                   </tr>
                @endforelse
             </tbody>

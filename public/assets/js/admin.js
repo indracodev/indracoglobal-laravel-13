@@ -1006,14 +1006,18 @@
                }
 
                if (syncVariants) {
-                  const currentVariant = form.querySelector('select[name="variant_id"]');
-                  const nextVariant = doc.querySelector('form[data-live-filter-form] select[name="variant_id"]');
-                  if (currentVariant && nextVariant) {
-                     currentVariant.replaceChildren(...Array.from(nextVariant.childNodes).map(function (node) {
-                        return document.importNode(node, true);
-                     }));
-                  }
+                  ['variant_id', 'collection_id'].forEach(function (selectName) {
+                     const currentSelect = form.querySelector('select[name="' + selectName + '"]');
+                     const nextSelect = doc.querySelector('form[data-live-filter-form] select[name="' + selectName + '"]');
+                     if (currentSelect && nextSelect) {
+                        currentSelect.replaceChildren(...Array.from(nextSelect.childNodes).map(function (node) {
+                           return document.importNode(node, true);
+                        }));
+                     }
+                  });
                }
+
+               initCatalogReorder();
 
                if (window.history && typeof window.history.replaceState === 'function') {
                   window.history.replaceState(null, '', targetUrl);
@@ -1042,6 +1046,10 @@
                   if (variantSelect) {
                      variantSelect.value = '';
                   }
+                  const collectionSelect = form.querySelector('select[name="collection_id"]');
+                  if (collectionSelect) {
+                     collectionSelect.value = '';
+                  }
                }
                window.clearTimeout(debounceTimer);
                runLiveFilter(buildFilterUrl(), isBrandSelect);
@@ -1053,6 +1061,196 @@
             window.clearTimeout(debounceTimer);
             runLiveFilter(buildFilterUrl(), true);
          });
+      });
+   }
+
+   function initCatalogReorder() {
+      document.querySelectorAll('tbody[data-sort-table]').forEach(function (tbody) {
+         if (tbody.dataset.sortBound === 'true') return;
+         tbody.dataset.sortBound = 'true';
+
+         const sortUrl = tbody.getAttribute('data-sort-url') || '';
+         if (!sortUrl) return;
+
+         const isDraggable = tbody.getAttribute('data-sort-draggable') === '1';
+         const card = tbody.closest('.card');
+         const statusEl = card ? card.querySelector('[data-sort-status]') : null;
+         const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+         const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') || '' : '';
+
+         let statusTimer = null;
+         let draggedRow = null;
+
+         function setSortStatus(text, tone) {
+            if (!statusEl) return;
+            window.clearTimeout(statusTimer);
+            statusEl.textContent = text || '';
+            statusEl.className = 'small ' + (
+               tone === 'success' ? 'text-success fw-medium'
+                  : tone === 'danger' ? 'text-danger fw-medium'
+                     : 'text-body-secondary'
+            );
+            if (tone === 'success') {
+               statusTimer = window.setTimeout(function () {
+                  statusEl.textContent = '';
+               }, 2500);
+            }
+         }
+
+         function syncStepButtons() {
+            if (!isDraggable) return;
+            const rows = Array.from(tbody.querySelectorAll('tr[data-sort-id]'));
+            rows.forEach(function (row, idx) {
+               const upBtn = row.querySelector('[data-sort-move="up"]');
+               const downBtn = row.querySelector('[data-sort-move="down"]');
+               if (upBtn) upBtn.disabled = idx === 0;
+               if (downBtn) downBtn.disabled = idx === rows.length - 1;
+            });
+         }
+
+         async function persistOrder(items) {
+            if (!items || items.length === 0) return;
+            setSortStatus('Menyimpan urutan...', 'muted');
+
+            try {
+               const response = await fetch(sortUrl, {
+                  method: 'PATCH',
+                  headers: {
+                     'Content-Type': 'application/json',
+                     'Accept': 'application/json',
+                     'X-CSRF-TOKEN': csrfToken,
+                  },
+                  credentials: 'same-origin',
+                  body: JSON.stringify({ items: items }),
+               });
+               if (!response.ok) {
+                  throw new Error('Gagal menyimpan urutan.');
+               }
+               setSortStatus('Urutan tersimpan.', 'success');
+            } catch (_) {
+               setSortStatus('Gagal menyimpan urutan. Silakan coba lagi.', 'danger');
+            }
+         }
+
+         function renumberAndSave() {
+            const rows = Array.from(tbody.querySelectorAll('tr[data-sort-id]'));
+            const payload = [];
+            rows.forEach(function (row, idx) {
+               const id = parseInt(row.getAttribute('data-sort-id') || '0', 10);
+               const nextOrder = idx + 1;
+               const input = row.querySelector('[data-sort-input]');
+               if (input) {
+                  input.value = String(nextOrder);
+               }
+               if (id > 0) {
+                  payload.push({ id: id, sort_order: nextOrder });
+               }
+            });
+            syncStepButtons();
+            persistOrder(payload);
+         }
+
+         function clearDropIndicators() {
+            tbody.querySelectorAll('tr.is-drag-over-top, tr.is-drag-over-bottom').forEach(function (row) {
+               row.classList.remove('is-drag-over-top', 'is-drag-over-bottom');
+            });
+         }
+
+         // Input angka inline selalu aktif pada setiap baris
+         tbody.addEventListener('change', function (event) {
+            const input = event.target.closest('[data-sort-input]');
+            if (!input) return;
+            const id = parseInt(input.getAttribute('data-sort-item-id') || '0', 10);
+            let value = parseInt(input.value, 10);
+            if (Number.isNaN(value) || value < 0) value = 0;
+            if (value > 9999) value = 9999;
+            input.value = String(value);
+            if (id > 0) {
+               persistOrder([{ id: id, sort_order: value }]);
+            }
+         });
+
+         tbody.addEventListener('keydown', function (event) {
+            const input = event.target.closest('[data-sort-input]');
+            if (!input || event.key !== 'Enter') return;
+            event.preventDefault();
+            input.blur();
+         });
+
+         if (!isDraggable) {
+            return;
+         }
+
+         // Tombol naik/turun untuk keyboard & layar sentuh
+         tbody.addEventListener('click', function (event) {
+            const btn = event.target.closest('[data-sort-move]');
+            if (!btn) return;
+            const row = btn.closest('tr[data-sort-id]');
+            if (!row) return;
+            const dir = btn.getAttribute('data-sort-move');
+            if (dir === 'up' && row.previousElementSibling) {
+               tbody.insertBefore(row, row.previousElementSibling);
+               renumberAndSave();
+            } else if (dir === 'down' && row.nextElementSibling) {
+               tbody.insertBefore(row.nextElementSibling, row);
+               renumberAndSave();
+            }
+         });
+
+         // Seret & lepas baris HTML5
+         tbody.querySelectorAll('tr[data-sort-id]').forEach(function (row) {
+            row.setAttribute('draggable', 'true');
+
+            row.addEventListener('dragstart', function (event) {
+               const targetTag = event.target && event.target.tagName ? event.target.tagName.toLowerCase() : '';
+               if (targetTag === 'input' || targetTag === 'button' || targetTag === 'a' || targetTag === 'select') {
+                  event.preventDefault();
+                  return;
+               }
+               draggedRow = row;
+               row.classList.add('is-dragging');
+               if (event.dataTransfer) {
+                  event.dataTransfer.effectAllowed = 'move';
+                  event.dataTransfer.setData('text/plain', row.getAttribute('data-sort-id') || '');
+               }
+            });
+
+            row.addEventListener('dragover', function (event) {
+               if (!draggedRow || draggedRow === row) return;
+               event.preventDefault();
+               if (event.dataTransfer) {
+                  event.dataTransfer.dropEffect = 'move';
+               }
+               clearDropIndicators();
+               const rect = row.getBoundingClientRect();
+               const after = (event.clientY - rect.top) > (rect.height / 2);
+               row.classList.add(after ? 'is-drag-over-bottom' : 'is-drag-over-top');
+            });
+
+            row.addEventListener('drop', function (event) {
+               if (!draggedRow || draggedRow === row) return;
+               event.preventDefault();
+               const rect = row.getBoundingClientRect();
+               const after = (event.clientY - rect.top) > (rect.height / 2);
+               if (after) {
+                  tbody.insertBefore(draggedRow, row.nextElementSibling);
+               } else {
+                  tbody.insertBefore(draggedRow, row);
+               }
+               clearDropIndicators();
+               renumberAndSave();
+            });
+
+            row.addEventListener('dragend', function () {
+               if (draggedRow) {
+                  draggedRow.classList.remove('is-dragging');
+                  draggedRow = null;
+               }
+               clearDropIndicators();
+            });
+         });
+
+         syncStepButtons();
       });
    }
 
@@ -1120,6 +1318,7 @@
       initBrandFilteredSelects();
       initLiveAdminFilters();
       initMediaLibraryModal();
+      initCatalogReorder();
       initSettingsTabs();
    }
 

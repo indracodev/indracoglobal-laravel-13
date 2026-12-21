@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Brand;
+use App\Models\BrandCollection;
 use App\Models\ContactMessage;
 use App\Models\Grammage;
 use App\Models\NewsArticle;
@@ -389,5 +390,126 @@ class ProductionReadinessAndAdminUxAuditTest extends TestCase
             ->get(route('admin.product-variants.index'))
             ->assertOk()
             ->assertSee(route('admin.products.index', ['brand_id' => $brand->id, 'variant_id' => $variant->id]));
+    }
+
+    public function test_catalog_inline_sort_order_endpoint_and_draggable_table_modes(): void
+    {
+        $supresso = Brand::query()->create([
+            'name' => 'Supresso Sort',
+            'slug' => 'supresso-sort',
+            'layout_type' => Brand::LAYOUT_SUPRESSO,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $standard = Brand::query()->create([
+            'name' => 'Standard Sort',
+            'slug' => 'standard-sort',
+            'layout_type' => Brand::LAYOUT_STANDARD,
+            'is_active' => true,
+            'sort_order' => 2,
+        ]);
+
+        $collection = BrandCollection::query()->create([
+            'brand_id' => $supresso->id,
+            'slug' => 'single-origin-sort',
+            'name' => ['id' => 'Single Origin Sort', 'en' => 'Single Origin Sort'],
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $variantA = ProductVariant::query()->create([
+            'brand_id' => $supresso->id,
+            'brand_collection_id' => $collection->id,
+            'slug' => 'var-a-sort',
+            'name' => ['id' => 'Varian A', 'en' => 'Variant A'],
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $variantB = ProductVariant::query()->create([
+            'brand_id' => $supresso->id,
+            'brand_collection_id' => $collection->id,
+            'slug' => 'var-b-sort',
+            'name' => ['id' => 'Varian B', 'en' => 'Variant B'],
+            'is_active' => true,
+            'sort_order' => 2,
+        ]);
+
+        $skuA = Product::query()->create([
+            'brand_id' => $standard->id,
+            'slug' => 'sku-a-sort',
+            'name' => ['id' => 'SKU A', 'en' => 'SKU A'],
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $skuB = Product::query()->create([
+            'brand_id' => $standard->id,
+            'slug' => 'sku-b-sort',
+            'name' => ['id' => 'SKU B', 'en' => 'SKU B'],
+            'is_active' => true,
+            'sort_order' => 2,
+        ]);
+
+        // Guest tidak boleh mengakses endpoint reorder
+        $this->patchJson(route('admin.catalog-sort.update', 'brands'), [
+            'items' => [['id' => $supresso->id, 'sort_order' => 5]],
+        ])->assertUnauthorized();
+
+        // Batch reorder Merek, Varian, & SKU
+        $this->actingAs($this->admin)
+            ->patchJson(route('admin.catalog-sort.update', 'brands'), [
+                'items' => [
+                    ['id' => $standard->id, 'sort_order' => 1],
+                    ['id' => $supresso->id, 'sort_order' => 2],
+                ],
+            ])
+            ->assertOk()
+            ->assertJsonPath('updated', 2);
+
+        $this->assertSame(1, $standard->fresh()->sort_order);
+        $this->assertSame(2, $supresso->fresh()->sort_order);
+
+        $this->actingAs($this->admin)
+            ->patchJson(route('admin.catalog-sort.update', 'product-variants'), [
+                'items' => [
+                    ['id' => $variantB->id, 'sort_order' => 1],
+                    ['id' => $variantA->id, 'sort_order' => 2],
+                ],
+            ])
+            ->assertOk();
+
+        $this->assertSame(1, $variantB->fresh()->sort_order);
+        $this->assertSame(2, $variantA->fresh()->sort_order);
+
+        $this->actingAs($this->admin)
+            ->patchJson(route('admin.catalog-sort.update', 'products'), [
+                'items' => [
+                    ['id' => $skuB->id, 'sort_order' => 1],
+                    ['id' => $skuA->id, 'sort_order' => 2],
+                ],
+            ])
+            ->assertOk();
+
+        $this->assertSame(1, $skuB->fresh()->sort_order);
+        $this->assertSame(2, $skuA->fresh()->sort_order);
+
+        // Mode drag-and-drop aktif saat Varian disaring per Koleksi, dan SKU disaring per Merek non-Supresso
+        $this->actingAs($this->admin)
+            ->get(route('admin.brand-collections.index'))
+            ->assertOk()
+            ->assertSee('data-sort-draggable="1"', false)
+            ->assertSee(route('admin.product-variants.index', ['brand_id' => $supresso->id, 'collection_id' => $collection->id]));
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.product-variants.index', ['brand_id' => $supresso->id, 'collection_id' => $collection->id]))
+            ->assertOk()
+            ->assertSee('data-sort-draggable="1"', false);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.products.index', ['brand_id' => $standard->id]))
+            ->assertOk()
+            ->assertSee('data-sort-draggable="1"', false);
     }
 }

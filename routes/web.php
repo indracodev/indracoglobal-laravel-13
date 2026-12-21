@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\BrandCollectionController as AdminBrandCollectionController;
 use App\Http\Controllers\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Admin\CareerPortalController as AdminCareerPortalController;
+use App\Http\Controllers\Admin\CatalogSortOrderController as AdminCatalogSortOrderController;
 use App\Http\Controllers\Admin\ContactMessageController as AdminContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DownloadController as AdminDownloadController;
@@ -151,6 +152,9 @@ Route::prefix('admin')
         Route::resource('brand-collections', AdminBrandCollectionController::class)->except(['show']);
         Route::resource('product-variants', AdminProductVariantController::class)->except(['show']);
         Route::resource('products', AdminProductController::class)->except(['show']);
+        Route::patch('/catalog-sort/{resource}', [AdminCatalogSortOrderController::class, 'update'])
+            ->whereIn('resource', ['brands', 'brand-collections', 'product-variants', 'products'])
+            ->name('catalog-sort.update');
         Route::resource('product-banners', AdminProductBannerController::class)->except(['show']);
         Route::resource('foodservices', AdminFoodserviceItemController::class)->except(['show']);
         Route::resource('equipment-categories', AdminEquipmentCategoryController::class)->except(['show']);

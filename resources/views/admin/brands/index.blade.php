@@ -17,10 +17,16 @@
    </div>
 
    <div class="card shadow-sm">
+      <div class="card-header bg-body py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
+         <span class="small text-body-secondary">
+            <i class="bi bi-grip-vertical me-1" aria-hidden="true"></i>Seret baris, gunakan panah, atau ubah angka urutan — tersimpan otomatis.
+         </span>
+         <span data-sort-status class="small text-body-secondary" role="status" aria-live="polite"></span>
+      </div>
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar merek produk</caption>
-                        <thead>
+            <thead>
                <tr>
                   <th scope="col">Urutan</th>
                   <th scope="col">Merek</th>
@@ -31,10 +37,12 @@
                   <th scope="col" class="text-end">Aksi</th>
                </tr>
             </thead>
-            <tbody>
+            <tbody data-sort-table data-sort-url="{{ route('admin.catalog-sort.update', 'brands') }}" data-sort-draggable="1">
                @forelse ($brands as $brand)
-                  <tr>
-                     <td>{{ $brand->sort_order }}</td>
+                  <tr data-sort-id="{{ $brand->id }}">
+                     <td class="text-nowrap">
+                        <x-admin.sort-cell :id="$brand->id" :order="$brand->sort_order" :label="$brand->name" :draggable="true" />
+                     </td>
                      <td>
                         <div class="fw-medium">{{ $brand->name }}</div>
                         <div class="small text-body-secondary"><code>{{ $brand->slug }}</code></div>

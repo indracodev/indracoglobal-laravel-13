@@ -26,12 +26,27 @@ class ProductController extends Controller
         $imageStatus = $request->string('image_status')->toString();
         $search = trim($request->string('q')->toString());
 
+        $brands = Brand::query()->orderBy('sort_order')->orderBy('id')->get();
+        $selectedBrand = $brandId > 0 ? $brands->firstWhere('id', $brandId) : null;
+
+        $canDragReorder = $search === ''
+            && ! in_array($imageStatus, ['missing', 'present'], true)
+            && (
+                $variantId > 0
+                || ($selectedBrand !== null && $selectedBrand->layout_type !== Brand::LAYOUT_SUPRESSO)
+            );
+
         $query = Product::query()
-            ->with(['brand.category', 'category', 'variant', 'productType', 'packagingType', 'grammage'])
-            ->orderBy('brand_id')
-            ->orderBy('product_variant_id')
-            ->orderBy('sort_order')
-            ->orderBy('id');
+            ->with(['brand.category', 'category', 'variant', 'productType', 'packagingType', 'grammage']);
+
+        if ($variantId > 0 || ($selectedBrand !== null && $selectedBrand->layout_type !== Brand::LAYOUT_SUPRESSO)) {
+            $query->orderBy('sort_order')->orderBy('id');
+        } else {
+            $query->orderBy('brand_id')
+                ->orderBy('product_variant_id')
+                ->orderBy('sort_order')
+                ->orderBy('id');
+        }
 
         if ($brandId > 0) {
             $query->where('brand_id', $brandId);
@@ -93,13 +108,14 @@ class ProductController extends Controller
         }
 
         return view('admin.products.index', [
-            'products' => $query->paginate(25)->withQueryString(),
-            'brands' => Brand::query()->orderBy('sort_order')->get(),
+            'products' => $query->paginate($canDragReorder ? 100 : 25)->withQueryString(),
+            'brands' => $brands,
             'variants' => $variantsQuery->get(),
             'selectedBrandId' => $brandId > 0 ? $brandId : null,
             'selectedVariantId' => $variantId > 0 ? $variantId : null,
             'selectedImageStatus' => in_array($imageStatus, ['missing', 'present'], true) ? $imageStatus : '',
             'search' => $search,
+            'canDragReorder' => $canDragReorder,
             'returnFilters' => $this->extractReturnFilters($request),
         ]);
     }

@@ -446,3 +446,48 @@ html[data-admin-font="lg"] {
    max-height: 100%;
    object-fit: contain;
 }
+
+/* Inline drag-and-drop & pengaturan urutan cepat katalog */
+.admin-sort-input {
+   width: 4.25rem;
+}
+
+.admin-drag-handle {
+   cursor: grab;
+   display: inline-flex;
+   align-items: center;
+   padding: 0.15rem 0.1rem;
+   font-size: 1rem;
+   line-height: 1;
+}
+
+.admin-drag-handle:active {
+   cursor: grabbing;
+}
+
+.admin-sort-step {
+   line-height: 0.85;
+   font-size: 0.7rem;
+   text-decoration: none;
+}
+
+.admin-sort-step:hover:not(:disabled) {
+   color: var(--bs-primary) !important;
+}
+
+.admin-sort-step:disabled {
+   opacity: 0.3;
+   pointer-events: none;
+}
+
+tr.is-dragging {
+   opacity: 0.45;
+}
+
+tr.is-drag-over-top > td {
+   border-top: 2px solid var(--bs-primary) !important;
+}
+
+tr.is-drag-over-bottom > td {
+   border-bottom: 2px solid var(--bs-primary) !important;
+}
