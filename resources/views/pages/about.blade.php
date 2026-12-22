@@ -30,6 +30,14 @@
 
 @push('styles')
    <style>
+      /* Nonaktifkan smooth-scroll bawaan Bootstrap 5 & scroll-anchoring di halaman ini
+         agar ScrollTrigger.refresh() saat pinning tidak memicu lonjakan scroll ke atas. */
+      :root,
+      html {
+         scroll-behavior: auto !important;
+         overflow-anchor: none;
+      }
+
       .section-content {
          padding: calc(3rem + 2vw) 0;
          z-index: 10;
@@ -413,6 +421,9 @@
          if (typeof window.gsap === 'undefined' || typeof window.ScrollTrigger === 'undefined') return;
 
          gsap.registerPlugin(ScrollTrigger);
+         ScrollTrigger.config({
+            ignoreMobileResize: true
+         });
 
          const brushPathData =
             "M149.3,385.3c80.9-72.6,141.6-121.7,150.3-113.5c16.7,15.7-169,235.8-155.9,247.5 c25.7,22.9,414.8-344.3,430.4-328.3c13.7,14-277.5,307.8-258.5,328.3c22.8,24.6,469.3-364.7,492.5-339.7 c20,21.6-297.9,331.5-274.4,357.8c28.3,31.6,519.3-382.7,549.4-349.5C1109,216.3,777.9,552.3,791,565.4 c14.3,14.2,413.1-378.2,434.8-357.9c24.2,22.7-445.4,536.6-416.6,564.8c32.4,31.7,668.6-576.2,685-559.2 c16.6,17.1-617.2,645.4-595.6,668.3c21.3,22.5,662.5-556.6,680.9-536.9c16.6,17.9-497.3,507.6-471.1,536.9 c24.3,27.2,492.6-366.2,517.3-338.3c21.4,24.3-310.2,347.9-299.2,359.3c11.1,11.4,355.7-310,370.5-295 c11.6,11.8-193.5,218-174.8,239.1c12.1,13.5,113-54.4,255.8-162.2";
@@ -424,12 +435,14 @@
             refreshQueued = true;
             window.requestAnimationFrame(function() {
                refreshQueued = false;
-               ScrollTrigger.refresh();
+               ScrollTrigger.refresh(true);
             });
          }
 
-         // Segarkan posisi ScrollTrigger setelah gambar selesai dimuat
-         document.querySelectorAll('#main-content img').forEach(function(img) {
+         // Segarkan posisi ScrollTrigger hanya untuk gambar eager di atas lipatan & font web;
+         // gambar loading="lazy" berada di dalam wadah rasio tetap (ratio-1x1 / ratio-16x9)
+         // sehingga tidak perlu memicu refresh di tengah proses gulir halaman.
+         document.querySelectorAll('#main-content img:not([loading="lazy"])').forEach(function(img) {
             if (!img.complete) {
                img.addEventListener('load', scheduleRefresh, {
                   once: true
