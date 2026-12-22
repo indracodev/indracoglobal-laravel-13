@@ -16,8 +16,13 @@
          </h1>
          <p class="text-body-secondary small mb-0">Kelola varian produk beserta warna tema, ikon lingkaran, peta asal, serta tingkat keasaman &amp; kekentalan (Supresso).</p>
       </div>
-      <a href="{{ route('admin.product-variants.create', array_filter(['brand_id' => $selectedBrandId])) }}"
-         class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah Varian</a>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+         <a href="{{ route('admin.catalog-spreadsheet.index') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-file-earmark-spreadsheet me-1" aria-hidden="true"></i> Ekspor / Impor Excel
+         </a>
+         <a href="{{ route('admin.product-variants.create', array_filter(['brand_id' => $selectedBrandId])) }}"
+            class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah Varian</a>
+      </div>
    </div>
 
    <form method="get" action="{{ route('admin.product-variants.index') }}" class="row g-2 align-items-end mb-3"

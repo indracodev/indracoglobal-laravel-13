@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\BrandCollectionController as AdminBrandCollection
 use App\Http\Controllers\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Admin\CareerPortalController as AdminCareerPortalController;
 use App\Http\Controllers\Admin\CatalogSortOrderController as AdminCatalogSortOrderController;
+use App\Http\Controllers\Admin\CatalogSpreadsheetController as AdminCatalogSpreadsheetController;
 use App\Http\Controllers\Admin\CatalogStatusController as AdminCatalogStatusController;
 use App\Http\Controllers\Admin\ContactMessageController as AdminContactMessageController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -160,6 +161,16 @@ Route::prefix('admin')
             ->whereIn('resource', ['brands', 'brand-collections', 'product-variants', 'products'])
             ->whereNumber('id')
             ->name('catalog-status.update');
+        Route::get('/catalog-spreadsheet', [AdminCatalogSpreadsheetController::class, 'index'])
+            ->name('catalog-spreadsheet.index');
+        Route::get('/catalog-spreadsheet/export', [AdminCatalogSpreadsheetController::class, 'export'])
+            ->name('catalog-spreadsheet.export');
+        Route::post('/catalog-spreadsheet/preview', [AdminCatalogSpreadsheetController::class, 'preview'])
+            ->name('catalog-spreadsheet.preview');
+        Route::post('/catalog-spreadsheet/commit', [AdminCatalogSpreadsheetController::class, 'commit'])
+            ->name('catalog-spreadsheet.commit');
+        Route::post('/catalog-spreadsheet/cancel', [AdminCatalogSpreadsheetController::class, 'cancel'])
+            ->name('catalog-spreadsheet.cancel');
         Route::resource('product-banners', AdminProductBannerController::class)->except(['show']);
         Route::resource('foodservices', AdminFoodserviceItemController::class)->except(['show']);
         Route::resource('equipment-categories', AdminEquipmentCategoryController::class)->except(['show']);

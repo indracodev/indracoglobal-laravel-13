@@ -18,6 +18,7 @@ class AdminBreadcrumb
         'admin.brand-collections' => ['label' => 'Koleksi / Seri Merek', 'index' => 'admin.brand-collections.index'],
         'admin.product-variants' => ['label' => 'Varian Produk', 'index' => 'admin.product-variants.index'],
         'admin.products' => ['label' => 'SKU / Produk', 'index' => 'admin.products.index'],
+        'admin.catalog-spreadsheet' => ['label' => 'Ekspor / Impor Katalog', 'index' => 'admin.catalog-spreadsheet.index'],
         'admin.product-banners' => ['label' => 'Spanduk Produk', 'index' => 'admin.product-banners.index'],
         'admin.foodservices' => ['label' => 'Jasa Boga', 'index' => 'admin.foodservices.index'],
         'admin.equipment-categories' => ['label' => 'Kategori Peralatan', 'index' => 'admin.equipment-categories.index'],

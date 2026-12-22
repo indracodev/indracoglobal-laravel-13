@@ -11,9 +11,14 @@
          <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2"><i class="bi bi-award text-primary" aria-hidden="true"></i><span>Merek Konsumen</span></h1>
          <p class="text-body-secondary small mb-0">Kelola merek, deskripsi bilingual, logo terang/gelap, dan 3 thumbnail mega-menu terpisah.</p>
       </div>
-      <a href="{{ route('admin.brands.create') }}" class="btn btn-primary btn-sm">
-         <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah Merek
-      </a>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+         <a href="{{ route('admin.catalog-spreadsheet.index') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-file-earmark-spreadsheet me-1" aria-hidden="true"></i> Ekspor / Impor Excel
+         </a>
+         <a href="{{ route('admin.brands.create') }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah Merek
+         </a>
+      </div>
    </div>
 
    <div class="card shadow-sm">
