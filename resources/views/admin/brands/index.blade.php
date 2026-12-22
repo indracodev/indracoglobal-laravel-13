@@ -67,9 +67,7 @@
                         </a>
                      </td>
                      <td>
-                        <x-admin.badge :tone="$brand->is_active ? 'success' : 'secondary'">
-                           {{ $brand->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </x-admin.badge>
+                        <x-admin.status-switch resource="brands" :id="$brand->id" :active="$brand->is_active" :label="$brand->name" />
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.brands.edit', $brand) }}"

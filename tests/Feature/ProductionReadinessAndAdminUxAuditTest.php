@@ -512,4 +512,119 @@ class ProductionReadinessAndAdminUxAuditTest extends TestCase
             ->assertOk()
             ->assertSee('data-sort-draggable="1"', false);
     }
+
+    public function test_catalog_status_toggle_hides_inactive_non_supresso_variant_and_updates_supresso_sitemap(): void
+    {
+        $supresso = Brand::query()->create([
+            'name' => 'Supresso Status',
+            'slug' => 'supresso-status',
+            'layout_type' => Brand::LAYOUT_SUPRESSO,
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $standard = Brand::query()->create([
+            'name' => 'Standard Status',
+            'slug' => 'standard-status',
+            'layout_type' => Brand::LAYOUT_STANDARD,
+            'is_active' => true,
+            'sort_order' => 2,
+        ]);
+
+        $activeVariant = ProductVariant::query()->create([
+            'brand_id' => $standard->id,
+            'slug' => 'var-aktif-status',
+            'name' => ['id' => 'Varian Aktif', 'en' => 'Active Variant'],
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $inactiveVariant = ProductVariant::query()->create([
+            'brand_id' => $standard->id,
+            'slug' => 'var-hidden-status',
+            'name' => ['id' => 'Varian Disembunyikan', 'en' => 'Hidden Variant'],
+            'is_active' => true,
+            'sort_order' => 2,
+        ]);
+
+        $visibleSku = Product::query()->create([
+            'brand_id' => $standard->id,
+            'product_variant_id' => $activeVariant->id,
+            'slug' => 'sku-terlihat',
+            'name' => ['id' => 'SKU Terlihat Publik', 'en' => 'Visible SKU'],
+            'is_active' => true,
+            'sort_order' => 1,
+        ]);
+
+        $hiddenByVariantSku = Product::query()->create([
+            'brand_id' => $standard->id,
+            'product_variant_id' => $inactiveVariant->id,
+            'slug' => 'sku-ikut-sembunyi',
+            'name' => ['id' => 'SKU Ikut Sembunyi', 'en' => 'Hidden By Variant SKU'],
+            'is_active' => true,
+            'sort_order' => 2,
+        ]);
+
+        // Guest ditolak
+        $this->patchJson(route('admin.catalog-status.update', ['resource' => 'product-variants', 'id' => $inactiveVariant->id]), [
+            'is_active' => false,
+        ])->assertUnauthorized();
+
+        // Nonaktifkan varian non-Supresso via switch 1 klik -> SKU di bawahnya langsung hilang dari halaman publik
+        $this->actingAs($this->admin)
+            ->patchJson(route('admin.catalog-status.update', ['resource' => 'product-variants', 'id' => $inactiveVariant->id]), [
+                'is_active' => false,
+            ])
+            ->assertOk()
+            ->assertJsonPath('is_active', false);
+
+        $this->get('/id/products/non-supresso?brand=standard-status')
+            ->assertOk()
+            ->assertSee('SKU Terlihat Publik')
+            ->assertDontSee('SKU Ikut Sembunyi');
+
+        // Filter status di admin Varian & Produk menemukan item aktif / nonaktif
+        $this->actingAs($this->admin)
+            ->get(route('admin.product-variants.index', ['status' => 'inactive']))
+            ->assertOk()
+            ->assertSee('var-hidden-status')
+            ->assertDontSee('var-aktif-status');
+
+        $this->actingAs($this->admin)
+            ->patchJson(route('admin.catalog-status.update', ['resource' => 'products', 'id' => $visibleSku->id]), [
+                'is_active' => false,
+            ])
+            ->assertOk()
+            ->assertJsonPath('is_active', false);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.products.index', ['status' => 'inactive']))
+            ->assertOk()
+            ->assertSee('sku-terlihat')
+            ->assertDontSee('sku-ikut-sembunyi');
+
+        // Menonaktifkan merek Supresso mengeluarkan /products/supresso dari sitemap.xml
+        $this->actingAs($this->admin)
+            ->patchJson(route('admin.catalog-status.update', ['resource' => 'brands', 'id' => $supresso->id]), [
+                'is_active' => false,
+            ])
+            ->assertOk()
+            ->assertJsonPath('is_active', false);
+
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertDontSee('/products/supresso');
+
+        // Aktifkan kembali merek Supresso -> kembali masuk sitemap.xml
+        $this->actingAs($this->admin)
+            ->patchJson(route('admin.catalog-status.update', ['resource' => 'brands', 'id' => $supresso->id]), [
+                'is_active' => true,
+            ])
+            ->assertOk()
+            ->assertJsonPath('is_active', true);
+
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertSee('/products/supresso');
+    }
 }

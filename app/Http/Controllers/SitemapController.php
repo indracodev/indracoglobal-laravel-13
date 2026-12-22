@@ -16,7 +16,6 @@ class SitemapController extends Controller
                 ['name' => 'home', 'priority' => '1.0', 'changefreq' => 'weekly'],
                 ['name' => 'about', 'priority' => '0.8', 'changefreq' => 'monthly'],
                 ['name' => 'products.index', 'priority' => '0.9', 'changefreq' => 'weekly'],
-                ['name' => 'products.supresso', 'priority' => '0.9', 'changefreq' => 'weekly'],
                 ['name' => 'foodservice', 'priority' => '0.8', 'changefreq' => 'monthly'],
                 ['name' => 'equipment', 'priority' => '0.8', 'changefreq' => 'monthly'],
                 ['name' => 'businesses', 'priority' => '0.8', 'changefreq' => 'monthly'],
@@ -38,6 +37,19 @@ class SitemapController extends Controller
 
                 $entries[] = $this->makeEntry($idUrl, $idUrl, $enUrl, null, $item['changefreq'], $item['priority']);
                 $entries[] = $this->makeEntry($enUrl, $idUrl, $enUrl, null, $item['changefreq'], $item['priority']);
+            }
+
+            $supressoBrand = Brand::active()
+                ->where('layout_type', Brand::LAYOUT_SUPRESSO)
+                ->first(['updated_at']);
+
+            if ($supressoBrand !== null) {
+                $idUrl = route('products.supresso', ['locale' => 'id']);
+                $enUrl = route('products.supresso', ['locale' => 'en']);
+                $lastmod = $supressoBrand->updated_at?->toAtomString();
+
+                $entries[] = $this->makeEntry($idUrl, $idUrl, $enUrl, $lastmod, 'weekly', '0.9');
+                $entries[] = $this->makeEntry($enUrl, $idUrl, $enUrl, $lastmod, 'weekly', '0.9');
             }
 
             $nonSupressoBrands = Brand::active()

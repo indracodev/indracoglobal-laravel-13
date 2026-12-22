@@ -58,9 +58,8 @@
                         </a>
                      </td>
                      <td>
-                        <x-admin.badge :tone="$collection->is_active ? 'success' : 'secondary'">
-                           {{ $collection->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </x-admin.badge>
+                        <x-admin.status-switch resource="brand-collections" :id="$collection->id" :active="$collection->is_active"
+                           :label="$collection->rawTranslation('name', 'id')" />
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.brand-collections.edit', $collection) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>

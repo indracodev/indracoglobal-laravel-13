@@ -1018,6 +1018,7 @@
                }
 
                initCatalogReorder();
+               initCatalogStatusSwitches();
 
                if (window.history && typeof window.history.replaceState === 'function') {
                   window.history.replaceState(null, '', targetUrl);
@@ -1203,7 +1204,7 @@
 
             row.addEventListener('dragstart', function (event) {
                const targetTag = event.target && event.target.tagName ? event.target.tagName.toLowerCase() : '';
-               if (targetTag === 'input' || targetTag === 'button' || targetTag === 'a' || targetTag === 'select') {
+               if (targetTag === 'input' || targetTag === 'button' || targetTag === 'a' || targetTag === 'select' || targetTag === 'label') {
                   event.preventDefault();
                   return;
                }
@@ -1251,6 +1252,79 @@
          });
 
          syncStepButtons();
+      });
+   }
+
+   function initCatalogStatusSwitches() {
+      const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+      const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') || '' : '';
+
+      document.querySelectorAll('input[data-status-toggle]').forEach(function (checkbox) {
+         if (checkbox.dataset.statusBound === 'true') return;
+         checkbox.dataset.statusBound = 'true';
+
+         checkbox.addEventListener('change', async function () {
+            const url = checkbox.getAttribute('data-status-url') || '';
+            if (!url) return;
+
+            const nextState = checkbox.checked;
+            const wrapper = checkbox.closest('.form-switch');
+            const labelEl = wrapper ? wrapper.querySelector('[data-status-label]') : null;
+            const card = checkbox.closest('.card');
+            const statusEl = card ? card.querySelector('[data-sort-status]') : null;
+
+            function syncLabel(isActive) {
+               if (!labelEl) return;
+               labelEl.textContent = isActive ? 'Aktif' : 'Nonaktif';
+               labelEl.classList.toggle('text-success', isActive);
+               labelEl.classList.toggle('text-body-secondary', !isActive);
+            }
+
+            checkbox.disabled = true;
+            syncLabel(nextState);
+            if (statusEl) {
+               statusEl.textContent = 'Menyimpan status...';
+               statusEl.className = 'small text-body-secondary';
+            }
+
+            try {
+               const response = await fetch(url, {
+                  method: 'PATCH',
+                  headers: {
+                     'Content-Type': 'application/json',
+                     'Accept': 'application/json',
+                     'X-CSRF-TOKEN': csrfToken,
+                  },
+                  credentials: 'same-origin',
+                  body: JSON.stringify({ is_active: nextState }),
+               });
+               const payload = await response.json().catch(function () { return {}; });
+               if (!response.ok) {
+                  throw new Error(payload.message || 'Gagal memperbarui status.');
+               }
+               const confirmed = Boolean(payload.is_active);
+               checkbox.checked = confirmed;
+               syncLabel(confirmed);
+               if (statusEl) {
+                  statusEl.textContent = payload.message || 'Status tersimpan.';
+                  statusEl.className = 'small text-success fw-medium';
+                  window.setTimeout(function () {
+                     if (statusEl.textContent === (payload.message || 'Status tersimpan.')) {
+                        statusEl.textContent = '';
+                     }
+                  }, 2500);
+               }
+            } catch (_) {
+               checkbox.checked = !nextState;
+               syncLabel(!nextState);
+               if (statusEl) {
+                  statusEl.textContent = 'Gagal memperbarui status. Silakan coba lagi.';
+                  statusEl.className = 'small text-danger fw-medium';
+               }
+            } finally {
+               checkbox.disabled = false;
+            }
+         });
       });
    }
 
@@ -1319,6 +1393,7 @@
       initLiveAdminFilters();
       initMediaLibraryModal();
       initCatalogReorder();
+      initCatalogStatusSwitches();
       initSettingsTabs();
    }
 

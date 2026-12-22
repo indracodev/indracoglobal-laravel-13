@@ -24,6 +24,7 @@ class ProductController extends Controller
         $brandId = $request->integer('brand_id');
         $variantId = $request->integer('variant_id');
         $imageStatus = $request->string('image_status')->toString();
+        $status = $request->string('status')->toString();
         $search = trim($request->string('q')->toString());
 
         $brands = Brand::query()->orderBy('sort_order')->orderBy('id')->get();
@@ -31,6 +32,7 @@ class ProductController extends Controller
 
         $canDragReorder = $search === ''
             && ! in_array($imageStatus, ['missing', 'present'], true)
+            && ! in_array($status, ['active', 'inactive'], true)
             && (
                 $variantId > 0
                 || ($selectedBrand !== null && $selectedBrand->layout_type !== Brand::LAYOUT_SUPRESSO)
@@ -62,6 +64,12 @@ class ProductController extends Controller
             });
         } elseif ($imageStatus === 'present') {
             $query->whereNotNull('image')->where('image', '!=', '');
+        }
+
+        if ($status === 'active') {
+            $query->where('is_active', true);
+        } elseif ($status === 'inactive') {
+            $query->where('is_active', false);
         }
 
         if ($search !== '') {
@@ -114,6 +122,7 @@ class ProductController extends Controller
             'selectedBrandId' => $brandId > 0 ? $brandId : null,
             'selectedVariantId' => $variantId > 0 ? $variantId : null,
             'selectedImageStatus' => in_array($imageStatus, ['missing', 'present'], true) ? $imageStatus : '',
+            'selectedStatus' => in_array($status, ['active', 'inactive'], true) ? $status : '',
             'search' => $search,
             'canDragReorder' => $canDragReorder,
             'returnFilters' => $this->extractReturnFilters($request),
@@ -260,6 +269,13 @@ class ProductController extends Controller
             : $request->string('image_status')->toString();
         if (in_array($imageStatus, ['missing', 'present'], true)) {
             $params['image_status'] = $imageStatus;
+        }
+
+        $status = $request->has('return_status')
+            ? $request->string('return_status')->toString()
+            : $request->string('status')->toString();
+        if (in_array($status, ['active', 'inactive'], true)) {
+            $params['status'] = $status;
         }
 
         $q = trim($request->has('return_q')

@@ -43,7 +43,7 @@
             @endforeach
          </select>
       </div>
-      <div class="col-sm-6 col-lg-3">
+      <div class="col-sm-6 col-lg-2">
          <label for="filter_collection_id" class="form-label small text-body-secondary mb-1">Filter Koleksi / Seri</label>
          <select id="filter_collection_id" name="collection_id" class="form-select form-select-sm">
             <option value="">Semua Koleksi</option>
@@ -57,7 +57,7 @@
             @endforeach
          </select>
       </div>
-      <div class="col-sm-6 col-lg-2">
+      <div class="col-6 col-lg-2">
          <label for="filter_image_status" class="form-label small text-body-secondary mb-1">Status Media</label>
          <select id="filter_image_status" name="image_status" class="form-select form-select-sm">
             <option value="">Semua</option>
@@ -65,9 +65,17 @@
             <option value="present" @selected(($selectedImageStatus ?? '') === 'present')>Sudah Ada Ikon</option>
          </select>
       </div>
+      <div class="col-6 col-lg-1">
+         <label for="filter_status" class="form-label small text-body-secondary mb-1">Status</label>
+         <select id="filter_status" name="status" class="form-select form-select-sm">
+            <option value="">Semua</option>
+            <option value="active" @selected(($selectedStatus ?? '') === 'active')>Aktif</option>
+            <option value="inactive" @selected(($selectedStatus ?? '') === 'inactive')>Nonaktif</option>
+         </select>
+      </div>
       <div class="col-auto d-flex align-items-center gap-1" data-live-filter-actions>
          <button type="submit" class="btn btn-outline-primary btn-sm">Terapkan</button>
-         @if ($selectedBrandId || ($selectedCollectionId ?? null) || ($selectedImageStatus ?? '') !== '' || ($search ?? '') !== '')
+         @if ($selectedBrandId || ($selectedCollectionId ?? null) || ($selectedImageStatus ?? '') !== '' || ($selectedStatus ?? '') !== '' || ($search ?? '') !== '')
             <a href="{{ route('admin.product-variants.index') }}" class="btn btn-outline-secondary btn-sm">Atur Ulang</a>
          @endif
       </div>
@@ -156,9 +164,8 @@
                         </a>
                      </td>
                      <td>
-                        <x-admin.badge :tone="$variant->is_active ? 'success' : 'secondary'">
-                           {{ $variant->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </x-admin.badge>
+                        <x-admin.status-switch resource="product-variants" :id="$variant->id" :active="$variant->is_active"
+                           :label="$variant->rawTranslation('name', 'id')" />
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.product-variants.create', ['duplicate' => $variant->id]) }}"

@@ -33,6 +33,7 @@
                   <input type="hidden" name="return_brand_id" value="{{ $returnFilters['brand_id'] ?? '' }}">
                   <input type="hidden" name="return_collection_id" value="{{ $returnFilters['collection_id'] ?? '' }}">
                   <input type="hidden" name="return_image_status" value="{{ $returnFilters['image_status'] ?? '' }}">
+                  <input type="hidden" name="return_status" value="{{ $returnFilters['status'] ?? '' }}">
                   <input type="hidden" name="return_q" value="{{ $returnFilters['q'] ?? '' }}">
                   <input type="hidden" name="return_page" value="{{ $returnFilters['page'] ?? '' }}">
                @endif
