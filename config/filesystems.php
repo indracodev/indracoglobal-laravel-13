@@ -34,6 +34,14 @@ return [
             'driver' => 'local',
             'root' => storage_path('app/private'),
             'serve' => true,
+            'permissions' => [
+                'file' => [
+                    'private' => 0660,
+                ],
+                'dir' => [
+                    'private' => 0770,
+                ],
+            ],
             'throw' => false,
             'report' => false,
         ],

@@ -627,4 +627,27 @@ class ProductionReadinessAndAdminUxAuditTest extends TestCase
             ->assertOk()
             ->assertSee('/products/supresso');
     }
+
+    public function test_custom_auth_styled_error_pages_and_security_hardening_files_work(): void
+    {
+        $this->get('/id/halaman-tidak-ditemukan-uji')
+            ->assertNotFound()
+            ->assertSee('404')
+            ->assertSee('Halaman Tidak Ditemukan')
+            ->assertSee('assets/css/auth.css?v=', false)
+            ->assertSee('noindex, nofollow');
+
+        $this->get('/en/missing-page-test')
+            ->assertNotFound()
+            ->assertSee('404')
+            ->assertSee('Page Not Found')
+            ->assertSee('Back to Home');
+
+        $this->assertFileExists(storage_path('app/public/.htaccess'));
+        $htaccess = (string) file_get_contents(storage_path('app/public/.htaccess'));
+        $this->assertStringContainsString('php_flag engine off', $htaccess);
+
+        $robots = (string) file_get_contents(public_path('robots.txt'));
+        $this->assertStringContainsString('Sitemap:', $robots);
+    }
 }
