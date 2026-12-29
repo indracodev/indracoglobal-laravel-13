@@ -58,7 +58,7 @@ Aplikasi ini dibangun menggunakan:
 Agar gaya dan skrip tidak saling tercampur antar-area, wajib mematuhi pembagian berkas di `public/assets/css/` dan `public/assets/js/`:
 
 ### CSS (`public/assets/css/`)
-- **`indraco.css` (Global — semua layout: `app`, `admin`, `auth`, `link`):**
+- **`indraco.css` (Global — semua layout & halaman mandiri: `app`, `admin`, `auth`, `pages/links`, `pages/vcard`):**
   - Hanya untuk token tema terang/gelap (`--indraco-color`, `--indraco-color-secondary`, override `--bs-*`), aturan dasar `body`, utilitas aksesibilitas global (`.skip-link`), override `.pagination`, dan utilitas ekstensi framework generik (`.w-20`, `.w-80`, `.w-lg-auto`, `.bg-color`, `.last-vr-none`, `.btn-outline`, `.p-2-clamp`).
   - **Dilarang** menaruh selector spesifik halaman (seperti `#modal-search`, `.contact-*`, `.admin-*`, `.auth-*`) di `indraco.css`.
 - **`app.css` (Khusus halaman publik — `layouts/app.blade.php`):**
@@ -69,7 +69,7 @@ Agar gaya dan skrip tidak saling tercampur antar-area, wajib mematuhi pembagian 
   - Menampung seluruh CSS khusus halaman masuk (latar, overlay, `.auth-card`).
 
 ### JavaScript (`public/assets/js/`)
-- **`theme-switcher.js` & `page-progress.js` (Global — semua layout: `app`, `admin`, `auth`, `link`):**
+- **`theme-switcher.js` & `page-progress.js` (Global — semua layout & halaman mandiri: `app`, `admin`, `auth`, `pages/links`, `pages/vcard`):**
   - `theme-switcher.js`: pengalih tema global (`data-default-theme`, `[data-theme-invert]`, `[data-theme-toggle]`, `[data-theme-switcher]`, dan gambar adaptif `data-img-theme-*`).
   - `page-progress.js`: indikator progres pemuatan halaman global (`#page-load-progress`, `fixed-bottom`).
 - **`app.js` (Khusus halaman publik — `layouts/app.blade.php`):**

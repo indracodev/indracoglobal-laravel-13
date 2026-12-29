@@ -192,13 +192,18 @@ class VcardController extends Controller
      */
     private function validateVcard(Request $request, ?Vcard $vcard = null): array
     {
-        $rawSlug = trim($request->string('slug')->toString());
-        $fallbackName = trim($request->string('short_name')->toString());
+        $stripNewlines = static fn (string $value): string => trim(preg_replace('/[\r\n]+/', ' ', $value) ?? '');
+        $rawSlug = $stripNewlines($request->string('slug')->toString());
+        $fallbackName = $stripNewlines($request->string('short_name')->toString());
         $normalizedSlug = Str::slug($rawSlug !== '' ? $rawSlug : $fallbackName);
 
         $request->merge([
+            'short_name' => $fallbackName,
+            'full_name' => $stripNewlines($request->string('full_name')->toString()),
+            'job_title' => $stripNewlines($request->string('job_title')->toString()),
+            'phone' => $stripNewlines($request->string('phone')->toString()),
             'slug' => $normalizedSlug,
-            'email' => strtolower(trim($request->string('email')->toString())),
+            'email' => strtolower($stripNewlines($request->string('email')->toString())),
         ]);
 
         $slugRule = Rule::unique('vcards', 'slug');
@@ -211,7 +216,7 @@ class VcardController extends Controller
             'full_name' => ['required', 'string', 'max:160'],
             'job_title' => ['required', 'string', 'max:160'],
             'email' => ['required', 'email', 'max:191'],
-            'phone' => ['required', 'string', 'max:40', 'regex:/^[0-9+\-\s()]+$/'],
+            'phone' => ['required', 'string', 'max:40', 'regex:/^(?=.*\d)[0-9+\-\s()]+$/'],
             'slug' => ['required', 'string', 'max:80', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slugRule],
             'is_active' => ['required', 'boolean'],
             'photo' => MediaUploader::imageValidationRules(),

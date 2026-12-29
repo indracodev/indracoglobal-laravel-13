@@ -209,4 +209,59 @@ class VcardModuleTest extends TestCase
         $this->get('/vcard/rio')->assertNotFound();
         $this->get('/vcard/rio/contact.vcf')->assertNotFound();
     }
+
+    public function test_audit_hardening_demoted_login_bot_filter_vcf_headers_and_media_isolation(): void
+    {
+        Storage::fake('public');
+
+        // 1. Demoted authenticated user visiting /login is cleanly logged out (no 403 loop)
+        $demoted = $this->createUserWithRole(User::ROLE_NONE, 'demoted@indracoglobal.com');
+        $this->actingAs($demoted)
+            ->get('/login')
+            ->assertRedirect(route('login'));
+        $this->assertGuest();
+
+        // 2. Punctuation-only phone is rejected
+        $vcardAdmin = $this->createUserWithRole(User::ROLE_VCARD_ADMIN, 'vcard2@indracoglobal.com');
+        $this->actingAs($vcardAdmin)
+            ->post(route('admin.vcards.store'), [
+                'short_name' => 'Test',
+                'full_name' => 'Test User',
+                'job_title' => 'Staff',
+                'email' => 'test@indracoglobal.com',
+                'phone' => '---',
+                'slug' => 'test-user',
+                'is_active' => '1',
+            ])
+            ->assertSessionHasErrors('phone');
+
+        // 3. vCard photos are protected from MediaLibrary selection and consolidation
+        Storage::disk('public')->put('vcards/emp.webp', 'fake-image-bytes');
+        $this->assertNull(MediaLibrary::resolveSelectablePath('vcards/emp.webp'));
+        MediaLibrary::consolidatePublicMediaToSingleFolder('public');
+        Storage::disk('public')->assertExists('vcards/emp.webp');
+
+        // 4. Bot User-Agent does not inflate views_count, and VCF sends X-Robots-Tag + RFC line folding
+        $vcard = Vcard::query()->create([
+            'short_name' => 'BotCheck',
+            'full_name' => 'Karyawan Dengan Nama Sangat Panjang Sekali Untuk Pengujian Line Folding RFC 2426',
+            'job_title' => 'Manager',
+            'email' => 'botcheck@indracoglobal.com',
+            'phone' => '+62 812-3456-7890',
+            'slug' => 'bot-check',
+            'is_active' => true,
+        ]);
+
+        $this->withHeader('User-Agent', 'WhatsApp/2.23.20.0 A')
+            ->get('/vcard/bot-check')
+            ->assertOk();
+        $this->assertSame(0, $vcard->fresh()->views_count);
+
+        $vcf = $this->get('/vcard/bot-check/contact.vcf');
+        $vcf->assertOk();
+        $vcf->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        foreach (explode("\r\n", trim((string) $vcf->getContent())) as $line) {
+            $this->assertLessThanOrEqual(75, strlen($line), "VCF line exceeds 75 octets: {$line}");
+        }
+    }
 }

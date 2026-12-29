@@ -57,7 +57,7 @@ class AdminUserController extends Controller
             'password.min' => 'Kata sandi minimal harus :min karakter.',
         ]);
 
-        $role = $request->has('role')
+        $role = $request->filled('role')
             ? (string) $validated['role']
             : ($request->boolean('is_admin') ? User::ROLE_ADMIN : User::ROLE_NONE);
 
@@ -100,7 +100,7 @@ class AdminUserController extends Controller
         ]);
 
         $isSelf = $request->user()?->id === $user->id;
-        $nextRole = $request->has('role')
+        $nextRole = $request->filled('role')
             ? (string) $validated['role']
             : ($request->boolean('is_admin') ? User::ROLE_ADMIN : User::ROLE_NONE);
         $wantsFullAdmin = $nextRole === User::ROLE_ADMIN;
@@ -116,7 +116,7 @@ class AdminUserController extends Controller
             $lockedUser = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedUser->isFullAdmin() && ! $wantsFullAdmin) {
-                $adminCount = User::query()->where('is_admin', true)->lockForUpdate()->count();
+                $adminCount = User::query()->fullAdmins()->lockForUpdate()->count();
                 if ($adminCount <= 1) {
                     return 'Tidak dapat mencabut hak akses Administrator terakhir.';
                 }
@@ -159,10 +159,10 @@ class AdminUserController extends Controller
                 return null;
             }
 
-            if ($lockedUser->is_admin) {
-                $adminCount = User::query()->where('is_admin', true)->lockForUpdate()->count();
+            if ($lockedUser->isFullAdmin()) {
+                $adminCount = User::query()->fullAdmins()->lockForUpdate()->count();
                 if ($adminCount <= 1) {
-                    return 'Tidak dapat menghapus akun admin terakhir.';
+                    return 'Tidak dapat menghapus akun Administrator terakhir.';
                 }
             }
 

@@ -58,8 +58,14 @@ class Vcard extends Model
 
     public function telHref(): string
     {
-        $normalized = preg_replace('/[^0-9+]/', '', (string) $this->phone) ?? '';
+        $raw = trim((string) $this->phone);
+        $hasLeadingPlus = str_starts_with($raw, '+');
+        $digits = preg_replace('/[^0-9]/', '', $raw) ?? '';
 
-        return $normalized !== '' ? 'tel:'.$normalized : '#';
+        if ($digits === '') {
+            return '#';
+        }
+
+        return 'tel:'.($hasLeadingPlus ? '+' : '').$digits;
     }
 }

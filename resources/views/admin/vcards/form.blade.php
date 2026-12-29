@@ -174,7 +174,7 @@
 
                      <div class="col-12">
                         <label for="slug" class="form-label">Link Name (Slug URL)*</label>
-                        <div class="input-group">
+                        <div class="input-group has-validation">
                            <span class="input-group-text bg-body-tertiary text-body-secondary small">{{ $basePublicPrefix }}</span>
                            <input type="text" id="slug" name="slug"
                               class="form-control @error('slug') is-invalid @enderror"

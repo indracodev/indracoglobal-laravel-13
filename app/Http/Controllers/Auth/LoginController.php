@@ -62,9 +62,20 @@ class LoginController extends Controller
 
         if ($user->isVcardAdmin()) {
             $intended = (string) $request->session()->pull('url.intended', '');
+            $intendedHost = (string) parse_url($intended, PHP_URL_HOST);
             $intendedPath = (string) parse_url($intended, PHP_URL_PATH);
+            $baseUrl = rtrim($request->getBaseUrl(), '/');
 
-            if ($intended !== '' && (str_contains($intendedPath, '/admin/vcards') || str_contains($intendedPath, '/admin/profile'))) {
+            if ($baseUrl !== '' && str_starts_with($intendedPath, $baseUrl.'/')) {
+                $intendedPath = substr($intendedPath, strlen($baseUrl));
+            }
+
+            $sameHost = $intendedHost === '' || strcasecmp($intendedHost, $request->getHost()) === 0;
+            $allowedPath = $intendedPath === '/admin/vcards'
+                || str_starts_with($intendedPath, '/admin/vcards/')
+                || $intendedPath === '/admin/profile';
+
+            if ($intended !== '' && $sameHost && $allowedPath) {
                 return redirect()->to($intended);
             }
 

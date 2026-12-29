@@ -236,6 +236,10 @@ class MediaLibrary
             $normalized = substr($normalized, strlen('storage/'));
         }
 
+        if (str_starts_with($normalized, MediaUploader::VCARD_MEDIA_DIRECTORY.'/')) {
+            return null;
+        }
+
         $ext = strtolower(pathinfo($normalized, PATHINFO_EXTENSION));
         $allowedExts = $allowIco
             ? array_merge(self::IMAGE_EXTENSIONS, ['ico'])
@@ -632,7 +636,10 @@ class MediaLibrary
                 continue;
             }
 
-            if (str_starts_with($normalized, 'media/') && dirname($normalized) === 'media') {
+            if (
+                (str_starts_with($normalized, 'media/') && dirname($normalized) === 'media')
+                || str_starts_with($normalized, MediaUploader::VCARD_MEDIA_DIRECTORY.'/')
+            ) {
                 continue;
             }
 
@@ -762,7 +769,7 @@ class MediaLibrary
         usort($dirs, static fn (string $a, string $b): int => substr_count($b, '/') <=> substr_count($a, '/'));
         foreach ($dirs as $dir) {
             $cleanDir = trim($dir, '/');
-            if ($cleanDir === '' || $cleanDir === 'media') {
+            if ($cleanDir === '' || $cleanDir === 'media' || $cleanDir === MediaUploader::VCARD_MEDIA_DIRECTORY) {
                 continue;
             }
             if ($storage->allFiles($cleanDir) === [] && $storage->allDirectories($cleanDir) === []) {

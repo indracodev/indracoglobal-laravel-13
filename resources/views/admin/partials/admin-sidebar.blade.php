@@ -3,10 +3,15 @@
 @php
    $sidebarLogoLight = SiteData::brandingUrl('logo_main_light');
    $sidebarLogoDark = SiteData::brandingUrl('logo_main_dark');
-   $unreadCount = (int) ($unreadMessagesCount ?? 0);
    $isFullAdmin = (bool) auth()->user()?->isFullAdmin();
+   $unreadCount = $isFullAdmin ? (int) ($unreadMessagesCount ?? 0) : 0;
    $sidebarHomeRoute = auth()->user()?->defaultAdminRoute() ?? 'admin.dashboard';
 
+   $catalogGroups = [];
+   $isCatalogOpen = false;
+   $treeBranches = [];
+
+   if ($isFullAdmin) {
    $catalogGroups = [
        [
            'id' => 'navTreeConsumerProducts',
@@ -109,6 +114,7 @@
        $branch['open'] = request()->routeIs(...$patterns);
    }
    unset($branch);
+   }
 @endphp
 
 <aside class="admin-sidebar offcanvas-lg offcanvas-start bg-body border-end d-flex flex-column" tabindex="-1"

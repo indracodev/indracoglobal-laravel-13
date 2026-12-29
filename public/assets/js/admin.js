@@ -985,17 +985,25 @@
                   credentials: 'same-origin',
                   signal: activeAbort ? activeAbort.signal : undefined,
                });
+               if (response.redirected && response.url && response.url.indexOf('/login') !== -1) {
+                  window.location.href = response.url;
+                  return;
+               }
                if (!response.ok) return;
 
                const html = await response.text();
                const doc = new DOMParser().parseFromString(html, 'text/html');
 
                const nextResults = doc.querySelector('[data-live-filter-results]');
-               if (nextResults) {
-                  resultsEl.replaceChildren(...Array.from(nextResults.childNodes).map(function (node) {
-                     return document.importNode(node, true);
-                  }));
+               if (!nextResults) {
+                  if (doc.querySelector('form[action*="/login"]')) {
+                     window.location.href = response.url || '/login';
+                  }
+                  return;
                }
+               resultsEl.replaceChildren(...Array.from(nextResults.childNodes).map(function (node) {
+                  return document.importNode(node, true);
+               }));
 
                const currentActions = form.querySelector('[data-live-filter-actions]');
                const nextActions = doc.querySelector('form[data-live-filter-form] [data-live-filter-actions]');
@@ -1272,7 +1280,9 @@
             const wrapper = checkbox.closest('.form-switch');
             const labelEl = wrapper ? wrapper.querySelector('[data-status-label]') : null;
             const card = checkbox.closest('.card');
-            const statusEl = card ? card.querySelector('[data-sort-status]') : null;
+            const resultsContainer = checkbox.closest('[data-live-filter-results]');
+            const statusEl = (card ? card.querySelector('[data-sort-status]') : null)
+               || (resultsContainer ? resultsContainer.querySelector('[data-sort-status]') : null);
 
             function syncLabel(isActive) {
                if (!labelEl) return;
@@ -1336,6 +1346,20 @@
       root.querySelectorAll('img[' + attr + ']').forEach(function (img) {
          const target = img.getAttribute(attr);
          if (target) img.setAttribute('src', target);
+      });
+   }
+
+   function initConfirmForms() {
+      if (document.body.dataset.confirmFormsBound === 'true') return;
+      document.body.dataset.confirmFormsBound = 'true';
+
+      document.addEventListener('submit', function (event) {
+         const form = event.target;
+         if (!(form instanceof HTMLFormElement)) return;
+         const message = form.getAttribute('data-confirm');
+         if (message && !window.confirm(message)) {
+            event.preventDefault();
+         }
       });
    }
 
@@ -1444,7 +1468,8 @@
       if (removePhotoCheckbox && photoPreview) {
          const originalSrc = photoPreview.getAttribute('src') || '';
          const originalClass = photoPreview.className;
-         removePhotoCheckbox.addEventListener('change', function () {
+
+         function syncRemovePreview() {
             if (removePhotoCheckbox.checked) {
                const light = photoPreview.getAttribute('data-fallback-light') || '';
                const dark = photoPreview.getAttribute('data-fallback-dark') || light;
@@ -1460,7 +1485,12 @@
                photoPreview.className = originalClass;
                photoPreview.src = originalSrc;
             }
-         });
+         }
+
+         removePhotoCheckbox.addEventListener('change', syncRemovePreview);
+         if (removePhotoCheckbox.checked) {
+            syncRemovePreview();
+         }
       }
    }
 
@@ -1530,6 +1560,7 @@
       initMediaLibraryModal();
       initCatalogReorder();
       initCatalogStatusSwitches();
+      initConfirmForms();
       initCopyButtons();
       initVcardForm();
       initSettingsTabs();

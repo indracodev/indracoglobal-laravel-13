@@ -7,6 +7,7 @@ use App\Models\DailySearchQuery;
 use App\Models\Download;
 use App\Models\NewsArticle;
 use App\Models\SiteLink;
+use App\Models\Vcard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -181,6 +182,31 @@ class SiteAnalytics
             $article->views_count = (int) $article->views_count + 1;
         } catch (Throwable) {
             // Abaikan error pencatatan agar halaman berita tetap tampil normal.
+        }
+    }
+
+    public static function recordVcardView(Request $request, Vcard $vcard): void
+    {
+        if (self::isBot($request->userAgent())) {
+            return;
+        }
+
+        $today = today()->toDateString();
+        $hash = self::visitorHash($request, $today);
+        $dedupKey = "analytics:vcard:{$vcard->id}:{$hash}";
+
+        if (! self::claimOnce($request, $dedupKey, 30 * 60)) {
+            return;
+        }
+
+        try {
+            Vcard::query()
+                ->whereKey($vcard->id)
+                ->increment('views_count');
+
+            $vcard->views_count = (int) $vcard->views_count + 1;
+        } catch (Throwable) {
+            // Abaikan error pencatatan agar halaman vCard tetap tampil normal.
         }
     }
 

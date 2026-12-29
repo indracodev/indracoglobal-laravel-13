@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Vcard;
+use App\Support\SiteAnalytics;
 use App\Support\SiteData;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -14,11 +15,7 @@ class VcardController extends Controller
     {
         abort_unless($vcard->is_active, 404);
 
-        $sessionKey = 'vcard_viewed_'.$vcard->id;
-        if (! $request->session()->has($sessionKey)) {
-            $vcard->increment('views_count');
-            $request->session()->put($sessionKey, true);
-        }
+        SiteAnalytics::recordVcardView($request, $vcard);
 
         return view('pages.vcard', [
             'vcard' => $vcard,
@@ -31,7 +28,7 @@ class VcardController extends Controller
         abort_unless($vcard->is_active, 404);
 
         $companyName = SiteData::setting('company_name', 'id', 'PT INDRACO GLOBAL INDONESIA');
-        $officePhone = SiteData::setting('phone', 'id', '');
+        $officePhone = $this->sanitizePhone(SiteData::setting('phone', 'id', ''));
         $address = SiteData::setting('address', 'id', '');
         $website = SiteData::setting('url', 'id', rtrim((string) config('app.url'), '/'));
 
@@ -49,7 +46,7 @@ class VcardController extends Controller
         ];
 
         if ($officePhone !== '') {
-            $lines[] = 'TEL;TYPE=WORK,VOICE:'.$this->sanitizePhone($officePhone);
+            $lines[] = 'TEL;TYPE=WORK,VOICE:'.$officePhone;
         }
 
         $lines[] = 'EMAIL;TYPE=WORK,INTERNET:'.$this->escapeVcf($vcard->email);
@@ -65,13 +62,15 @@ class VcardController extends Controller
         $lines[] = 'REV:'.now()->utc()->format('Ymd\THis\Z');
         $lines[] = 'END:VCARD';
 
-        $content = implode("\r\n", $lines)."\r\n";
+        $folded = array_map(fn (string $line): string => $this->foldVcfLine($line), $lines);
+        $content = implode("\r\n", $folded)."\r\n";
         $safeFilename = preg_replace('/[^a-z0-9\-]/', '', strtolower($vcard->slug)) ?: 'contact';
 
         return response($content, 200, [
             'Content-Type' => 'text/vcard; charset=UTF-8',
             'Content-Disposition' => 'attachment; filename="'.$safeFilename.'.vcf"',
             'X-Content-Type-Options' => 'nosniff',
+            'X-Robots-Tag' => 'noindex, nofollow',
         ]);
     }
 
@@ -104,5 +103,36 @@ class VcardController extends Controller
         $clean = preg_replace('/[^0-9+\-\s()]/', '', trim($value)) ?? '';
 
         return trim($clean);
+    }
+
+    /**
+     * Fold a vCard content line to max 75 octets per RFC 2425 / RFC 2426 without splitting multi-byte UTF-8 chars.
+     */
+    private function foldVcfLine(string $line): string
+    {
+        if (strlen($line) <= 75) {
+            return $line;
+        }
+
+        $chunks = [];
+        $current = '';
+        $limit = 75;
+        $chars = preg_split('//u', $line, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        foreach ($chars as $char) {
+            if (strlen($current.$char) > $limit) {
+                $chunks[] = $current;
+                $current = $char;
+                $limit = 74; // continuation line has 1 leading space octet
+            } else {
+                $current .= $char;
+            }
+        }
+
+        if ($current !== '') {
+            $chunks[] = $current;
+        }
+
+        return implode("\r\n ", $chunks);
     }
 }

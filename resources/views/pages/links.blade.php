@@ -65,6 +65,11 @@
    <link rel="stylesheet" href="{{ asset('assets/fonts/myFont.css') }}">
    <link rel="stylesheet" href="{{ SiteData::assetUrl('assets/css/indraco.css') }}">
    <style>
+      body.links-page {
+         height: 100dvh;
+         min-height: 100dvh;
+      }
+
       .container {
          width: 100%;
          max-width: 480px;
@@ -104,14 +109,14 @@
    </style>
 </head>
 
-<body class="d-flex flex-column vh-100 overflow-hidden bg-body">
+<body class="links-page d-flex flex-column overflow-hidden bg-body">
    @include('partials.page-progress')
    <a href="#main-content"
       class="skip-link visually-hidden-focusable btn btn-primary btn-sm">{{ __('ui.skip_to_content') }}</a>
 
    <header class="py-3 py-md-5">
       <div class="container d-flex align-items-center justify-content-center">
-         <a href="{{ route('links') }}" class="text-decoration-none d-inline-flex align-items-center"
+         <a href="{{ route('links', ['locale' => app()->getLocale()]) }}" class="text-decoration-none d-inline-flex align-items-center"
             aria-label="{{ __('ui.links.heading') }}">
             <img src="{{ $logoLight }}" data-img-theme-light="{{ $logoLight }}"
                data-img-theme-dark="{{ $logoDark }}" alt="Logo {{ $siteName }}" class="h-auto"
@@ -128,7 +133,7 @@
             @forelse ($links as $link)
                <li class="nav-item">
                   <div class="container">
-                     <a href="{{ route('links.redirect', ['siteLink' => $link]) }}"
+                     <a href="{{ route('links.redirect', ['locale' => app()->getLocale(), 'siteLink' => $link]) }}"
                         @if ($link->open_in_new_tab) target="_blank" rel="noopener noreferrer" @endif
                         class="link-body-emphasis text-decoration-none link-opacity-50-hover py-3 d-flex align-items-center gap-3">
                         <div class="flex-grow-1">{{ $link->title }}</div>

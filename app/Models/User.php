@@ -6,6 +6,7 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -64,6 +65,21 @@ class User extends Authenticatable
     public function isFullAdmin(): bool
     {
         return $this->resolvedRole() === self::ROLE_ADMIN;
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeFullAdmins(Builder $query): Builder
+    {
+        return $query->where(static function (Builder $q): void {
+            $q->where('role', self::ROLE_ADMIN)
+                ->orWhere(static function (Builder $legacy): void {
+                    $legacy->where('is_admin', true)
+                        ->where('role', '!=', self::ROLE_VCARD_ADMIN);
+                });
+        });
     }
 
     public function isVcardAdmin(): bool

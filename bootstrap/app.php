@@ -10,6 +10,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -30,9 +31,20 @@ return Application::configure(basePath: dirname(__DIR__))
             'track.views' => TrackPageView::class,
         ]);
 
-        $middleware->redirectUsersTo(static fn (Request $request): string => route(
-            $request->user()?->defaultAdminRoute() ?? 'admin.dashboard',
-        ));
+        $middleware->redirectUsersTo(static function (Request $request): string {
+            $user = $request->user();
+            if ($user !== null && ! $user->canAccessAdminPanel()) {
+                Auth::logout();
+                if ($request->hasSession()) {
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+                }
+
+                return route('login');
+            }
+
+            return route($user?->defaultAdminRoute() ?? 'admin.dashboard');
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

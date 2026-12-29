@@ -132,7 +132,8 @@ class AppServiceProvider extends ServiceProvider
         });
 
         View::composer('admin.partials.admin-sidebar', function (BladeView $view): void {
-            $view->with('unreadMessagesCount', SiteData::unreadMessagesCount());
+            $count = auth()->user()?->isFullAdmin() ? SiteData::unreadMessagesCount() : 0;
+            $view->with('unreadMessagesCount', $count);
         });
     }
 }

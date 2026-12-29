@@ -20,8 +20,9 @@ class AdminUserSeeder extends Seeder
         $user = User::query()->firstOrNew(['email' => $email]);
 
         if ($user->exists) {
-            if (! $user->is_admin) {
-                $user->forceFill(['is_admin' => true])->save();
+            if (! $user->isFullAdmin()) {
+                $user->assignRole(User::ROLE_ADMIN);
+                $user->save();
             }
 
             return;
@@ -31,7 +32,8 @@ class AdminUserSeeder extends Seeder
             'name' => 'Administrator INDRACO',
             'password' => $password,
             'email_verified_at' => now(),
-            'is_admin' => true,
-        ])->save();
+        ]);
+        $user->assignRole(User::ROLE_ADMIN);
+        $user->save();
     }
 }

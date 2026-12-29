@@ -185,9 +185,9 @@
                               <i class="bi bi-pencil me-1" aria-hidden="true"></i>Ubah
                            </a>
                            <form method="post"
-                              action="{{ route('admin.vcards.destroy', array_filter(['vcard' => $vcard->id, 'q' => $search ?: null, 'status' => $selectedStatus ?: null, 'per_page' => $perPage !== 12 ? $perPage : null])) }}"
+                              action="{{ route('admin.vcards.destroy', array_filter(['vcard' => $vcard->id, 'q' => $search !== '' ? $search : null, 'status' => $selectedStatus !== '' ? $selectedStatus : null, 'per_page' => $perPage !== 12 ? $perPage : null], static fn (mixed $v): bool => $v !== null)) }}"
                               class="d-inline"
-                              onsubmit="return confirm('Hapus vCard {{ addslashes($vcard->full_name) }}?')">
+                              data-confirm="Hapus vCard {{ $vcard->full_name }}?">
                               @csrf
                               @method('DELETE')
                               <button type="submit" class="btn btn-outline-danger btn-sm"

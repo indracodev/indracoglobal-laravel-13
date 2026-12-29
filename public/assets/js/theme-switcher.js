@@ -1,6 +1,6 @@
 /**
  * ==========================================================================
- * Script Global Pengalih Tema Bootstrap 5.3 (Semua Layout: app, admin, auth, link)
+ * Script Global Pengalih Tema Bootstrap 5.3 (Layout: app, admin, auth & halaman mandiri)
  * Tema awal mengikuti pengaturan admin (data-default-theme pada <html>),
  * tersinkron dengan localStorage, elemen tema terbalik ([data-theme-invert]),
  * tombol toggle, dropdown tema, serta gambar adaptif tema.
