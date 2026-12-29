@@ -1,47 +1,228 @@
 /* ==========================================================================
-   Gaya Khusus Halaman Autentikasi / Masuk (layouts/auth.blade.php)
+   Gaya Halaman Autentikasi & Error (layouts/auth.blade.php & errors/layout.blade.php)
+   Memprioritaskan variabel bawaan Bootstrap 5.3 (--bs-*) & identitas INDRACO
+   (#01645b & #fd4f00).
    ========================================================================== */
+
+:root,
+[data-bs-theme="light"] {
+   --bs-body-font-size: 0.875rem;
+   --bs-body-line-height: 1.45;
+   --bs-border-radius-sm: 0.375rem;
+   --bs-border-radius: 0.5rem;
+   --bs-border-radius-lg: 0.75rem;
+   --bs-border-radius-xl: 1rem;
+   --bs-border-radius-pill: 50rem;
+
+   --bs-primary: #01645b;
+   --bs-primary-rgb: 1, 100, 91;
+   --bs-primary-bg-subtle: #e4f3f1;
+   --bs-link-color: #01645b;
+   --bs-link-hover-color: #014d46;
+   --bs-focus-ring-color: rgba(1, 100, 91, 0.16);
+   --bs-secondary-bg: #f7fafa;
+   --bs-border-color: rgba(15, 35, 33, 0.14);
+   --bs-box-shadow: 0 12px 36px rgba(15, 35, 33, 0.1), 0 2px 8px rgba(15, 35, 33, 0.05);
+
+   --auth-primary-hover: #014d46;
+   --auth-primary-light: #0a8276;
+   --auth-card-bg: rgba(255, 255, 255, 0.96);
+   --auth-overlay-start: rgba(244, 247, 246, 0.45);
+   --auth-overlay-mid: rgba(244, 247, 246, 0.82);
+   --auth-overlay-end: rgba(244, 247, 246, 0.96);
+}
+
+[data-bs-theme="dark"] {
+   --bs-primary: #149688;
+   --bs-primary-rgb: 20, 150, 136;
+   --bs-primary-bg-subtle: rgba(20, 150, 136, 0.2);
+   --bs-link-color: #4fd1c5;
+   --bs-link-hover-color: #81e6d9;
+   --bs-focus-ring-color: rgba(20, 150, 136, 0.24);
+   --bs-secondary-bg: #1f2c2e;
+   --bs-border-color: rgba(255, 255, 255, 0.14);
+   --bs-box-shadow: 0 16px 42px rgba(0, 0, 0, 0.45);
+
+   --auth-primary-hover: #1ab3a2;
+   --auth-primary-light: #26c4b3;
+   --auth-card-bg: rgba(24, 34, 36, 0.95);
+   --auth-overlay-start: rgba(16, 23, 24, 0.55);
+   --auth-overlay-mid: rgba(16, 23, 24, 0.86);
+   --auth-overlay-end: rgba(16, 23, 24, 0.96);
+}
 
 body {
    background-image: var(--auth-bg-image, url("../images/bg-bambe.jpg"));
    background-repeat: no-repeat;
    background-position: center;
    background-size: cover;
+   font-size: var(--bs-body-font-size);
+   line-height: var(--bs-body-line-height);
 
    &::after {
       content: "";
       position: fixed;
       inset: 0;
-      background-image: radial-gradient(rgba(var(--bs-body-bg-rgb), 0), rgba(var(--bs-body-bg-rgb), .75), rgba(var(--bs-body-bg-rgb), 1));
-      background-repeat: no-repeat;
-      background-position: center;
-      background-size: cover;
-      backdrop-filter: blur(2px);
+      background-image: radial-gradient(circle at 50% 35%, var(--auth-overlay-start), var(--auth-overlay-mid) 58%, var(--auth-overlay-end) 100%);
+      backdrop-filter: blur(4px);
       z-index: -1;
    }
 }
 
 .auth-card {
    width: 100%;
-   max-width: 420px;
+   max-width: 24.5rem;
+   animation: authCardIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-card h1,
+.auth-card .h4 {
+   font-size: 1.15rem;
+   letter-spacing: -0.015em;
+}
+
+.auth-card .small,
+.auth-card small {
+   font-size: 0.78125rem;
+}
+
+@keyframes authCardIn {
+   from {
+      opacity: 0;
+      transform: translateY(10px);
+   }
+
+   to {
+      opacity: 1;
+      transform: translateY(0);
+   }
 }
 
 .auth-login-card {
-   border-top: 3px solid var(--indraco-color);
-   box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.08);
+   --bs-card-bg: var(--auth-card-bg);
+   --bs-card-border-radius: var(--bs-border-radius-xl);
+   box-shadow: var(--bs-box-shadow);
+   backdrop-filter: blur(12px);
+   overflow: hidden;
+   position: relative;
 }
 
-[data-bs-theme="dark"] .auth-login-card {
-   box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.35);
+/* Aksen tipis gradasi identitas perusahaan #01645b → #fd4f00 */
+.auth-login-card::before {
+   content: "";
+   display: block;
+   height: 3px;
+   background: linear-gradient(90deg, #01645b 0%, #0b877b 62%, #fd4f00 100%);
 }
 
 .auth-icon-badge {
-   width: 2.5rem;
-   height: 2.5rem;
-   border-radius: var(--bs-border-radius);
+   width: 2.35rem;
+   height: 2.35rem;
+   border-radius: var(--bs-border-radius-lg);
    display: inline-flex;
    align-items: center;
    justify-content: center;
    flex-shrink: 0;
-   font-size: 1.15rem;
+   font-size: 1.05rem;
+}
+
+.auth-hero-badge {
+   background: linear-gradient(135deg, var(--bs-primary) 0%, var(--auth-primary-light) 100%);
+   color: #ffffff;
+   box-shadow: 0 5px 12px rgba(var(--bs-primary-rgb), 0.28);
+}
+
+.auth-login-card .form-label {
+   font-size: 0.8125rem;
+   font-weight: 500;
+   margin-bottom: 0.35rem;
+}
+
+.auth-login-card .input-group-text {
+   background-color: var(--bs-secondary-bg);
+   color: var(--bs-secondary-color);
+   font-size: 0.8125rem;
+}
+
+.auth-login-card .form-control {
+   font-size: 0.8125rem;
+   padding-top: 0.45rem;
+   padding-bottom: 0.45rem;
+   transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.auth-login-card .form-control:focus,
+.auth-login-card .form-check-input:focus {
+   border-color: var(--bs-primary);
+   box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color);
+}
+
+.auth-login-card .form-check-input:checked {
+   background-color: var(--bs-primary);
+   border-color: var(--bs-primary);
+}
+
+.auth-password-toggle {
+   background-color: var(--bs-secondary-bg);
+   border-color: var(--bs-border-color);
+   color: var(--bs-secondary-color);
+   transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.auth-password-toggle:hover,
+.auth-password-toggle:focus-visible {
+   color: var(--bs-link-color);
+   background-color: var(--bs-secondary-bg);
+   border-color: var(--bs-border-color);
+}
+
+.auth-login-card .btn-primary {
+   --bs-btn-bg: var(--bs-primary);
+   --bs-btn-border-color: var(--bs-primary);
+   --bs-btn-hover-bg: var(--auth-primary-hover);
+   --bs-btn-hover-border-color: var(--auth-primary-hover);
+   --bs-btn-active-bg: var(--auth-primary-hover);
+   --bs-btn-active-border-color: var(--auth-primary-hover);
+   --bs-btn-font-size: 0.8125rem;
+   padding-top: 0.5rem;
+   padding-bottom: 0.5rem;
+   font-weight: 600;
+   transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.auth-login-card .btn-primary:hover {
+   box-shadow: 0 6px 16px rgba(var(--bs-primary-rgb), 0.32);
+   transform: translateY(-1px);
+}
+
+.auth-login-card .btn-outline-secondary {
+   --bs-btn-bg: var(--bs-secondary-bg);
+   --bs-btn-color: var(--bs-body-color);
+   --bs-btn-border-color: var(--bs-border-color);
+   --bs-btn-hover-bg: var(--bs-primary-bg-subtle);
+   --bs-btn-hover-color: var(--bs-link-color);
+   --bs-btn-hover-border-color: var(--bs-primary);
+}
+
+.auth-back-link {
+   color: var(--bs-secondary-color);
+   transition: color 0.18s ease;
+}
+
+.auth-back-link:hover,
+.auth-back-link:focus-visible {
+   color: var(--indraco-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+   .auth-card,
+   .auth-login-card .btn-primary,
+   .auth-login-card .form-control {
+      animation: none !important;
+      transition: none !important;
+   }
+
+   .auth-login-card .btn-primary:hover {
+      transform: none !important;
+   }
 }

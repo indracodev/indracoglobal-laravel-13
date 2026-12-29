@@ -8,13 +8,15 @@
 @section('content')
    @include('admin.partials.flash-alerts')
 
-   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-      <div>
-         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2">
-            <i class="bi bi-gear text-primary" aria-hidden="true"></i>
-            <span>Pengaturan Struktural &amp; Situs</span>
-         </h1>
-         <p class="text-body-secondary small mb-0">Kelola informasi perusahaan, identitas visual &amp; logo, SEO, konfigurasi global, dan notifikasi surel.</p>
+   <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div class="d-flex align-items-center gap-3">
+         <span class="admin-hero-badge" aria-hidden="true">
+            <i class="bi bi-gear"></i>
+         </span>
+         <div>
+            <h1 class="h4 fw-bold mb-0">Pengaturan Struktural &amp; Situs</h1>
+            <p class="text-body-secondary small mb-0">Kelola informasi perusahaan, identitas visual &amp; logo, SEO, konfigurasi global, dan notifikasi surel.</p>
+         </div>
       </div>
       <div class="d-flex flex-wrap align-items-center gap-2">
          <a href="{{ route('admin.media.index') }}" class="btn btn-outline-secondary btn-sm">
@@ -259,7 +261,7 @@
                               : $previewUrl;
                         @endphp
                         <div class="col-12 col-md-6">
-                           <div class="border rounded p-3 h-100 d-flex flex-column gap-2" data-media-picker
+                           <div class="h-100 d-flex flex-column gap-2" data-media-picker
                               data-directory="branding" data-profile="{{ $settingProfile }}"
                               data-allow-ico="{{ $setting->key === 'site_favicon' ? '1' : '0' }}"
                               data-initial-path="{{ $effectiveSettingPath }}">
@@ -270,7 +272,7 @@
                                  </x-admin.badge>
                               </div>
 
-                              <div class="border rounded d-flex align-items-center justify-content-center p-3 {{ $isDarkPreview ? 'bg-dark' : 'bg-light' }}"
+                              <div class="rounded d-flex align-items-center justify-content-center p-3 {{ $isDarkPreview ? 'bg-dark' : 'bg-light' }}"
                                  style="min-height: 92px;" data-media-preview-wrap>
                                  <img src="{{ $effectivePreviewUrl }}" alt="Pratinjau {{ $label }}"
                                     class="{{ $isWide ? 'img-fluid rounded' : 'object-fit-contain' }} {{ $effectivePreviewUrl === '' ? 'd-none' : '' }}"

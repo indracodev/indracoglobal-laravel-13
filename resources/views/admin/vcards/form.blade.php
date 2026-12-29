@@ -8,7 +8,8 @@
    $noImgLight = asset('assets/images/no-image.png');
    $noImgDark = asset('assets/images/no-image-invert.png');
    $maxUploadMb = rtrim(rtrim(number_format(SiteData::mediaUploadMaxKb() / 1024, 1, ',', ''), '0'), ',');
-   $basePublicPrefix = rtrim(url('/vcard'), '/').'/';
+   $basePublicHost = (string) (parse_url(url('/'), PHP_URL_HOST) ?: '');
+   $basePublicFullPrefix = rtrim(url('/vcard'), '/').'/';
 @endphp
 
 @section('title', $isEdit ? 'Ubah vCard' : 'Tambah vCard')
@@ -17,15 +18,17 @@
 @section('content')
    @include('admin.partials.flash-alerts')
 
-   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-      <div>
-         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2">
-            <i class="bi bi-person-vcard text-primary" aria-hidden="true"></i>
-            <span>{{ $isEdit ? 'Ubah vCard Karyawan' : 'Tambah vCard Karyawan' }}</span>
-         </h1>
-         <p class="text-body-secondary small mb-0">
-            Lengkapi identitas kontak karyawan untuk ditampilkan pada halaman kartu nama digital.
-         </p>
+   <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div class="d-flex align-items-center gap-3">
+         <span class="admin-hero-badge" aria-hidden="true">
+            <i class="bi bi-person-vcard"></i>
+         </span>
+         <div>
+            <h1 class="h4 fw-bold mb-0">{{ $isEdit ? 'Ubah vCard Karyawan' : 'Tambah vCard Karyawan' }}</h1>
+            <p class="text-body-secondary small mb-0">
+               Lengkapi identitas kontak karyawan untuk ditampilkan pada halaman kartu nama digital.
+            </p>
+         </div>
       </div>
       <div class="d-flex align-items-center gap-2">
          @if ($isEdit)
@@ -51,7 +54,7 @@
             <div class="row g-4 align-items-start">
                {{-- Kolom Foto Profil --}}
                <div class="col-lg-4">
-                  <div class="border rounded p-3 text-center bg-body-tertiary">
+                  <div class="rounded-3 p-3 text-center bg-body-secondary">
                      <div class="admin-vcard-avatar admin-vcard-avatar-lg mx-auto mb-3 border bg-body">
                         <img src="{{ $photoUrl ?? $noImgLight }}"
                            @if (! $photoUrl)
@@ -174,8 +177,13 @@
 
                      <div class="col-12">
                         <label for="slug" class="form-label">Link Name (Slug URL)*</label>
-                        <div class="input-group has-validation">
-                           <span class="input-group-text bg-body-tertiary text-body-secondary small">{{ $basePublicPrefix }}</span>
+                        <div class="input-group @error('slug') has-validation @enderror">
+                           <span class="input-group-text text-body-secondary">
+                              @if ($basePublicHost !== '')
+                                 <span class="d-none d-sm-inline">{{ $basePublicHost }}</span>
+                              @endif
+                              <span>/vcard/</span>
+                           </span>
                            <input type="text" id="slug" name="slug"
                               class="form-control @error('slug') is-invalid @enderror"
                               value="{{ old('slug', $vcard->slug) }}" required maxlength="80"
@@ -188,7 +196,7 @@
                            @enderror
                         </div>
                         <div id="slug-help" class="form-text">
-                           Gunakan huruf kecil, angka, atau tanda hubung (<code>-</code>), misal <code>anggit</code> atau <code>rio-chandra</code>.
+                           URL penuh: <code class="text-break">{{ $basePublicFullPrefix }}{{ old('slug', $vcard->slug) ?: 'nama-karyawan' }}</code> &mdash; gunakan huruf kecil, angka, atau tanda hubung (<code>-</code>).
                         </div>
                      </div>
                   </div>

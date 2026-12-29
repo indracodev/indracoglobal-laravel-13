@@ -158,35 +158,35 @@
             {{-- Ringkasan Angka --}}
             <div class="row g-2 mb-3 small">
                <div class="col-6 col-md-4 col-lg">
-                  <div class="border rounded p-2 bg-body-tertiary">
+                  <div class="rounded p-2 bg-body-secondary">
                      <div class="text-body-secondary">Merek Baru / Diubah</div>
                      <div class="fw-semibold fs-6">{{ count($brandCreate) }} baru &middot; {{ count($brandUpdate) }} ubah</div>
                      <div class="text-body-secondary">{{ $brandUnchanged }} tidak berubah</div>
                   </div>
                </div>
                <div class="col-6 col-md-4 col-lg">
-                  <div class="border rounded p-2 bg-body-tertiary">
+                  <div class="rounded p-2 bg-body-secondary">
                      <div class="text-body-secondary">Varian Baru / Diubah</div>
                      <div class="fw-semibold fs-6">{{ count($varCreate) }} baru &middot; {{ count($varUpdate) }} ubah</div>
                      <div class="text-body-secondary">{{ $varUnchanged }} tidak berubah</div>
                   </div>
                </div>
                <div class="col-6 col-md-4 col-lg">
-                  <div class="border rounded p-2 bg-body-tertiary">
+                  <div class="rounded p-2 bg-body-secondary">
                      <div class="text-body-secondary">SKU Baru / Diubah</div>
                      <div class="fw-semibold fs-6">{{ count($prodCreate) }} baru &middot; {{ count($prodUpdate) }} ubah</div>
                      <div class="text-body-secondary">{{ $prodUnchanged }} tidak berubah</div>
                   </div>
                </div>
                <div class="col-6 col-md-6 col-lg">
-                  <div class="border rounded p-2 bg-body-tertiary">
+                  <div class="rounded p-2 bg-body-secondary">
                      <div class="text-body-secondary">Total Perubahan</div>
                      <div class="fw-semibold fs-6 text-primary">{{ $totalChanges }} baris</div>
                      <div class="text-body-secondary">Siap diterapkan</div>
                   </div>
                </div>
                <div class="col-12 col-md-6 col-lg">
-                  <div class="border rounded p-2 bg-body-tertiary">
+                  <div class="rounded p-2 bg-body-secondary">
                      <div class="text-body-secondary">Kesalahan Validasi</div>
                      <div class="fw-semibold fs-6 {{ $errorsList !== [] ? 'text-danger' : 'text-success' }}">
                         {{ count($errorsList) }} error

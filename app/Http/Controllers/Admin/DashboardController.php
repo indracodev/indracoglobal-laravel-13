@@ -19,6 +19,11 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    /**
+     * @var list<int>
+     */
+    private const array TREND_DAY_OPTIONS = [14, 30, 90];
+
     public function redirectToDashboard(Request $request): RedirectResponse
     {
         return redirect()->route($request->user()?->defaultAdminRoute() ?? 'admin.dashboard');
@@ -29,13 +34,19 @@ class DashboardController extends Controller
         return response()->noContent();
     }
 
-    public function index(): View
+    public function index(Request $request): View
     {
         $today = today();
         $todayStr = $today->toDateString();
         $thirtyDaysAgo = $today->copy()->subDays(29);
         $thirtyDaysAgoStr = $thirtyDaysAgo->toDateString();
-        $fourteenDaysAgoStr = $today->copy()->subDays(13)->toDateString();
+        $prevSixtyDaysAgoStr = $today->copy()->subDays(59)->toDateString();
+        $prevThirtyOneDaysAgoStr = $today->copy()->subDays(30)->toDateString();
+
+        $rawDays = (int) $request->input('days', 14);
+        $trendDays = in_array($rawDays, self::TREND_DAY_OPTIONS, true) ? $rawDays : 14;
+        $trendStart = $today->copy()->subDays($trendDays - 1);
+        $trendStartStr = $trendStart->toDateString();
 
         $todayTotals = DailyPageView::query()
             ->where('visit_date', $todayStr)
@@ -47,46 +58,94 @@ class DashboardController extends Controller
             ->selectRaw('COALESCE(SUM(views), 0) as total_views, COALESCE(SUM(unique_visitors), 0) as total_unique')
             ->first();
 
+        $prev30Views = (int) (DailyPageView::query()
+            ->whereBetween('visit_date', [$prevSixtyDaysAgoStr, $prevThirtyOneDaysAgoStr])
+            ->selectRaw('COALESCE(SUM(views), 0) as total_views')
+            ->value('total_views') ?? 0);
+
+        $views30d = (int) ($last30Totals?->total_views ?? 0);
+        $viewsGrowthPct = $prev30Views > 0
+            ? (int) round((($views30d - $prev30Views) / $prev30Views) * 100)
+            : null;
+
         $trendRows = DailyPageView::query()
-            ->where('visit_date', '>=', $fourteenDaysAgoStr)
+            ->where('visit_date', '>=', $trendStartStr)
             ->selectRaw('visit_date, SUM(views) as total_views, SUM(unique_visitors) as total_unique')
             ->groupBy('visit_date')
             ->orderBy('visit_date')
             ->get()
             ->keyBy(static fn (DailyPageView $row): string => substr((string) $row->getRawOriginal('visit_date'), 0, 10));
 
+        // 14 hari → 14 batang harian; 30 hari → 15 batang per 2 hari; 90 hari → 15 batang per 6 hari
+        $bucketSize = match ($trendDays) {
+            30 => 2,
+            90 => 6,
+            default => 1,
+        };
+        $bucketCount = (int) ceil($trendDays / $bucketSize);
+
         $dailyTrend = [];
-        $maxDailyViews = 0;
+        $maxBucketViews = 0;
         $trendTotalViews = 0;
         $trendTotalUnique = 0;
 
-        for ($i = 13; $i >= 0; $i--) {
-            $day = $today->copy()->subDays($i);
-            $key = $day->toDateString();
-            $row = $trendRows->get($key);
-            $views = (int) ($row?->total_views ?? 0);
-            $unique = (int) ($row?->total_unique ?? 0);
+        for ($b = 0; $b < $bucketCount; $b++) {
+            $offsetStart = $b * $bucketSize;
+            $offsetEnd = min($trendDays - 1, $offsetStart + $bucketSize - 1);
+            $startDay = $trendStart->copy()->addDays($offsetStart);
+            $endDay = $trendStart->copy()->addDays($offsetEnd);
 
-            $maxDailyViews = max($maxDailyViews, $views);
+            $views = 0;
+            $unique = 0;
+            for ($d = $offsetStart; $d <= $offsetEnd; $d++) {
+                $key = $trendStart->copy()->addDays($d)->toDateString();
+                $row = $trendRows->get($key);
+                $views += (int) ($row?->total_views ?? 0);
+                $unique += (int) ($row?->total_unique ?? 0);
+            }
+
+            $maxBucketViews = max($maxBucketViews, $views);
             $trendTotalViews += $views;
             $trendTotalUnique += $unique;
 
+            $isToday = $endDay->isSameDay($today);
+            $label = $bucketSize === 1
+                ? $endDay->locale('id')->translatedFormat('d M Y')
+                : $startDay->format('d/m').' – '.$endDay->format('d/m/Y');
+
             $dailyTrend[] = [
-                'date' => $key,
-                'label' => $day->locale('id')->translatedFormat('d M Y'),
-                'date_label' => $day->format('d/m/Y'),
+                'date' => $endDay->toDateString(),
+                'label' => $label,
+                'date_label' => $endDay->format('d/m'),
                 'views' => $views,
                 'unique' => $unique,
-                'is_today' => $i === 0,
+                'is_today' => $isToday,
             ];
         }
 
+        // Skala sumbu-Y rapi (kelipatan bulat)
+        $yMax = $this->niceChartCeiling($maxBucketViews);
+        $yTicks = [
+            $yMax,
+            (int) round($yMax * 0.75),
+            (int) round($yMax * 0.5),
+            (int) round($yMax * 0.25),
+            0,
+        ];
+
         foreach ($dailyTrend as &$point) {
-            $point['pct'] = $maxDailyViews > 0
-                ? (int) round(($point['views'] / $maxDailyViews) * 100)
+            $point['pct'] = $yMax > 0
+                ? (int) round(($point['views'] / $yMax) * 100)
                 : 0;
         }
         unset($point);
+
+        // Sparkline 7 titik dari data kunjungan, berita, pelanggan, & pesan terbaru
+        $recent7Views = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $key = $today->copy()->subDays($i)->toDateString();
+            $recent7Views[] = (int) ($trendRows->get($key)?->total_views ?? 0);
+        }
 
         $topPagesRaw = DailyPageView::query()
             ->where('visit_date', '>=', $thirtyDaysAgoStr)
@@ -102,6 +161,7 @@ class DashboardController extends Controller
             'label' => SiteAnalytics::routeLabel((string) $row->route_name),
             'views' => (int) $row->total_views,
             'pct' => $maxTopPageViews > 0 ? (int) round(((int) $row->total_views / $maxTopPageViews) * 100) : 0,
+            'share_pct' => $views30d > 0 ? (int) round(((int) $row->total_views / $views30d) * 100) : 0,
         ]);
 
         $newsAggregate = NewsArticle::query()
@@ -113,12 +173,33 @@ class DashboardController extends Controller
             ->first();
 
         $topNews = NewsArticle::query()
-            ->select(['id', 'title', 'published_at', 'views_count'])
+            ->select(['id', 'title', 'image', 'published_at', 'views_count'])
             ->where('is_published', true)
             ->orderByDesc('views_count')
             ->orderByDesc('published_at')
             ->limit(5)
             ->get();
+
+        $sevenDaysAgo = $today->copy()->subDays(6)->startOfDay();
+        $subDaily = NewsletterSubscriber::query()
+            ->where('subscribed_at', '>=', $sevenDaysAgo)
+            ->selectRaw('DATE(subscribed_at) as d, COUNT(*) as c')
+            ->groupBy('d')
+            ->pluck('c', 'd');
+        $msgDaily = ContactMessage::query()
+            ->where('created_at', '>=', $sevenDaysAgo)
+            ->selectRaw('DATE(created_at) as d, COUNT(*) as c')
+            ->groupBy('d')
+            ->pluck('c', 'd');
+
+        $subSeries = [];
+        $msgSeries = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $k = $today->copy()->subDays($i)->toDateString();
+            $subSeries[] = (int) ($subDaily[$k] ?? 0);
+            $msgSeries[] = (int) ($msgDaily[$k] ?? 0);
+        }
+        $newsSeries = $topNews->pluck('views_count')->reverse()->map(static fn (mixed $v): int => (int) $v)->values()->all();
 
         return view('admin.dashboard', [
             'stats' => [
@@ -137,9 +218,19 @@ class DashboardController extends Controller
                     ->count(),
                 'views_today' => (int) ($todayTotals?->total_views ?? 0),
                 'unique_today' => (int) ($todayTotals?->total_unique ?? 0),
-                'views_30d' => (int) ($last30Totals?->total_views ?? 0),
+                'views_30d' => $views30d,
                 'unique_30d' => (int) ($last30Totals?->total_unique ?? 0),
+                'views_growth_pct' => $viewsGrowthPct,
             ],
+            'sparklines' => [
+                'views' => $this->buildSparklinePoints($recent7Views),
+                'news' => $this->buildSparklinePoints($newsSeries),
+                'subscribers' => $this->buildSparklinePoints($subSeries),
+                'messages' => $this->buildSparklinePoints($msgSeries),
+            ],
+            'trendDays' => $trendDays,
+            'trendDayOptions' => self::TREND_DAY_OPTIONS,
+            'yTicks' => $yTicks,
             'dailyTrend' => $dailyTrend,
             'trendSummary' => [
                 'views' => $trendTotalViews,
@@ -153,5 +244,45 @@ class DashboardController extends Controller
                 ->limit(5)
                 ->get(),
         ]);
+    }
+
+    private function niceChartCeiling(int $maxValue): int
+    {
+        if ($maxValue <= 4) {
+            return 4;
+        }
+
+        $magnitude = (int) pow(10, floor(log10($maxValue)));
+        $step = max(1, (int) ceil($magnitude / 2));
+
+        return (int) (ceil($maxValue / $step) * $step);
+    }
+
+    /**
+     * Build SVG polyline coordinates (viewBox 0 0 72 28) from real numeric points.
+     *
+     * @param  list<int>  $values
+     */
+    private function buildSparklinePoints(array $values): string
+    {
+        if (count($values) < 2) {
+            return '2,22 70,22';
+        }
+
+        $max = max($values);
+        $min = min($values);
+        $range = $max - $min;
+        $count = count($values);
+        $points = [];
+
+        foreach ($values as $idx => $val) {
+            $x = round(2 + ($idx * (68 / ($count - 1))), 1);
+            $y = $range > 0
+                ? round(24 - (($val - $min) / $range) * 18, 1)
+                : ($max > 0 ? 14 : 23);
+            $points[] = "{$x},{$y}";
+        }
+
+        return implode(' ', $points);
     }
 }

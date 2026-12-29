@@ -117,16 +117,15 @@
    }
 @endphp
 
-<aside class="admin-sidebar offcanvas-lg offcanvas-start bg-body border-end d-flex flex-column" tabindex="-1"
-   id="adminSidebar" data-theme-invert data-bs-theme="dark" aria-labelledby="adminSidebarLabel">
-   <div class="admin-header d-flex align-items-center justify-content-between px-3 justify-content-lg-center">
+<aside class="admin-sidebar offcanvas-lg offcanvas-start d-flex flex-column" tabindex="-1"
+   id="adminSidebar" data-bs-theme="dark" aria-labelledby="adminSidebarLabel">
+   <div class="admin-sidebar-brand d-flex align-items-center justify-content-between px-3 justify-content-lg-start ps-lg-4">
       <a href="{{ route($sidebarHomeRoute) }}" id="adminSidebarLabel"
          class="text-decoration-none d-inline-flex align-items-center gap-2">
-         <img src="{{ $sidebarLogoDark }}" data-img-theme-light="{{ $sidebarLogoLight }}"
-            data-img-theme-dark="{{ $sidebarLogoDark }}" alt="Logo INDRACO" class="h-auto" style="max-width: 120px;">
+         <img src="{{ $sidebarLogoDark }}" alt="Logo INDRACO" class="h-auto" style="max-width: 7.5rem;">
          <span class="visually-hidden">{{ SiteData::setting('admin_title') }}</span>
       </a>
-      <button type="button" class="btn-close rounded-0 border-0 shadow-none d-lg-none" data-bs-dismiss="offcanvas"
+      <button type="button" class="btn-close btn-close-white rounded-0 border-0 shadow-none d-lg-none" data-bs-dismiss="offcanvas"
          data-bs-target="#adminSidebar" aria-label="Tutup menu samping"></button>
    </div>
 
@@ -289,19 +288,3 @@
       @endif
    </nav>
 </aside>
-<script>
-   (function() {
-      'use strict';
-      const sidebar = document.getElementById('adminSidebar');
-      if (!sidebar) return;
-      const rootTheme = document.documentElement.getAttribute('data-bs-theme') || 'light';
-      const sidebarTheme = rootTheme === 'dark' ? 'light' : 'dark';
-      sidebar.setAttribute('data-bs-theme', sidebarTheme);
-
-      const attr = sidebarTheme === 'dark' ? 'data-img-theme-dark' : 'data-img-theme-light';
-      sidebar.querySelectorAll('img[' + attr + ']').forEach(function(img) {
-         const target = img.getAttribute(attr);
-         if (target) img.setAttribute('src', target);
-      });
-   })();
-</script>

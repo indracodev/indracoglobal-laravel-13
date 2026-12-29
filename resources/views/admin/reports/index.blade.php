@@ -28,14 +28,16 @@
    @endphp
 
    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-      <div>
-         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2">
-            <i class="bi bi-file-earmark-bar-graph text-primary" aria-hidden="true"></i>
-            <span>Laporan Situs</span>
-         </h1>
-         <p class="text-body-secondary small mb-0">
-            Periode <strong>{{ $filters['period_label'] }}</strong> &middot; {{ $filters['locale_label'] }}
-         </p>
+      <div class="d-flex align-items-center gap-3">
+         <span class="admin-hero-badge" aria-hidden="true">
+            <i class="bi bi-file-earmark-bar-graph"></i>
+         </span>
+         <div>
+            <h1 class="h4 fw-bold mb-0">Laporan Situs</h1>
+            <p class="text-body-secondary small mb-0">
+               Periode <strong>{{ $filters['period_label'] }}</strong> &middot; {{ $filters['locale_label'] }}
+            </p>
+         </div>
       </div>
       <div class="d-flex flex-wrap align-items-center gap-2">
          <a href="{{ route('admin.reports.csv', $exportQuery) }}" class="btn btn-outline-secondary btn-sm">
@@ -48,9 +50,8 @@
    </div>
 
    {{-- Filter Periode & Bahasa --}}
-   <section class="card mb-4" aria-label="Filter laporan">
-      <div class="card-body py-3">
-         <form method="get" action="{{ route('admin.reports.index') }}" class="row g-2 align-items-end">
+   <section class="mb-4" aria-label="Filter laporan">
+      <form method="get" action="{{ route('admin.reports.index') }}" class="row g-2 align-items-end">
             <div class="col-12 col-lg-auto">
                <span class="form-label d-block small text-body-secondary mb-1">Periode Cepat</span>
                <div class="btn-group btn-group-sm" role="group" aria-label="Pilihan periode cepat">
@@ -92,21 +93,22 @@
                   <i class="bi bi-funnel me-1" aria-hidden="true"></i> Terapkan
                </button>
             </div>
-         </form>
-      </div>
+      </form>
    </section>
 
    {{-- Ringkasan 6 Metrik Utama --}}
    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4">
       <div class="col">
-         <div class="card h-100">
+         <div class="card admin-stat-card h-100">
             <div class="card-body py-3">
-               <div class="d-flex align-items-center justify-content-between text-body-secondary small mb-1">
-                  <span>Kunjungan</span>
-                  <i class="bi bi-bar-chart text-primary" aria-hidden="true"></i>
+               <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <span class="text-body-secondary small fw-medium text-truncate">Kunjungan</span>
+                  <span class="admin-icon-badge-sm admin-tone-blue" aria-hidden="true">
+                     <i class="bi bi-bar-chart"></i>
+                  </span>
                </div>
-               <div class="fs-4 fw-semibold">{{ number_format($visits['total_views']) }}</div>
-               <div class="text-body-secondary" style="font-size: 0.75rem;">
+               <div class="admin-quick-number mb-1">{{ number_format($visits['total_views']) }}</div>
+               <div class="admin-kpi-meta text-body-secondary">
                   Rata-rata {{ number_format($visits['avg_daily_views'], 1) }}/hari
                </div>
             </div>
@@ -114,14 +116,16 @@
       </div>
 
       <div class="col">
-         <div class="card h-100">
+         <div class="card admin-stat-card h-100">
             <div class="card-body py-3">
-               <div class="d-flex align-items-center justify-content-between text-body-secondary small mb-1">
-                  <span>Pengunjung Unik</span>
-                  <i class="bi bi-person-check text-info" aria-hidden="true"></i>
+               <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <span class="text-body-secondary small fw-medium text-truncate">Pengunjung Unik</span>
+                  <span class="admin-icon-badge-sm admin-tone-violet" aria-hidden="true">
+                     <i class="bi bi-person-check"></i>
+                  </span>
                </div>
-               <div class="fs-4 fw-semibold">{{ number_format($visits['total_unique']) }}</div>
-               <div class="text-body-secondary" style="font-size: 0.75rem;">
+               <div class="admin-quick-number mb-1">{{ number_format($visits['total_unique']) }}</div>
+               <div class="admin-kpi-meta text-body-secondary">
                   Dalam {{ $filters['days_count'] }} hari
                </div>
             </div>
@@ -129,14 +133,16 @@
       </div>
 
       <div class="col">
-         <div class="card h-100">
+         <div class="card admin-stat-card h-100">
             <div class="card-body py-3">
-               <div class="d-flex align-items-center justify-content-between text-body-secondary small mb-1">
-                  <span>Pembaca Berita</span>
-                  <i class="bi bi-eye text-success" aria-hidden="true"></i>
+               <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <span class="text-body-secondary small fw-medium text-truncate">Pembaca Berita</span>
+                  <span class="admin-icon-badge-sm admin-tone-green" aria-hidden="true">
+                     <i class="bi bi-eye"></i>
+                  </span>
                </div>
-               <div class="fs-4 fw-semibold">{{ number_format($news['total_views']) }}</div>
-               <div class="text-body-secondary" style="font-size: 0.75rem;">
+               <div class="admin-quick-number mb-1">{{ number_format($news['total_views']) }}</div>
+               <div class="admin-kpi-meta text-body-secondary">
                   {{ number_format($news['published_articles']) }} berita terbit
                </div>
             </div>
@@ -144,14 +150,16 @@
       </div>
 
       <div class="col">
-         <div class="card h-100">
+         <div class="card admin-stat-card h-100">
             <div class="card-body py-3">
-               <div class="d-flex align-items-center justify-content-between text-body-secondary small mb-1">
-                  <span>Unduhan Brosur</span>
-                  <i class="bi bi-file-earmark-arrow-down text-primary" aria-hidden="true"></i>
+               <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <span class="text-body-secondary small fw-medium text-truncate">Unduhan Brosur</span>
+                  <span class="admin-icon-badge-sm admin-tone-blue" aria-hidden="true">
+                     <i class="bi bi-file-earmark-arrow-down"></i>
+                  </span>
                </div>
-               <div class="fs-4 fw-semibold">{{ number_format($downloads['total_downloads']) }}</div>
-               <div class="text-body-secondary" style="font-size: 0.75rem;">
+               <div class="admin-quick-number mb-1">{{ number_format($downloads['total_downloads']) }}</div>
+               <div class="admin-kpi-meta text-body-secondary">
                   {{ number_format($downloads['total_files']) }} berkas PDF
                </div>
             </div>
@@ -159,14 +167,16 @@
       </div>
 
       <div class="col">
-         <div class="card h-100">
+         <div class="card admin-stat-card h-100">
             <div class="card-body py-3">
-               <div class="d-flex align-items-center justify-content-between text-body-secondary small mb-1">
-                  <span>Klik Tautan</span>
-                  <i class="bi bi-link-45deg text-warning" aria-hidden="true"></i>
+               <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <span class="text-body-secondary small fw-medium text-truncate">Klik Tautan</span>
+                  <span class="admin-icon-badge-sm admin-tone-amber" aria-hidden="true">
+                     <i class="bi bi-link-45deg"></i>
+                  </span>
                </div>
-               <div class="fs-4 fw-semibold">{{ number_format($links['total_clicks']) }}</div>
-               <div class="text-body-secondary" style="font-size: 0.75rem;">
+               <div class="admin-quick-number mb-1">{{ number_format($links['total_clicks']) }}</div>
+               <div class="admin-kpi-meta text-body-secondary">
                   {{ number_format($links['total_links']) }} tautan resmi
                </div>
             </div>
@@ -174,14 +184,16 @@
       </div>
 
       <div class="col">
-         <div class="card h-100">
+         <div class="card admin-stat-card h-100">
             <div class="card-body py-3">
-               <div class="d-flex align-items-center justify-content-between text-body-secondary small mb-1">
-                  <span>Pencarian Produk</span>
-                  <i class="bi bi-search text-secondary" aria-hidden="true"></i>
+               <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                  <span class="text-body-secondary small fw-medium text-truncate">Pencarian Produk</span>
+                  <span class="admin-icon-badge-sm admin-tone-violet" aria-hidden="true">
+                     <i class="bi bi-search"></i>
+                  </span>
                </div>
-               <div class="fs-4 fw-semibold">{{ number_format($searches['total_searches']) }}</div>
-               <div class="text-body-secondary" style="font-size: 0.75rem;">
+               <div class="admin-quick-number mb-1">{{ number_format($searches['total_searches']) }}</div>
+               <div class="admin-kpi-meta text-body-secondary">
                   {{ number_format($searches['unique_queries']) }} kata kunci
                </div>
             </div>
@@ -235,25 +247,48 @@
                </div>
             </div>
             <div class="card-body">
-               <div class="admin-trend-chart" style="grid-template-columns: repeat({{ count($visits['chart']) }}, minmax(18px, 1fr));"
-                  role="img"
-                  aria-label="Grafik kunjungan harian pada periode {{ $filters['period_label'] }}, total {{ $visits['total_views'] }} kunjungan.">
-                  @foreach ($visits['chart'] as $point)
-                     <div class="admin-trend-col"
-                        title="{{ $point['label'] }}: {{ number_format($point['views']) }} kunjungan ({{ number_format($point['unique']) }} unik)">
-                        <span class="admin-trend-value text-body-secondary">{{ $point['views'] > 0 ? number_format($point['views']) : '' }}</span>
-                        <div class="admin-trend-track">
-                           <div class="admin-trend-bar {{ $point['is_today'] ? 'is-today' : '' }}"
-                              style="height: {{ $point['views'] > 0 ? max(6, $point['pct']) : 2 }}%;"></div>
+               <div class="admin-chart-plot">
+                  <div class="admin-chart-gridlines" aria-hidden="true">
+                     <div class="admin-chart-gridline"></div>
+                     <div class="admin-chart-gridline"></div>
+                     <div class="admin-chart-gridline"></div>
+                     <div class="admin-chart-gridline"></div>
+                  </div>
+                  <div class="admin-trend-chart"
+                     style="grid-template-columns: repeat({{ count($visits['chart']) }}, minmax(2.5rem, 1fr));"
+                     role="img"
+                     aria-label="Grafik kunjungan harian pada periode {{ $filters['period_label'] }}, total {{ $visits['total_views'] }} kunjungan.">
+                     @foreach ($visits['chart'] as $point)
+                        @php
+                           $shortDateLabel = strlen((string) $point['date_label']) >= 5
+                               ? substr((string) $point['date_label'], 0, 5)
+                               : (string) $point['date_label'];
+                        @endphp
+                        <div class="admin-trend-col"
+                           title="{{ $point['label'] }}: {{ number_format($point['views']) }} kunjungan ({{ number_format($point['unique']) }} unik)">
+                           <span class="admin-trend-value">{{ $point['views'] > 0 ? number_format($point['views']) : '' }}</span>
+                           <div class="admin-trend-track">
+                              <div class="admin-trend-bar {{ $point['is_today'] ? 'is-today' : '' }}"
+                                 style="height: {{ $point['views'] > 0 ? max(5, $point['pct']) : 2 }}%; animation-delay: {{ min($loop->index * 16, 400) }}ms;"></div>
+                           </div>
+                           <span class="admin-trend-label {{ $point['is_today'] ? 'fw-semibold text-body' : '' }}">
+                              {{ $shortDateLabel }}
+                           </span>
                         </div>
-                        <span class="admin-trend-label {{ $point['is_today'] ? 'fw-semibold text-body' : 'text-body-secondary' }}">
-                           {{ $point['date_label'] }}
-                        </span>
-                     </div>
-                  @endforeach
+                     @endforeach
+                  </div>
                </div>
                @if ($visits['total_views'] === 0)
                   <p class="small text-body-secondary text-center mt-3 mb-0">Belum ada data kunjungan pada periode ini.</p>
+               @else
+                  <div class="d-flex flex-wrap align-items-center justify-content-center gap-4 mt-3 admin-kpi-meta text-body-secondary">
+                     <span class="d-inline-flex align-items-center gap-2">
+                        <span class="admin-legend-dot admin-legend-secondary" aria-hidden="true"></span> Hari sebelumnya
+                     </span>
+                     <span class="d-inline-flex align-items-center gap-2">
+                        <span class="admin-legend-dot admin-legend-primary" aria-hidden="true"></span> Hari ini
+                     </span>
+                  </div>
                @endif
             </div>
          </section>

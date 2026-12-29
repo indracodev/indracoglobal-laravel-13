@@ -97,4 +97,10 @@ Agar gaya dan skrip tidak saling tercampur antar-area, wajib mematuhi pembagian 
   - Seluruh aset CSS/JS kustom dimuat via `SiteData::assetUrl(...)` agar otomatis mendapat *cache-busting* `?v=<filemtime>`.
   - Gunakan `CACHE_STORE=database` dan izin *group-writable* (`0664`/`0775`) pada `config/filesystems.php` disk `public` agar tidak terjadi bentrok izin antara Apache (`www-data`) dan user CLI.
 
+## 8. Standar Desain Modern Corporate SaaS Panel Admin (`public/assets/css/admin.css`)
+- **Identitas Visual & Token Warna:** Sidebar korporat *deep teal-slate* (`--admin-sidebar-bg: #0f2423`) dengan warna aksen utama perusahaan INDRACO Teal (`--admin-accent: #01645b`) dan aksen sorotan INDRACO Orange (`--admin-accent-secondary: #fd4f00`), kanvas lembut (`--admin-canvas-bg`), kartu membulat (`0.95rem`) dengan *shadow* halus dan minim border kasar, serta ikon badge pastel adaptif mode terang & gelap.
+- **Tipografi Berbasis `rem` Penuh:** Dilarang menulis ukuran font tetap (`px`) pada CSS/Blade admin; wajib pakai `rem`/`em` dan `tabular-nums` untuk angka statistik agar pengaturan ukuran teks (`sm`/`md`/`lg`) berjalan proporsional di semua komponen.
+- **Micro-Interactions Terukur & Aksesibel:** Efek *hover lift*, skala ikon badge, geser chevron, serta animasi masuk grafik halus tanpa library JS tambahan, dan wajib nonaktif pada `@media (prefers-reduced-motion: reduce)`.
+- **Isolasi Media vCard & Peran Akun:** Foto vCard tersimpan terpisah di `storage/app/public/vcards/` (tidak muncul di Pustaka Media CMS), halaman publik `/vcard/{slug}` wajib `noindex, nofollow` & terblokir di `robots.txt`, serta peran `vcard_admin` hanya diizinkan mengakses `/admin/vcards*`, `/admin/profile*`, dan `/admin/session/ping`.
+
 

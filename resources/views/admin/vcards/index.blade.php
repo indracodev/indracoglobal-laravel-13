@@ -12,30 +12,32 @@
 @section('content')
    @include('admin.partials.flash-alerts')
 
-   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-      <div>
-         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2">
-            <i class="bi bi-person-vcard text-primary" aria-hidden="true"></i>
-            <span>vCard Karyawan</span>
-         </h1>
-         <p class="text-body-secondary small mb-0">
-            Kelola kartu nama digital karyawan —
-            <strong>{{ number_format($totalCount) }}</strong> total,
-            <strong class="text-success">{{ number_format($activeCount) }}</strong> aktif,
-            <strong>{{ number_format($totalViews) }}</strong> total dilihat.
-         </p>
+   <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div class="d-flex align-items-center gap-3">
+         <span class="admin-hero-badge" aria-hidden="true">
+            <i class="bi bi-person-vcard"></i>
+         </span>
+         <div>
+            <h1 class="h4 fw-bold mb-0">vCard Karyawan</h1>
+            <p class="text-body-secondary small mb-0">
+               Kelola kartu nama digital karyawan &mdash;
+               <strong>{{ number_format($totalCount) }}</strong> total,
+               <strong class="text-success">{{ number_format($activeCount) }}</strong> aktif,
+               <strong>{{ number_format($totalViews) }}</strong> total dilihat.
+            </p>
+         </div>
       </div>
-      <a href="{{ route('admin.vcards.create') }}" class="btn btn-primary btn-sm">
+      <a href="{{ route('admin.vcards.create') }}" class="btn btn-primary btn-sm px-3 py-2">
          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah vCard
       </a>
    </div>
 
-   <form method="get" action="{{ route('admin.vcards.index') }}" class="row g-2 align-items-end mb-3"
+   <form method="get" action="{{ route('admin.vcards.index') }}" class="row g-2 align-items-end mb-4"
       data-live-filter-form>
       <div class="col-sm-6 col-lg-5">
-         <label for="vcard_filter_q" class="form-label small text-body-secondary mb-1">Cari Karyawan</label>
+         <label for="vcard_filter_q" class="form-label admin-kpi-meta text-body-secondary mb-1">Cari Karyawan</label>
          <div class="input-group input-group-sm">
-            <span class="input-group-text bg-body-tertiary text-body-secondary" aria-hidden="true">
+            <span class="input-group-text text-body-secondary" aria-hidden="true">
                <i class="bi bi-search"></i>
             </span>
             <input type="search" id="vcard_filter_q" name="q" class="form-control"
@@ -43,7 +45,7 @@
          </div>
       </div>
       <div class="col-6 col-sm-3 col-lg-2">
-         <label for="vcard_filter_status" class="form-label small text-body-secondary mb-1">Status</label>
+         <label for="vcard_filter_status" class="form-label admin-kpi-meta text-body-secondary mb-1">Status</label>
          <select id="vcard_filter_status" name="status" class="form-select form-select-sm">
             <option value="">Semua Status</option>
             <option value="active" @selected(($selectedStatus ?? '') === 'active')>Aktif</option>
@@ -51,7 +53,7 @@
          </select>
       </div>
       <div class="col-6 col-sm-3 col-lg-2">
-         <label for="vcard_filter_per_page" class="form-label small text-body-secondary mb-1">Tampil per Halaman</label>
+         <label for="vcard_filter_per_page" class="form-label admin-kpi-meta text-body-secondary mb-1">Tampil per Halaman</label>
          <select id="vcard_filter_per_page" name="per_page" class="form-select form-select-sm">
             @foreach ($perPageOptions as $opt)
                <option value="{{ $opt }}" @selected((int) $perPage === $opt)>{{ $opt }} kartu</option>
@@ -68,16 +70,18 @@
 
    <div data-live-filter-results>
       @if ($vcards->isEmpty())
-         <div class="card shadow-sm">
+         <div class="card">
             <div class="card-body text-center py-5">
-               <i class="bi bi-person-vcard fs-1 text-body-secondary d-block mb-2" aria-hidden="true"></i>
+               <span class="admin-icon-badge admin-tone-blue mx-auto mb-3" aria-hidden="true">
+                  <i class="bi bi-person-vcard"></i>
+               </span>
                @if ($totalCount === 0)
                   <h2 class="h6 fw-semibold mb-1">Belum Ada vCard Karyawan</h2>
                   <p class="text-body-secondary small mb-3">
                      Mulai tambahkan kartu nama digital karyawan agar dapat dibagikan melalui tautan
                      <code>/vcard/nama</code>.
                   </p>
-                  <a href="{{ route('admin.vcards.create') }}" class="btn btn-primary btn-sm">
+                  <a href="{{ route('admin.vcards.create') }}" class="btn btn-primary btn-sm px-3">
                      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah vCard Pertama
                   </a>
                @else
@@ -92,7 +96,7 @@
             </div>
          </div>
       @else
-         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2 small text-body-secondary">
+         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 admin-kpi-meta text-body-secondary">
             <span>
                Menampilkan {{ $vcards->firstItem() }}–{{ $vcards->lastItem() }} dari {{ number_format($vcards->total()) }} vCard
             </span>
@@ -107,10 +111,10 @@
                   $switchId = 'vcard_status_'.$vcard->id;
                @endphp
                <div class="col">
-                  <article class="card h-100 shadow-sm admin-vcard-card">
+                  <article class="card h-100 admin-vcard-card">
                      <div class="card-body d-flex flex-column text-center p-3">
                         <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-                           <span class="small text-body-secondary d-inline-flex align-items-center gap-1"
+                           <span class="admin-kpi-meta text-body-secondary d-inline-flex align-items-center gap-1"
                               title="Jumlah dilihat">
                               <i class="bi bi-eye" aria-hidden="true"></i>
                               <span>{{ number_format((int) $vcard->views_count) }}</span>
@@ -122,14 +126,14 @@
                                  data-status-url="{{ route('admin.vcards.status', $vcard) }}"
                                  aria-label="Status aktif vCard {{ $vcard->full_name }}">
                               <label
-                                 class="form-check-label small fw-medium {{ $vcard->is_active ? 'text-success' : 'text-body-secondary' }}"
+                                 class="form-check-label admin-kpi-meta fw-medium {{ $vcard->is_active ? 'text-success' : 'text-body-secondary' }}"
                                  for="{{ $switchId }}" data-status-label>
                                  {{ $vcard->is_active ? 'Aktif' : 'Nonaktif' }}
                               </label>
                            </div>
                         </div>
 
-                        <div class="admin-vcard-avatar mx-auto mb-3 border bg-body-tertiary">
+                        <div class="admin-vcard-avatar mx-auto mb-3 bg-body-tertiary">
                            @if ($photoUrl)
                               <img src="{{ $photoUrl }}" alt="Foto {{ $vcard->full_name }}" loading="lazy"
                                  decoding="async" class="w-100 h-100 object-fit-cover">
@@ -143,20 +147,20 @@
                         <h2 class="h6 fw-semibold mb-1 text-truncate" title="{{ $vcard->full_name }}">
                            {{ $vcard->full_name }}
                         </h2>
-                        <p class="small text-body-secondary mb-2 text-truncate" title="{{ $vcard->job_title }}">
+                        <p class="admin-kpi-meta text-body-secondary mb-2 text-truncate" title="{{ $vcard->job_title }}">
                            {{ $vcard->job_title }}
                         </p>
 
-                        <div class="small text-body-secondary mt-auto pt-2 border-top d-flex flex-column gap-1">
+                        <div class="admin-kpi-meta text-body-secondary mt-auto pt-3 admin-vcard-meta d-flex flex-column gap-1">
                            <div class="text-truncate" title="{{ $vcard->email }}">
                               <i class="bi bi-envelope me-1" aria-hidden="true"></i>{{ $vcard->email }}
                            </div>
                            <div class="text-truncate" title="{{ $vcard->phone }}">
                               <i class="bi bi-telephone me-1" aria-hidden="true"></i>{{ $vcard->phone }}
                            </div>
-                           <div class="text-truncate mt-1">
+                           <div class="mt-2">
                               <a href="{{ $publicUrl }}" target="_blank" rel="noopener noreferrer"
-                                 class="link-primary text-decoration-none fw-medium"
+                                 class="admin-vcard-slug-pill text-truncate"
                                  title="Buka halaman publik {{ $publicUrl }}">
                                  /vcard/{{ $vcard->slug }}
                               </a>
@@ -164,7 +168,7 @@
                         </div>
                      </div>
 
-                     <div class="card-footer bg-transparent px-3 py-2 d-flex justify-content-between align-items-center gap-1">
+                     <div class="card-footer px-3 py-2 d-flex justify-content-between align-items-center gap-1">
                         <div class="d-inline-flex align-items-center gap-1">
                            <a href="{{ $publicUrl }}" target="_blank" rel="noopener noreferrer"
                               class="btn btn-outline-secondary btn-sm"
@@ -204,7 +208,7 @@
          </div>
 
          @if ($vcards->hasPages())
-            <div class="mt-3">
+            <div class="mt-4">
                {{ $vcards->links() }}
             </div>
          @endif

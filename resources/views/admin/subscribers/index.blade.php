@@ -52,7 +52,7 @@
             <input type="hidden" name="locale" value="{{ $selectedLocale }}">
          @endif
          <label for="sub_filter_q" class="visually-hidden">Cari alamat surel pelanggan</label>
-         <div class="input-group input-group-sm" style="min-width: 240px;">
+         <div class="input-group input-group-sm flex-grow-1" style="max-width: 22rem;">
             <span class="input-group-text bg-body-tertiary text-body-secondary" aria-hidden="true">
                <i class="bi bi-search"></i>
             </span>

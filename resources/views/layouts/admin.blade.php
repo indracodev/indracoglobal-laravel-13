@@ -43,7 +43,7 @@
    @stack('styles')
 </head>
 
-<body class="bg-body-tertiary"
+<body class="admin-body"
    @if ($idleTimeoutMinutes > 0)
       data-idle-timeout-minutes="{{ $idleTimeoutMinutes }}"
       data-idle-ping-url="{{ route('admin.session.ping') }}"
@@ -61,7 +61,7 @@
          @include('admin.partials.admin-header')
          @include('admin.partials.admin-breadcrumb')
 
-         <main id="main-content" class="flex-grow-1 px-3 px-lg-4 pt-2 pt-lg-3 pb-4" tabindex="-1">
+         <main id="main-content" class="flex-grow-1 px-3 px-lg-4 pt-3 pb-4" tabindex="-1">
             @yield('content')
          </main>
 

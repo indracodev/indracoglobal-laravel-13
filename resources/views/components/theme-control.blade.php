@@ -11,14 +11,14 @@
 @if ($controlStyle === 'dropdown')
    @if ($variant === 'admin')
       <x-theme-switcher :show-label="true"
-         button-class="btn rounded-0 border-0 shadow-none btn-sm dropdown-toggle d-inline-flex align-items-center gap-1" />
+         button-class="btn border-0 shadow-none btn-sm dropdown-toggle d-inline-flex align-items-center gap-1 admin-account-trigger px-2" />
    @else
       <x-theme-switcher :show-label="false"
          button-class="nav-link border-0 bg-transparent p-0 dropdown-toggle d-inline-flex align-items-center gap-1" />
    @endif
 @else
    @if ($variant === 'admin')
-      <x-theme-toggle button-class="btn rounded-0 border-0 shadow-none btn-sm d-inline-flex align-items-center gap-1" />
+      <x-theme-toggle button-class="btn border-0 shadow-none admin-header-icon-btn" />
    @else
       <x-theme-toggle />
    @endif

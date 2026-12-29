@@ -6,12 +6,14 @@
 @section('content')
    @include('admin.partials.flash-alerts')
 
-   <div class="mb-4">
-      <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2">
-         <i class="bi bi-shield-lock text-primary" aria-hidden="true"></i>
-         <span>Profil &amp; Keamanan Akun</span>
-      </h1>
-      <p class="text-body-secondary small mb-0">Perbarui nama tampilan, alamat surel masuk, dan kata sandi akun Anda.</p>
+   <div class="d-flex align-items-center gap-3 mb-4">
+      <span class="admin-hero-badge" aria-hidden="true">
+         <i class="bi bi-shield-lock"></i>
+      </span>
+      <div>
+         <h1 class="h4 fw-bold mb-0">Profil &amp; Keamanan Akun</h1>
+         <p class="text-body-secondary small mb-0">Perbarui nama tampilan, alamat surel masuk, dan kata sandi akun Anda.</p>
+      </div>
    </div>
 
    <div class="row g-4">
@@ -30,8 +32,8 @@
 
                   <div class="mb-3">
                      <label for="profile-name" class="form-label">Nama Lengkap*</label>
-                     <div class="input-group has-validation">
-                        <span class="input-group-text bg-body-tertiary text-body-secondary" aria-hidden="true">
+                     <div class="input-group @error('name') has-validation @enderror">
+                        <span class="input-group-text text-body-secondary" aria-hidden="true">
                            <i class="bi bi-person"></i>
                         </span>
                         <input type="text" id="profile-name" name="name"
@@ -46,8 +48,8 @@
 
                   <div class="mb-4">
                      <label for="profile-email" class="form-label">Surel*</label>
-                     <div class="input-group has-validation">
-                        <span class="input-group-text bg-body-tertiary text-body-secondary" aria-hidden="true">
+                     <div class="input-group @error('email') has-validation @enderror">
+                        <span class="input-group-text text-body-secondary" aria-hidden="true">
                            <i class="bi bi-envelope"></i>
                         </span>
                         <input type="email" id="profile-email" name="email"
@@ -83,8 +85,8 @@
 
                   <div class="mb-3">
                      <label for="current-password" class="form-label">Kata Sandi Saat Ini*</label>
-                     <div class="input-group has-validation">
-                        <span class="input-group-text bg-body-tertiary text-body-secondary" aria-hidden="true">
+                     <div class="input-group @error('current_password', 'passwordUpdate') has-validation @enderror">
+                        <span class="input-group-text text-body-secondary" aria-hidden="true">
                            <i class="bi bi-lock"></i>
                         </span>
                         <input type="password" id="current-password" name="current_password"
@@ -99,8 +101,8 @@
 
                   <div class="mb-3">
                      <label for="new-password" class="form-label">Kata Sandi Baru*</label>
-                     <div class="input-group has-validation">
-                        <span class="input-group-text bg-body-tertiary text-body-secondary" aria-hidden="true">
+                     <div class="input-group @error('password', 'passwordUpdate') has-validation @enderror">
+                        <span class="input-group-text text-body-secondary" aria-hidden="true">
                            <i class="bi bi-key"></i>
                         </span>
                         <input type="password" id="new-password" name="password"
@@ -118,7 +120,7 @@
                   <div class="mb-4">
                      <label for="new-password-confirmation" class="form-label">Konfirmasi Kata Sandi Baru*</label>
                      <div class="input-group">
-                        <span class="input-group-text bg-body-tertiary text-body-secondary" aria-hidden="true">
+                        <span class="input-group-text text-body-secondary" aria-hidden="true">
                            <i class="bi bi-shield-check"></i>
                         </span>
                         <input type="password" id="new-password-confirmation" name="password_confirmation"
