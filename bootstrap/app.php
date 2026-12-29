@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnforceAdminIdleTimeout;
+use App\Http\Middleware\EnsureUserCanAccessAdminPanel;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
@@ -23,12 +24,15 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
+            'admin.panel' => EnsureUserCanAccessAdminPanel::class,
             'admin.idle' => EnforceAdminIdleTimeout::class,
             'set.locale' => SetLocale::class,
             'track.views' => TrackPageView::class,
         ]);
 
-        $middleware->redirectUsersTo(fn (): string => route('admin.dashboard'));
+        $middleware->redirectUsersTo(static fn (Request $request): string => route(
+            $request->user()?->defaultAdminRoute() ?? 'admin.dashboard',
+        ));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

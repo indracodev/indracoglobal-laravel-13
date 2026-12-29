@@ -17,10 +17,11 @@ class AdminUserController extends Controller
     {
         $users = User::query()
             ->orderByDesc('is_admin')
+            ->orderByRaw("CASE role WHEN 'admin' THEN 1 WHEN 'vcard_admin' THEN 2 ELSE 3 END")
             ->orderBy('name')
             ->get();
 
-        $adminCount = $users->where('is_admin', true)->count();
+        $adminCount = $users->filter(static fn (User $account): bool => $account->isFullAdmin())->count();
 
         return view('admin.users.index', [
             'users' => $users,
@@ -31,7 +32,7 @@ class AdminUserController extends Controller
     public function create(): View
     {
         $user = new User;
-        $user->is_admin = true;
+        $user->assignRole(User::ROLE_ADMIN);
 
         return view('admin.users.form', [
             'user' => $user,
@@ -49,18 +50,23 @@ class AdminUserController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
             'password' => ['required', 'string', Password::min(8), 'confirmed'],
+            'role' => ['nullable', 'string', Rule::in(User::ROLES)],
             'is_admin' => ['nullable', 'boolean'],
         ], [
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
             'password.min' => 'Kata sandi minimal harus :min karakter.',
         ]);
 
+        $role = $request->has('role')
+            ? (string) $validated['role']
+            : ($request->boolean('is_admin') ? User::ROLE_ADMIN : User::ROLE_NONE);
+
         $user = new User([
             'name' => trim($validated['name']),
             'email' => $validated['email'],
             'password' => $validated['password'],
         ]);
-        $user->is_admin = $request->boolean('is_admin');
+        $user->assignRole($role);
         $user->save();
 
         return redirect()
@@ -86,6 +92,7 @@ class AdminUserController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'password' => ['nullable', 'string', Password::min(8), 'confirmed'],
+            'role' => ['nullable', 'string', Rule::in(User::ROLES)],
             'is_admin' => ['nullable', 'boolean'],
         ], [
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
@@ -93,28 +100,31 @@ class AdminUserController extends Controller
         ]);
 
         $isSelf = $request->user()?->id === $user->id;
-        $wantsAdmin = $request->boolean('is_admin');
+        $nextRole = $request->has('role')
+            ? (string) $validated['role']
+            : ($request->boolean('is_admin') ? User::ROLE_ADMIN : User::ROLE_NONE);
+        $wantsFullAdmin = $nextRole === User::ROLE_ADMIN;
 
-        if ($isSelf && ! $wantsAdmin) {
+        if ($isSelf && ! $wantsFullAdmin) {
             return back()
                 ->withInput()
-                ->with('error', 'Anda tidak dapat mencabut hak akses admin dari akun Anda sendiri.');
+                ->with('error', 'Anda tidak dapat mencabut hak akses Administrator dari akun Anda sendiri.');
         }
 
-        $error = DB::transaction(static function () use ($user, $validated, $wantsAdmin): ?string {
+        $error = DB::transaction(static function () use ($user, $validated, $nextRole, $wantsFullAdmin): ?string {
             /** @var User $lockedUser */
             $lockedUser = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
 
-            if ($lockedUser->is_admin && ! $wantsAdmin) {
+            if ($lockedUser->isFullAdmin() && ! $wantsFullAdmin) {
                 $adminCount = User::query()->where('is_admin', true)->lockForUpdate()->count();
                 if ($adminCount <= 1) {
-                    return 'Tidak dapat mencabut hak akses admin terakhir.';
+                    return 'Tidak dapat mencabut hak akses Administrator terakhir.';
                 }
             }
 
             $lockedUser->name = trim($validated['name']);
             $lockedUser->email = $validated['email'];
-            $lockedUser->is_admin = $wantsAdmin;
+            $lockedUser->assignRole($nextRole);
 
             if (! empty($validated['password'])) {
                 $lockedUser->password = $validated['password'];

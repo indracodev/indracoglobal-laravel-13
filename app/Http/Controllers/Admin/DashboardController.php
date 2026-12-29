@@ -13,14 +13,15 @@ use App\Models\Product;
 use App\Support\SiteAnalytics;
 use App\Support\SiteData;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function redirectToDashboard(): RedirectResponse
+    public function redirectToDashboard(Request $request): RedirectResponse
     {
-        return redirect()->route('admin.dashboard');
+        return redirect()->route($request->user()?->defaultAdminRoute() ?? 'admin.dashboard');
     }
 
     public function ping(): Response

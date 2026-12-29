@@ -92,7 +92,9 @@
       </div>
    @endif
 
-   @include('admin.partials.media-library-modal')
+   @if (auth()->user()?->isFullAdmin())
+      @include('admin.partials.media-library-modal')
+   @endif
 
    <script src="{{ asset('assets/vendor/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js') }}"></script>
    <script src="{{ SiteData::assetUrl('assets/js/theme-switcher.js') }}"></script>

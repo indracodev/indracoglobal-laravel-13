@@ -71,17 +71,46 @@
                </div>
             </div>
 
-            <div class="form-check mb-4">
-               @if ($isSelf)
-                  <input type="hidden" name="is_admin" value="1">
-                  <input type="checkbox" class="form-check-input" id="is_admin" checked disabled>
-                  <label for="is_admin" class="form-check-label">Hak Akses Panel Admin (akun Anda sendiri tidak dapat dinonaktifkan)</label>
-               @else
-                  <input type="hidden" name="is_admin" value="0">
-                  <input type="checkbox" class="form-check-input" id="is_admin" name="is_admin" value="1"
-                     @checked(old('is_admin', $user->is_admin))>
-                  <label for="is_admin" class="form-check-label">Berikan Hak Akses Panel Admin</label>
-               @endif
+            @php
+               $selectedRole = old('role', $user->resolvedRole());
+            @endphp
+            <div class="row g-3 mb-4">
+               <div class="col-md-6">
+                  <label for="role" class="form-label">Peran Akses*</label>
+                  @if ($isSelf)
+                     <input type="hidden" name="role" value="{{ \App\Models\User::ROLE_ADMIN }}">
+                     <select id="role" class="form-select" disabled aria-describedby="role-help">
+                        <option selected>Administrator — Akses penuh seluruh panel</option>
+                     </select>
+                     <div id="role-help" class="form-text">
+                        Peran Administrator pada akun Anda sendiri tidak dapat diturunkan.
+                     </div>
+                  @else
+                     <select id="role" name="role"
+                        class="form-select @error('role') is-invalid @enderror"
+                        required aria-describedby="role-help @error('role') role-error @enderror"
+                        @error('role') aria-invalid="true" @enderror>
+                        <option value="{{ \App\Models\User::ROLE_ADMIN }}"
+                           @selected($selectedRole === \App\Models\User::ROLE_ADMIN)>
+                           Administrator — Akses penuh seluruh panel
+                        </option>
+                        <option value="{{ \App\Models\User::ROLE_VCARD_ADMIN }}"
+                           @selected($selectedRole === \App\Models\User::ROLE_VCARD_ADMIN)>
+                           Admin vCard — Khusus kelola vCard &amp; profil
+                        </option>
+                        <option value="{{ \App\Models\User::ROLE_NONE }}"
+                           @selected($selectedRole === \App\Models\User::ROLE_NONE)>
+                           Nonaktif — Tidak dapat masuk panel admin
+                        </option>
+                     </select>
+                     @error('role')
+                        <div id="role-error" class="invalid-feedback">{{ $message }}</div>
+                     @enderror
+                     <div id="role-help" class="form-text">
+                        Pilih <strong>Admin vCard</strong> untuk PIC yang khusus mengelola kartu nama digital karyawan.
+                     </div>
+                  @endif
+               </div>
             </div>
 
             <button type="submit" class="btn btn-primary">{{ $isEdit ? 'Simpan Perubahan' : 'Simpan' }}</button>

@@ -17,6 +17,21 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const string ROLE_ADMIN = 'admin';
+
+    public const string ROLE_VCARD_ADMIN = 'vcard_admin';
+
+    public const string ROLE_NONE = 'none';
+
+    /**
+     * @var list<string>
+     */
+    public const array ROLES = [
+        self::ROLE_ADMIN,
+        self::ROLE_VCARD_ADMIN,
+        self::ROLE_NONE,
+    ];
+
     /**
      * Get the attributes that should be cast.
      *
@@ -29,5 +44,70 @@ class User extends Authenticatable
             'is_admin' => 'boolean',
             'password' => 'hashed',
         ];
+    }
+
+    public function resolvedRole(): string
+    {
+        $rawRole = is_string($this->role) ? trim($this->role) : '';
+
+        if ($rawRole === self::ROLE_ADMIN || $rawRole === self::ROLE_VCARD_ADMIN) {
+            return $rawRole;
+        }
+
+        if ((bool) $this->is_admin) {
+            return self::ROLE_ADMIN;
+        }
+
+        return self::ROLE_NONE;
+    }
+
+    public function isFullAdmin(): bool
+    {
+        return $this->resolvedRole() === self::ROLE_ADMIN;
+    }
+
+    public function isVcardAdmin(): bool
+    {
+        return $this->resolvedRole() === self::ROLE_VCARD_ADMIN;
+    }
+
+    public function canAccessAdminPanel(): bool
+    {
+        return $this->isFullAdmin() || $this->isVcardAdmin();
+    }
+
+    public function canManageVcards(): bool
+    {
+        return $this->canAccessAdminPanel();
+    }
+
+    public function defaultAdminRoute(): string
+    {
+        return $this->isVcardAdmin() ? 'admin.vcards.index' : 'admin.dashboard';
+    }
+
+    public function assignRole(string $role): void
+    {
+        $normalized = in_array($role, self::ROLES, true) ? $role : self::ROLE_NONE;
+        $this->role = $normalized;
+        $this->is_admin = $normalized === self::ROLE_ADMIN;
+    }
+
+    public function roleLabel(): string
+    {
+        return match ($this->resolvedRole()) {
+            self::ROLE_ADMIN => 'Administrator',
+            self::ROLE_VCARD_ADMIN => 'Admin vCard',
+            default => 'Nonaktif',
+        };
+    }
+
+    public function roleBadgeTone(): string
+    {
+        return match ($this->resolvedRole()) {
+            self::ROLE_ADMIN => 'success',
+            self::ROLE_VCARD_ADMIN => 'primary',
+            default => 'secondary',
+        };
     }
 }

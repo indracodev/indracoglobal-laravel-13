@@ -33,7 +33,7 @@
                @forelse ($users as $account)
                   @php
                      $isSelf = auth()->id() === $account->id;
-                     $isLastAdmin = $account->is_admin && $adminCount <= 1;
+                     $isLastAdmin = $account->isFullAdmin() && $adminCount <= 1;
                   @endphp
                   <tr>
                      <td class="fw-medium">
@@ -44,8 +44,8 @@
                      </td>
                      <td>{{ $account->email }}</td>
                      <td>
-                        <x-admin.badge :tone="$account->is_admin ? 'success' : 'secondary'">
-                           {{ $account->is_admin ? 'Admin' : 'Non-Admin' }}
+                        <x-admin.badge :tone="$account->roleBadgeTone()">
+                           {{ $account->roleLabel() }}
                         </x-admin.badge>
                      </td>
                      <td class="small text-body-secondary">

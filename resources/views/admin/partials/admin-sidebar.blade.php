@@ -4,6 +4,8 @@
    $sidebarLogoLight = SiteData::brandingUrl('logo_main_light');
    $sidebarLogoDark = SiteData::brandingUrl('logo_main_dark');
    $unreadCount = (int) ($unreadMessagesCount ?? 0);
+   $isFullAdmin = (bool) auth()->user()?->isFullAdmin();
+   $sidebarHomeRoute = auth()->user()?->defaultAdminRoute() ?? 'admin.dashboard';
 
    $catalogGroups = [
        [
@@ -73,6 +75,7 @@
                ['label' => 'Toko Daring', 'icon' => 'bi-shop', 'route' => 'admin.online-stores.index', 'pattern' => 'admin.online-stores.*'],
                ['label' => 'Media Sosial', 'icon' => 'bi-share', 'route' => 'admin.social-links.index', 'pattern' => 'admin.social-links.*'],
                ['label' => 'Daftar Tautan', 'icon' => 'bi-link-45deg', 'route' => 'admin.links.index', 'pattern' => 'admin.links.*'],
+               ['label' => 'vCard Karyawan', 'icon' => 'bi-person-vcard', 'route' => 'admin.vcards.index', 'pattern' => 'admin.vcards.*'],
                ['label' => 'Kontak Penjualan', 'icon' => 'bi-headset', 'route' => 'admin.sales-contacts.index', 'pattern' => 'admin.sales-contacts.*'],
                ['label' => 'Lokasi Pabrik', 'icon' => 'bi-building', 'route' => 'admin.factories.index', 'pattern' => 'admin.factories.*'],
                ['label' => 'Portal Karir', 'icon' => 'bi-briefcase', 'route' => 'admin.career-portals.index', 'pattern' => 'admin.career-portals.*'],
@@ -111,7 +114,7 @@
 <aside class="admin-sidebar offcanvas-lg offcanvas-start bg-body border-end d-flex flex-column" tabindex="-1"
    id="adminSidebar" data-theme-invert data-bs-theme="dark" aria-labelledby="adminSidebarLabel">
    <div class="admin-header d-flex align-items-center justify-content-between px-3 justify-content-lg-center">
-      <a href="{{ route('admin.dashboard') }}" id="adminSidebarLabel"
+      <a href="{{ route($sidebarHomeRoute) }}" id="adminSidebarLabel"
          class="text-decoration-none d-inline-flex align-items-center gap-2">
          <img src="{{ $sidebarLogoDark }}" data-img-theme-light="{{ $sidebarLogoLight }}"
             data-img-theme-dark="{{ $sidebarLogoDark }}" alt="Logo INDRACO" class="h-auto" style="max-width: 120px;">
@@ -122,6 +125,37 @@
    </div>
 
    <nav class="p-3 flex-grow-1 overflow-y-auto" aria-label="Navigasi admin">
+      @if (! $isFullAdmin)
+         {{-- Navigasi Ringkas Khusus Peran Admin vCard --}}
+         <ul class="nav flex-column gap-1 mb-3">
+            <li class="nav-item">
+               <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.vcards.*') }}"
+                  href="{{ route('admin.vcards.index') }}" {{ Nav::ariaCurrent('admin.vcards.*') }}>
+                  <i class="bi bi-person-vcard" aria-hidden="true"></i>
+                  <span>vCard Karyawan</span>
+               </a>
+            </li>
+            <li class="nav-item">
+               <a class="nav-link d-flex align-items-center gap-2 {{ Nav::activeClass('admin.profile.*') }}"
+                  href="{{ route('admin.profile.edit') }}" {{ Nav::ariaCurrent('admin.profile.*') }}>
+                  <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                  <span>Profil &amp; Kata Sandi</span>
+               </a>
+            </li>
+         </ul>
+
+         <hr class="my-2 opacity-25">
+
+         <ul class="nav flex-column gap-1 mt-2">
+            <li class="nav-item">
+               <a class="nav-link d-flex align-items-center gap-2" href="{{ route('home') }}" target="_blank"
+                  rel="noopener noreferrer">
+                  <i class="bi bi-globe" aria-hidden="true"></i>
+                  <span>Halaman Publik</span>
+               </a>
+            </li>
+         </ul>
+      @else
       {{-- Utama (Selalu Terlihat) --}}
       <ul class="nav flex-column gap-1 mb-3">
          <li class="nav-item">
@@ -246,6 +280,7 @@
             </a>
          </li>
       </ul>
+      @endif
    </nav>
 </aside>
 <script>

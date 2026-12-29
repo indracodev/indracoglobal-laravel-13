@@ -14,6 +14,8 @@ class MediaUploader
 {
     public const string DEFAULT_MEDIA_DIRECTORY = 'media';
 
+    public const string VCARD_MEDIA_DIRECTORY = 'vcards';
+
     public const string PROFILE_STANDARD = 'standard';
 
     public const string PROFILE_WIDE = 'wide';
@@ -64,9 +66,10 @@ class MediaUploader
         string $disk = 'public',
         string $profile = self::PROFILE_STANDARD,
     ): array {
+        $cleanDir = trim($directory, '/');
         $targetDirectory = $disk === 'public'
-            ? self::DEFAULT_MEDIA_DIRECTORY
-            : trim($directory, '/');
+            ? ($cleanDir === self::VCARD_MEDIA_DIRECTORY ? self::VCARD_MEDIA_DIRECTORY : self::DEFAULT_MEDIA_DIRECTORY)
+            : $cleanDir;
 
         if ($profile !== self::PROFILE_ORIGINAL) {
             $optimized = self::storeOptimizedImage($file, $targetDirectory, $disk, $profile);
@@ -80,7 +83,7 @@ class MediaUploader
             if ($realPath !== false && is_file($realPath)) {
                 $rawBytes = @file_get_contents($realPath);
                 if (is_string($rawBytes) && $rawBytes !== '') {
-                    $duplicate = self::findDuplicateOnDisk($rawBytes, $disk);
+                    $duplicate = self::findDuplicateOnDisk($rawBytes, $disk, $targetDirectory);
                     if ($duplicate !== null) {
                         return ['path' => $duplicate, 'deduplicated' => true];
                     }
@@ -315,7 +318,7 @@ class MediaUploader
         }
 
         if ($disk === 'public') {
-            $duplicate = self::findDuplicateOnDisk($binary, $disk);
+            $duplicate = self::findDuplicateOnDisk($binary, $disk, $directory);
             if ($duplicate !== null) {
                 return ['path' => $duplicate, 'deduplicated' => true];
             }
@@ -334,7 +337,7 @@ class MediaUploader
     /**
      * Look up an existing file on the target disk with identical byte size and SHA-1 digest.
      */
-    private static function findDuplicateOnDisk(string $binary, string $disk): ?string
+    private static function findDuplicateOnDisk(string $binary, string $disk, ?string $scopeDirectory = null): ?string
     {
         $targetSize = strlen($binary);
         if ($targetSize === 0) {
@@ -343,9 +346,16 @@ class MediaUploader
 
         $targetHash = sha1($binary);
         $storage = Storage::disk($disk);
+        $cleanScope = is_string($scopeDirectory) ? trim($scopeDirectory, '/') : '';
+        $files = $cleanScope === self::VCARD_MEDIA_DIRECTORY
+            ? $storage->allFiles(self::VCARD_MEDIA_DIRECTORY)
+            : $storage->allFiles();
 
-        foreach ($storage->allFiles() as $candidate) {
+        foreach ($files as $candidate) {
             $normalized = ltrim($candidate, '/');
+            if ($cleanScope !== self::VCARD_MEDIA_DIRECTORY && str_starts_with($normalized, self::VCARD_MEDIA_DIRECTORY.'/')) {
+                continue;
+            }
             $ext = strtolower(pathinfo($normalized, PATHINFO_EXTENSION));
             if (! in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'ico'], true)) {
                 continue;

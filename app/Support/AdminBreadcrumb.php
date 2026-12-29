@@ -34,6 +34,7 @@ class AdminBreadcrumb
         'admin.career-portals' => ['label' => 'Portal Karir', 'index' => 'admin.career-portals.index'],
         'admin.factories' => ['label' => 'Lokasi Pabrik', 'index' => 'admin.factories.index'],
         'admin.sales-contacts' => ['label' => 'Kontak Penjualan', 'index' => 'admin.sales-contacts.index'],
+        'admin.vcards' => ['label' => 'vCard Karyawan', 'index' => 'admin.vcards.index'],
         'admin.users' => ['label' => 'Pengguna Admin', 'index' => 'admin.users.index'],
         'admin.pages' => ['label' => 'Halaman Statis', 'index' => 'admin.pages.index'],
         'admin.news' => ['label' => 'Berita & Acara', 'index' => 'admin.news.index'],
@@ -54,11 +55,43 @@ class AdminBreadcrumb
         $request ??= request();
         $route = $request->route();
         $routeName = $route?->getName();
+        $isVcardAdmin = (bool) $request->user()?->isVcardAdmin();
 
         if (! is_string($routeName) || $routeName === 'admin.dashboard' || $routeName === 'admin.index') {
             return [
-                ['label' => 'Dasbor', 'url' => null],
+                ['label' => $isVcardAdmin ? 'vCard Karyawan' : 'Dasbor', 'url' => null],
             ];
+        }
+
+        if ($isVcardAdmin) {
+            if ($routeName === 'admin.vcards.index') {
+                return [
+                    ['label' => 'vCard Karyawan', 'url' => null],
+                ];
+            }
+
+            $trail = [
+                ['label' => 'vCard Karyawan', 'url' => route('admin.vcards.index')],
+            ];
+
+            if (str_starts_with($routeName, 'admin.profile.')) {
+                $trail[] = ['label' => 'Profil & Kata Sandi', 'url' => null];
+
+                return $trail;
+            }
+
+            $parts = explode('.', $routeName);
+            $action = $parts[2] ?? '';
+            $trail[] = [
+                'label' => match ($action) {
+                    'create' => 'Tambah',
+                    'edit' => 'Ubah',
+                    default => ucfirst($action),
+                },
+                'url' => null,
+            ];
+
+            return $trail;
         }
 
         $trail = [

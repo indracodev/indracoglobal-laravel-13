@@ -1019,6 +1019,7 @@
 
                initCatalogReorder();
                initCatalogStatusSwitches();
+               syncThemeImagesIn(resultsEl);
 
                if (window.history && typeof window.history.replaceState === 'function') {
                   window.history.replaceState(null, '', targetUrl);
@@ -1328,6 +1329,141 @@
       });
    }
 
+   function syncThemeImagesIn(root) {
+      if (!root) return;
+      const theme = document.documentElement.getAttribute('data-bs-theme') || 'light';
+      const attr = theme === 'dark' ? 'data-img-theme-dark' : 'data-img-theme-light';
+      root.querySelectorAll('img[' + attr + ']').forEach(function (img) {
+         const target = img.getAttribute(attr);
+         if (target) img.setAttribute('src', target);
+      });
+   }
+
+   function initCopyButtons() {
+      if (document.body.dataset.copyButtonsBound === 'true') return;
+      document.body.dataset.copyButtonsBound = 'true';
+
+      async function copyToClipboard(text) {
+         if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return;
+         }
+         const ta = document.createElement('textarea');
+         ta.value = text;
+         ta.setAttribute('readonly', '');
+         ta.style.position = 'fixed';
+         ta.style.opacity = '0';
+         document.body.appendChild(ta);
+         ta.select();
+         document.execCommand('copy');
+         document.body.removeChild(ta);
+      }
+
+      document.addEventListener('click', async function (event) {
+         const btn = event.target instanceof Element ? event.target.closest('[data-copy-text]') : null;
+         if (!btn) return;
+
+         const text = btn.getAttribute('data-copy-text') || '';
+         if (!text) return;
+
+         const icon = btn.querySelector('i');
+         const originalIconClass = icon ? icon.className : '';
+         const originalTitle = btn.getAttribute('title') || '';
+
+         try {
+            await copyToClipboard(text);
+            if (icon) icon.className = 'bi bi-check-lg text-success';
+            btn.setAttribute('title', 'Tautan disalin!');
+            window.setTimeout(function () {
+               if (icon && originalIconClass) icon.className = originalIconClass;
+               btn.setAttribute('title', originalTitle);
+            }, 1800);
+         } catch (_) {
+            // Abaikan jika browser memblokir papan klip
+         }
+      });
+   }
+
+   function initVcardForm() {
+      const form = document.querySelector('form[data-vcard-form]');
+      if (!form || form.dataset.vcardFormBound === 'true') return;
+      form.dataset.vcardFormBound = 'true';
+
+      const isEdit = form.getAttribute('data-vcard-is-edit') === '1';
+      const shortNameInput = form.querySelector('[data-vcard-short-name]');
+      const slugInput = form.querySelector('[data-vcard-slug]');
+      const photoInput = form.querySelector('[data-vcard-photo-input]');
+      const photoPreview = form.querySelector('[data-vcard-photo-preview]');
+      const removePhotoCheckbox = form.querySelector('#remove_photo');
+
+      let slugTouched = isEdit || (slugInput && slugInput.value.trim() !== '');
+
+      function slugify(value) {
+         return value
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '')
+            .slice(0, 80);
+      }
+
+      if (slugInput) {
+         slugInput.addEventListener('input', function () {
+            slugTouched = slugInput.value.trim() !== '';
+         });
+      }
+
+      if (shortNameInput && slugInput) {
+         shortNameInput.addEventListener('input', function () {
+            if (!slugTouched) {
+               slugInput.value = slugify(shortNameInput.value);
+            }
+         });
+      }
+
+      if (photoInput && photoPreview) {
+         let objectUrl = null;
+         photoInput.addEventListener('change', function () {
+            const file = photoInput.files && photoInput.files[0];
+            if (!file) return;
+            if (objectUrl) {
+               URL.revokeObjectURL(objectUrl);
+            }
+            objectUrl = URL.createObjectURL(file);
+            photoPreview.removeAttribute('data-img-theme-light');
+            photoPreview.removeAttribute('data-img-theme-dark');
+            photoPreview.className = 'w-100 h-100 object-fit-cover';
+            photoPreview.src = objectUrl;
+            if (removePhotoCheckbox) {
+               removePhotoCheckbox.checked = false;
+            }
+         });
+      }
+
+      if (removePhotoCheckbox && photoPreview) {
+         const originalSrc = photoPreview.getAttribute('src') || '';
+         const originalClass = photoPreview.className;
+         removePhotoCheckbox.addEventListener('change', function () {
+            if (removePhotoCheckbox.checked) {
+               const light = photoPreview.getAttribute('data-fallback-light') || '';
+               const dark = photoPreview.getAttribute('data-fallback-dark') || light;
+               const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+               photoPreview.setAttribute('data-img-theme-light', light);
+               photoPreview.setAttribute('data-img-theme-dark', dark);
+               photoPreview.className = 'admin-vcard-avatar-fallback object-fit-contain';
+               photoPreview.src = isDark ? dark : light;
+               if (photoInput) photoInput.value = '';
+            } else {
+               photoPreview.removeAttribute('data-img-theme-light');
+               photoPreview.removeAttribute('data-img-theme-dark');
+               photoPreview.className = originalClass;
+               photoPreview.src = originalSrc;
+            }
+         });
+      }
+   }
+
    function initSettingsTabs() {
       const tabList = document.querySelector('[data-admin-settings-tabs]');
       if (!tabList || tabList.dataset.tabsBound === 'true') return;
@@ -1394,6 +1530,8 @@
       initMediaLibraryModal();
       initCatalogReorder();
       initCatalogStatusSwitches();
+      initCopyButtons();
+      initVcardForm();
       initSettingsTabs();
    }
 

@@ -33,6 +33,7 @@ use App\Http\Controllers\Admin\SalesContactController as AdminSalesContactContro
 use App\Http\Controllers\Admin\SiteLinkController as AdminSiteLinkController;
 use App\Http\Controllers\Admin\SiteSettingController as AdminSiteSettingController;
 use App\Http\Controllers\Admin\SocialLinkController as AdminSocialLinkController;
+use App\Http\Controllers\Admin\VcardController as AdminVcardController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\ContactSubmissionController;
 use App\Http\Controllers\DownloadController;
@@ -44,6 +45,7 @@ use App\Http\Controllers\ProductCatalogController;
 use App\Http\Controllers\ProductSearchController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StaticPageController;
+use App\Http\Controllers\VcardController;
 use Illuminate\Support\Facades\Route;
 
 // Sitemap XML Publik (Multi-Bahasa)
@@ -52,6 +54,12 @@ Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 // Redirect root "/" otomatis ke "/id" atau "/en" berdasarkan preferensi / negara pengunjung
 Route::get('/', [LocaleRedirectController::class, 'home']);
 Route::get('/links', [LocaleRedirectController::class, 'links']);
+
+// Kartu Nama Digital Karyawan (vCard Publik — tidak diindeks mesin pencari)
+Route::get('/vcard/{vcard:slug}', [VcardController::class, 'show'])->name('vcards.show');
+Route::get('/vcard/{vcard:slug}/contact.vcf', [VcardController::class, 'downloadVcf'])
+    ->middleware('throttle:downloads')
+    ->name('vcards.vcf');
 
 // Halaman Publik Multi-Bahasa SEO (/id/... dan /en/...)
 Route::prefix('{locale}')
@@ -109,14 +117,31 @@ Route::post('/logout', [LoginController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
-// Panel Admin (terproteksi autentikasi, hak akses admin, & batas waktu tidak aktif)
+// Panel Admin Bersama (dapat diakses Administrator penuh maupun Admin vCard)
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', 'admin.panel', 'admin.idle'])
+    ->group(function (): void {
+        Route::get('/', [DashboardController::class, 'redirectToDashboard'])->name('index');
+        Route::post('/session/ping', [DashboardController::class, 'ping'])->name('session.ping');
+
+        // Profil & Kata Sandi Akun Sendiri
+        Route::get('/profile', [AdminProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('/profile', [AdminProfileController::class, 'update'])->name('profile.update');
+        Route::put('/profile/password', [AdminProfileController::class, 'updatePassword'])->name('profile.password');
+
+        // Kartu Nama Digital Karyawan (vCard)
+        Route::resource('vcards', AdminVcardController::class)->except(['show']);
+        Route::patch('/vcards/{vcard}/status', [AdminVcardController::class, 'updateStatus'])
+            ->name('vcards.status');
+    });
+
+// Panel Admin Penuh (khusus peran Administrator — diblokir 403 bagi Admin vCard)
 Route::prefix('admin')
     ->name('admin.')
     ->middleware(['auth', 'admin', 'admin.idle'])
     ->group(function (): void {
-        Route::get('/', [DashboardController::class, 'redirectToDashboard'])->name('index');
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-        Route::post('/session/ping', [DashboardController::class, 'ping'])->name('session.ping');
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
         Route::get('/reports/pdf', [AdminReportController::class, 'pdf'])->name('reports.pdf');
         Route::get('/reports/csv', [AdminReportController::class, 'csv'])->name('reports.csv');
@@ -139,10 +164,7 @@ Route::prefix('admin')
         Route::resource('factories', AdminFactoryLocationController::class)->except(['show']);
         Route::resource('sales-contacts', AdminSalesContactController::class)->except(['show']);
 
-        // Akun & Pengguna Admin
-        Route::get('/profile', [AdminProfileController::class, 'edit'])->name('profile.edit');
-        Route::put('/profile', [AdminProfileController::class, 'update'])->name('profile.update');
-        Route::put('/profile/password', [AdminProfileController::class, 'updatePassword'])->name('profile.password');
+        // Pengguna Admin
         Route::resource('users', AdminUserController::class)->except(['show']);
 
         // Katalog Produk

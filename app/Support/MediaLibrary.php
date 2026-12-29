@@ -303,6 +303,7 @@ class MediaLibrary
             'career_portals' => ['logo_light', 'logo_dark'],
             'factories' => ['image'],
             'page_sections' => ['image_light', 'image_dark'],
+            'vcards' => ['photo'],
         ];
 
         foreach ($directColumns as $table => $columns) {
@@ -416,6 +417,7 @@ class MediaLibrary
             'career_portals' => ['label' => 'Portal Karir', 'columns' => ['logo_light', 'logo_dark']],
             'factories' => ['label' => 'Pabrik', 'columns' => ['image']],
             'page_sections' => ['label' => 'Halaman Statis', 'columns' => ['image_light', 'image_dark']],
+            'vcards' => ['label' => 'vCard Karyawan', 'columns' => ['photo']],
         ];
 
         foreach ($directTables as $table => $spec) {
@@ -789,6 +791,9 @@ class MediaLibrary
 
         foreach (Storage::disk($disk)->allFiles() as $file) {
             $normalized = ltrim($file, '/');
+            if (str_starts_with($normalized, MediaUploader::VCARD_MEDIA_DIRECTORY.'/')) {
+                continue;
+            }
             $ext = strtolower(pathinfo($normalized, PATHINFO_EXTENSION));
             if (! in_array($ext, $allowedExts, true)) {
                 continue;

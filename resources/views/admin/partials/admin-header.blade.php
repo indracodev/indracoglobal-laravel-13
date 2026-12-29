@@ -1,7 +1,8 @@
 @use('App\Support\SiteData')
 @php
-   $headerUnreadCount = (int) ($unreadMessagesCount ?? SiteData::unreadMessagesCount());
-   $headerNotifyEmail = SiteData::contactNotificationEmail();
+   $isFullAdmin = (bool) auth()->user()?->isFullAdmin();
+   $headerUnreadCount = $isFullAdmin ? (int) ($unreadMessagesCount ?? SiteData::unreadMessagesCount()) : 0;
+   $headerNotifyEmail = $isFullAdmin ? SiteData::contactNotificationEmail() : null;
 @endphp
 <header
    class="admin-header bg-body border-bottom px-3 px-lg-4 d-flex align-items-center justify-content-between gap-2 sticky-top">
@@ -27,6 +28,7 @@
    <div class="d-flex align-items-center gap-2 flex-shrink-0">
       <x-theme-control variant="admin" />
 
+      @if ($isFullAdmin)
       <div class="dropdown">
          <button
             class="btn rounded-0 border-0 shadow-none btn-sm position-relative d-inline-flex align-items-center"
@@ -88,6 +90,7 @@
             </div>
          </div>
       </div>
+      @endif
 
       <div class="vr"></div>
 

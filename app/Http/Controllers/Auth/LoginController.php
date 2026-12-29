@@ -43,7 +43,9 @@ class LoginController extends Controller
                 ->onlyInput('email');
         }
 
-        if (! (bool) $request->user()?->is_admin) {
+        $user = $request->user();
+
+        if ($user === null || ! $user->canAccessAdminPanel()) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -57,6 +59,17 @@ class LoginController extends Controller
         RateLimiter::clear($throttleKey);
         $request->session()->regenerate();
         $request->session()->put(EnforceAdminIdleTimeout::SESSION_KEY, now()->timestamp);
+
+        if ($user->isVcardAdmin()) {
+            $intended = (string) $request->session()->pull('url.intended', '');
+            $intendedPath = (string) parse_url($intended, PHP_URL_PATH);
+
+            if ($intended !== '' && (str_contains($intendedPath, '/admin/vcards') || str_contains($intendedPath, '/admin/profile'))) {
+                return redirect()->to($intended);
+            }
+
+            return redirect()->route('admin.vcards.index');
+        }
 
         return redirect()->intended(route('admin.dashboard'));
     }
