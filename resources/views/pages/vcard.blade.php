@@ -305,9 +305,24 @@
             <p class="small text-secondary mb-0" lang="en">{{ $tagline }}</p>
          </div>
 
+         <div class="mb-5">
+            <h2 class="h6 fw-bold mb-2 text-dark" lang="en">Links :</h2>
+            <nav aria-label="Tautan cepat perusahaan">
+               <ul class="list-unstyled small mb-0">
+                  <li>
+                     <a href="{{ route('links', ['locale' => 'id']) }}" target="_blank" rel="noopener noreferrer"
+                        class="vcard-brand-link">
+                        <i class="bi bi-chevron-right small" aria-hidden="true"></i>
+                        <span lang="en">Linktree</span>
+                     </a>
+                  </li>
+               </ul>
+            </nav>
+         </div>
+
          @if ($brands->isNotEmpty())
             <div class="mb-5">
-               <h2 class="h6 fw-bold mb-2 text-dark" lang="en">Links :</h2>
+               <h2 class="h6 fw-bold mb-2 text-dark" lang="en">Our Products :</h2>
                <nav aria-label="Tautan merek produk">
                   <ul class="list-unstyled vcard-brand-grid small mb-0">
                      @foreach ($brands as $brand)
