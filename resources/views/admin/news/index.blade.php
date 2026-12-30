@@ -1,5 +1,12 @@
 @extends('layouts.admin')
 
+@use('App\Support\SiteData')
+
+@php
+   $noImgLight = asset('assets/images/no-image.png');
+   $noImgDark = asset('assets/images/no-image-invert.png');
+@endphp
+
 @section('title', 'Berita & Acara')
 @section('page-title', 'Berita & Acara')
 
@@ -62,11 +69,28 @@
             </thead>
             <tbody>
                @forelse ($articles as $article)
+                  @php
+                     $newsThumb = SiteData::mediaUrl($article->image);
+                  @endphp
                   <tr>
                      <td class="small text-nowrap">{{ $article->published_at?->format('d/m/Y') ?? '—' }}</td>
                      <td>
-                        <div class="fw-medium">{{ $article->translated('title', 'id') }}</div>
-                        <div class="small text-body-secondary"><code>{{ $article->slug }}</code></div>
+                        <div class="d-flex align-items-center gap-3 min-w-0">
+                           <div class="admin-news-thumb">
+                              @if ($newsThumb)
+                                 <img src="{{ $newsThumb }}" alt="{{ $article->translated('title', 'id') }}"
+                                    loading="lazy" decoding="async">
+                              @else
+                                 <img src="{{ $noImgLight }}" data-img-theme-light="{{ $noImgLight }}"
+                                    data-img-theme-dark="{{ $noImgDark }}" alt="" aria-hidden="true"
+                                    loading="lazy" decoding="async" class="is-fallback">
+                              @endif
+                           </div>
+                           <div class="min-w-0">
+                              <div class="fw-medium">{{ $article->translated('title', 'id') }}</div>
+                              <div class="small text-body-secondary"><code>{{ $article->slug }}</code></div>
+                           </div>
+                        </div>
                      </td>
                      <td class="text-end text-nowrap small text-body-secondary">
                         {{ number_format((int) $article->views_count) }}

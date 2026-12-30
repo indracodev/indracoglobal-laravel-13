@@ -6,13 +6,39 @@
 
 :root,
 [data-bs-theme="light"] {
+   /* Satu variabel radius utama dipetakan ke seluruh variabel border-radius bawaan Bootstrap 5.3 */
+   --auth-radius: 0.175rem;
    --bs-body-font-size: 0.875rem;
    --bs-body-line-height: 1.45;
-   --bs-border-radius-sm: 0.375rem;
-   --bs-border-radius: 0.5rem;
-   --bs-border-radius-lg: 0.75rem;
-   --bs-border-radius-xl: 1rem;
-   --bs-border-radius-pill: 50rem;
+   --bs-border-radius-sm: var(--auth-radius);
+   --bs-border-radius: var(--auth-radius);
+   --bs-border-radius-lg: var(--auth-radius);
+   --bs-border-radius-xl: var(--auth-radius);
+   --bs-border-radius-xxl: var(--auth-radius);
+   --bs-border-radius-2xl: var(--auth-radius);
+   --bs-accordion-border-radius: var(--auth-radius);
+   --bs-accordion-inner-border-radius: var(--auth-radius);
+   --bs-alert-border-radius: var(--auth-radius);
+   --bs-badge-border-radius: var(--auth-radius);
+   --bs-breadcrumb-border-radius: var(--auth-radius);
+   --bs-btn-border-radius: var(--auth-radius);
+   --bs-card-border-radius: var(--auth-radius);
+   --bs-card-inner-border-radius: var(--auth-radius);
+   --bs-dropdown-border-radius: var(--auth-radius);
+   --bs-dropdown-inner-border-radius: var(--auth-radius);
+   --bs-dropdown-item-border-radius: var(--auth-radius);
+   --bs-list-group-border-radius: var(--auth-radius);
+   --bs-modal-border-radius: var(--auth-radius);
+   --bs-modal-inner-border-radius: var(--auth-radius);
+   --bs-navbar-toggler-border-radius: var(--auth-radius);
+   --bs-nav-pills-border-radius: var(--auth-radius);
+   --bs-nav-tabs-border-radius: var(--auth-radius);
+   --bs-pagination-border-radius: var(--auth-radius);
+   --bs-popover-border-radius: var(--auth-radius);
+   --bs-popover-inner-border-radius: var(--auth-radius);
+   --bs-progress-border-radius: var(--auth-radius);
+   --bs-toast-border-radius: var(--auth-radius);
+   --bs-tooltip-border-radius: var(--auth-radius);
 
    --bs-primary: #01645b;
    --bs-primary-rgb: 1, 100, 91;
@@ -215,6 +241,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
    .auth-card,
    .auth-login-card .btn-primary,
    .auth-login-card .form-control {

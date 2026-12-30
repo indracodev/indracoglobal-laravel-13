@@ -1,5 +1,12 @@
 @extends('layouts.admin')
 
+@use('App\Support\SiteData')
+
+@php
+   $noImgLight = asset('assets/images/no-image.png');
+   $noImgDark = asset('assets/images/no-image-invert.png');
+@endphp
+
 @section('title', 'Merek Konsumen')
 @section('page-title', 'Merek Konsumen')
 
@@ -44,13 +51,34 @@
             </thead>
             <tbody data-sort-table data-sort-url="{{ route('admin.catalog-sort.update', 'brands') }}" data-sort-draggable="1">
                @forelse ($brands as $brand)
+                  @php
+                     $logoLight = SiteData::mediaUrl($brand->logo_light);
+                     $logoDark = SiteData::mediaUrl($brand->logo_dark) ?? $logoLight;
+                     $logoInitial = $logoLight ?? $logoDark;
+                  @endphp
                   <tr data-sort-id="{{ $brand->id }}">
                      <td class="text-nowrap">
                         <x-admin.sort-cell :id="$brand->id" :order="$brand->sort_order" :label="$brand->name" :draggable="true" />
                      </td>
                      <td>
-                        <div class="fw-medium">{{ $brand->name }}</div>
-                        <div class="small text-body-secondary"><code>{{ $brand->slug }}</code></div>
+                        <div class="d-flex align-items-center gap-3 min-w-0">
+                           <div class="admin-brand-thumb">
+                              @if ($logoInitial)
+                                 <img src="{{ $logoInitial }}"
+                                    data-img-theme-light="{{ $logoLight ?? $logoDark }}"
+                                    data-img-theme-dark="{{ $logoDark ?? $logoLight }}"
+                                    alt="Logo {{ $brand->name }}" loading="lazy" decoding="async">
+                              @else
+                                 <img src="{{ $noImgLight }}" data-img-theme-light="{{ $noImgLight }}"
+                                    data-img-theme-dark="{{ $noImgDark }}" alt="" aria-hidden="true"
+                                    loading="lazy" decoding="async" class="is-fallback">
+                              @endif
+                           </div>
+                           <div class="min-w-0">
+                              <div class="fw-medium">{{ $brand->name }}</div>
+                              <div class="small text-body-secondary"><code>{{ $brand->slug }}</code></div>
+                           </div>
+                        </div>
                      </td>
                      <td class="small">{{ $brand->category?->translated('name', 'id') ?? '—' }}</td>
                      <td>
