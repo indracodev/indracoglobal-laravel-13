@@ -52,6 +52,7 @@ class ContactMessageController extends Controller
             'perPage' => $perPage,
             'perPageOptions' => self::PER_PAGE_OPTIONS,
             'defaultPerPage' => self::DEFAULT_PER_PAGE,
+            'unreadTotal' => ContactMessage::query()->where('is_read', false)->count(),
         ]);
     }
 
@@ -69,6 +70,40 @@ class ContactMessageController extends Controller
         return view('admin.contact-messages.show', [
             'message' => $contactMessage,
         ]);
+    }
+
+    public function markAllRead(): RedirectResponse
+    {
+        $updated = ContactMessage::query()
+            ->where('is_read', false)
+            ->update([
+                'is_read' => true,
+                'read_at' => now(),
+            ]);
+
+        SiteData::clearUnreadMessagesCache();
+
+        $message = $updated > 0
+            ? "{$updated} pesan kontak ditandai sudah dibaca."
+            : 'Semua pesan kontak sudah dalam status dibaca.';
+
+        return redirect()
+            ->route('admin.contact-messages.index')
+            ->with('success', $message);
+    }
+
+    public function markUnread(ContactMessage $contactMessage): RedirectResponse
+    {
+        $contactMessage->forceFill([
+            'is_read' => false,
+            'read_at' => null,
+        ])->save();
+
+        SiteData::clearUnreadMessagesCache();
+
+        return redirect()
+            ->route('admin.contact-messages.index')
+            ->with('success', 'Pesan kontak ditandai belum dibaca.');
     }
 
     public function destroy(ContactMessage $contactMessage): RedirectResponse

@@ -182,6 +182,17 @@
                               aria-label="Salin tautan vCard {{ $vcard->full_name }}">
                               <i class="bi bi-clipboard" aria-hidden="true"></i>
                            </button>
+                           <button type="button" class="btn btn-outline-secondary btn-sm"
+                              data-vcard-qr-trigger
+                              data-qr-name="{{ $vcard->full_name }}"
+                              data-qr-slug="{{ $vcard->slug }}"
+                              data-qr-public-url="{{ $publicUrl }}"
+                              data-qr-svg-url="{{ route('admin.vcards.qr', $vcard) }}"
+                              data-qr-download-url="{{ route('admin.vcards.qr', ['vcard' => $vcard, 'download' => 1]) }}"
+                              title="Lihat &amp; unduh QR Code {{ $vcard->full_name }}"
+                              aria-label="QR Code vCard {{ $vcard->full_name }}">
+                              <i class="bi bi-qr-code" aria-hidden="true"></i>
+                           </button>
                            <a href="{{ route('admin.vcards.create', ['duplicate' => $vcard->id]) }}"
                               class="btn btn-outline-secondary btn-sm"
                               title="Duplikat vCard {{ $vcard->full_name }}"
@@ -220,4 +231,6 @@
          @endif
       @endif
    </div>
+
+   @include('admin.vcards.partials.qr-modal')
 @endsection

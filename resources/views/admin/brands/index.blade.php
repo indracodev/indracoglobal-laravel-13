@@ -103,6 +103,19 @@
                         <x-admin.status-switch resource="brands" :id="$brand->id" :active="$brand->is_active" :label="$brand->name" />
                      </td>
                      <td class="text-end text-nowrap">
+                        @if ($brand->is_active)
+                           @php
+                              $brandPublicUrl = $brand->layout_type === \App\Models\Brand::LAYOUT_SUPRESSO
+                                  ? route('products.supresso', ['locale' => 'id'])
+                                  : route('products.non-supresso', ['locale' => 'id', 'brand' => $brand->slug]);
+                           @endphp
+                           <a href="{{ $brandPublicUrl }}" target="_blank" rel="noopener noreferrer"
+                              class="btn btn-outline-secondary btn-sm"
+                              title="Lihat merek {{ $brand->name }} di situs publik"
+                              aria-label="Lihat merek {{ $brand->name }} di situs publik">
+                              <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                           </a>
+                        @endif
                         <a href="{{ route('admin.brands.edit', $brand) }}"
                            class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.brands.destroy', $brand) }}" class="d-inline"

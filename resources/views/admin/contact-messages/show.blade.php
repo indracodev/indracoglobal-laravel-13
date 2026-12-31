@@ -32,9 +32,16 @@
 
          <div style="white-space: pre-line;">{{ $message->message }}</div>
       </div>
-      <div class="card-footer bg-body text-end">
+      <div class="card-footer bg-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+         <form method="post" action="{{ route('admin.contact-messages.mark-unread', $message) }}" class="d-inline">
+            @csrf
+            @method('PATCH')
+            <button type="submit" class="btn btn-outline-secondary btn-sm">
+               <i class="bi bi-envelope me-1" aria-hidden="true"></i> Tandai Belum Dibaca
+            </button>
+         </form>
          <form method="post" action="{{ route('admin.contact-messages.destroy', $message) }}" class="d-inline"
-            onsubmit="return confirm('Hapus pesan ini?')">
+            data-confirm="Hapus pesan ini?">
             @csrf
             @method('DELETE')
             <button type="submit" class="btn btn-outline-danger btn-sm">Hapus Pesan</button>

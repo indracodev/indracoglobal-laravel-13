@@ -109,6 +109,15 @@
                         </x-admin.badge>
                      </td>
                      <td class="text-end text-nowrap">
+                        @if ($article->is_published)
+                           <a href="{{ route('news', ['locale' => 'id', 'slug' => $article->slug]) }}"
+                              target="_blank" rel="noopener noreferrer"
+                              class="btn btn-outline-secondary btn-sm"
+                              title="Lihat berita di situs publik"
+                              aria-label="Lihat berita {{ $article->translated('title', 'id') }} di situs publik">
+                              <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                           </a>
+                        @endif
                         <a href="{{ route('admin.news.create', ['duplicate' => $article->id]) }}"
                            class="btn btn-outline-secondary btn-sm">Duplikat</a>
                         <a href="{{ route('admin.news.edit', $article) }}"

@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Vcard;
 use App\Support\MediaUploader;
+use App\Support\QrCode;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -173,6 +175,20 @@ class VcardController extends Controller
             'ok' => true,
             'is_active' => $vcard->is_active,
             'message' => $vcard->is_active ? 'vCard diaktifkan.' : 'vCard dinonaktifkan.',
+        ]);
+    }
+
+    public function qrSvg(Request $request, Vcard $vcard): Response
+    {
+        $svg = QrCode::svg($vcard->publicUrl());
+        $safeSlug = preg_replace('/[^a-z0-9\-]/', '', strtolower($vcard->slug)) ?: 'vcard';
+        $disposition = $request->boolean('download') ? 'attachment' : 'inline';
+
+        return response($svg, 200, [
+            'Content-Type' => 'image/svg+xml; charset=UTF-8',
+            'Content-Disposition' => $disposition.'; filename="qr-vcard-'.$safeSlug.'.svg"',
+            'X-Content-Type-Options' => 'nosniff',
+            'Cache-Control' => 'private, no-store, max-age=0',
         ]);
     }
 

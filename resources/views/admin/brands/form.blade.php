@@ -14,9 +14,22 @@
 @section('content')
    @include('admin.partials.flash-alerts')
 
-   <div class="d-flex justify-content-between align-items-center mb-4">
+   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
       <h1 class="h4 fw-semibold mb-0">{{ $isEdit ? 'Ubah Merek: '.$brand->name : 'Tambah Merek Konsumen' }}</h1>
-      <a href="{{ route('admin.brands.index') }}" class="btn btn-outline-secondary btn-sm">Kembali</a>
+      <div class="d-flex align-items-center gap-2">
+         @if ($isEdit && $brand->is_active)
+            @php
+               $brandPublicUrl = $brand->layout_type === Brand::LAYOUT_SUPRESSO
+                   ? route('products.supresso', ['locale' => 'id'])
+                   : route('products.non-supresso', ['locale' => 'id', 'brand' => $brand->slug]);
+            @endphp
+            <a href="{{ $brandPublicUrl }}" target="_blank" rel="noopener noreferrer"
+               class="btn btn-outline-primary btn-sm">
+               <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Lihat di Situs
+            </a>
+         @endif
+         <a href="{{ route('admin.brands.index') }}" class="btn btn-outline-secondary btn-sm">Kembali</a>
+      </div>
    </div>
 
    <div class="card shadow-sm">

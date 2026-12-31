@@ -134,6 +134,8 @@ Route::prefix('admin')
         Route::resource('vcards', AdminVcardController::class)->except(['show']);
         Route::patch('/vcards/{vcard}/status', [AdminVcardController::class, 'updateStatus'])
             ->name('vcards.status');
+        Route::get('/vcards/{vcard}/qr.svg', [AdminVcardController::class, 'qrSvg'])
+            ->name('vcards.qr');
     });
 
 // Panel Admin Penuh (khusus peran Administrator — diblokir 403 bagi Admin vCard)
@@ -149,6 +151,7 @@ Route::prefix('admin')
         Route::post('/media/upload', [AdminMediaLibraryController::class, 'bulkUpload'])->name('media.bulk-upload');
         Route::put('/media/settings', [AdminMediaLibraryController::class, 'updateSettings'])->name('media.settings.update');
         Route::delete('/media', [AdminMediaLibraryController::class, 'destroy'])->name('media.destroy');
+        Route::delete('/media/unused', [AdminMediaLibraryController::class, 'purgeUnused'])->name('media.purge-unused');
         Route::get('/media-library', [AdminMediaLibraryController::class, 'index'])->name('media-library.index');
         Route::post('/media-library/upload', [AdminMediaLibraryController::class, 'upload'])->name('media-library.upload');
 
@@ -210,7 +213,9 @@ Route::prefix('admin')
 
         // Interaksi Pengunjung
         Route::get('/contact-messages', [AdminContactMessageController::class, 'index'])->name('contact-messages.index');
+        Route::patch('/contact-messages/mark-all-read', [AdminContactMessageController::class, 'markAllRead'])->name('contact-messages.mark-all-read');
         Route::get('/contact-messages/{contactMessage}', [AdminContactMessageController::class, 'show'])->name('contact-messages.show');
+        Route::patch('/contact-messages/{contactMessage}/unread', [AdminContactMessageController::class, 'markUnread'])->name('contact-messages.mark-unread');
         Route::delete('/contact-messages/{contactMessage}', [AdminContactMessageController::class, 'destroy'])->name('contact-messages.destroy');
 
         Route::get('/subscribers', [AdminNewsletterSubscriberController::class, 'index'])->name('subscribers.index');

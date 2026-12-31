@@ -10,9 +10,17 @@
 @section('content')
    @include('admin.partials.flash-alerts')
 
-   <div class="d-flex justify-content-between align-items-center mb-4">
+   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
       <h1 class="h4 fw-semibold mb-0">{{ $isEdit ? 'Ubah Berita & Acara' : 'Tambah Berita & Acara' }}</h1>
-      <a href="{{ route('admin.news.index') }}" class="btn btn-outline-secondary btn-sm">Kembali</a>
+      <div class="d-flex align-items-center gap-2">
+         @if ($isEdit && $article->is_published)
+            <a href="{{ route('news', ['locale' => 'id', 'slug' => $article->slug]) }}"
+               target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm">
+               <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Lihat di Situs
+            </a>
+         @endif
+         <a href="{{ route('admin.news.index') }}" class="btn btn-outline-secondary btn-sm">Kembali</a>
+      </div>
    </div>
 
    @include('admin.partials.duplicate-banner')

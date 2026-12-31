@@ -177,6 +177,42 @@ class MediaLibraryController extends Controller
             ->with($outcome['deleted'] ? 'success' : 'error', $outcome['message']);
     }
 
+    public function purgeUnused(): RedirectResponse
+    {
+        $result = MediaLibrary::listForManager('uploaded', '', 'newest', 'unused', 'public', 'all');
+        $deletedCount = 0;
+        $skippedCount = 0;
+
+        foreach ($result['items'] as $item) {
+            if (empty($item['can_delete'])) {
+                $skippedCount++;
+
+                continue;
+            }
+            $outcome = MediaLibrary::deleteIfUnused((string) $item['path']);
+            if ($outcome['deleted']) {
+                $deletedCount++;
+            } else {
+                $skippedCount++;
+            }
+        }
+
+        if ($deletedCount === 0) {
+            return redirect()
+                ->route('admin.media.index')
+                ->with('success', 'Tidak ada berkas media tidak terpakai yang perlu dihapus.');
+        }
+
+        $message = "{$deletedCount} berkas media tidak terpakai berhasil dibersihkan.";
+        if ($skippedCount > 0) {
+            $message .= " ({$skippedCount} berkas dilewati karena terpakai atau terlindungi.)";
+        }
+
+        return redirect()
+            ->route('admin.media.index')
+            ->with('success', $message);
+    }
+
     public function index(Request $request): JsonResponse
     {
         $folder = $request->string('folder')->toString();

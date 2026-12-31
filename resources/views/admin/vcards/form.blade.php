@@ -32,6 +32,15 @@
       </div>
       <div class="d-flex align-items-center gap-2">
          @if ($isEdit)
+            <button type="button" class="btn btn-outline-secondary btn-sm"
+               data-vcard-qr-trigger
+               data-qr-name="{{ $vcard->full_name }}"
+               data-qr-slug="{{ $vcard->slug }}"
+               data-qr-public-url="{{ $vcard->publicUrl() }}"
+               data-qr-svg-url="{{ route('admin.vcards.qr', $vcard) }}"
+               data-qr-download-url="{{ route('admin.vcards.qr', ['vcard' => $vcard, 'download' => 1]) }}">
+               <i class="bi bi-qr-code me-1" aria-hidden="true"></i> QR Code
+            </button>
             <a href="{{ $vcard->publicUrl() }}" target="_blank" rel="noopener noreferrer"
                class="btn btn-outline-primary btn-sm">
                <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Pratinjau
@@ -215,4 +224,8 @@
          </form>
       </div>
    </div>
+
+   @if ($isEdit)
+      @include('admin.vcards.partials.qr-modal')
+   @endif
 @endsection

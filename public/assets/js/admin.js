@@ -1842,6 +1842,186 @@
       });
    }
 
+   function initVcardQrModal() {
+      const modalEl = document.getElementById('adminVcardQrModal');
+      if (!modalEl || modalEl.dataset.bound === 'true') {
+         return;
+      }
+      modalEl.dataset.bound = 'true';
+
+      const nameEl = modalEl.querySelector('[data-qr-name]');
+      const urlLabelEl = modalEl.querySelector('[data-qr-url-label]');
+      const imgEl = modalEl.querySelector('[data-qr-image]');
+      const downloadSvgEl = modalEl.querySelector('[data-qr-download-svg]');
+      const downloadPngBtn = modalEl.querySelector('[data-qr-download-png]');
+      const copyBtn = modalEl.querySelector('[data-qr-copy]');
+
+      let currentSvgUrl = '';
+      let currentSlug = 'vcard';
+
+      document.addEventListener('click', function (event) {
+         const trigger = event.target instanceof Element ? event.target.closest('[data-vcard-qr-trigger]') : null;
+         if (!trigger) return;
+
+         const fullName = trigger.getAttribute('data-qr-name') || 'vCard';
+         const slug = trigger.getAttribute('data-qr-slug') || 'vcard';
+         const publicUrl = trigger.getAttribute('data-qr-public-url') || '';
+         const svgUrl = trigger.getAttribute('data-qr-svg-url') || '';
+         const downloadUrl = trigger.getAttribute('data-qr-download-url') || svgUrl;
+
+         currentSvgUrl = svgUrl;
+         currentSlug = slug.replace(/[^a-z0-9\-]/gi, '').toLowerCase() || 'vcard';
+
+         if (nameEl) nameEl.textContent = fullName;
+         if (urlLabelEl) urlLabelEl.textContent = publicUrl;
+         if (imgEl) {
+            imgEl.src = svgUrl;
+            imgEl.alt = 'QR Code vCard ' + fullName;
+         }
+         if (downloadSvgEl) {
+            downloadSvgEl.setAttribute('href', downloadUrl);
+         }
+         if (copyBtn) {
+            copyBtn.setAttribute('data-copy-text', publicUrl);
+         }
+
+         if (typeof window.bootstrap !== 'undefined' && window.bootstrap.Modal) {
+            window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+         }
+      });
+
+      if (downloadPngBtn) {
+         downloadPngBtn.addEventListener('click', async function () {
+            if (!currentSvgUrl) return;
+            downloadPngBtn.disabled = true;
+
+            try {
+               const response = await fetch(currentSvgUrl, { credentials: 'same-origin' });
+               if (!response.ok) return;
+               const svgText = await response.text();
+               const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+               const objectUrl = URL.createObjectURL(svgBlob);
+
+               try {
+                  await new Promise(function (resolve, reject) {
+                     const img = new Image();
+                     img.onload = function () {
+                        const size = 1024;
+                        const canvas = document.createElement('canvas');
+                        canvas.width = size;
+                        canvas.height = size;
+                        const ctx = canvas.getContext('2d');
+                        if (!ctx) {
+                           reject(new Error('Canvas unavailable'));
+                           return;
+                        }
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(0, 0, size, size);
+                        ctx.imageSmoothingEnabled = false;
+                        ctx.drawImage(img, 0, 0, size, size);
+
+                        const pngUrl = canvas.toDataURL('image/png');
+                        const link = document.createElement('a');
+                        link.href = pngUrl;
+                        link.download = 'qr-vcard-' + currentSlug + '.png';
+                        document.body.appendChild(link);
+                        link.click();
+                        link.remove();
+                        resolve();
+                     };
+                     img.onerror = reject;
+                     img.src = objectUrl;
+                  });
+               } finally {
+                  URL.revokeObjectURL(objectUrl);
+               }
+            } catch (_) {
+               // Fallback: arahkan ke unduhan SVG jika browser membatasi canvas
+               if (downloadSvgEl && downloadSvgEl.href) {
+                  window.location.href = downloadSvgEl.href;
+               }
+            } finally {
+               downloadPngBtn.disabled = false;
+            }
+         });
+      }
+   }
+
+   function initAdminFormSafety() {
+      const mainEl = document.querySelector('.admin-main');
+      if (!mainEl || mainEl.dataset.formSafetyBound === 'true') {
+         return;
+      }
+      mainEl.dataset.formSafetyBound = 'true';
+
+      const guardedForms = Array.from(mainEl.querySelectorAll('form')).filter(function (form) {
+         if (form.closest('.modal')) return false;
+         if (form.hasAttribute('data-no-dirty-guard') || form.hasAttribute('data-live-filter-form')) return false;
+         if ((form.getAttribute('method') || 'get').toLowerCase() !== 'post') return false;
+
+         const methodOverride = form.querySelector('input[name="_method"]');
+         const overrideVal = methodOverride ? (methodOverride.value || '').toUpperCase() : '';
+         if (overrideVal === 'DELETE' || overrideVal === 'PATCH') return false;
+
+         return form.querySelector('input:not([type="hidden"]):not([type="submit"]):not([type="button"]), textarea, select, [contenteditable="true"]') !== null;
+      });
+
+      if (guardedForms.length === 0) {
+         return;
+      }
+
+      let isSubmitting = false;
+
+      guardedForms.forEach(function (form) {
+         function markDirty() {
+            form.dataset.isDirty = 'true';
+         }
+
+         form.addEventListener('input', markDirty);
+         form.addEventListener('change', markDirty);
+         form.addEventListener('submit', function () {
+            isSubmitting = true;
+            form.dataset.isDirty = 'false';
+         });
+      });
+
+      window.addEventListener('beforeunload', function (event) {
+         if (isSubmitting) return;
+         const hasDirty = guardedForms.some(function (form) {
+            return form.dataset.isDirty === 'true';
+         });
+         if (!hasDirty) return;
+         event.preventDefault();
+         event.returnValue = '';
+      });
+
+      // Pintasan Ctrl+S / Cmd+S untuk menyimpan form aktif di halaman admin
+      document.addEventListener('keydown', function (event) {
+         if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 's') {
+            const activeEl = document.activeElement;
+            let targetForm = activeEl instanceof Element ? activeEl.closest('form') : null;
+            if (!targetForm || guardedForms.indexOf(targetForm) === -1) {
+               targetForm = guardedForms.length === 1 ? guardedForms[0] : guardedForms.find(function (f) {
+                  return f.dataset.isDirty === 'true';
+               }) || null;
+            }
+            if (!targetForm) return;
+
+            event.preventDefault();
+            if (typeof targetForm.requestSubmit === 'function') {
+               targetForm.requestSubmit();
+            } else {
+               const submitBtn = targetForm.querySelector('button[type="submit"], input[type="submit"]');
+               if (submitBtn) {
+                  submitBtn.click();
+               } else {
+                  targetForm.submit();
+               }
+            }
+         }
+      });
+   }
+
    function initAdmin() {
       const isCollapsed = getSidebarCollapsed();
       setSidebarCollapsed(isCollapsed);
@@ -1890,8 +2070,10 @@
       initConfirmForms();
       initCopyButtons();
       initVcardForm();
+      initVcardQrModal();
       initSettingsTabs();
       initSidebarNavSearch();
+      initAdminFormSafety();
    }
 
    initAdmin();

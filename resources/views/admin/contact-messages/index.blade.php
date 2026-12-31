@@ -6,12 +6,25 @@
 @section('content')
    @include('admin.partials.flash-alerts')
 
-   <div class="mb-4">
-      <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2">
-         <i class="bi bi-envelope text-primary" aria-hidden="true"></i>
-         <span>Pesan Kontak Masuk</span>
-      </h1>
-      <p class="text-body-secondary small mb-0">Daftar pesan yang dikirim pengunjung melalui halaman Kontak.</p>
+   <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+      <div>
+         <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2">
+            <i class="bi bi-envelope text-primary" aria-hidden="true"></i>
+            <span>Pesan Kontak Masuk</span>
+         </h1>
+         <p class="text-body-secondary small mb-0">Daftar pesan yang dikirim pengunjung melalui halaman Kontak.</p>
+      </div>
+      @if (($unreadTotal ?? 0) > 0)
+         <form method="post" action="{{ route('admin.contact-messages.mark-all-read') }}"
+            data-confirm="Tandai semua {{ number_format($unreadTotal) }} pesan belum dibaca sebagai sudah dibaca?">
+            @csrf
+            @method('PATCH')
+            <button type="submit" class="btn btn-outline-primary btn-sm">
+               <i class="bi bi-check2-all me-1" aria-hidden="true"></i>
+               Tandai Semua Dibaca ({{ number_format($unreadTotal) }})
+            </button>
+         </form>
+      @endif
    </div>
 
    <form method="get" action="{{ route('admin.contact-messages.index') }}" class="row g-2 align-items-end mb-3"

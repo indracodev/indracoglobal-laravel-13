@@ -29,11 +29,23 @@
             </p>
          </div>
       </div>
-      <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse"
-         data-bs-target="#mediaCompressionSettings" aria-expanded="{{ $hasMediaSettingsError ? 'true' : 'false' }}"
-         aria-controls="mediaCompressionSettings">
-         <i class="bi bi-sliders me-1" aria-hidden="true"></i>Pengaturan Kompresi
-      </button>
+      <div class="d-flex flex-wrap align-items-center gap-2">
+         @if (($stats['unused_count'] ?? 0) > 0)
+            <form method="post" action="{{ route('admin.media.purge-unused') }}" class="d-inline"
+               data-confirm="Hapus permanen {{ number_format($stats['unused_count']) }} berkas media yang tidak terpakai ({{ $stats['unused_size_label'] }})? Berkas yang sedang dipakai tidak akan disentuh.">
+               @csrf
+               @method('DELETE')
+               <button type="submit" class="btn btn-outline-danger btn-sm">
+                  <i class="bi bi-trash3 me-1" aria-hidden="true"></i>Bersihkan Tidak Terpakai ({{ number_format($stats['unused_count']) }})
+               </button>
+            </form>
+         @endif
+         <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse"
+            data-bs-target="#mediaCompressionSettings" aria-expanded="{{ $hasMediaSettingsError ? 'true' : 'false' }}"
+            aria-controls="mediaCompressionSettings">
+            <i class="bi bi-sliders me-1" aria-hidden="true"></i>Pengaturan Kompresi
+         </button>
+      </div>
    </div>
 
    <!-- Panel Pengaturan Kompresi & Batas Media (dipindah dari Pengaturan Situs) -->
@@ -313,10 +325,17 @@
                      </div>
 
                      <div class="mt-auto pt-2 admin-media-tile-footer d-flex justify-content-between align-items-center gap-1">
-                        <a href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer"
-                           class="btn btn-outline-secondary btn-sm py-0 px-2" title="Lihat penuh" aria-label="Lihat penuh {{ $item['name'] }}">
-                           <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
-                        </a>
+                        <div class="d-inline-flex align-items-center gap-1">
+                           <a href="{{ $item['url'] }}" target="_blank" rel="noopener noreferrer"
+                              class="btn btn-outline-secondary btn-sm py-0 px-2" title="Lihat penuh" aria-label="Lihat penuh {{ $item['name'] }}">
+                              <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                           </a>
+                           <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2"
+                              data-copy-text="{{ $item['url'] }}" title="Salin tautan media {{ $item['name'] }}"
+                              aria-label="Salin tautan media {{ $item['name'] }}">
+                              <i class="bi bi-clipboard" aria-hidden="true"></i>
+                           </button>
+                        </div>
 
                         @if ($item['can_delete'])
                            <form method="post" action="{{ route('admin.media.destroy') }}" class="d-inline"
