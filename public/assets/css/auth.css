@@ -6,39 +6,41 @@
 
 :root,
 [data-bs-theme="light"] {
-   /* Satu variabel radius utama dipetakan ke seluruh variabel border-radius bawaan Bootstrap 5.3 */
-   --auth-radius: 0.175rem;
+   /* Satu variabel radius utama → 3 tingkat proporsional (kecil 0.75x, standar 1x, wadah 1.35x) */
+   --auth-radius: 0.375rem;
+   --auth-radius-sm: calc(var(--auth-radius) * 0.75);
+   --auth-radius-lg: calc(var(--auth-radius) * 1.35);
    --bs-body-font-size: 0.875rem;
    --bs-body-line-height: 1.45;
-   --bs-border-radius-sm: var(--auth-radius);
+   --bs-border-radius-sm: var(--auth-radius-sm);
    --bs-border-radius: var(--auth-radius);
-   --bs-border-radius-lg: var(--auth-radius);
-   --bs-border-radius-xl: var(--auth-radius);
-   --bs-border-radius-xxl: var(--auth-radius);
-   --bs-border-radius-2xl: var(--auth-radius);
-   --bs-accordion-border-radius: var(--auth-radius);
-   --bs-accordion-inner-border-radius: var(--auth-radius);
+   --bs-border-radius-lg: var(--auth-radius-lg);
+   --bs-border-radius-xl: var(--auth-radius-lg);
+   --bs-border-radius-xxl: var(--auth-radius-lg);
+   --bs-border-radius-2xl: var(--auth-radius-lg);
+   --bs-accordion-border-radius: var(--auth-radius-lg);
+   --bs-accordion-inner-border-radius: calc(var(--auth-radius-lg) - 1px);
    --bs-alert-border-radius: var(--auth-radius);
-   --bs-badge-border-radius: var(--auth-radius);
-   --bs-breadcrumb-border-radius: var(--auth-radius);
+   --bs-badge-border-radius: var(--auth-radius-sm);
+   --bs-breadcrumb-border-radius: var(--auth-radius-sm);
    --bs-btn-border-radius: var(--auth-radius);
-   --bs-card-border-radius: var(--auth-radius);
-   --bs-card-inner-border-radius: var(--auth-radius);
+   --bs-card-border-radius: var(--auth-radius-lg);
+   --bs-card-inner-border-radius: calc(var(--auth-radius-lg) - 1px);
    --bs-dropdown-border-radius: var(--auth-radius);
-   --bs-dropdown-inner-border-radius: var(--auth-radius);
-   --bs-dropdown-item-border-radius: var(--auth-radius);
-   --bs-list-group-border-radius: var(--auth-radius);
-   --bs-modal-border-radius: var(--auth-radius);
-   --bs-modal-inner-border-radius: var(--auth-radius);
+   --bs-dropdown-inner-border-radius: calc(var(--auth-radius) - 1px);
+   --bs-dropdown-item-border-radius: var(--auth-radius-sm);
+   --bs-list-group-border-radius: var(--auth-radius-lg);
+   --bs-modal-border-radius: var(--auth-radius-lg);
+   --bs-modal-inner-border-radius: calc(var(--auth-radius-lg) - 1px);
    --bs-navbar-toggler-border-radius: var(--auth-radius);
    --bs-nav-pills-border-radius: var(--auth-radius);
    --bs-nav-tabs-border-radius: var(--auth-radius);
-   --bs-pagination-border-radius: var(--auth-radius);
+   --bs-pagination-border-radius: var(--auth-radius-sm);
    --bs-popover-border-radius: var(--auth-radius);
-   --bs-popover-inner-border-radius: var(--auth-radius);
-   --bs-progress-border-radius: var(--auth-radius);
+   --bs-popover-inner-border-radius: calc(var(--auth-radius) - 1px);
+   --bs-progress-border-radius: var(--auth-radius-sm);
    --bs-toast-border-radius: var(--auth-radius);
-   --bs-tooltip-border-radius: var(--auth-radius);
+   --bs-tooltip-border-radius: var(--auth-radius-sm);
 
    --bs-primary: #01645b;
    --bs-primary-rgb: 1, 100, 91;
@@ -181,7 +183,7 @@ body {
 }
 
 .auth-login-card .form-check-input[type="checkbox"] {
-   border-radius: var(--auth-radius);
+   border-radius: var(--auth-radius-sm);
 }
 
 .auth-login-card .form-check-input:checked {
@@ -255,6 +257,14 @@ body {
    }
 }
 
+@media (max-width: 575.98px) {
+   :root,
+   [data-bs-theme="light"],
+   [data-bs-theme="dark"] {
+      --auth-radius: 0.3125rem;
+   }
+}
+
 .btn-close {
-   border-radius: var(--auth-radius);
+   border-radius: var(--auth-radius-sm);
 }

@@ -7,39 +7,41 @@
 
 :root,
 [data-bs-theme="light"] {
-   /* Satu variabel radius utama dipetakan ke seluruh variabel border-radius bawaan Bootstrap 5.3 */
-   --admin-radius: 0.175rem;
+   /* Satu variabel radius utama → 3 tingkat proporsional (kecil 0.75x, standar 1x, wadah 1.35x) */
+   --admin-radius: 0.375rem;
+   --admin-radius-sm: calc(var(--admin-radius) * 0.75);
+   --admin-radius-lg: calc(var(--admin-radius) * 1.35);
    --bs-body-font-size: 0.875rem;
    --bs-body-line-height: 1.45;
-   --bs-border-radius-sm: var(--admin-radius);
+   --bs-border-radius-sm: var(--admin-radius-sm);
    --bs-border-radius: var(--admin-radius);
-   --bs-border-radius-lg: var(--admin-radius);
-   --bs-border-radius-xl: var(--admin-radius);
-   --bs-border-radius-xxl: var(--admin-radius);
-   --bs-border-radius-2xl: var(--admin-radius);
-   --bs-accordion-border-radius: var(--admin-radius);
-   --bs-accordion-inner-border-radius: var(--admin-radius);
+   --bs-border-radius-lg: var(--admin-radius-lg);
+   --bs-border-radius-xl: var(--admin-radius-lg);
+   --bs-border-radius-xxl: var(--admin-radius-lg);
+   --bs-border-radius-2xl: var(--admin-radius-lg);
+   --bs-accordion-border-radius: var(--admin-radius-lg);
+   --bs-accordion-inner-border-radius: calc(var(--admin-radius-lg) - 1px);
    --bs-alert-border-radius: var(--admin-radius);
-   --bs-badge-border-radius: var(--admin-radius);
-   --bs-breadcrumb-border-radius: var(--admin-radius);
+   --bs-badge-border-radius: var(--admin-radius-sm);
+   --bs-breadcrumb-border-radius: var(--admin-radius-sm);
    --bs-btn-border-radius: var(--admin-radius);
-   --bs-card-border-radius: var(--admin-radius);
-   --bs-card-inner-border-radius: var(--admin-radius);
+   --bs-card-border-radius: var(--admin-radius-lg);
+   --bs-card-inner-border-radius: calc(var(--admin-radius-lg) - 1px);
    --bs-dropdown-border-radius: var(--admin-radius);
-   --bs-dropdown-inner-border-radius: var(--admin-radius);
-   --bs-dropdown-item-border-radius: var(--admin-radius);
-   --bs-list-group-border-radius: var(--admin-radius);
-   --bs-modal-border-radius: var(--admin-radius);
-   --bs-modal-inner-border-radius: var(--admin-radius);
+   --bs-dropdown-inner-border-radius: calc(var(--admin-radius) - 1px);
+   --bs-dropdown-item-border-radius: var(--admin-radius-sm);
+   --bs-list-group-border-radius: var(--admin-radius-lg);
+   --bs-modal-border-radius: var(--admin-radius-lg);
+   --bs-modal-inner-border-radius: calc(var(--admin-radius-lg) - 1px);
    --bs-navbar-toggler-border-radius: var(--admin-radius);
    --bs-nav-pills-border-radius: var(--admin-radius);
    --bs-nav-tabs-border-radius: var(--admin-radius);
-   --bs-pagination-border-radius: var(--admin-radius);
+   --bs-pagination-border-radius: var(--admin-radius-sm);
    --bs-popover-border-radius: var(--admin-radius);
-   --bs-popover-inner-border-radius: var(--admin-radius);
-   --bs-progress-border-radius: var(--admin-radius);
+   --bs-popover-inner-border-radius: calc(var(--admin-radius) - 1px);
+   --bs-progress-border-radius: var(--admin-radius-sm);
    --bs-toast-border-radius: var(--admin-radius);
-   --bs-tooltip-border-radius: var(--admin-radius);
+   --bs-tooltip-border-radius: var(--admin-radius-sm);
 
    --bs-primary: #01645b;
    --bs-primary-rgb: 1, 100, 91;
@@ -1579,10 +1581,18 @@ tr.is-drag-over-bottom>td {
    }
 }
 
+@media (max-width: 575.98px) {
+   :root,
+   [data-bs-theme="light"],
+   [data-bs-theme="dark"] {
+      --admin-radius: 0.3125rem;
+   }
+}
+
 .btn-close {
-   border-radius: var(--admin-radius);
+   border-radius: var(--admin-radius-sm);
 }
 
 .admin-main .form-check-input[type="checkbox"]:not([role="switch"]) {
-   border-radius: var(--admin-radius);
+   border-radius: var(--admin-radius-sm);
 }
