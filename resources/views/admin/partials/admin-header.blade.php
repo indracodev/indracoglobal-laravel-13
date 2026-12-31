@@ -1,9 +1,10 @@
 @use('App\Support\SiteData')
 @php
    $authUser = auth()->user();
+   $isSuperAdmin = (bool) $authUser?->isSuperAdmin();
    $isFullAdmin = (bool) $authUser?->isFullAdmin();
    $headerUnreadCount = $isFullAdmin ? (int) ($unreadMessagesCount ?? SiteData::unreadMessagesCount()) : 0;
-   $headerNotifyEmail = $isFullAdmin ? SiteData::contactNotificationEmail() : null;
+   $headerNotifyEmail = $isSuperAdmin ? SiteData::contactNotificationEmail() : null;
    $userName = trim((string) ($authUser?->name ?? 'Admin'));
    $nameParts = preg_split('/\s+/', $userName) ?: ['A'];
    $userInitials = strtoupper(mb_substr($nameParts[0] ?? 'A', 0, 1).mb_substr($nameParts[1] ?? '', 0, 1));
@@ -72,21 +73,23 @@
                         </div>
                      </div>
                   </a>
-                  <a href="{{ route('admin.settings.index', ['tab' => 'notifications']) }}"
-                     class="list-group-item list-group-item-action py-2 px-3 d-flex align-items-start gap-2">
-                     <i class="bi bi-gear text-body-secondary mt-1 flex-shrink-0" aria-hidden="true"></i>
-                     <div class="min-w-0">
-                        <div class="small fw-medium d-flex align-items-center gap-2">
-                           <span>Notifikasi Surel</span>
-                           <span class="badge {{ $headerNotifyEmail !== null ? 'bg-success-subtle text-success-emphasis border border-success-subtle' : 'bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle' }}">
-                              {{ $headerNotifyEmail !== null ? 'Aktif' : 'Nonaktif' }}
-                           </span>
+                  @if ($isSuperAdmin)
+                     <a href="{{ route('admin.settings.index', ['tab' => 'notifications']) }}"
+                        class="list-group-item list-group-item-action py-2 px-3 d-flex align-items-start gap-2">
+                        <i class="bi bi-gear text-body-secondary mt-1 flex-shrink-0" aria-hidden="true"></i>
+                        <div class="min-w-0">
+                           <div class="small fw-medium d-flex align-items-center gap-2">
+                              <span>Notifikasi Surel</span>
+                              <span class="badge {{ $headerNotifyEmail !== null ? 'bg-success-subtle text-success-emphasis border border-success-subtle' : 'bg-secondary-subtle text-secondary-emphasis border border-secondary-subtle' }}">
+                                 {{ $headerNotifyEmail !== null ? 'Aktif' : 'Nonaktif' }}
+                              </span>
+                           </div>
+                           <div class="text-body-secondary text-truncate admin-kpi-meta">
+                              {{ $headerNotifyEmail ?? 'Atur surel penerima notifikasi kontak' }}
+                           </div>
                         </div>
-                        <div class="text-body-secondary text-truncate admin-kpi-meta">
-                           {{ $headerNotifyEmail ?? 'Atur surel penerima notifikasi kontak' }}
-                        </div>
-                     </div>
-                  </a>
+                     </a>
+                  @endif
                </div>
             </div>
          </div>

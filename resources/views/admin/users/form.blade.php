@@ -78,25 +78,29 @@
                <div class="col-md-6">
                   <label for="role" class="form-label">Peran Akses*</label>
                   @if ($isSelf)
-                     <input type="hidden" name="role" value="{{ \App\Models\User::ROLE_ADMIN }}">
+                     <input type="hidden" name="role" value="{{ \App\Models\User::ROLE_SUPERADMIN }}">
                      <select id="role" class="form-select" disabled aria-describedby="role-help">
-                        <option selected>Administrator — Akses penuh seluruh panel</option>
+                        <option selected>Superadmin — Akses penuh seluruh sistem</option>
                      </select>
                      <div id="role-help" class="form-text">
-                        Peran Administrator pada akun Anda sendiri tidak dapat diturunkan.
+                        Peran Superadmin pada akun Anda sendiri tidak dapat diturunkan.
                      </div>
                   @else
                      <select id="role" name="role"
                         class="form-select @error('role') is-invalid @enderror"
                         required aria-describedby="role-help @error('role') role-error @enderror"
                         @error('role') aria-invalid="true" @enderror>
+                        <option value="{{ \App\Models\User::ROLE_SUPERADMIN }}"
+                           @selected($selectedRole === \App\Models\User::ROLE_SUPERADMIN)>
+                           Superadmin — Seluruh fitur, akun, pengaturan situs &amp; log
+                        </option>
                         <option value="{{ \App\Models\User::ROLE_ADMIN }}"
                            @selected($selectedRole === \App\Models\User::ROLE_ADMIN)>
-                           Administrator — Akses penuh seluruh panel
+                           Admin PIC — Seluruh konten &amp; aplikasi (tanpa akun/pengaturan/log)
                         </option>
                         <option value="{{ \App\Models\User::ROLE_VCARD_ADMIN }}"
                            @selected($selectedRole === \App\Models\User::ROLE_VCARD_ADMIN)>
-                           Admin vCard — Khusus kelola vCard &amp; profil
+                           Admin vCard — Khusus kelola vCard &amp; profil sendiri
                         </option>
                         <option value="{{ \App\Models\User::ROLE_NONE }}"
                            @selected($selectedRole === \App\Models\User::ROLE_NONE)>
@@ -107,7 +111,7 @@
                         <div id="role-error" class="invalid-feedback">{{ $message }}</div>
                      @enderror
                      <div id="role-help" class="form-text">
-                        Pilih <strong>Admin vCard</strong> untuk PIC yang khusus mengelola kartu nama digital karyawan.
+                        Pilih <strong>Admin PIC</strong> untuk pengelola konten (MARKOM/Owner) atau <strong>Admin vCard</strong> untuk PIC kartu nama karyawan (HCS).
                      </div>
                   @endif
                </div>

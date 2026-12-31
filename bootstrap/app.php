@@ -3,6 +3,8 @@
 use App\Http\Middleware\EnforceAdminIdleTimeout;
 use App\Http\Middleware\EnsureUserCanAccessAdminPanel;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\EnsureUserIsSuperAdmin;
+use App\Http\Middleware\RecordAdminActivity;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\TrackPageView;
@@ -24,9 +26,11 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->alias([
+            'superadmin' => EnsureUserIsSuperAdmin::class,
             'admin' => EnsureUserIsAdmin::class,
             'admin.panel' => EnsureUserCanAccessAdminPanel::class,
             'admin.idle' => EnforceAdminIdleTimeout::class,
+            'admin.activity' => RecordAdminActivity::class,
             'set.locale' => SetLocale::class,
             'track.views' => TrackPageView::class,
         ]);

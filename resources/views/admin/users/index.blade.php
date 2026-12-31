@@ -9,7 +9,7 @@
    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
       <div>
          <h1 class="h4 fw-semibold mb-1 d-flex align-items-center gap-2"><i class="bi bi-person-gear text-primary" aria-hidden="true"></i><span>Pengguna Admin</span></h1>
-         <p class="text-body-secondary small mb-0">Kelola akun pengelola (PIC) yang memiliki akses masuk ke panel admin.</p>
+         <p class="text-body-secondary small mb-0">Kelola akun pengelola (Superadmin, Admin PIC, &amp; Admin vCard) yang memiliki akses masuk ke panel admin.</p>
       </div>
       <a href="{{ route('admin.users.create') }}" class="btn btn-primary btn-sm">
          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah Pengguna
@@ -33,7 +33,7 @@
                @forelse ($users as $account)
                   @php
                      $isSelf = auth()->id() === $account->id;
-                     $isLastAdmin = $account->isFullAdmin() && $adminCount <= 1;
+                     $isLastSuperAdmin = $account->isSuperAdmin() && $superAdminCount <= 1;
                   @endphp
                   <tr>
                      <td class="fw-medium">
@@ -54,7 +54,7 @@
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.users.edit', $account) }}"
                            class="btn btn-outline-secondary btn-sm">Ubah</a>
-                        @if (! $isSelf && ! $isLastAdmin)
+                        @if (! $isSelf && ! $isLastSuperAdmin)
                            <form method="post" action="{{ route('admin.users.destroy', $account) }}" class="d-inline"
                               data-confirm="Hapus pengguna ini?">
                               @csrf

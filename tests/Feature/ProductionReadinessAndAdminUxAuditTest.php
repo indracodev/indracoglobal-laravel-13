@@ -32,9 +32,7 @@ class ProductionReadinessAndAdminUxAuditTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()->create([
-            'is_admin' => true,
-        ]);
+        $this->admin = User::factory()->superadmin()->create();
     }
 
     public function test_application_web_routes_contain_no_closures_and_redirects_work(): void

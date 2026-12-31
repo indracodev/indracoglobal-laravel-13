@@ -16,16 +16,15 @@ class AdminUserController extends Controller
     public function index(): View
     {
         $users = User::query()
-            ->orderByDesc('is_admin')
-            ->orderByRaw("CASE role WHEN 'admin' THEN 1 WHEN 'vcard_admin' THEN 2 ELSE 3 END")
+            ->orderByRaw("CASE role WHEN 'superadmin' THEN 1 WHEN 'admin' THEN 2 WHEN 'vcard_admin' THEN 3 ELSE 4 END")
             ->orderBy('name')
             ->get();
 
-        $adminCount = $users->filter(static fn (User $account): bool => $account->isFullAdmin())->count();
+        $superAdminCount = $users->filter(static fn (User $account): bool => $account->isSuperAdmin())->count();
 
         return view('admin.users.index', [
             'users' => $users,
-            'adminCount' => $adminCount,
+            'superAdminCount' => $superAdminCount,
         ]);
     }
 
@@ -103,22 +102,22 @@ class AdminUserController extends Controller
         $nextRole = $request->filled('role')
             ? (string) $validated['role']
             : ($request->boolean('is_admin') ? User::ROLE_ADMIN : User::ROLE_NONE);
-        $wantsFullAdmin = $nextRole === User::ROLE_ADMIN;
+        $wantsSuperAdmin = $nextRole === User::ROLE_SUPERADMIN;
 
-        if ($isSelf && ! $wantsFullAdmin) {
+        if ($isSelf && ! $wantsSuperAdmin) {
             return back()
                 ->withInput()
-                ->with('error', 'Anda tidak dapat mencabut hak akses Administrator dari akun Anda sendiri.');
+                ->with('error', 'Anda tidak dapat mencabut hak akses Superadmin dari akun Anda sendiri.');
         }
 
-        $error = DB::transaction(static function () use ($user, $validated, $nextRole, $wantsFullAdmin): ?string {
+        $error = DB::transaction(static function () use ($user, $validated, $nextRole, $wantsSuperAdmin): ?string {
             /** @var User $lockedUser */
             $lockedUser = User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
 
-            if ($lockedUser->isFullAdmin() && ! $wantsFullAdmin) {
-                $adminCount = User::query()->fullAdmins()->lockForUpdate()->count();
-                if ($adminCount <= 1) {
-                    return 'Tidak dapat mencabut hak akses Administrator terakhir.';
+            if ($lockedUser->isSuperAdmin() && ! $wantsSuperAdmin) {
+                $superAdminCount = User::query()->superAdmins()->lockForUpdate()->count();
+                if ($superAdminCount <= 1) {
+                    return 'Tidak dapat mencabut hak akses Superadmin terakhir.';
                 }
             }
 
@@ -159,10 +158,10 @@ class AdminUserController extends Controller
                 return null;
             }
 
-            if ($lockedUser->isFullAdmin()) {
-                $adminCount = User::query()->fullAdmins()->lockForUpdate()->count();
-                if ($adminCount <= 1) {
-                    return 'Tidak dapat menghapus akun Administrator terakhir.';
+            if ($lockedUser->isSuperAdmin()) {
+                $superAdminCount = User::query()->superAdmins()->lockForUpdate()->count();
+                if ($superAdminCount <= 1) {
+                    return 'Tidak dapat menghapus akun Superadmin terakhir.';
                 }
             }
 

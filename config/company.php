@@ -26,9 +26,17 @@ return [
     'indraco_store_url' => env('COMPANY_INDRACO_STORE_URL', 'https://www.indracostore.com/'),
     'warranty_url' => env('COMPANY_WARRANTY_URL', 'https://supresso.co.id/login'),
     'youtube_hero_id' => env('COMPANY_YOUTUBE_HERO_ID', '3hBq81Sz_Vk'),
+    'superadmin_seed' => [
+        'email' => env('SUPERADMIN_SEED_EMAIL', 'superadmin@indracoglobal.com'),
+        'password' => env('SUPERADMIN_SEED_PASSWORD', env('ADMIN_SEED_PASSWORD', 'password')),
+    ],
     'admin_seed' => [
         'email' => env('ADMIN_SEED_EMAIL', 'admin@indracoglobal.com'),
         'password' => env('ADMIN_SEED_PASSWORD', 'password'),
+    ],
+    'vcard_admin_seed' => [
+        'email' => env('VCARD_ADMIN_SEED_EMAIL', 'admin.vcard@indracoglobal.com'),
+        'password' => env('VCARD_ADMIN_SEED_PASSWORD', env('ADMIN_SEED_PASSWORD', 'password')),
     ],
     'trusted_proxies' => env('TRUSTED_PROXIES'),
 ];

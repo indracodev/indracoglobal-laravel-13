@@ -10,30 +10,53 @@ class AdminUserSeeder extends Seeder
 {
     public function run(): void
     {
-        $email = (string) config('company.admin_seed.email', 'admin@indracoglobal.com');
-        $password = (string) config('company.admin_seed.password', 'password');
+        $accounts = [
+            [
+                'email' => (string) config('company.superadmin_seed.email', 'superadmin@indracoglobal.com'),
+                'password' => (string) config('company.superadmin_seed.password', 'password'),
+                'name' => 'Superadmin INDRACO',
+                'role' => User::ROLE_SUPERADMIN,
+                'envKey' => 'SUPERADMIN_SEED_PASSWORD',
+            ],
+            [
+                'email' => (string) config('company.admin_seed.email', 'admin@indracoglobal.com'),
+                'password' => (string) config('company.admin_seed.password', 'password'),
+                'name' => 'Admin PIC INDRACO',
+                'role' => User::ROLE_ADMIN,
+                'envKey' => 'ADMIN_SEED_PASSWORD',
+            ],
+            [
+                'email' => (string) config('company.vcard_admin_seed.email', 'admin.vcard@indracoglobal.com'),
+                'password' => (string) config('company.vcard_admin_seed.password', 'password'),
+                'name' => 'Admin vCard INDRACO',
+                'role' => User::ROLE_VCARD_ADMIN,
+                'envKey' => 'VCARD_ADMIN_SEED_PASSWORD',
+            ],
+        ];
 
-        if (app()->isProduction() && ($password === '' || $password === 'password')) {
-            throw new RuntimeException('ADMIN_SEED_PASSWORD wajib diatur dengan kata sandi kuat pada lingkungan produksi.');
-        }
-
-        $user = User::query()->firstOrNew(['email' => $email]);
-
-        if ($user->exists) {
-            if (! $user->isFullAdmin()) {
-                $user->assignRole(User::ROLE_ADMIN);
-                $user->save();
+        foreach ($accounts as $spec) {
+            if (app()->isProduction() && ($spec['password'] === '' || $spec['password'] === 'password')) {
+                throw new RuntimeException($spec['envKey'].' wajib diatur dengan kata sandi kuat pada lingkungan produksi.');
             }
 
-            return;
-        }
+            $user = User::query()->firstOrNew(['email' => strtolower(trim($spec['email']))]);
 
-        $user->forceFill([
-            'name' => 'Administrator INDRACO',
-            'password' => $password,
-            'email_verified_at' => now(),
-        ]);
-        $user->assignRole(User::ROLE_ADMIN);
-        $user->save();
+            if ($user->exists) {
+                if ($user->resolvedRole() !== $spec['role']) {
+                    $user->assignRole($spec['role']);
+                    $user->save();
+                }
+
+                continue;
+            }
+
+            $user->forceFill([
+                'name' => $spec['name'],
+                'password' => $spec['password'],
+                'email_verified_at' => now(),
+            ]);
+            $user->assignRole($spec['role']);
+            $user->save();
+        }
     }
 }

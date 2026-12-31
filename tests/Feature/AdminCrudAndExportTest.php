@@ -37,7 +37,7 @@ class AdminCrudAndExportTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()->admin()->create();
+        $this->admin = User::factory()->superadmin()->create();
     }
 
     public function test_social_link_accepts_long_urls_up_to_500_chars_and_enforces_lowercase_unique_platform(): void

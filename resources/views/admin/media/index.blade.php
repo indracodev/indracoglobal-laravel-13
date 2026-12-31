@@ -9,7 +9,8 @@
    @include('admin.partials.flash-alerts')
 
    @php
-      $hasMediaSettingsError = $errors->hasAny([
+      $isSuperAdmin = (bool) auth()->user()?->isSuperAdmin();
+      $hasMediaSettingsError = $isSuperAdmin && $errors->hasAny([
          'media_max_dimension',
          'media_wide_max_dimension',
          'media_target_max_kb',
@@ -40,15 +41,18 @@
                </button>
             </form>
          @endif
-         <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse"
-            data-bs-target="#mediaCompressionSettings" aria-expanded="{{ $hasMediaSettingsError ? 'true' : 'false' }}"
-            aria-controls="mediaCompressionSettings">
-            <i class="bi bi-sliders me-1" aria-hidden="true"></i>Pengaturan Kompresi
-         </button>
+         @if ($isSuperAdmin)
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse"
+               data-bs-target="#mediaCompressionSettings" aria-expanded="{{ $hasMediaSettingsError ? 'true' : 'false' }}"
+               aria-controls="mediaCompressionSettings">
+               <i class="bi bi-sliders me-1" aria-hidden="true"></i>Pengaturan Kompresi
+            </button>
+         @endif
       </div>
    </div>
 
-   <!-- Panel Pengaturan Kompresi & Batas Media (dipindah dari Pengaturan Situs) -->
+   @if ($isSuperAdmin)
+   <!-- Panel Pengaturan Kompresi & Batas Media (khusus Superadmin) -->
    <div class="collapse {{ $hasMediaSettingsError ? 'show' : '' }} mb-4" id="mediaCompressionSettings">
       <div class="card shadow-sm border-primary-subtle">
          <div class="card-header bg-body d-flex align-items-center justify-content-between gap-2">
@@ -119,6 +123,7 @@
          </div>
       </div>
    </div>
+   @endif
 
    <!-- Ringkasan Penyimpanan -->
    <div class="row g-3 mb-4">

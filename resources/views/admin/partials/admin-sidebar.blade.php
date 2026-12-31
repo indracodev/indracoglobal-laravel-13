@@ -3,6 +3,7 @@
 @php
    $sidebarLogoLight = SiteData::brandingUrl('logo_main_light');
    $sidebarLogoDark = SiteData::brandingUrl('logo_main_dark');
+   $isSuperAdmin = (bool) auth()->user()?->isSuperAdmin();
    $isFullAdmin = (bool) auth()->user()?->isFullAdmin();
    $unreadCount = $isFullAdmin ? (int) ($unreadMessagesCount ?? 0) : 0;
    $sidebarHomeRoute = auth()->user()?->defaultAdminRoute() ?? 'admin.dashboard';
@@ -101,11 +102,12 @@
            'label' => 'Pengaturan & Akun',
            'icon' => 'bi-sliders',
            'badge' => 0,
-           'items' => [
-               ['label' => 'Pengaturan Situs', 'icon' => 'bi-gear', 'route' => 'admin.settings.index', 'pattern' => 'admin.settings.*', 'keywords' => 'seo logo perusahaan notifikasi smtp tema'],
-               ['label' => 'Pengguna Admin', 'icon' => 'bi-person-badge', 'route' => 'admin.users.index', 'pattern' => 'admin.users.*', 'keywords' => 'user akun peran role akses'],
+           'items' => array_values(array_filter([
+               $isSuperAdmin ? ['label' => 'Pengaturan Situs', 'icon' => 'bi-gear', 'route' => 'admin.settings.index', 'pattern' => 'admin.settings.*', 'keywords' => 'seo logo perusahaan notifikasi smtp tema'] : null,
+               $isSuperAdmin ? ['label' => 'Pengguna Admin', 'icon' => 'bi-person-badge', 'route' => 'admin.users.index', 'pattern' => 'admin.users.*', 'keywords' => 'user akun peran role akses superadmin pic'] : null,
+               $isSuperAdmin ? ['label' => 'Log Aktivitas', 'icon' => 'bi-clock-history', 'route' => 'admin.activity-logs.index', 'pattern' => 'admin.activity-logs.*', 'keywords' => 'audit riwayat log user aktivitas keamanan'] : null,
                ['label' => 'Profil & Kata Sandi', 'icon' => 'bi-shield-lock', 'route' => 'admin.profile.edit', 'pattern' => 'admin.profile.*', 'keywords' => 'password ubah sandi keamanan'],
-           ],
+           ])),
        ],
    ];
 

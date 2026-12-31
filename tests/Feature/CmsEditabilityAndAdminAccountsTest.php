@@ -41,11 +41,10 @@ class CmsEditabilityAndAdminAccountsTest extends TestCase
         $this->seed(SiteStructureSeeder::class);
         SiteData::clearCache();
 
-        $this->admin = User::factory()->create([
-            'name' => 'Admin Utama',
-            'email' => 'admin@indracoglobal.com',
+        $this->admin = User::factory()->superadmin()->create([
+            'name' => 'Superadmin Utama',
+            'email' => 'superadmin@indracoglobal.com',
             'password' => 'PasswordAwal123!',
-            'is_admin' => true,
         ]);
     }
 

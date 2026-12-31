@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ActivityLogController as AdminActivityLogController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\BrandCollectionController as AdminBrandCollectionController;
 use App\Http\Controllers\Admin\BrandController as AdminBrandController;
@@ -117,10 +118,10 @@ Route::post('/logout', [LoginController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
-// Panel Admin Bersama (dapat diakses Administrator penuh maupun Admin vCard)
+// Panel Admin Bersama (dapat diakses Superadmin, Admin PIC, maupun Admin vCard)
 Route::prefix('admin')
     ->name('admin.')
-    ->middleware(['auth', 'admin.panel', 'admin.idle'])
+    ->middleware(['auth', 'admin.panel', 'admin.idle', 'admin.activity'])
     ->group(function (): void {
         Route::get('/', [DashboardController::class, 'redirectToDashboard'])->name('index');
         Route::post('/session/ping', [DashboardController::class, 'ping'])->name('session.ping');
@@ -138,10 +139,10 @@ Route::prefix('admin')
             ->name('vcards.qr');
     });
 
-// Panel Admin Penuh (khusus peran Administrator — diblokir 403 bagi Admin vCard)
+// Panel Admin Konten & Aplikasi (Superadmin & Admin PIC — diblokir 403 bagi Admin vCard)
 Route::prefix('admin')
     ->name('admin.')
-    ->middleware(['auth', 'admin', 'admin.idle'])
+    ->middleware(['auth', 'admin', 'admin.idle', 'admin.activity'])
     ->group(function (): void {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
@@ -149,15 +150,12 @@ Route::prefix('admin')
         Route::get('/reports/csv', [AdminReportController::class, 'csv'])->name('reports.csv');
         Route::get('/media', [AdminMediaLibraryController::class, 'manage'])->name('media.index');
         Route::post('/media/upload', [AdminMediaLibraryController::class, 'bulkUpload'])->name('media.bulk-upload');
-        Route::put('/media/settings', [AdminMediaLibraryController::class, 'updateSettings'])->name('media.settings.update');
         Route::delete('/media', [AdminMediaLibraryController::class, 'destroy'])->name('media.destroy');
         Route::delete('/media/unused', [AdminMediaLibraryController::class, 'purgeUnused'])->name('media.purge-unused');
         Route::get('/media-library', [AdminMediaLibraryController::class, 'index'])->name('media-library.index');
         Route::post('/media-library/upload', [AdminMediaLibraryController::class, 'upload'])->name('media-library.upload');
 
-        // Struktural Situs
-        Route::get('/settings', [AdminSiteSettingController::class, 'index'])->name('settings.index');
-        Route::put('/settings', [AdminSiteSettingController::class, 'update'])->name('settings.update');
+        // Saluran & Perusahaan
         Route::resource('social-links', AdminSocialLinkController::class)->except(['show']);
         Route::resource('links', AdminSiteLinkController::class)
             ->parameters(['links' => 'siteLink'])
@@ -166,9 +164,6 @@ Route::prefix('admin')
         Route::resource('career-portals', AdminCareerPortalController::class)->except(['show']);
         Route::resource('factories', AdminFactoryLocationController::class)->except(['show']);
         Route::resource('sales-contacts', AdminSalesContactController::class)->except(['show']);
-
-        // Pengguna Admin
-        Route::resource('users', AdminUserController::class)->except(['show']);
 
         // Katalog Produk
         Route::resource('product-categories', AdminProductCategoryController::class)->except(['show']);
@@ -222,4 +217,19 @@ Route::prefix('admin')
         Route::get('/subscribers/export', [AdminNewsletterSubscriberController::class, 'export'])->name('subscribers.export');
         Route::get('/subscribers/emails', [AdminNewsletterSubscriberController::class, 'emails'])->name('subscribers.emails');
         Route::delete('/subscribers/{subscriber}', [AdminNewsletterSubscriberController::class, 'destroy'])->name('subscribers.destroy');
+    });
+
+// Panel Khusus Superadmin (Pengaturan Situs, Kompresi Media, Pengguna Admin, & Log Aktivitas — 403 bagi Admin PIC & Admin vCard)
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', 'superadmin', 'admin.idle', 'admin.activity'])
+    ->group(function (): void {
+        Route::get('/settings', [AdminSiteSettingController::class, 'index'])->name('settings.index');
+        Route::put('/settings', [AdminSiteSettingController::class, 'update'])->name('settings.update');
+        Route::put('/media/settings', [AdminMediaLibraryController::class, 'updateSettings'])->name('media.settings.update');
+        Route::resource('users', AdminUserController::class)->except(['show']);
+
+        Route::get('/activity-logs', [AdminActivityLogController::class, 'index'])->name('activity-logs.index');
+        Route::get('/activity-logs/export', [AdminActivityLogController::class, 'export'])->name('activity-logs.export');
+        Route::delete('/activity-logs/prune', [AdminActivityLogController::class, 'prune'])->name('activity-logs.prune');
     });

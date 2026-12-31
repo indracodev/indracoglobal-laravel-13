@@ -66,7 +66,7 @@ class VcardModuleTest extends TestCase
 
     public function test_full_admin_can_assign_vcard_admin_role_via_users_module(): void
     {
-        $admin = $this->createUserWithRole(User::ROLE_ADMIN, 'boss@indracoglobal.com');
+        $admin = $this->createUserWithRole(User::ROLE_SUPERADMIN, 'boss@indracoglobal.com');
 
         $this->actingAs($admin)
             ->post(route('admin.users.store'), [

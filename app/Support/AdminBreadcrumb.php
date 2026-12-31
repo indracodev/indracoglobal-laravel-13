@@ -36,6 +36,7 @@ class AdminBreadcrumb
         'admin.sales-contacts' => ['label' => 'Kontak Penjualan', 'index' => 'admin.sales-contacts.index'],
         'admin.vcards' => ['label' => 'vCard Karyawan', 'index' => 'admin.vcards.index'],
         'admin.users' => ['label' => 'Pengguna Admin', 'index' => 'admin.users.index'],
+        'admin.activity-logs' => ['label' => 'Log Aktivitas', 'index' => 'admin.activity-logs.index'],
         'admin.pages' => ['label' => 'Halaman Statis', 'index' => 'admin.pages.index'],
         'admin.news' => ['label' => 'Berita & Acara', 'index' => 'admin.news.index'],
         'admin.downloads' => ['label' => 'Unduhan / Brosur', 'index' => 'admin.downloads.index'],

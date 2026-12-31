@@ -18,6 +18,8 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const string ROLE_SUPERADMIN = 'superadmin';
+
     public const string ROLE_ADMIN = 'admin';
 
     public const string ROLE_VCARD_ADMIN = 'vcard_admin';
@@ -28,6 +30,7 @@ class User extends Authenticatable
      * @var list<string>
      */
     public const array ROLES = [
+        self::ROLE_SUPERADMIN,
         self::ROLE_ADMIN,
         self::ROLE_VCARD_ADMIN,
         self::ROLE_NONE,
@@ -51,7 +54,7 @@ class User extends Authenticatable
     {
         $rawRole = is_string($this->role) ? trim($this->role) : '';
 
-        if ($rawRole === self::ROLE_ADMIN || $rawRole === self::ROLE_VCARD_ADMIN) {
+        if (in_array($rawRole, [self::ROLE_SUPERADMIN, self::ROLE_ADMIN, self::ROLE_VCARD_ADMIN], true)) {
             return $rawRole;
         }
 
@@ -62,9 +65,31 @@ class User extends Authenticatable
         return self::ROLE_NONE;
     }
 
-    public function isFullAdmin(): bool
+    public function isSuperAdmin(): bool
+    {
+        return $this->resolvedRole() === self::ROLE_SUPERADMIN;
+    }
+
+    public function isAdminPic(): bool
     {
         return $this->resolvedRole() === self::ROLE_ADMIN;
+    }
+
+    /**
+     * True for roles with full CMS & catalog management access (Superadmin and Admin PIC).
+     */
+    public function isFullAdmin(): bool
+    {
+        return in_array($this->resolvedRole(), [self::ROLE_SUPERADMIN, self::ROLE_ADMIN], true);
+    }
+
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeSuperAdmins(Builder $query): Builder
+    {
+        return $query->where('role', self::ROLE_SUPERADMIN);
     }
 
     /**
@@ -74,7 +99,7 @@ class User extends Authenticatable
     public function scopeFullAdmins(Builder $query): Builder
     {
         return $query->where(static function (Builder $q): void {
-            $q->where('role', self::ROLE_ADMIN)
+            $q->whereIn('role', [self::ROLE_SUPERADMIN, self::ROLE_ADMIN])
                 ->orWhere(static function (Builder $legacy): void {
                     $legacy->where('is_admin', true)
                         ->where('role', '!=', self::ROLE_VCARD_ADMIN);
@@ -106,13 +131,14 @@ class User extends Authenticatable
     {
         $normalized = in_array($role, self::ROLES, true) ? $role : self::ROLE_NONE;
         $this->role = $normalized;
-        $this->is_admin = $normalized === self::ROLE_ADMIN;
+        $this->is_admin = in_array($normalized, [self::ROLE_SUPERADMIN, self::ROLE_ADMIN], true);
     }
 
     public function roleLabel(): string
     {
         return match ($this->resolvedRole()) {
-            self::ROLE_ADMIN => 'Administrator',
+            self::ROLE_SUPERADMIN => 'Superadmin',
+            self::ROLE_ADMIN => 'Admin PIC',
             self::ROLE_VCARD_ADMIN => 'Admin vCard',
             default => 'Nonaktif',
         };
@@ -121,8 +147,9 @@ class User extends Authenticatable
     public function roleBadgeTone(): string
     {
         return match ($this->resolvedRole()) {
+            self::ROLE_SUPERADMIN => 'primary',
             self::ROLE_ADMIN => 'success',
-            self::ROLE_VCARD_ADMIN => 'primary',
+            self::ROLE_VCARD_ADMIN => 'info',
             default => 'secondary',
         };
     }

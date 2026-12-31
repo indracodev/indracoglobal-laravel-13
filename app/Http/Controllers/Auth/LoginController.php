@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnforceAdminIdleTimeout;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Support\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -37,6 +38,14 @@ class LoginController extends Controller
 
         if (! Auth::attempt($credentials, $remember)) {
             RateLimiter::hit($throttleKey, 60);
+            ActivityLogger::record(
+                $request,
+                'login_failed',
+                'Autentikasi',
+                'Percobaan masuk gagal (surel atau kata sandi salah).',
+                null,
+                (string) ($credentials['email'] ?? ''),
+            );
 
             return back()
                 ->withErrors(['email' => __('ui.auth.failed')])
@@ -46,6 +55,14 @@ class LoginController extends Controller
         $user = $request->user();
 
         if ($user === null || ! $user->canAccessAdminPanel()) {
+            ActivityLogger::record(
+                $request,
+                'login_failed',
+                'Autentikasi',
+                'Percobaan masuk ditolak (akun tidak memiliki akses panel admin).',
+                $user,
+                (string) ($credentials['email'] ?? ''),
+            );
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -59,6 +76,14 @@ class LoginController extends Controller
         RateLimiter::clear($throttleKey);
         $request->session()->regenerate();
         $request->session()->put(EnforceAdminIdleTimeout::SESSION_KEY, now()->timestamp);
+
+        ActivityLogger::record(
+            $request,
+            'login',
+            'Autentikasi',
+            'Berhasil masuk ke panel admin ('.$user->roleLabel().').',
+            $user,
+        );
 
         if ($user->isVcardAdmin()) {
             $intended = (string) $request->session()->pull('url.intended', '');
@@ -82,12 +107,38 @@ class LoginController extends Controller
             return redirect()->route('admin.vcards.index');
         }
 
+        if (! $user->isSuperAdmin()) {
+            $intended = (string) $request->session()->get('url.intended', '');
+            $intendedPath = (string) parse_url($intended, PHP_URL_PATH);
+            $baseUrl = rtrim($request->getBaseUrl(), '/');
+            if ($baseUrl !== '' && str_starts_with($intendedPath, $baseUrl.'/')) {
+                $intendedPath = substr($intendedPath, strlen($baseUrl));
+            }
+            foreach (['/admin/users', '/admin/settings', '/admin/activity-logs'] as $restrictedPrefix) {
+                if ($intendedPath === $restrictedPrefix || str_starts_with($intendedPath, $restrictedPrefix.'/')) {
+                    $request->session()->forget('url.intended');
+                    break;
+                }
+            }
+        }
+
         return redirect()->intended(route('admin.dashboard'));
     }
 
     public function destroy(Request $request): RedirectResponse|JsonResponse
     {
         $isIdle = $request->input('reason') === 'idle';
+        $actor = $request->user();
+
+        if ($actor !== null) {
+            ActivityLogger::record(
+                $request,
+                'logout',
+                'Autentikasi',
+                $isIdle ? 'Keluar otomatis karena tidak ada aktivitas (idle timeout).' : 'Keluar dari panel admin.',
+                $actor,
+            );
+        }
 
         Auth::logout();
 

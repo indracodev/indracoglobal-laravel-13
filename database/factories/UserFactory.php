@@ -45,13 +45,35 @@ class UserFactory extends Factory
     }
 
     /**
-     * Indicate that the user is an administrator.
+     * Indicate that the user is a Superadmin.
+     */
+    public function superadmin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_admin' => true,
+            'role' => User::ROLE_SUPERADMIN,
+        ]);
+    }
+
+    /**
+     * Indicate that the user is an Admin PIC.
      */
     public function admin(): static
     {
         return $this->state(fn (array $attributes) => [
             'is_admin' => true,
             'role' => User::ROLE_ADMIN,
+        ]);
+    }
+
+    /**
+     * Indicate that the user is a vCard Admin.
+     */
+    public function vcardAdmin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_admin' => false,
+            'role' => User::ROLE_VCARD_ADMIN,
         ]);
     }
 }

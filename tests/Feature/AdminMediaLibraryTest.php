@@ -20,8 +20,7 @@ class AdminMediaLibraryTest extends TestCase
 
     private function createAdmin(): User
     {
-        return User::factory()->create([
-            'is_admin' => true,
+        return User::factory()->superadmin()->create([
             'email_verified_at' => now(),
         ]);
     }
