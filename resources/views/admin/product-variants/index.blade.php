@@ -70,7 +70,7 @@
             <option value="present" @selected(($selectedImageStatus ?? '') === 'present')>Sudah Ada Ikon</option>
          </select>
       </div>
-      <div class="col-6 col-lg-1">
+      <div class="col-6 col-sm-4 col-lg-1">
          <label for="filter_status" class="form-label small text-body-secondary mb-1">Status</label>
          <select id="filter_status" name="status" class="form-select form-select-sm">
             <option value="">Semua</option>
@@ -78,9 +78,17 @@
             <option value="inactive" @selected(($selectedStatus ?? '') === 'inactive')>Nonaktif</option>
          </select>
       </div>
+      <div class="col-6 col-sm-4 col-lg-auto">
+         <label for="filter_per_page" class="form-label small text-body-secondary mb-1">Tampil</label>
+         <select id="filter_per_page" name="per_page" class="form-select form-select-sm">
+            @foreach (($perPageOptions ?? [15, 25, 50, 100]) as $opt)
+               <option value="{{ $opt }}" @selected((int) ($perPage ?? 25) === $opt)>{{ $opt }} baris</option>
+            @endforeach
+         </select>
+      </div>
       <div class="col-auto d-flex align-items-center gap-1" data-live-filter-actions>
          <button type="submit" class="btn btn-outline-primary btn-sm">Terapkan</button>
-         @if ($selectedBrandId || ($selectedCollectionId ?? null) || ($selectedImageStatus ?? '') !== '' || ($selectedStatus ?? '') !== '' || ($search ?? '') !== '')
+         @if ($selectedBrandId || ($selectedCollectionId ?? null) || ($selectedImageStatus ?? '') !== '' || ($selectedStatus ?? '') !== '' || ($search ?? '') !== '' || (int) ($perPage ?? 25) !== (int) ($defaultPerPage ?? 25))
             <a href="{{ route('admin.product-variants.index') }}" class="btn btn-outline-secondary btn-sm">Atur Ulang</a>
          @endif
       </div>
@@ -90,9 +98,9 @@
       <div class="card-header bg-body py-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
          <span class="small text-body-secondary">
             @if ($canDragReorder ?? false)
-               <i class="bi bi-grip-vertical me-1" aria-hidden="true"></i>Seret baris, gunakan panah, atau ubah angka urutan — tersimpan otomatis.
+               <i class="bi bi-grip-vertical me-1" aria-hidden="true"></i>Mode seret &amp; lepas aktif &mdash; seret baris, gunakan panah, atau ubah angka urutan (tersimpan otomatis).
             @else
-               <i class="bi bi-info-circle me-1" aria-hidden="true"></i>Pilih <strong>Koleksi/Seri</strong> (Supresso) atau <strong>Merek</strong> (non-Supresso) untuk seret &amp; lepas; ubah angka urutan langsung tetap aktif.
+               <i class="bi bi-arrow-down-up me-1" aria-hidden="true"></i>Ubah angka urutan langsung pada kolom Urutan (tersimpan otomatis). Filter 1 <strong>Merek</strong> (non-Supresso) atau <strong>Koleksi / Seri</strong> (Supresso) untuk mengaktifkan seret &amp; lepas.
             @endif
          </span>
          <span data-sort-status class="small text-body-secondary" role="status" aria-live="polite"></span>
@@ -181,6 +189,15 @@
                            class="d-inline" onsubmit="return confirm('Hapus varian ini? Produk di bawahnya akan dilepas dari varian ini.');">
                            @csrf
                            @method('DELETE')
+                           @if (! empty($returnFilters))
+                              <input type="hidden" name="return_brand_id" value="{{ $returnFilters['brand_id'] ?? '' }}">
+                              <input type="hidden" name="return_collection_id" value="{{ $returnFilters['collection_id'] ?? '' }}">
+                              <input type="hidden" name="return_image_status" value="{{ $returnFilters['image_status'] ?? '' }}">
+                              <input type="hidden" name="return_status" value="{{ $returnFilters['status'] ?? '' }}">
+                              <input type="hidden" name="return_q" value="{{ $returnFilters['q'] ?? '' }}">
+                              <input type="hidden" name="return_per_page" value="{{ $returnFilters['per_page'] ?? '' }}">
+                              <input type="hidden" name="return_page" value="{{ $returnFilters['page'] ?? '' }}">
+                           @endif
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
                         </form>
                      </td>
@@ -194,8 +211,8 @@
          </table>
       </div>
       @if ($variants->hasPages())
-         <div class="card-footer">
-            {{ $variants->links('pagination::bootstrap-5') }}
+         <div class="card-footer bg-body">
+            {{ $variants->links() }}
          </div>
       @endif
    </div>

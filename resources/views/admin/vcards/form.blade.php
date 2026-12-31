@@ -41,6 +41,8 @@
       </div>
    </div>
 
+   @include('admin.partials.duplicate-banner')
+
    <div class="card shadow-sm">
       <div class="card-body">
          <form method="post"

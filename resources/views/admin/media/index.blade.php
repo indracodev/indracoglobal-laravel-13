@@ -243,7 +243,7 @@
             <option value="unused" @selected($selectedUsage === 'unused')>Tidak Terpakai</option>
          </select>
       </div>
-      <div class="col-6 col-lg-2">
+      <div class="col-6 col-sm-4 col-lg-2">
          <label for="media_sort" class="form-label small text-body-secondary mb-1">Urutkan</label>
          <select id="media_sort" name="sort" class="form-select form-select-sm">
             <option value="newest" @selected($selectedSort === 'newest')>Terbaru</option>
@@ -254,9 +254,17 @@
             <option value="size_asc" @selected($selectedSort === 'size_asc')>Ukuran Terkecil</option>
          </select>
       </div>
+      <div class="col-6 col-sm-4 col-lg-auto">
+         <label for="media_per_page" class="form-label small text-body-secondary mb-1">Tampil</label>
+         <select id="media_per_page" name="per_page" class="form-select form-select-sm">
+            @foreach (($perPageOptions ?? [12, 24, 48, 96]) as $opt)
+               <option value="{{ $opt }}" @selected((int) ($perPage ?? 24) === $opt)>{{ $opt }} media</option>
+            @endforeach
+         </select>
+      </div>
       <div class="col-auto d-flex align-items-center gap-1" data-live-filter-actions>
          <button type="submit" class="btn btn-outline-primary btn-sm">Terapkan</button>
-         @if ($selectedFolder !== 'uploaded' || ($selectedModule ?? 'all') !== 'all' || $selectedUsage !== 'all' || $selectedSort !== 'newest' || $search !== '')
+         @if ($selectedFolder !== 'uploaded' || ($selectedModule ?? 'all') !== 'all' || $selectedUsage !== 'all' || $selectedSort !== 'newest' || $search !== '' || (int) ($perPage ?? 24) !== (int) ($defaultPerPage ?? 24))
             <a href="{{ route('admin.media.index') }}" class="btn btn-outline-secondary btn-sm">Atur Ulang</a>
          @endif
       </div>
@@ -331,7 +339,7 @@
 
          @if ($mediaItems->hasPages())
             <div class="mt-4">
-               {{ $mediaItems->links('pagination::bootstrap-5') }}
+               {{ $mediaItems->links() }}
             </div>
          @endif
       @endif

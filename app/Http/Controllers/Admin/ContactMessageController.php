@@ -11,10 +11,19 @@ use Illuminate\View\View;
 
 class ContactMessageController extends Controller
 {
+    /**
+     * @var list<int>
+     */
+    public const array PER_PAGE_OPTIONS = [15, 25, 50, 100];
+
+    private const int DEFAULT_PER_PAGE = 25;
+
     public function index(Request $request): View
     {
         $search = trim($request->string('q')->toString());
         $status = $request->string('status')->toString();
+        $rawPerPage = $request->integer('per_page', self::DEFAULT_PER_PAGE);
+        $perPage = in_array($rawPerPage, self::PER_PAGE_OPTIONS, true) ? $rawPerPage : self::DEFAULT_PER_PAGE;
 
         $query = ContactMessage::query()->latest();
 
@@ -37,9 +46,12 @@ class ContactMessageController extends Controller
         }
 
         return view('admin.contact-messages.index', [
-            'messages' => $query->paginate(20)->withQueryString(),
+            'messages' => $query->paginate($perPage)->withQueryString(),
             'search' => $search,
             'selectedStatus' => $status,
+            'perPage' => $perPage,
+            'perPageOptions' => self::PER_PAGE_OPTIONS,
+            'defaultPerPage' => self::DEFAULT_PER_PAGE,
         ]);
     }
 

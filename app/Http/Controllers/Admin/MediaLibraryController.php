@@ -17,6 +17,13 @@ use Illuminate\View\View;
 
 class MediaLibraryController extends Controller
 {
+    /**
+     * @var list<int>
+     */
+    public const array PER_PAGE_OPTIONS = [12, 24, 48, 96];
+
+    private const int DEFAULT_PER_PAGE = 24;
+
     public function manage(Request $request): View
     {
         $folder = $request->string('folder', 'uploaded')->toString();
@@ -24,6 +31,8 @@ class MediaLibraryController extends Controller
         $search = trim($request->string('q')->toString());
         $sort = $request->string('sort', 'newest')->toString();
         $usage = $request->string('usage', 'all')->toString();
+        $rawPerPage = $request->integer('per_page', self::DEFAULT_PER_PAGE);
+        $perPage = in_array($rawPerPage, self::PER_PAGE_OPTIONS, true) ? $rawPerPage : self::DEFAULT_PER_PAGE;
 
         $allowedSorts = ['newest', 'oldest', 'name_asc', 'name_desc', 'size_asc', 'size_desc'];
         if (! in_array($sort, $allowedSorts, true)) {
@@ -35,14 +44,15 @@ class MediaLibraryController extends Controller
 
         $result = MediaLibrary::listForManager($folder, $search, $sort, $usage, 'public', $module);
 
-        $perPage = 24;
-        $page = max(1, $request->integer('page', 1));
         $allItems = $result['items'];
+        $totalItems = count($allItems);
+        $lastPage = max(1, (int) ceil($totalItems / $perPage));
+        $page = min($lastPage, max(1, $request->integer('page', 1)));
         $slice = array_slice($allItems, ($page - 1) * $perPage, $perPage);
 
         $paginator = new LengthAwarePaginator(
             $slice,
-            count($allItems),
+            $totalItems,
             $perPage,
             $page,
             [
@@ -61,6 +71,9 @@ class MediaLibraryController extends Controller
             'selectedUsage' => $usage,
             'selectedSort' => $sort,
             'search' => $search,
+            'perPage' => $perPage,
+            'perPageOptions' => self::PER_PAGE_OPTIONS,
+            'defaultPerPage' => self::DEFAULT_PER_PAGE,
             'mediaSettings' => [
                 'media_max_dimension' => SiteData::mediaMaxDimension(),
                 'media_wide_max_dimension' => SiteData::mediaWideMaxDimension(),

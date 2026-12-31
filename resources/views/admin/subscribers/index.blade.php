@@ -27,41 +27,54 @@
       </div>
    </div>
 
+   @php
+      $nonDefaultPerPage = (int) ($perPage ?? 25) !== (int) ($defaultPerPage ?? 25) ? (int) $perPage : null;
+   @endphp
+
    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
       <div class="btn-group btn-group-sm" role="group" aria-label="Filter bahasa pelanggan buletin">
-         <a href="{{ route('admin.subscribers.index', array_filter(['q' => ($search ?? '') !== '' ? $search : null])) }}"
+         <a href="{{ route('admin.subscribers.index', array_filter(['q' => ($search ?? '') !== '' ? $search : null, 'per_page' => $nonDefaultPerPage])) }}"
             class="btn {{ $selectedLocale === null ? 'btn-secondary' : 'btn-outline-secondary' }}"
             @if ($selectedLocale === null) aria-current="true" @endif>
             Semua ({{ number_format($counts['all']) }})
          </a>
-         <a href="{{ route('admin.subscribers.index', array_filter(['locale' => 'id', 'q' => ($search ?? '') !== '' ? $search : null])) }}"
+         <a href="{{ route('admin.subscribers.index', array_filter(['locale' => 'id', 'q' => ($search ?? '') !== '' ? $search : null, 'per_page' => $nonDefaultPerPage])) }}"
             class="btn {{ $selectedLocale === 'id' ? 'btn-secondary' : 'btn-outline-secondary' }}"
             @if ($selectedLocale === 'id') aria-current="true" @endif>
             ID ({{ number_format($counts['id']) }})
          </a>
-         <a href="{{ route('admin.subscribers.index', array_filter(['locale' => 'en', 'q' => ($search ?? '') !== '' ? $search : null])) }}"
+         <a href="{{ route('admin.subscribers.index', array_filter(['locale' => 'en', 'q' => ($search ?? '') !== '' ? $search : null, 'per_page' => $nonDefaultPerPage])) }}"
             class="btn {{ $selectedLocale === 'en' ? 'btn-secondary' : 'btn-outline-secondary' }}"
             @if ($selectedLocale === 'en') aria-current="true" @endif>
             EN ({{ number_format($counts['en']) }})
          </a>
       </div>
 
-      <form method="get" action="{{ route('admin.subscribers.index') }}" class="d-flex align-items-center gap-2"
+      <form method="get" action="{{ route('admin.subscribers.index') }}" class="d-flex flex-wrap align-items-center gap-2"
          data-live-filter-form>
          @if ($selectedLocale !== null)
             <input type="hidden" name="locale" value="{{ $selectedLocale }}">
          @endif
          <label for="sub_filter_q" class="visually-hidden">Cari alamat surel pelanggan</label>
-         <div class="input-group input-group-sm flex-grow-1" style="max-width: 22rem;">
+         <div class="input-group input-group-sm flex-grow-1" style="max-width: 20rem;">
             <span class="input-group-text bg-body-tertiary text-body-secondary" aria-hidden="true">
                <i class="bi bi-search"></i>
             </span>
             <input type="search" id="sub_filter_q" name="q" class="form-control"
                value="{{ $search ?? '' }}" placeholder="Cari surel pelanggan...">
          </div>
+         <div>
+            <label for="sub_filter_per_page" class="visually-hidden">Tampil per halaman</label>
+            <select id="sub_filter_per_page" name="per_page" class="form-select form-select-sm"
+               aria-label="Tampil per halaman">
+               @foreach (($perPageOptions ?? [15, 25, 50, 100]) as $opt)
+                  <option value="{{ $opt }}" @selected((int) ($perPage ?? 25) === $opt)>{{ $opt }} baris</option>
+               @endforeach
+            </select>
+         </div>
          <div class="d-flex align-items-center gap-1" data-live-filter-actions>
             <button type="submit" class="btn btn-outline-primary btn-sm">Cari</button>
-            @if (($search ?? '') !== '')
+            @if (($search ?? '') !== '' || $nonDefaultPerPage !== null)
                <a href="{{ route('admin.subscribers.index', array_filter(['locale' => $selectedLocale])) }}"
                   class="btn btn-outline-secondary btn-sm">Atur Ulang</a>
             @endif
@@ -97,6 +110,9 @@
                            @method('DELETE')
                            @if ($selectedLocale !== null)
                               <input type="hidden" name="locale" value="{{ $selectedLocale }}">
+                           @endif
+                           @if ($nonDefaultPerPage !== null)
+                              <input type="hidden" name="per_page" value="{{ $nonDefaultPerPage }}">
                            @endif
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
                         </form>

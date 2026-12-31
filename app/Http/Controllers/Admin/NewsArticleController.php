@@ -14,10 +14,19 @@ use Illuminate\View\View;
 
 class NewsArticleController extends Controller
 {
+    /**
+     * @var list<int>
+     */
+    public const array PER_PAGE_OPTIONS = [15, 25, 50, 100];
+
+    private const int DEFAULT_PER_PAGE = 15;
+
     public function index(Request $request): View
     {
         $search = trim($request->string('q')->toString());
         $status = $request->string('status')->toString();
+        $rawPerPage = $request->integer('per_page', self::DEFAULT_PER_PAGE);
+        $perPage = in_array($rawPerPage, self::PER_PAGE_OPTIONS, true) ? $rawPerPage : self::DEFAULT_PER_PAGE;
 
         $query = NewsArticle::query()
             ->orderByDesc('published_at')
@@ -41,9 +50,12 @@ class NewsArticleController extends Controller
         }
 
         return view('admin.news.index', [
-            'articles' => $query->paginate(15)->withQueryString(),
+            'articles' => $query->paginate($perPage)->withQueryString(),
             'search' => $search,
             'selectedStatus' => $status,
+            'perPage' => $perPage,
+            'perPageOptions' => self::PER_PAGE_OPTIONS,
+            'defaultPerPage' => self::DEFAULT_PER_PAGE,
         ]);
     }
 

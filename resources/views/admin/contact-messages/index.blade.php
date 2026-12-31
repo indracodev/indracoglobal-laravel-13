@@ -26,7 +26,7 @@
                value="{{ $search ?? '' }}" placeholder="Nama, surel, atau subjek pesan...">
          </div>
       </div>
-      <div class="col-sm-4 col-lg-2">
+      <div class="col-6 col-sm-4 col-lg-2">
          <label for="msg_filter_status" class="form-label small text-body-secondary mb-1">Status</label>
          <select id="msg_filter_status" name="status" class="form-select form-select-sm">
             <option value="">Semua Pesan</option>
@@ -34,9 +34,17 @@
             <option value="read" @selected(($selectedStatus ?? '') === 'read')>Sudah Dibaca</option>
          </select>
       </div>
+      <div class="col-6 col-sm-4 col-lg-auto">
+         <label for="msg_filter_per_page" class="form-label small text-body-secondary mb-1">Tampil</label>
+         <select id="msg_filter_per_page" name="per_page" class="form-select form-select-sm">
+            @foreach (($perPageOptions ?? [15, 25, 50, 100]) as $opt)
+               <option value="{{ $opt }}" @selected((int) ($perPage ?? 25) === $opt)>{{ $opt }} baris</option>
+            @endforeach
+         </select>
+      </div>
       <div class="col-auto d-flex align-items-center gap-1" data-live-filter-actions>
          <button type="submit" class="btn btn-outline-primary btn-sm">Terapkan</button>
-         @if (($search ?? '') !== '' || ($selectedStatus ?? '') !== '')
+         @if (($search ?? '') !== '' || ($selectedStatus ?? '') !== '' || (int) ($perPage ?? 25) !== (int) ($defaultPerPage ?? 25))
             <a href="{{ route('admin.contact-messages.index') }}" class="btn btn-outline-secondary btn-sm">Atur Ulang</a>
          @endif
       </div>

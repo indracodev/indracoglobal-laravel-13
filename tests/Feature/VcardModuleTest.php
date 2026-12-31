@@ -264,4 +264,84 @@ class VcardModuleTest extends TestCase
             $this->assertLessThanOrEqual(75, strlen($line), "VCF line exceeds 75 octets: {$line}");
         }
     }
+
+    public function test_vcard_create_duplicate_prefills_form_without_slug_or_photo(): void
+    {
+        $vcardAdmin = $this->createUserWithRole(User::ROLE_VCARD_ADMIN, 'dup-pic@indracoglobal.com');
+        $source = Vcard::query()->create([
+            'short_name' => 'Anggit',
+            'full_name' => 'Anggit Pribadi',
+            'job_title' => 'National Sales Manager',
+            'email' => 'anggit@indracoglobal.com',
+            'phone' => '+62 812 1745 718',
+            'slug' => 'anggit-unik',
+            'photo' => 'vcards/anggit.webp',
+            'views_count' => 42,
+            'is_active' => true,
+        ]);
+
+        $response = $this->actingAs($vcardAdmin)
+            ->get(route('admin.vcards.create', ['duplicate' => $source->id]));
+
+        $response->assertOk()
+            ->assertSee('Menyalin data dari:')
+            ->assertSee('Anggit Pribadi')
+            ->assertSee('National Sales Manager')
+            ->assertDontSee('value="anggit-unik"', false)
+            ->assertDontSee('vcards/anggit.webp');
+    }
+
+    public function test_admin_pagination_includes_first_last_controls_and_per_page_allowlist(): void
+    {
+        $admin = $this->createUserWithRole(User::ROLE_ADMIN, 'pag-admin@indracoglobal.com');
+
+        for ($i = 1; $i <= 16; $i++) {
+            Vcard::query()->create([
+                'short_name' => 'Emp'.$i,
+                'full_name' => 'Karyawan Uji '.$i,
+                'job_title' => 'Staff',
+                'email' => "emp{$i}@indracoglobal.com",
+                'phone' => '+628120000'.str_pad((string) $i, 3, '0', STR_PAD_LEFT),
+                'slug' => 'emp-'.$i,
+                'is_active' => true,
+            ]);
+        }
+
+        // Default 12 per page => 2 pages with First / Prev / Next / Last Indonesian controls
+        $this->actingAs($admin)
+            ->get(route('admin.vcards.index'))
+            ->assertOk()
+            ->assertSee('Halaman pertama')
+            ->assertSee('Halaman sebelumnya')
+            ->assertSee('Halaman selanjutnya')
+            ->assertSee('Halaman terakhir')
+            ->assertSee('Navigasi halaman');
+
+        // Choosing 24 per page fits all 16 items on one page
+        $this->actingAs($admin)
+            ->get(route('admin.vcards.index', ['per_page' => 24]))
+            ->assertOk()
+            ->assertDontSee('Navigasi halaman');
+
+        // Out-of-allowlist per_page safely falls back to default (12 => 2 pages)
+        $this->actingAs($admin)
+            ->get(route('admin.vcards.index', ['per_page' => 999999]))
+            ->assertOk()
+            ->assertSee('Navigasi halaman');
+
+        // All other paginated admin index views render cleanly with per_page selector
+        foreach ([
+            route('admin.products.index', ['per_page' => 15]),
+            route('admin.product-variants.index', ['per_page' => 15]),
+            route('admin.news.index', ['per_page' => 25]),
+            route('admin.contact-messages.index', ['per_page' => 50]),
+            route('admin.subscribers.index', ['per_page' => 50]),
+            route('admin.media.index', ['per_page' => 12]),
+        ] as $url) {
+            $this->actingAs($admin)
+                ->get($url)
+                ->assertOk()
+                ->assertSee('name="per_page"', false);
+        }
+    }
 }

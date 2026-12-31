@@ -31,6 +31,7 @@
                   <input type="hidden" name="return_image_status" value="{{ $returnFilters['image_status'] ?? '' }}">
                   <input type="hidden" name="return_status" value="{{ $returnFilters['status'] ?? '' }}">
                   <input type="hidden" name="return_q" value="{{ $returnFilters['q'] ?? '' }}">
+                  <input type="hidden" name="return_per_page" value="{{ $returnFilters['per_page'] ?? '' }}">
                   <input type="hidden" name="return_page" value="{{ $returnFilters['page'] ?? '' }}">
                @endif
             @endif

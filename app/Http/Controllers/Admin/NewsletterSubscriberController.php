@@ -14,12 +14,21 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class NewsletterSubscriberController extends Controller
 {
+    /**
+     * @var list<int>
+     */
+    public const array PER_PAGE_OPTIONS = [15, 25, 50, 100];
+
+    private const int DEFAULT_PER_PAGE = 25;
+
     private const int MAX_COPY_EMAILS = 5000;
 
     public function index(Request $request): View
     {
         $selectedLocale = $this->resolveLocaleFilter($request);
         $search = trim($request->string('q')->toString());
+        $rawPerPage = $request->integer('per_page', self::DEFAULT_PER_PAGE);
+        $perPage = in_array($rawPerPage, self::PER_PAGE_OPTIONS, true) ? $rawPerPage : self::DEFAULT_PER_PAGE;
 
         $localeCounts = NewsletterSubscriber::query()
             ->selectRaw('locale, COUNT(*) as total')
@@ -33,10 +42,13 @@ class NewsletterSubscriberController extends Controller
             'subscribers' => $this->filteredQuery($selectedLocale, $search)
                 ->latest('subscribed_at')
                 ->orderByDesc('id')
-                ->paginate(25)
+                ->paginate($perPage)
                 ->withQueryString(),
             'selectedLocale' => $selectedLocale,
             'search' => $search,
+            'perPage' => $perPage,
+            'perPageOptions' => self::PER_PAGE_OPTIONS,
+            'defaultPerPage' => self::DEFAULT_PER_PAGE,
             'counts' => [
                 'all' => (int) $localeCounts->sum(),
                 'id' => $idCount,
@@ -107,9 +119,16 @@ class NewsletterSubscriberController extends Controller
         $subscriber->delete();
 
         $selectedLocale = $this->resolveLocaleFilter($request);
+        $rawPerPage = $request->integer('per_page', self::DEFAULT_PER_PAGE);
+        $perPage = in_array($rawPerPage, self::PER_PAGE_OPTIONS, true) && $rawPerPage !== self::DEFAULT_PER_PAGE
+            ? $rawPerPage
+            : null;
 
         return redirect()
-            ->route('admin.subscribers.index', array_filter(['locale' => $selectedLocale]))
+            ->route('admin.subscribers.index', array_filter([
+                'locale' => $selectedLocale,
+                'per_page' => $perPage,
+            ]))
             ->with('success', 'Pelanggan buletin berhasil dihapus.');
     }
 

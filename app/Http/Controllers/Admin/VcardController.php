@@ -67,13 +67,27 @@ class VcardController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        $vcard = new Vcard;
-        $vcard->is_active = true;
+        $duplicateId = $request->integer('duplicate');
+        $duplicateSource = $duplicateId > 0 ? Vcard::query()->find($duplicateId) : null;
+
+        if ($duplicateSource instanceof Vcard) {
+            $vcard = $duplicateSource->replicate(['slug', 'photo', 'views_count']);
+            $vcard->slug = null;
+            $vcard->photo = null;
+            $vcard->views_count = 0;
+            $vcard->is_active = true;
+            $duplicateSourceLabel = $duplicateSource->full_name;
+        } else {
+            $vcard = new Vcard;
+            $vcard->is_active = true;
+            $duplicateSourceLabel = null;
+        }
 
         return view('admin.vcards.form', [
             'vcard' => $vcard,
+            'duplicateSourceLabel' => $duplicateSourceLabel,
         ]);
     }
 

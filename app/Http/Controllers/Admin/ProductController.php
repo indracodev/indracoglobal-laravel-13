@@ -19,6 +19,13 @@ use Illuminate\View\View;
 
 class ProductController extends Controller
 {
+    /**
+     * @var list<int>
+     */
+    public const array PER_PAGE_OPTIONS = [15, 25, 50, 100];
+
+    private const int DEFAULT_PER_PAGE = 25;
+
     public function index(Request $request): View
     {
         $brandId = $request->integer('brand_id');
@@ -26,6 +33,8 @@ class ProductController extends Controller
         $imageStatus = $request->string('image_status')->toString();
         $status = $request->string('status')->toString();
         $search = trim($request->string('q')->toString());
+        $rawPerPage = $request->integer('per_page', self::DEFAULT_PER_PAGE);
+        $perPage = in_array($rawPerPage, self::PER_PAGE_OPTIONS, true) ? $rawPerPage : self::DEFAULT_PER_PAGE;
 
         $brands = Brand::query()->orderBy('sort_order')->orderBy('id')->get();
         $selectedBrand = $brandId > 0 ? $brands->firstWhere('id', $brandId) : null;
@@ -115,8 +124,10 @@ class ProductController extends Controller
             $variantsQuery->where('brand_id', $brandId);
         }
 
+        $effectivePerPage = $canDragReorder ? max($perPage, 100) : $perPage;
+
         return view('admin.products.index', [
-            'products' => $query->paginate($canDragReorder ? 100 : 25)->withQueryString(),
+            'products' => $query->paginate($effectivePerPage)->withQueryString(),
             'brands' => $brands,
             'variants' => $variantsQuery->get(),
             'selectedBrandId' => $brandId > 0 ? $brandId : null,
@@ -124,6 +135,9 @@ class ProductController extends Controller
             'selectedImageStatus' => in_array($imageStatus, ['missing', 'present'], true) ? $imageStatus : '',
             'selectedStatus' => in_array($status, ['active', 'inactive'], true) ? $status : '',
             'search' => $search,
+            'perPage' => $perPage,
+            'perPageOptions' => self::PER_PAGE_OPTIONS,
+            'defaultPerPage' => self::DEFAULT_PER_PAGE,
             'canDragReorder' => $canDragReorder,
             'returnFilters' => $this->extractReturnFilters($request),
         ]);
@@ -283,6 +297,13 @@ class ProductController extends Controller
             : $request->string('q')->toString());
         if ($q !== '') {
             $params['q'] = $q;
+        }
+
+        $perPage = $request->has('return_per_page')
+            ? $request->integer('return_per_page')
+            : $request->integer('per_page');
+        if (in_array($perPage, self::PER_PAGE_OPTIONS, true) && $perPage !== self::DEFAULT_PER_PAGE) {
+            $params['per_page'] = $perPage;
         }
 
         $page = $request->has('return_page')

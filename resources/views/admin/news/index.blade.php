@@ -38,7 +38,7 @@
                value="{{ $search ?? '' }}" placeholder="Ketik judul atau slug berita...">
          </div>
       </div>
-      <div class="col-sm-4 col-lg-2">
+      <div class="col-6 col-sm-4 col-lg-2">
          <label for="news_filter_status" class="form-label small text-body-secondary mb-1">Status</label>
          <select id="news_filter_status" name="status" class="form-select form-select-sm">
             <option value="">Semua Status</option>
@@ -46,9 +46,17 @@
             <option value="draft" @selected(($selectedStatus ?? '') === 'draft')>Draf</option>
          </select>
       </div>
+      <div class="col-6 col-sm-4 col-lg-auto">
+         <label for="news_filter_per_page" class="form-label small text-body-secondary mb-1">Tampil</label>
+         <select id="news_filter_per_page" name="per_page" class="form-select form-select-sm">
+            @foreach (($perPageOptions ?? [15, 25, 50, 100]) as $opt)
+               <option value="{{ $opt }}" @selected((int) ($perPage ?? 15) === $opt)>{{ $opt }} baris</option>
+            @endforeach
+         </select>
+      </div>
       <div class="col-auto d-flex align-items-center gap-1" data-live-filter-actions>
          <button type="submit" class="btn btn-outline-primary btn-sm">Terapkan</button>
-         @if (($search ?? '') !== '' || ($selectedStatus ?? '') !== '')
+         @if (($search ?? '') !== '' || ($selectedStatus ?? '') !== '' || (int) ($perPage ?? 15) !== (int) ($defaultPerPage ?? 15))
             <a href="{{ route('admin.news.index') }}" class="btn btn-outline-secondary btn-sm">Atur Ulang</a>
          @endif
       </div>

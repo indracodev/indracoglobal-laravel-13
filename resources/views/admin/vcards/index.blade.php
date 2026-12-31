@@ -182,6 +182,12 @@
                               aria-label="Salin tautan vCard {{ $vcard->full_name }}">
                               <i class="bi bi-clipboard" aria-hidden="true"></i>
                            </button>
+                           <a href="{{ route('admin.vcards.create', ['duplicate' => $vcard->id]) }}"
+                              class="btn btn-outline-secondary btn-sm"
+                              title="Duplikat vCard {{ $vcard->full_name }}"
+                              aria-label="Duplikat vCard {{ $vcard->full_name }}">
+                              <i class="bi bi-copy" aria-hidden="true"></i>
+                           </a>
                         </div>
                         <div class="d-inline-flex align-items-center gap-1">
                            <a href="{{ route('admin.vcards.edit', $vcard) }}"

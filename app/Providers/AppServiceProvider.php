@@ -32,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFive();
+        Paginator::defaultView('vendor.pagination.admin-bootstrap-5');
 
         $trustedProxies = config('company.trusted_proxies');
         if (is_string($trustedProxies) && trim($trustedProxies) !== '') {
