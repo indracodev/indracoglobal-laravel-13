@@ -1515,6 +1515,333 @@
       });
    }
 
+   function initSidebarNavSearch() {
+      const sidebar = document.getElementById('adminSidebar');
+      const input = sidebar ? sidebar.querySelector('[data-sidebar-search]') : null;
+      const nav = sidebar ? sidebar.querySelector('[data-sidebar-nav]') : null;
+      if (!sidebar || !input || !nav || input.dataset.bound === 'true') {
+         return;
+      }
+      input.dataset.bound = 'true';
+
+      const clearBtn = sidebar.querySelector('[data-sidebar-search-clear]');
+      const kbdBadge = sidebar.querySelector('[data-sidebar-search-kbd]');
+      const emptyState = nav.querySelector('[data-sidebar-search-empty]');
+      const leaves = Array.from(nav.querySelectorAll('li[data-sidebar-leaf]'));
+      const branches = Array.from(nav.querySelectorAll('li[data-sidebar-branch]'));
+      const groups = Array.from(nav.querySelectorAll('ul[data-sidebar-group]'));
+      const dividers = Array.from(nav.querySelectorAll('[data-sidebar-divider]'));
+
+      // Proses cabang dari terdalam ke terluar agar pohon 2 tingkat akurat
+      const branchesBottomUp = branches.slice().reverse();
+
+      let savedBranchState = null;
+      let selectedIndex = -1;
+
+      function normalizeText(value) {
+         return (value || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      }
+
+      function buildLeafIndex(leafLi) {
+         const link = leafLi.querySelector('a.nav-link');
+         const parts = [];
+         if (link) {
+            parts.push(link.textContent || '');
+            parts.push(link.getAttribute('data-nav-keywords') || '');
+         }
+         let parentBranch = leafLi.parentElement ? leafLi.parentElement.closest('li[data-sidebar-branch]') : null;
+         while (parentBranch) {
+            const toggle = parentBranch.querySelector(':scope > button.admin-tree-toggle');
+            if (toggle) {
+               parts.push(toggle.textContent || '');
+            }
+            parentBranch = parentBranch.parentElement ? parentBranch.parentElement.closest('li[data-sidebar-branch]') : null;
+         }
+         return normalizeText(parts.join(' '));
+      }
+
+      const leafEntries = leaves.map(function (leafLi, idx) {
+         const link = leafLi.querySelector('a.nav-link');
+         if (link && !link.id) {
+            link.id = 'adminSidebarNavItem' + idx;
+         }
+         return {
+            li: leafLi,
+            link: link,
+            haystack: buildLeafIndex(leafLi),
+         };
+      });
+
+      function getVisibleLinks() {
+         return leafEntries
+            .filter(function (entry) {
+               if (!entry.link || entry.li.classList.contains('d-none')) {
+                  return false;
+               }
+               // Pastikan tidak berada di dalam cabang collapse yang sedang tertutup
+               let collapse = entry.li.closest('.collapse');
+               while (collapse && nav.contains(collapse)) {
+                  if (!collapse.classList.contains('show')) {
+                     return false;
+                  }
+                  const parentLi = collapse.parentElement;
+                  collapse = parentLi && parentLi.parentElement ? parentLi.parentElement.closest('.collapse') : null;
+               }
+               return true;
+            })
+            .map(function (entry) {
+               return entry.link;
+            });
+      }
+
+      function clearSelection() {
+         leafEntries.forEach(function (entry) {
+            if (entry.link) {
+               entry.link.classList.remove('is-search-selected');
+            }
+         });
+         selectedIndex = -1;
+         input.removeAttribute('aria-activedescendant');
+      }
+
+      function setSelection(nextIndex, shouldScroll) {
+         const visibleLinks = getVisibleLinks();
+         leafEntries.forEach(function (entry) {
+            if (entry.link) {
+               entry.link.classList.remove('is-search-selected');
+            }
+         });
+
+         if (visibleLinks.length === 0 || nextIndex < 0) {
+            selectedIndex = -1;
+            input.removeAttribute('aria-activedescendant');
+            return;
+         }
+
+         const clamped = ((nextIndex % visibleLinks.length) + visibleLinks.length) % visibleLinks.length;
+         selectedIndex = clamped;
+         const activeLink = visibleLinks[clamped];
+         activeLink.classList.add('is-search-selected');
+         if (activeLink.id) {
+            input.setAttribute('aria-activedescendant', activeLink.id);
+         }
+         if (shouldScroll && typeof activeLink.scrollIntoView === 'function') {
+            activeLink.scrollIntoView({ block: 'nearest' });
+         }
+      }
+
+      function snapshotBranches() {
+         savedBranchState = branches.map(function (branchLi) {
+            const toggle = branchLi.querySelector(':scope > button.admin-tree-toggle');
+            const collapse = branchLi.querySelector(':scope > .collapse');
+            return {
+               toggle: toggle,
+               collapse: collapse,
+               isOpen: collapse ? collapse.classList.contains('show') : false,
+            };
+         });
+      }
+
+      function restoreBranches() {
+         if (!savedBranchState) return;
+         savedBranchState.forEach(function (entry) {
+            if (entry.collapse) {
+               entry.collapse.classList.toggle('show', entry.isOpen);
+            }
+            if (entry.toggle) {
+               entry.toggle.classList.toggle('collapsed', !entry.isOpen);
+               entry.toggle.setAttribute('aria-expanded', entry.isOpen ? 'true' : 'false');
+            }
+         });
+         savedBranchState = null;
+      }
+
+      function applyFilter() {
+         const query = normalizeText(input.value);
+         const hasQuery = query !== '';
+
+         if (clearBtn) {
+            clearBtn.classList.toggle('d-none', !hasQuery);
+         }
+         if (kbdBadge) {
+            kbdBadge.classList.toggle('d-none', hasQuery);
+         }
+
+         if (!hasQuery) {
+            leaves.forEach(function (li) {
+               li.classList.remove('d-none');
+            });
+            branches.forEach(function (li) {
+               li.classList.remove('d-none');
+            });
+            groups.forEach(function (ul) {
+               ul.classList.remove('d-none');
+            });
+            dividers.forEach(function (hr) {
+               hr.classList.remove('d-none');
+            });
+            if (emptyState) {
+               emptyState.classList.add('d-none');
+            }
+            restoreBranches();
+            clearSelection();
+            return;
+         }
+
+         if (!savedBranchState) {
+            snapshotBranches();
+         }
+
+         const tokens = query.split(' ').filter(Boolean);
+         let visibleCount = 0;
+
+         leafEntries.forEach(function (entry) {
+            const matched = tokens.every(function (token) {
+               return entry.haystack.indexOf(token) !== -1;
+            });
+            entry.li.classList.toggle('d-none', !matched);
+            if (matched) {
+               visibleCount += 1;
+            }
+         });
+
+         branchesBottomUp.forEach(function (branchLi) {
+            const collapse = branchLi.querySelector(':scope > .collapse');
+            const toggle = branchLi.querySelector(':scope > button.admin-tree-toggle');
+            const hasVisibleLeaf = branchLi.querySelector('li[data-sidebar-leaf]:not(.d-none)') !== null;
+
+            branchLi.classList.toggle('d-none', !hasVisibleLeaf);
+            if (hasVisibleLeaf) {
+               if (collapse) {
+                  collapse.classList.add('show');
+               }
+               if (toggle) {
+                  toggle.classList.remove('collapsed');
+                  toggle.setAttribute('aria-expanded', 'true');
+               }
+            }
+         });
+
+         groups.forEach(function (ul) {
+            const hasVisibleItem = ul.querySelector(':scope > li:not(.d-none)') !== null;
+            ul.classList.toggle('d-none', !hasVisibleItem);
+         });
+
+         dividers.forEach(function (hr) {
+            hr.classList.add('d-none');
+         });
+
+         if (emptyState) {
+            emptyState.classList.toggle('d-none', visibleCount > 0);
+         }
+
+         if (visibleCount > 0) {
+            setSelection(0, false);
+         } else {
+            clearSelection();
+         }
+      }
+
+      input.addEventListener('input', applyFilter);
+
+      input.addEventListener('blur', function () {
+         if (normalizeText(input.value) === '') {
+            clearSelection();
+         }
+      });
+
+      input.addEventListener('keydown', function (event) {
+         if (event.key === 'ArrowDown') {
+            const visibleLinks = getVisibleLinks();
+            if (visibleLinks.length > 0) {
+               event.preventDefault();
+               setSelection(selectedIndex < 0 ? 0 : selectedIndex + 1, true);
+            }
+            return;
+         }
+
+         if (event.key === 'ArrowUp') {
+            const visibleLinks = getVisibleLinks();
+            if (visibleLinks.length > 0) {
+               event.preventDefault();
+               setSelection(selectedIndex <= 0 ? visibleLinks.length - 1 : selectedIndex - 1, true);
+            }
+            return;
+         }
+
+         if (event.key === 'Escape') {
+            if (input.value !== '') {
+               event.preventDefault();
+               input.value = '';
+               applyFilter();
+            } else {
+               clearSelection();
+               input.blur();
+            }
+            return;
+         }
+
+         if (event.key === 'Enter') {
+            const visibleLinks = getVisibleLinks();
+            if (visibleLinks.length === 0) {
+               return;
+            }
+            if (selectedIndex >= 0 && visibleLinks[selectedIndex]) {
+               event.preventDefault();
+               visibleLinks[selectedIndex].click();
+               return;
+            }
+            if (normalizeText(input.value) !== '') {
+               event.preventDefault();
+               visibleLinks[0].click();
+            }
+         }
+      });
+
+      if (clearBtn) {
+         clearBtn.addEventListener('click', function () {
+            input.value = '';
+            applyFilter();
+            input.focus();
+         });
+      }
+
+      // Pintasan keyboard Ctrl+K / Cmd+K untuk langsung mencari menu
+      document.addEventListener('keydown', function (event) {
+         if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
+            event.preventDefault();
+
+            const isDesktop = window.matchMedia && window.matchMedia('(min-width: 992px)').matches;
+            if (isDesktop) {
+               if (document.body.classList.contains('sidebar-collapsed')) {
+                  setSidebarCollapsed(false);
+                  const toggleBtn = document.querySelector('[data-sidebar-toggle]');
+                  if (toggleBtn) {
+                     syncToggleButton(toggleBtn, false);
+                  }
+               }
+               input.focus();
+               input.select();
+               return;
+            }
+
+            if (typeof window.bootstrap !== 'undefined' && window.bootstrap.Offcanvas) {
+               const offcanvas = window.bootstrap.Offcanvas.getOrCreateInstance(sidebar);
+               if (sidebar.classList.contains('show')) {
+                  input.focus();
+                  input.select();
+               } else {
+                  sidebar.addEventListener('shown.bs.offcanvas', function onShown() {
+                     input.focus();
+                     input.select();
+                  }, { once: true });
+                  offcanvas.show();
+               }
+            }
+         }
+      });
+   }
+
    function initAdmin() {
       const isCollapsed = getSidebarCollapsed();
       setSidebarCollapsed(isCollapsed);
@@ -1564,6 +1891,7 @@
       initCopyButtons();
       initVcardForm();
       initSettingsTabs();
+      initSidebarNavSearch();
    }
 
    initAdmin();

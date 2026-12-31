@@ -40,7 +40,7 @@ class VcardModuleTest extends TestCase
 
         // Allowed routes for Admin vCard
         $this->actingAs($vcardAdmin)->get('/admin')->assertRedirect(route('admin.vcards.index'));
-        $this->actingAs($vcardAdmin)->get('/admin/vcards')->assertOk();
+        $this->actingAs($vcardAdmin)->get('/admin/vcards')->assertOk()->assertDontSee('data-sidebar-search', false);
         $this->actingAs($vcardAdmin)->get('/admin/vcards/create')->assertOk();
         $this->actingAs($vcardAdmin)->get('/admin/profile')->assertOk();
         $this->actingAs($vcardAdmin)->post('/admin/session/ping')->assertNoContent();
@@ -307,10 +307,11 @@ class VcardModuleTest extends TestCase
             ]);
         }
 
-        // Default 12 per page => 2 pages with First / Prev / Next / Last Indonesian controls
+        // Default 12 per page => 2 pages with First / Prev / Next / Last Indonesian controls + sidebar nav search
         $this->actingAs($admin)
             ->get(route('admin.vcards.index'))
             ->assertOk()
+            ->assertSee('data-sidebar-search', false)
             ->assertSee('Halaman pertama')
             ->assertSee('Halaman sebelumnya')
             ->assertSee('Halaman selanjutnya')
