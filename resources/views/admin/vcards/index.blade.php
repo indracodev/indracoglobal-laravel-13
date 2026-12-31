@@ -40,8 +40,8 @@
             <span class="input-group-text text-body-secondary" aria-hidden="true">
                <i class="bi bi-search"></i>
             </span>
-            <input type="search" id="vcard_filter_q" name="q" class="form-control"
-               value="{{ $search ?? '' }}" placeholder="Cari nama, jabatan, surel, nomor HP, atau slug...">
+            <input type="search" id="vcard_filter_q" name="q" class="form-control" value="{{ $search ?? '' }}"
+               placeholder="Cari nama, jabatan, surel, nomor HP, atau slug...">
          </div>
       </div>
       <div class="col-6 col-sm-3 col-lg-2">
@@ -53,7 +53,8 @@
          </select>
       </div>
       <div class="col-6 col-sm-3 col-lg-2">
-         <label for="vcard_filter_per_page" class="form-label admin-kpi-meta text-body-secondary mb-1">Tampil per Halaman</label>
+         <label for="vcard_filter_per_page" class="form-label admin-kpi-meta text-body-secondary mb-1">Tampil per
+            Halaman</label>
          <select id="vcard_filter_per_page" name="per_page" class="form-select form-select-sm">
             @foreach ($perPageOptions as $opt)
                <option value="{{ $opt }}" @selected((int) $perPage === $opt)>{{ $opt }} kartu</option>
@@ -96,9 +97,11 @@
             </div>
          </div>
       @else
-         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 admin-kpi-meta text-body-secondary">
+         <div
+            class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 admin-kpi-meta text-body-secondary">
             <span>
-               Menampilkan {{ $vcards->firstItem() }}–{{ $vcards->lastItem() }} dari {{ number_format($vcards->total()) }} vCard
+               Menampilkan {{ $vcards->firstItem() }}–{{ $vcards->lastItem() }} dari
+               {{ number_format($vcards->total()) }} vCard
             </span>
             <span data-sort-status aria-live="polite"></span>
          </div>
@@ -108,8 +111,8 @@
                @php
                   $photoUrl = $vcard->photoUrl();
                   $publicUrl = $vcard->publicUrl();
-                  $switchId = 'vcard_status_'.$vcard->id;
-                  $menuId = 'vcard_menu_'.$vcard->id;
+                  $switchId = 'vcard_status_' . $vcard->id;
+                  $menuId = 'vcard_menu_' . $vcard->id;
                @endphp
                <div class="col">
                   <article class="card h-100 admin-vcard-card">
@@ -124,8 +127,7 @@
                            <div class="d-inline-flex align-items-center gap-2">
                               <div class="form-check form-switch mb-0 d-inline-flex align-items-center gap-1">
                                  <input type="checkbox" class="form-check-input mt-0" role="switch"
-                                    id="{{ $switchId }}" @checked($vcard->is_active)
-                                    data-status-toggle
+                                    id="{{ $switchId }}" @checked($vcard->is_active) data-status-toggle
                                     data-status-url="{{ route('admin.vcards.status', $vcard) }}"
                                     aria-label="Status aktif vCard {{ $vcard->full_name }}">
                                  <label
@@ -136,24 +138,23 @@
                               </div>
 
                               <div class="dropdown">
-                                 <button type="button" id="{{ $menuId }}"
-                                    class="btn btn-sm admin-vcard-more-btn"
+                                 <button type="button" id="{{ $menuId }}" class="btn btn-sm admin-vcard-more-btn"
                                     data-bs-toggle="dropdown" aria-expanded="false"
                                     title="Aksi lainnya untuk {{ $vcard->full_name }}"
                                     aria-label="Aksi lainnya untuk {{ $vcard->full_name }}">
                                     <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
                                  </button>
-                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="{{ $menuId }}">
+                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm"
+                                    aria-labelledby="{{ $menuId }}">
                                     <li>
-                                       <a class="dropdown-item d-flex align-items-center gap-2"
-                                          href="{{ $publicUrl }}" target="_blank" rel="noopener noreferrer">
+                                       <a class="dropdown-item d-flex align-items-center gap-2" href="{{ $publicUrl }}"
+                                          target="_blank" rel="noopener noreferrer">
                                           <i class="bi bi-box-arrow-up-right text-body-secondary" aria-hidden="true"></i>
                                           <span>Pratinjau Publik</span>
                                        </a>
                                     </li>
                                     <li>
-                                       <button type="button"
-                                          class="dropdown-item d-flex align-items-center gap-2"
+                                       <button type="button" class="dropdown-item d-flex align-items-center gap-2"
                                           data-copy-text="{{ $publicUrl }}">
                                           <i class="bi bi-clipboard text-body-secondary" aria-hidden="true"></i>
                                           <span>Salin Tautan</span>
@@ -166,10 +167,12 @@
                                           <span>Duplikat vCard</span>
                                        </a>
                                     </li>
-                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                       <hr class="dropdown-divider">
+                                    </li>
                                     <li>
                                        <form method="post"
-                                          action="{{ route('admin.vcards.destroy', array_filter(['vcard' => $vcard->id, 'q' => $search !== '' ? $search : null, 'status' => $selectedStatus !== '' ? $selectedStatus : null, 'per_page' => $perPage !== 12 ? $perPage : null], static fn (mixed $v): bool => $v !== null)) }}"
+                                          action="{{ route('admin.vcards.destroy', array_filter(['vcard' => $vcard->id, 'q' => $search !== '' ? $search : null, 'status' => $selectedStatus !== '' ? $selectedStatus : null, 'per_page' => $perPage !== 12 ? $perPage : null], static fn(mixed $v): bool => $v !== null)) }}"
                                           data-confirm="Hapus vCard {{ $vcard->full_name }}?">
                                           @csrf
                                           @method('DELETE')
@@ -193,15 +196,17 @@
                                     decoding="async" class="w-100 h-100 object-fit-cover">
                               @else
                                  <img src="{{ $noImgLight }}" data-img-theme-light="{{ $noImgLight }}"
-                                    data-img-theme-dark="{{ $noImgDark }}" alt="" aria-hidden="true" loading="lazy"
-                                    decoding="async" class="admin-vcard-avatar-fallback object-fit-contain">
+                                    data-img-theme-dark="{{ $noImgDark }}" alt="" aria-hidden="true"
+                                    loading="lazy" decoding="async"
+                                    class="admin-vcard-avatar-fallback object-fit-contain">
                               @endif
                            </div>
 
                            <h2 class="fs-6 fw-semibold mb-1 text-truncate" title="{{ $vcard->full_name }}">
                               {{ $vcard->full_name }}
                            </h2>
-                           <p class="admin-kpi-meta text-body-secondary mb-0 text-truncate" title="{{ $vcard->job_title }}">
+                           <p class="admin-kpi-meta text-body-secondary mb-0 text-truncate"
+                              title="{{ $vcard->job_title }}">
                               {{ $vcard->job_title }}
                            </p>
                         </div>
@@ -221,8 +226,7 @@
                                  /vcard/{{ $vcard->slug }}
                               </a>
                               <button type="button" class="btn btn-sm admin-vcard-copy-btn"
-                                 data-copy-text="{{ $publicUrl }}"
-                                 title="Salin tautan {{ $publicUrl }}"
+                                 data-copy-text="{{ $publicUrl }}" title="Salin tautan {{ $publicUrl }}"
                                  aria-label="Salin tautan vCard {{ $vcard->full_name }}">
                                  <i class="bi bi-clipboard" aria-hidden="true"></i>
                               </button>
@@ -236,10 +240,8 @@
                            class="btn btn-outline-primary btn-sm flex-grow-1 text-nowrap">
                            <i class="bi bi-pencil me-1" aria-hidden="true"></i>Ubah
                         </a>
-                        <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap"
-                           data-vcard-qr-trigger
-                           data-qr-name="{{ $vcard->full_name }}"
-                           data-qr-slug="{{ $vcard->slug }}"
+                        <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap" data-vcard-qr-trigger
+                           data-qr-name="{{ $vcard->full_name }}" data-qr-slug="{{ $vcard->slug }}"
                            data-qr-public-url="{{ $publicUrl }}"
                            data-qr-svg-url="{{ route('admin.vcards.qr', $vcard) }}"
                            data-qr-download-url="{{ route('admin.vcards.qr', ['vcard' => $vcard, 'download' => 1]) }}"

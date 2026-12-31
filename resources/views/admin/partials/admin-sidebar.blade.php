@@ -137,8 +137,7 @@
             <input type="search" id="adminSidebarSearch"
                class="form-control form-control-sm admin-sidebar-search-input"
                placeholder="Cari menu..." autocomplete="off" spellcheck="false"
-               data-sidebar-search
-               aria-describedby="adminSidebarSearchStatus">
+               data-sidebar-search>
             <kbd class="admin-sidebar-search-kbd" data-sidebar-search-kbd aria-hidden="true">Ctrl K</kbd>
             <button type="button" class="admin-sidebar-search-clear d-none"
                data-sidebar-search-clear aria-label="Hapus pencarian menu" title="Hapus pencarian">

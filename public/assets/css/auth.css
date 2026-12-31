@@ -253,3 +253,7 @@ body {
       transform: none !important;
    }
 }
+
+.btn-close {
+   border-radius: var(--auth-radius);
+}

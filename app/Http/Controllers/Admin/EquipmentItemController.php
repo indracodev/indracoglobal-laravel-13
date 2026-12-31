@@ -36,7 +36,7 @@ class EquipmentItemController extends Controller
             $item = $duplicateSource->replicate(['slug', 'image']);
             $item->slug = null;
             $item->image = null;
-            $item->sort_order = (int) $duplicateSource->sort_order + 1;
+            $item->sort_order = min(9999, (int) $duplicateSource->sort_order + 1);
             $duplicateSourceLabel = $duplicateSource->translated('name', 'id');
         } else {
             $item = new EquipmentItem([

@@ -115,9 +115,13 @@ class ProductVariantController extends Controller
         }
 
         $effectivePerPage = $canDragReorder ? max($perPage, 100) : $perPage;
+        $variants = $query->paginate($effectivePerPage)->withQueryString();
+        if ($canDragReorder && $variants->lastPage() > 1) {
+            $canDragReorder = false;
+        }
 
         return view('admin.product-variants.index', [
-            'variants' => $query->paginate($effectivePerPage)->withQueryString(),
+            'variants' => $variants,
             'brands' => $brands,
             'collections' => $collections,
             'selectedBrandId' => $brandId > 0 ? $brandId : null,
@@ -143,7 +147,7 @@ class ProductVariantController extends Controller
             $variant->slug = null;
             $variant->circle_image = null;
             $variant->map_image = null;
-            $variant->sort_order = (int) $duplicateSource->sort_order + 1;
+            $variant->sort_order = min(9999, (int) $duplicateSource->sort_order + 1);
             $duplicateSourceLabel = $duplicateSource->translated('name', 'id');
         } else {
             $defaultBrandId = $request->integer('brand_id') ?: Brand::query()->orderBy('sort_order')->value('id');

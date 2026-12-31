@@ -480,6 +480,7 @@
 
          if (selectedInput) {
             selectedInput.value = item.path;
+            selectedInput.dispatchEvent(new Event('change', { bubbles: true }));
          }
          if (displayInput) {
             displayInput.value = item.name;
@@ -932,7 +933,10 @@
 
          if (clearBtn) {
             clearBtn.addEventListener('click', function () {
-               if (selectedInput) selectedInput.value = '';
+               if (selectedInput) {
+                  selectedInput.value = '';
+                  selectedInput.dispatchEvent(new Event('change', { bubbles: true }));
+               }
                if (displayInput) displayInput.value = originalDisplayValue;
                if (selectedMeta) selectedMeta.classList.add('d-none');
                clearBtn.classList.add('d-none');
@@ -1601,7 +1605,6 @@
             }
          });
          selectedIndex = -1;
-         input.removeAttribute('aria-activedescendant');
       }
 
       function setSelection(nextIndex, shouldScroll) {
@@ -1614,7 +1617,6 @@
 
          if (visibleLinks.length === 0 || nextIndex < 0) {
             selectedIndex = -1;
-            input.removeAttribute('aria-activedescendant');
             return;
          }
 
@@ -1622,9 +1624,6 @@
          selectedIndex = clamped;
          const activeLink = visibleLinks[clamped];
          activeLink.classList.add('is-search-selected');
-         if (activeLink.id) {
-            input.setAttribute('aria-activedescendant', activeLink.id);
-         }
          if (shouldScroll && typeof activeLink.scrollIntoView === 'function') {
             activeLink.scrollIntoView({ block: 'nearest' });
          }
@@ -1858,6 +1857,14 @@
 
       let currentSvgUrl = '';
       let currentSlug = 'vcard';
+      const qrPlaceholderSrc = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E";
+
+      modalEl.addEventListener('hidden.bs.modal', function () {
+         if (imgEl) {
+            imgEl.src = qrPlaceholderSrc;
+         }
+         currentSvgUrl = '';
+      });
 
       document.addEventListener('click', function (event) {
          const trigger = event.target instanceof Element ? event.target.closest('[data-vcard-qr-trigger]') : null;
@@ -1875,8 +1882,9 @@
          if (nameEl) nameEl.textContent = fullName;
          if (urlLabelEl) urlLabelEl.textContent = publicUrl;
          if (imgEl) {
-            imgEl.src = svgUrl;
+            imgEl.src = qrPlaceholderSrc;
             imgEl.alt = 'QR Code vCard ' + fullName;
+            imgEl.src = svgUrl;
          }
          if (downloadSvgEl) {
             downloadSvgEl.setAttribute('href', downloadUrl);
@@ -1897,7 +1905,10 @@
 
             try {
                const response = await fetch(currentSvgUrl, { credentials: 'same-origin' });
-               if (!response.ok) return;
+               const contentType = (response.headers.get('content-type') || '').toLowerCase();
+               if (!response.ok || contentType.indexOf('image/svg+xml') === -1) {
+                  throw new Error('Gagal memuat berkas SVG QR Code.');
+               }
                const svgText = await response.text();
                const svgBlob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
                const objectUrl = URL.createObjectURL(svgBlob);
@@ -1979,10 +1990,15 @@
 
          form.addEventListener('input', markDirty);
          form.addEventListener('change', markDirty);
-         form.addEventListener('submit', function () {
-            isSubmitting = true;
-            form.dataset.isDirty = 'false';
-         });
+      });
+
+      // Tandai sedang menyimpan hanya jika submit tidak dibatalkan (mis. oleh konfirmasi data-confirm)
+      document.addEventListener('submit', function (event) {
+         if (event.defaultPrevented) return;
+         const form = event.target instanceof HTMLFormElement ? event.target : null;
+         if (!form || guardedForms.indexOf(form) === -1) return;
+         isSubmitting = true;
+         form.dataset.isDirty = 'false';
       });
 
       window.addEventListener('beforeunload', function (event) {
@@ -1998,6 +2014,7 @@
       // Pintasan Ctrl+S / Cmd+S untuk menyimpan form aktif di halaman admin
       document.addEventListener('keydown', function (event) {
          if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 's') {
+            if (document.querySelector('.modal.show')) return;
             const activeEl = document.activeElement;
             let targetForm = activeEl instanceof Element ? activeEl.closest('form') : null;
             if (!targetForm || guardedForms.indexOf(targetForm) === -1) {

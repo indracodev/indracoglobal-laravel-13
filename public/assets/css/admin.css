@@ -1578,3 +1578,7 @@ tr.is-drag-over-bottom>td {
       transform: none !important;
    }
 }
+
+.btn-close {
+   border-radius: var(--admin-radius);
+}

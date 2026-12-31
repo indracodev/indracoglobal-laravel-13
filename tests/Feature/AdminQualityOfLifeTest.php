@@ -6,6 +6,7 @@ use App\Models\Brand;
 use App\Models\ContactMessage;
 use App\Models\NewsArticle;
 use App\Models\ProductCategory;
+use App\Models\SiteSetting;
 use App\Models\User;
 use App\Models\Vcard;
 use App\Support\QrCode;
@@ -125,6 +126,7 @@ class AdminQualityOfLifeTest extends TestCase
         $vcardAdmin = $this->createUser(User::ROLE_VCARD_ADMIN, 'media-vcard@indracoglobal.com');
 
         Storage::disk('public')->put('media/used-news.webp', 'fake-used');
+        Storage::disk('public')->put('media/custom-favicon.ico', 'fake-ico');
         Storage::disk('public')->put('media/orphan-1.webp', 'fake-orphan-1');
         Storage::disk('public')->put('media/orphan-2.webp', 'fake-orphan-2');
         Storage::disk('public')->put('vcards/emp-photo.webp', 'fake-vcard');
@@ -137,6 +139,17 @@ class AdminQualityOfLifeTest extends TestCase
             'is_published' => true,
         ]);
 
+        SiteSetting::query()->updateOrCreate(
+            ['key' => 'site_favicon'],
+            [
+                'group' => 'branding',
+                'type' => 'icon',
+                'is_translatable' => false,
+                'sort_order' => 1,
+                'value' => ['value' => 'media/custom-favicon.ico'],
+            ],
+        );
+
         // vCard admin cannot purge CMS media
         $this->actingAs($vcardAdmin)->delete(route('admin.media.purge-unused'))->assertForbidden();
 
@@ -146,6 +159,7 @@ class AdminQualityOfLifeTest extends TestCase
             ->assertRedirect(route('admin.media.index'));
 
         Storage::disk('public')->assertExists('media/used-news.webp');
+        Storage::disk('public')->assertExists('media/custom-favicon.ico');
         Storage::disk('public')->assertExists('vcards/emp-photo.webp');
         Storage::disk('public')->assertMissing('media/orphan-1.webp');
         Storage::disk('public')->assertMissing('media/orphan-2.webp');

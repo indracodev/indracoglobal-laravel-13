@@ -41,10 +41,12 @@
                data-qr-download-url="{{ route('admin.vcards.qr', ['vcard' => $vcard, 'download' => 1]) }}">
                <i class="bi bi-qr-code me-1" aria-hidden="true"></i> QR Code
             </button>
-            <a href="{{ $vcard->publicUrl() }}" target="_blank" rel="noopener noreferrer"
-               class="btn btn-outline-primary btn-sm">
-               <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Pratinjau
-            </a>
+            @if ($vcard->is_active)
+               <a href="{{ $vcard->publicUrl() }}" target="_blank" rel="noopener noreferrer"
+                  class="btn btn-outline-primary btn-sm">
+                  <i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i> Pratinjau
+               </a>
+            @endif
          @endif
          <a href="{{ route('admin.vcards.index') }}" class="btn btn-outline-secondary btn-sm">Kembali</a>
       </div>

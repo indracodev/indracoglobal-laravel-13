@@ -125,9 +125,13 @@ class ProductController extends Controller
         }
 
         $effectivePerPage = $canDragReorder ? max($perPage, 100) : $perPage;
+        $products = $query->paginate($effectivePerPage)->withQueryString();
+        if ($canDragReorder && $products->lastPage() > 1) {
+            $canDragReorder = false;
+        }
 
         return view('admin.products.index', [
-            'products' => $query->paginate($effectivePerPage)->withQueryString(),
+            'products' => $products,
             'brands' => $brands,
             'variants' => $variantsQuery->get(),
             'selectedBrandId' => $brandId > 0 ? $brandId : null,
@@ -154,7 +158,7 @@ class ProductController extends Controller
             $product = $duplicateSource->replicate(['slug', 'image']);
             $product->slug = null;
             $product->image = null;
-            $product->sort_order = (int) $duplicateSource->sort_order + 1;
+            $product->sort_order = min(9999, (int) $duplicateSource->sort_order + 1);
             $duplicateSourceLabel = $duplicateSource->displayName('id');
         } else {
             $defaultBrandId = $request->integer('brand_id') ?: Brand::query()->orderBy('sort_order')->value('id');

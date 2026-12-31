@@ -14,13 +14,19 @@
       }
    @endphp
    <nav aria-label="Navigasi halaman" class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
-      <p class="small text-body-secondary mb-0">
-         Menampilkan
-         <span class="fw-semibold">{{ number_format((int) $paginator->firstItem()) }}</span>&ndash;<span class="fw-semibold">{{ number_format((int) $paginator->lastItem()) }}</span>
-         dari
-         <span class="fw-semibold">{{ number_format($paginator->total()) }}</span>
-         data
-      </p>
+      @if ($paginator->firstItem() !== null)
+         <p class="small text-body-secondary mb-0">
+            Menampilkan
+            <span class="fw-semibold">{{ number_format((int) $paginator->firstItem()) }}</span>&ndash;<span class="fw-semibold">{{ number_format((int) $paginator->lastItem()) }}</span>
+            dari
+            <span class="fw-semibold">{{ number_format($paginator->total()) }}</span>
+            data
+         </p>
+      @else
+         <p class="small text-body-secondary mb-0">
+            Total <span class="fw-semibold">{{ number_format($paginator->total()) }}</span> data
+         </p>
+      @endif
 
       <ul class="pagination pagination-sm mb-0 flex-wrap justify-content-center justify-content-sm-end">
          {{-- Halaman Pertama (<<) --}}

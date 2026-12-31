@@ -351,10 +351,10 @@ class MediaLibrary
             }
         }
 
-        // Cek pengaturan gambar pada tabel site_settings
+        // Cek pengaturan gambar & ikon (favicon) pada tabel site_settings
         if (Schema::hasTable('site_settings')) {
             $settingValues = DB::table('site_settings')
-                ->where('type', 'image')
+                ->whereIn('type', ['image', 'icon'])
                 ->pluck('value');
 
             foreach ($settingValues as $rawJson) {
@@ -454,7 +454,7 @@ class MediaLibrary
         }
 
         if (Schema::hasTable('site_settings')) {
-            foreach (DB::table('site_settings')->where('type', 'image')->pluck('value') as $rawJson) {
+            foreach (DB::table('site_settings')->whereIn('type', ['image', 'icon'])->pluck('value') as $rawJson) {
                 $decoded = is_string($rawJson) ? json_decode($rawJson, true) : $rawJson;
                 if (is_array($decoded)) {
                     foreach ($decoded as $val) {

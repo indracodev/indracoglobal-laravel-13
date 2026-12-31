@@ -6,14 +6,16 @@
                <i class="bi bi-qr-code text-primary" aria-hidden="true"></i>
                <span>QR Code vCard</span>
             </h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
          </div>
          <div class="modal-body text-center">
             <div class="fw-semibold mb-1 text-truncate" data-qr-name></div>
             <div class="small text-body-secondary mb-3 text-truncate" data-qr-url-label></div>
 
             <div class="bg-white border rounded p-3 d-inline-flex align-items-center justify-content-center mb-3">
-               <img src="" alt="Pratinjau QR Code vCard" width="216" height="216" class="d-block" data-qr-image>
+               <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'/%3E"
+                  alt="Pratinjau QR Code vCard" width="216" height="216" class="d-block"
+                  data-qr-image>
             </div>
 
             <div class="d-grid gap-2">
