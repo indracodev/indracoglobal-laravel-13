@@ -343,12 +343,14 @@
       (function() {
          'use strict';
 
-         let activeObserver = null;
+         let activePane = null;
+         let rafScheduled = false;
 
          function setActiveVariantLink(pane, activeId) {
+            if (!pane) return;
             pane.querySelectorAll('.menu-variant-item > a').forEach(function(link) {
-               const isMatch = activeId && link.getAttribute('href') === '#' + activeId;
-               link.classList.toggle('active', Boolean(isMatch));
+               const isMatch = Boolean(activeId) && link.getAttribute('href') === '#' + activeId;
+               link.classList.toggle('active', isMatch);
                if (isMatch) {
                   link.setAttribute('aria-current', 'true');
                } else {
@@ -357,36 +359,47 @@
             });
          }
 
-         function bindVariantScrollSpy(pane) {
-            if (activeObserver) {
-               activeObserver.disconnect();
-               activeObserver = null;
-            }
-            if (!pane || typeof window.IntersectionObserver === 'undefined') return;
+         function syncVariantScrollSpy() {
+            rafScheduled = false;
+            if (!activePane) return;
 
-            const items = Array.from(pane.querySelectorAll('.variant-item[id]'));
+            const items = Array.from(activePane.querySelectorAll('.variant-item[id]'));
             if (items.length === 0) return;
 
-            activeObserver = new IntersectionObserver(function(entries) {
-               const visible = entries
-                  .filter(function(entry) {
-                     return entry.isIntersecting;
-                  })
-                  .sort(function(a, b) {
-                     return a.boundingClientRect.top - b.boundingClientRect.top;
-                  });
+            const triggerY = Math.round(window.innerHeight * 0.3);
+            const firstRect = items[0].getBoundingClientRect();
+            const lastRect = items[items.length - 1].getBoundingClientRect();
 
-               if (visible.length > 0) {
-                  setActiveVariantLink(pane, visible[0].target.id);
+            // Nonaktifkan sorotan bila pengguna kembali ke atas halaman (di atas varian pertama) atau melewati varian terakhir
+            if (window.scrollY <= 10 || firstRect.top > triggerY || lastRect.bottom < triggerY) {
+               setActiveVariantLink(activePane, null);
+               return;
+            }
+
+            let activeId = null;
+            for (let i = 0; i < items.length; i++) {
+               if (items[i].getBoundingClientRect().top <= triggerY) {
+                  activeId = items[i].id;
+               } else {
+                  break;
                }
-            }, {
-               rootMargin: '-20% 0px -60% 0px',
-               threshold: 0
-            });
+            }
 
-            items.forEach(function(item) {
-               activeObserver.observe(item);
-            });
+            setActiveVariantLink(activePane, activeId);
+         }
+
+         function scheduleScrollSpySync() {
+            if (rafScheduled) return;
+            rafScheduled = true;
+            window.requestAnimationFrame(syncVariantScrollSpy);
+         }
+
+         function bindVariantScrollSpy(pane) {
+            if (activePane && activePane !== pane) {
+               setActiveVariantLink(activePane, null);
+            }
+            activePane = pane || null;
+            syncVariantScrollSpy();
          }
 
          function scrollToTarget(target, pane) {
@@ -447,6 +460,9 @@
 
          const initialPane = document.querySelector('.category.tab-content > .tab-pane.active');
          bindVariantScrollSpy(initialPane);
+
+         window.addEventListener('scroll', scheduleScrollSpySync, { passive: true });
+         window.addEventListener('resize', scheduleScrollSpySync, { passive: true });
 
          document.querySelectorAll('.menu-category [data-bs-toggle="tab"]').forEach(function(tabBtn) {
             tabBtn.addEventListener('shown.bs.tab', function(event) {
