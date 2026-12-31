@@ -30,7 +30,7 @@
       <div class="col-sm-6 col-lg-3">
          <label for="filter_q" class="form-label small text-body-secondary mb-1">Cari Produk / Slug</label>
          <div class="input-group input-group-sm">
-            <span class="input-group-text bg-body-tertiary text-body-secondary" aria-hidden="true">
+            <span class="input-group-text text-body-secondary" aria-hidden="true">
                <i class="bi bi-search"></i>
             </span>
             <input type="search" id="filter_q" name="q" class="form-control"

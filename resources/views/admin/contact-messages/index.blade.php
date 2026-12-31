@@ -32,7 +32,7 @@
       <div class="col-sm-6 col-lg-4">
          <label for="msg_filter_q" class="form-label small text-body-secondary mb-1">Cari Pengirim / Judul</label>
          <div class="input-group input-group-sm">
-            <span class="input-group-text bg-body-tertiary text-body-secondary" aria-hidden="true">
+            <span class="input-group-text text-body-secondary" aria-hidden="true">
                <i class="bi bi-search"></i>
             </span>
             <input type="search" id="msg_filter_q" name="q" class="form-control"

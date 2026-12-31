@@ -7,7 +7,7 @@
       <div class="modal-content">
          <div class="modal-header py-3">
             <h2 class="modal-title h5 fw-semibold mb-0" id="adminMediaLibraryTitle">Pilih Media</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Tutup"></button>
          </div>
 
          <div class="modal-body">
@@ -15,7 +15,7 @@
             <div class="row g-2 align-items-center mb-3">
                <div class="col-md-5">
                   <div class="input-group input-group-sm">
-                     <span class="input-group-text bg-body-tertiary" aria-hidden="true"><i
+                     <span class="input-group-text text-body-secondary" aria-hidden="true"><i
                            class="bi bi-search"></i></span>
                      <input type="search" id="adminMediaSearch" class="form-control" placeholder="Cari nama berkas..."
                         aria-label="Cari nama berkas">

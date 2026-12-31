@@ -57,7 +57,7 @@
          @endif
          <label for="sub_filter_q" class="visually-hidden">Cari alamat surel pelanggan</label>
          <div class="input-group input-group-sm flex-grow-1" style="max-width: 20rem;">
-            <span class="input-group-text bg-body-tertiary text-body-secondary" aria-hidden="true">
+            <span class="input-group-text text-body-secondary" aria-hidden="true">
                <i class="bi bi-search"></i>
             </span>
             <input type="search" id="sub_filter_q" name="q" class="form-control"

@@ -26,7 +26,7 @@
             </p>
          </div>
       </div>
-      <a href="{{ route('admin.reports.index') }}" class="btn btn-outline-secondary btn-sm px-3 py-2">
+      <a href="{{ route('admin.reports.index') }}" class="btn btn-outline-secondary btn-sm">
          <i class="bi bi-calendar3 me-1" aria-hidden="true"></i> Laporan Lengkap
       </a>
    </div>

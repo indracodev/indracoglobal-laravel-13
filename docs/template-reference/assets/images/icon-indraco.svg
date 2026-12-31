@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="512"
+   height="512"
+   viewBox="0 0 135.46666 135.46667"
+   version="1.1"
+   id="svg1"
+   inkscape:export-filename="icon-indraco-invert.png"
+   inkscape:export-xdpi="96"
+   inkscape:export-ydpi="96"
+   inkscape:version="1.4.3 (0d15f75042, 2025-12-25)"
+   sodipodi:docname="icon-indraco.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="px"
+     showguides="true"
+     inkscape:zoom="0.73197654"
+     inkscape:cx="400.96913"
+     inkscape:cy="261.62041"
+     inkscape:window-width="1440"
+     inkscape:window-height="831"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="layer1">
+    <sodipodi:guide
+       position="263.28463,30.76399"
+       orientation="1,0"
+       id="guide1"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="122.17491,66.788463"
+       orientation="0,-1"
+       id="guide2"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="291.64134,58.649118"
+       orientation="0,-1"
+       id="guide3"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="320.10285,30.763991"
+       orientation="1,0"
+       id="guide4"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="291.64134,2.7740661"
+       orientation="0,-1"
+       id="guide5"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="337.07055,44.124432"
+       orientation="1,0"
+       id="guide6"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="275.01894,-5.3652749"
+       orientation="0,-1"
+       id="guide7"
+       inkscape:locked="false" />
+    <sodipodi:guide
+       position="246.31695,9.9505216"
+       orientation="1,0"
+       id="guide8"
+       inkscape:locked="false" />
+  </sodipodi:namedview>
+  <defs
+     id="defs1" />
+  <rect
+     style="display:none;fill:#5d5d5d;fill-opacity:1;stroke-width:0.264583"
+     id="rect1"
+     width="135.46666"
+     height="135.46666"
+     x="2.7270507e-06"
+     y="2.7270507e-06" />
+  <circle
+     style="display:none;fill:#4d4d4d;fill-opacity:1;stroke-width:0.467437"
+     id="path1"
+     cx="67.73333"
+     cy="67.73333"
+     r="67.73333" />
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <g
+       id="g8"
+       transform="matrix(1.4926866,0,0,1.4926866,-367.67405,-88.633162)">
+      <g
+         id="g12"
+         transform="matrix(0.87332056,0,0,0.87332056,-28.430637,45.657472)">
+        <path
+           class="cls-2"
+           d="m 396.48,55.23 c -1.6,-3.85 -4,-7.28 -6.96,-10.17 -3.02,-3 -6.49,-5.27 -10.34,-6.85 -4.03,-1.66 -8.3,-2.53 -12.68,-2.53 -4.38,0 -8.65,0.87 -12.65,2.53 -3.85,1.57 -7.35,3.85 -10.37,6.85 -2.93,2.88 -5.27,6.32 -6.96,10.17 -1.69,3.96 -2.49,8.07 -2.49,12.38 0,4.31 0.8,8.51 2.49,12.47 1.69,3.85 4.03,7.28 6.96,10.17 3.02,3 6.52,5.27 10.37,6.85 4,1.66 8.3,2.56 12.65,2.56 4.35,0 8.65,-0.9 12.68,-2.56 3.85,-1.57 7.32,-3.85 10.34,-6.85 2.96,-2.88 5.36,-6.32 6.96,-10.17 1.72,-3.96 2.61,-8.07 2.61,-12.47 0,-4.4 -0.89,-8.42 -2.61,-12.38 z m -14.55,27.56 c -4.09,4.14 -9.63,6.32 -15.44,6.32 -5.81,0 -11.32,-2.19 -15.44,-6.32 -4.09,-4.02 -6.34,-9.38 -6.34,-15.18 0,-5.8 2.25,-11.04 6.34,-15.09 4.12,-4.14 9.63,-6.32 15.44,-6.32 5.81,0 11.35,2.19 15.44,6.32 4.12,4.05 6.43,9.38 6.43,15.09 0,5.71 -2.31,11.16 -6.43,15.18 z"
+           id="path3"
+           style="fill:#ffffff" />
+        <ellipse
+           class="cls-1"
+           cx="258.94772"
+           cy="319.06653"
+           rx="11.41"
+           ry="7.8699999"
+           transform="rotate(-45)"
+           id="ellipse5"
+           style="fill:#ff5100" />
+        <ellipse
+           class="cls-1"
+           cx="83.135361"
+           cy="406.46799"
+           rx="4.48"
+           ry="6.4899998"
+           transform="rotate(-70)"
+           id="ellipse6"
+           style="fill:#ff5100" />
+        <ellipse
+           class="cls-1"
+           cx="394.42999"
+           cy="32.860001"
+           rx="4.4899998"
+           ry="6.5"
+           id="ellipse7"
+           style="fill:#ff5100" />
+      </g>
+      <rect
+         style="fill:none;fill-opacity:1;stroke-width:0.264583"
+         id="rect8"
+         width="90.753601"
+         height="72.153732"
+         x="246.31696"
+         y="68.678207" />
+    </g>
+  </g>
+</svg>

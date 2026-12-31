@@ -16,7 +16,7 @@
          </div>
 
          @if (session('status'))
-            <div class="alert alert-warning small py-2 mb-3 d-flex align-items-center gap-2 rounded-3" role="status">
+            <div class="alert alert-warning small py-2 mb-3 d-flex align-items-center gap-2" role="status">
                <i class="bi bi-exclamation-triangle-fill flex-shrink-0" aria-hidden="true"></i>
                <span>{{ session('status') }}</span>
             </div>

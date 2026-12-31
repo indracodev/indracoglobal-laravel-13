@@ -2,7 +2,7 @@
    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
       <i class="bi bi-check-circle-fill flex-shrink-0" aria-hidden="true"></i>
       <div>{{ session('success') }}</div>
-      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+      <button type="button" class="btn-close shadow-none" data-bs-dismiss="alert" aria-label="Tutup"></button>
    </div>
 @endif
 
@@ -10,7 +10,7 @@
    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
       <i class="bi bi-exclamation-octagon-fill flex-shrink-0" aria-hidden="true"></i>
       <div>{{ session('error') }}</div>
-      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+      <button type="button" class="btn-close shadow-none" data-bs-dismiss="alert" aria-label="Tutup"></button>
    </div>
 @endif
 

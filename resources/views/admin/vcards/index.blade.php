@@ -27,7 +27,7 @@
             </p>
          </div>
       </div>
-      <a href="{{ route('admin.vcards.create') }}" class="btn btn-primary btn-sm px-3 py-2">
+      <a href="{{ route('admin.vcards.create') }}" class="btn btn-primary btn-sm">
          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i> Tambah vCard
       </a>
    </div>
@@ -35,7 +35,7 @@
    <form method="get" action="{{ route('admin.vcards.index') }}" class="row g-2 align-items-end mb-4"
       data-live-filter-form>
       <div class="col-sm-6 col-lg-5">
-         <label for="vcard_filter_q" class="form-label admin-kpi-meta text-body-secondary mb-1">Cari Karyawan</label>
+         <label for="vcard_filter_q" class="form-label small text-body-secondary mb-1">Cari Karyawan</label>
          <div class="input-group input-group-sm">
             <span class="input-group-text text-body-secondary" aria-hidden="true">
                <i class="bi bi-search"></i>
@@ -45,16 +45,15 @@
          </div>
       </div>
       <div class="col-6 col-sm-3 col-lg-2">
-         <label for="vcard_filter_status" class="form-label admin-kpi-meta text-body-secondary mb-1">Status</label>
+         <label for="vcard_filter_status" class="form-label small text-body-secondary mb-1">Status</label>
          <select id="vcard_filter_status" name="status" class="form-select form-select-sm">
             <option value="">Semua Status</option>
             <option value="active" @selected(($selectedStatus ?? '') === 'active')>Aktif</option>
             <option value="inactive" @selected(($selectedStatus ?? '') === 'inactive')>Nonaktif</option>
          </select>
       </div>
-      <div class="col-6 col-sm-3 col-lg-2">
-         <label for="vcard_filter_per_page" class="form-label admin-kpi-meta text-body-secondary mb-1">Tampil per
-            Halaman</label>
+      <div class="col-6 col-sm-3 col-lg-auto">
+         <label for="vcard_filter_per_page" class="form-label small text-body-secondary mb-1">Tampil</label>
          <select id="vcard_filter_per_page" name="per_page" class="form-select form-select-sm">
             @foreach ($perPageOptions as $opt)
                <option value="{{ $opt }}" @selected((int) $perPage === $opt)>{{ $opt }} kartu</option>
