@@ -1582,3 +1582,7 @@ tr.is-drag-over-bottom>td {
 .btn-close {
    border-radius: var(--admin-radius);
 }
+
+.admin-main .form-check-input[type="checkbox"]:not([role="switch"]) {
+   border-radius: var(--admin-radius);
+}

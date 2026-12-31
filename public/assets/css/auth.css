@@ -98,7 +98,7 @@ body {
 .auth-card {
    width: 100%;
    max-width: 24.5rem;
-   animation: authCardIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+   animation: authCardIn 0.25s ease-out;
 }
 
 .auth-card h1,
@@ -115,12 +115,10 @@ body {
 @keyframes authCardIn {
    from {
       opacity: 0;
-      transform: translateY(10px);
    }
 
    to {
       opacity: 1;
-      transform: translateY(0);
    }
 }
 
@@ -128,7 +126,6 @@ body {
    --bs-card-bg: var(--auth-card-bg);
    --bs-card-border-radius: var(--bs-border-radius-xl);
    box-shadow: var(--bs-box-shadow);
-   backdrop-filter: blur(12px);
    overflow: hidden;
    position: relative;
 }
@@ -181,6 +178,10 @@ body {
 .auth-login-card .form-check-input:focus {
    border-color: var(--bs-primary);
    box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color);
+}
+
+.auth-login-card .form-check-input[type="checkbox"] {
+   border-radius: var(--auth-radius);
 }
 
 .auth-login-card .form-check-input:checked {

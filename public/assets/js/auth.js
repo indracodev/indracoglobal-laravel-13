@@ -35,6 +35,17 @@
             }
             form.classList.add('was-validated');
          });
+
+         // Tutup popup autofill browser bila lebar layar berubah agar tidak mengambang di posisi lama
+         let lastWidth = window.innerWidth;
+         window.addEventListener('resize', function () {
+            if (window.innerWidth === lastWidth) return;
+            lastWidth = window.innerWidth;
+            const active = document.activeElement;
+            if (active instanceof HTMLInputElement && form.contains(active)) {
+               active.blur();
+            }
+         });
       }
    }
 
