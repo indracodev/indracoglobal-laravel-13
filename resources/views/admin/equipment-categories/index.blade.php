@@ -41,9 +41,8 @@
                      <td>{{ $category->items_count }}</td>
                      <td>{{ $category->sort_order }}</td>
                      <td>
-                        <x-admin.badge :tone="$category->is_active ? 'success' : 'secondary'">
-                           {{ $category->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </x-admin.badge>
+                        <x-admin.status-switch resource="equipment-categories" :id="$category->id" :active="$category->is_active"
+                           :label="$category->rawTranslation('name', 'id')" />
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.equipment-categories.edit', $category) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>

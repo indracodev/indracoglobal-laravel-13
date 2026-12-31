@@ -5,8 +5,10 @@ namespace Tests\Feature;
 use App\Models\Brand;
 use App\Models\ContactMessage;
 use App\Models\NewsArticle;
+use App\Models\ProductBanner;
 use App\Models\ProductCategory;
 use App\Models\SiteSetting;
+use App\Models\SocialLink;
 use App\Models\User;
 use App\Models\Vcard;
 use App\Support\QrCode;
@@ -223,5 +225,85 @@ class AdminQualityOfLifeTest extends TestCase
             ->get(route('admin.brands.edit', $inactiveBrand))
             ->assertOk()
             ->assertDontSee(route('products.non-supresso', ['locale' => 'id', 'brand' => 'balicafe']), false);
+    }
+
+    public function test_inline_status_switch_works_across_admin_tables_including_news_and_blocks_vcard_admin(): void
+    {
+        $admin = $this->createUser(User::ROLE_ADMIN, 'switch-admin@indracoglobal.com');
+        $vcardAdmin = $this->createUser(User::ROLE_VCARD_ADMIN, 'switch-vcard@indracoglobal.com');
+
+        $banner = ProductBanner::query()->create([
+            'title' => ['id' => 'Spanduk Uji', 'en' => 'Test Banner'],
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+
+        $article = NewsArticle::query()->create([
+            'slug' => 'berita-sakelar',
+            'published_at' => now()->toDateString(),
+            'title' => ['id' => 'Berita Sakelar', 'en' => 'Switch News'],
+            'is_published' => true,
+        ]);
+
+        $social = SocialLink::query()->create([
+            'platform' => 'instagram',
+            'name' => 'Instagram',
+            'url' => 'https://instagram.com/indraco',
+            'sort_order' => 1,
+            'is_active' => true,
+        ]);
+
+        // vCard admin is strictly forbidden (403)
+        $this->actingAs($vcardAdmin)
+            ->patchJson(route('admin.catalog-status.update', ['resource' => 'product-banners', 'id' => $banner->id]), ['is_active' => false])
+            ->assertForbidden();
+
+        // Full admin toggles ProductBanner (is_active)
+        $this->actingAs($admin)
+            ->patchJson(route('admin.catalog-status.update', ['resource' => 'product-banners', 'id' => $banner->id]), ['is_active' => false])
+            ->assertOk()
+            ->assertJson(['is_active' => false]);
+        $this->assertFalse($banner->fresh()->is_active);
+
+        // Full admin toggles NewsArticle (is_published)
+        $this->actingAs($admin)
+            ->patchJson(route('admin.catalog-status.update', ['resource' => 'news', 'id' => $article->id]), ['is_active' => false])
+            ->assertOk()
+            ->assertJson(['is_active' => false]);
+        $this->assertFalse($article->fresh()->is_published);
+
+        // Full admin toggles SocialLink (is_active)
+        $this->actingAs($admin)
+            ->patchJson(route('admin.catalog-status.update', ['resource' => 'social-links', 'id' => $social->id]), ['is_active' => false])
+            ->assertOk()
+            ->assertJson(['is_active' => false]);
+        $this->assertFalse($social->fresh()->is_active);
+
+        // Protected resources not in allowlist return 404
+        $this->actingAs($admin)
+            ->patchJson('/admin/catalog-status/pages/1', ['is_active' => false])
+            ->assertNotFound();
+
+        // Verify upgraded index views render cleanly with inline status toggles
+        foreach ([
+            'admin.product-banners.index',
+            'admin.foodservices.index',
+            'admin.equipment-categories.index',
+            'admin.equipment-items.index',
+            'admin.product-categories.index',
+            'admin.product-types.index',
+            'admin.packaging-types.index',
+            'admin.grammages.index',
+            'admin.news.index',
+            'admin.downloads.index',
+            'admin.online-stores.index',
+            'admin.social-links.index',
+            'admin.links.index',
+            'admin.sales-contacts.index',
+            'admin.factories.index',
+            'admin.career-portals.index',
+        ] as $routeName) {
+            $this->actingAs($admin)->get(route($routeName))->assertOk();
+        }
     }
 }

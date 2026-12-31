@@ -50,9 +50,8 @@
                      <td><code>{{ $item->slug }}</code></td>
                      <td>{{ $item->sort_order }}</td>
                      <td>
-                        <x-admin.badge :tone="$item->is_active ? 'success' : 'secondary'">
-                           {{ $item->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </x-admin.badge>
+                        <x-admin.status-switch resource="foodservices" :id="$item->id" :active="$item->is_active"
+                           :label="$item->rawTranslation('name', 'id')" />
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.foodservices.edit', $item) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>

@@ -58,9 +58,8 @@
                      </td>
                      <td>{{ $banner->sort_order }}</td>
                      <td>
-                        <x-admin.badge :tone="$banner->is_active ? 'success' : 'secondary'">
-                           {{ $banner->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </x-admin.badge>
+                        <x-admin.status-switch resource="product-banners" :id="$banner->id" :active="$banner->is_active"
+                           :label="$banner->rawTranslation('title', 'id')" />
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.product-banners.edit', $banner) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>

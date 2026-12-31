@@ -104,20 +104,18 @@
                         {{ number_format((int) $article->views_count) }}
                      </td>
                      <td>
-                        <x-admin.badge :tone="$article->is_published ? 'success' : 'secondary'">
-                           {{ $article->is_published ? 'Terbit' : 'Draf' }}
-                        </x-admin.badge>
+                        <x-admin.status-switch resource="news" :id="$article->id" :active="$article->is_published"
+                           :label="$article->translated('title', 'id')" on-label="Terbit" off-label="Draf" />
                      </td>
                      <td class="text-end text-nowrap">
-                        @if ($article->is_published)
-                           <a href="{{ route('news', ['locale' => 'id', 'slug' => $article->slug]) }}"
-                              target="_blank" rel="noopener noreferrer"
-                              class="btn btn-outline-secondary btn-sm"
-                              title="Lihat berita di situs publik"
-                              aria-label="Lihat berita {{ $article->translated('title', 'id') }} di situs publik">
-                              <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
-                           </a>
-                        @endif
+                        <a href="{{ route('news', ['locale' => 'id', 'slug' => $article->slug]) }}"
+                           target="_blank" rel="noopener noreferrer"
+                           data-public-preview-link
+                           class="btn btn-outline-secondary btn-sm {{ $article->is_published ? '' : 'd-none' }}"
+                           title="Lihat berita di situs publik"
+                           aria-label="Lihat berita {{ $article->translated('title', 'id') }} di situs publik">
+                           <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                        </a>
                         <a href="{{ route('admin.news.create', ['duplicate' => $article->id]) }}"
                            class="btn btn-outline-secondary btn-sm">Duplikat</a>
                         <a href="{{ route('admin.news.edit', $article) }}"

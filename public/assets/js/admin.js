@@ -1281,18 +1281,26 @@
             if (!url) return;
 
             const nextState = checkbox.checked;
+            const onLabel = checkbox.getAttribute('data-status-on-label') || 'Aktif';
+            const offLabel = checkbox.getAttribute('data-status-off-label') || 'Nonaktif';
             const wrapper = checkbox.closest('.form-switch');
             const labelEl = wrapper ? wrapper.querySelector('[data-status-label]') : null;
+            const row = checkbox.closest('tr');
+            const previewLink = row ? row.querySelector('[data-public-preview-link]') : null;
             const card = checkbox.closest('.card');
             const resultsContainer = checkbox.closest('[data-live-filter-results]');
             const statusEl = (card ? card.querySelector('[data-sort-status]') : null)
                || (resultsContainer ? resultsContainer.querySelector('[data-sort-status]') : null);
 
             function syncLabel(isActive) {
-               if (!labelEl) return;
-               labelEl.textContent = isActive ? 'Aktif' : 'Nonaktif';
-               labelEl.classList.toggle('text-success', isActive);
-               labelEl.classList.toggle('text-body-secondary', !isActive);
+               if (labelEl) {
+                  labelEl.textContent = isActive ? onLabel : offLabel;
+                  labelEl.classList.toggle('text-success', isActive);
+                  labelEl.classList.toggle('text-body-secondary', !isActive);
+               }
+               if (previewLink) {
+                  previewLink.classList.toggle('d-none', !isActive);
+               }
             }
 
             checkbox.disabled = true;

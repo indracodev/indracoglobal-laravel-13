@@ -45,9 +45,8 @@
                      </td>
                      <td>{{ $category->brands_count }}</td>
                      <td>
-                        <x-admin.badge :tone="$category->is_active ? 'success' : 'secondary'">
-                           {{ $category->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </x-admin.badge>
+                        <x-admin.status-switch resource="product-categories" :id="$category->id" :active="$category->is_active"
+                           :label="$category->translated('name', 'id')" />
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.product-categories.edit', $category) }}"

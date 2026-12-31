@@ -46,9 +46,8 @@
                         <a href="mailto:{{ $contact->email }}">{{ $contact->email }}</a>
                      </td>
                      <td>
-                        <x-admin.badge :tone="$contact->is_active ? 'success' : 'secondary'">
-                           {{ $contact->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </x-admin.badge>
+                        <x-admin.status-switch resource="sales-contacts" :id="$contact->id" :active="$contact->is_active"
+                           :label="$contact->label" />
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.sales-contacts.edit', $contact) }}"

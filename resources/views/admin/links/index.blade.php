@@ -60,9 +60,8 @@
                         {{ $link->open_in_new_tab ? 'Tab baru' : 'Tab sama' }}
                      </td>
                      <td>
-                        <x-admin.badge :tone="$link->is_active ? 'success' : 'secondary'">
-                           {{ $link->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </x-admin.badge>
+                        <x-admin.status-switch resource="links" :id="$link->id" :active="$link->is_active"
+                           :label="$link->title" />
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.links.edit', $link) }}"

@@ -43,9 +43,8 @@
                      <td>{{ $grammage->grams ?? '—' }}</td>
                      <td>{{ $grammage->products_count }}</td>
                      <td>
-                        <x-admin.badge :tone="$grammage->is_active ? 'success' : 'secondary'">
-                           {{ $grammage->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </x-admin.badge>
+                        <x-admin.status-switch resource="grammages" :id="$grammage->id" :active="$grammage->is_active"
+                           :label="$grammage->label" />
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.grammages.edit', $grammage) }}"

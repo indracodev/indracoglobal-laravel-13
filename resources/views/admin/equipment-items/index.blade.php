@@ -57,9 +57,8 @@
                      <td><code>{{ $item->slug }}</code></td>
                      <td>{{ $item->sort_order }}</td>
                      <td>
-                        <x-admin.badge :tone="$item->is_active ? 'success' : 'secondary'">
-                           {{ $item->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </x-admin.badge>
+                        <x-admin.status-switch resource="equipment-items" :id="$item->id" :active="$item->is_active"
+                           :label="$item->rawTranslation('name', 'id')" />
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.equipment-items.create', ['duplicate' => $item->id]) }}"

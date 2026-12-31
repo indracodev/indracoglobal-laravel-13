@@ -183,7 +183,7 @@ Route::prefix('admin')
             ->whereIn('resource', ['brands', 'brand-collections', 'product-variants', 'products'])
             ->name('catalog-sort.update');
         Route::patch('/catalog-status/{resource}/{id}', [AdminCatalogStatusController::class, 'update'])
-            ->whereIn('resource', ['brands', 'brand-collections', 'product-variants', 'products'])
+            ->whereIn('resource', AdminCatalogStatusController::allowedResources())
             ->whereNumber('id')
             ->name('catalog-status.update');
         Route::get('/catalog-spreadsheet', [AdminCatalogSpreadsheetController::class, 'index'])

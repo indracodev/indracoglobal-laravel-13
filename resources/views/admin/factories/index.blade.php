@@ -39,9 +39,8 @@
                      </td>
                      <td class="small">{{ $factory->translated('address', 'id') }}</td>
                      <td>
-                        <x-admin.badge :tone="$factory->is_active ? 'success' : 'secondary'">
-                           {{ $factory->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </x-admin.badge>
+                        <x-admin.status-switch resource="factories" :id="$factory->id" :active="$factory->is_active"
+                           :label="$factory->company_name" />
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.factories.edit', $factory) }}"

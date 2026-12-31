@@ -48,9 +48,8 @@
                         {{ number_format((int) $download->downloads_count) }}
                      </td>
                      <td>
-                        <x-admin.badge :tone="$download->is_active ? 'success' : 'secondary'">
-                           {{ $download->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </x-admin.badge>
+                        <x-admin.status-switch resource="downloads" :id="$download->id" :active="$download->is_active"
+                           :label="$download->title" />
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.downloads.edit', $download) }}"

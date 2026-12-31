@@ -44,9 +44,8 @@
                         @endif
                      </td>
                      <td>
-                        <x-admin.badge :tone="$social->is_active ? 'success' : 'secondary'">
-                           {{ $social->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </x-admin.badge>
+                        <x-admin.status-switch resource="social-links" :id="$social->id" :active="$social->is_active"
+                           :label="$social->name" />
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.social-links.edit', $social) }}"

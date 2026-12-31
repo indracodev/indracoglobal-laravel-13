@@ -3,6 +3,8 @@
     'id',
     'active' => true,
     'label' => 'item',
+    'onLabel' => 'Aktif',
+    'offLabel' => 'Nonaktif',
 ])
 
 @php
@@ -15,7 +17,9 @@
       @checked($isActive)
       data-status-toggle
       data-status-url="{{ route('admin.catalog-status.update', ['resource' => $resource, 'id' => $id]) }}"
-      aria-label="Status aktif {{ $label }}">
+      data-status-on-label="{{ $onLabel }}"
+      data-status-off-label="{{ $offLabel }}"
+      aria-label="Status {{ $label }}">
    <label class="form-check-label small fw-medium text-nowrap {{ $isActive ? 'text-success' : 'text-body-secondary' }}"
-      for="{{ $switchId }}" data-status-label>{{ $isActive ? 'Aktif' : 'Nonaktif' }}</label>
+      for="{{ $switchId }}" data-status-label>{{ $isActive ? $onLabel : $offLabel }}</label>
 </div>

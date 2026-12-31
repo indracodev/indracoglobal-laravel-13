@@ -42,9 +42,8 @@
                         @endif
                      </td>
                      <td>
-                        <x-admin.badge :tone="$portal->is_active ? 'success' : 'secondary'">
-                           {{ $portal->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </x-admin.badge>
+                        <x-admin.status-switch resource="career-portals" :id="$portal->id" :active="$portal->is_active"
+                           :label="$portal->name" />
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.career-portals.edit', $portal) }}"

@@ -48,9 +48,8 @@
                         @endif
                      </td>
                      <td>
-                        <x-admin.badge :tone="$store->is_active ? 'success' : 'secondary'">
-                           {{ $store->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </x-admin.badge>
+                        <x-admin.status-switch resource="online-stores" :id="$store->id" :active="$store->is_active"
+                           :label="$store->name" />
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.online-stores.edit', $store) }}"

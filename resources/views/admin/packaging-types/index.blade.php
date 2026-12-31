@@ -39,9 +39,8 @@
                      </td>
                      <td>{{ $packaging->products_count }}</td>
                      <td>
-                        <x-admin.badge :tone="$packaging->is_active ? 'success' : 'secondary'">
-                           {{ $packaging->is_active ? 'Aktif' : 'Nonaktif' }}
-                        </x-admin.badge>
+                        <x-admin.status-switch resource="packaging-types" :id="$packaging->id" :active="$packaging->is_active"
+                           :label="$packaging->translated('name', 'id')" />
                      </td>
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.packaging-types.edit', $packaging) }}"
