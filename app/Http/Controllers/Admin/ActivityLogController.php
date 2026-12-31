@@ -36,6 +36,18 @@ class ActivityLogController extends Controller
             ->withQueryString();
 
         $prunableCutoff = now()->subDays(self::PRUNE_RETENTION_DAYS);
+        $todayStart = now()->startOfDay();
+        $failedCutoff = now()->subDays(7);
+
+        $agg = AdminActivityLog::query()
+            ->selectRaw(
+                'COUNT(*) as total_count, '
+                .'SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) as today_count, '
+                .'SUM(CASE WHEN action = ? AND created_at >= ? THEN 1 ELSE 0 END) as failed_7d_count, '
+                .'SUM(CASE WHEN created_at < ? THEN 1 ELSE 0 END) as prunable_count',
+                [$todayStart, 'login_failed', $failedCutoff, $prunableCutoff],
+            )
+            ->first();
 
         return view('admin.activity-logs.index', [
             'logs' => $logs,
@@ -46,13 +58,10 @@ class ActivityLogController extends Controller
             'perPageOptions' => self::PER_PAGE_OPTIONS,
             'defaultPerPage' => self::DEFAULT_PER_PAGE,
             'stats' => [
-                'total' => AdminActivityLog::query()->count(),
-                'today' => AdminActivityLog::query()->where('created_at', '>=', now()->startOfDay())->count(),
-                'failed_logins_7d' => AdminActivityLog::query()
-                    ->where('action', 'login_failed')
-                    ->where('created_at', '>=', now()->subDays(7))
-                    ->count(),
-                'prunable' => AdminActivityLog::query()->where('created_at', '<', $prunableCutoff)->count(),
+                'total' => (int) ($agg?->total_count ?? 0),
+                'today' => (int) ($agg?->today_count ?? 0),
+                'failed_logins_7d' => (int) ($agg?->failed_7d_count ?? 0),
+                'prunable' => (int) ($agg?->prunable_count ?? 0),
             ],
             'retentionDays' => self::PRUNE_RETENTION_DAYS,
         ]);

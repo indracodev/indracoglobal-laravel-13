@@ -26,7 +26,7 @@
          <div>
             <h1 class="h4 fw-bold mb-0">Pustaka Media</h1>
             <p class="text-body-secondary small mb-0">
-               Kelola seluruh gambar unggahan dalam satu folder <code>media/</code> dengan deteksi duplikat otomatis, pantau pemakaian lintas modul, dan atur kompresi gambar langsung di sini.
+               Kelola seluruh gambar unggahan dalam satu folder <code>media/</code> dengan deteksi duplikat otomatis dan pantau pemakaian lintas modul{{ $isSuperAdmin ? ', serta atur kompresi gambar langsung di sini' : '' }}.
             </p>
          </div>
       </div>

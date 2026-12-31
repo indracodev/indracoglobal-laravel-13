@@ -99,7 +99,7 @@
    @include('admin.partials.confirm-modal')
 
    <div class="toast-container position-fixed bottom-0 end-0 p-3 admin-toast-container"
-      id="adminToastContainer" aria-live="polite" aria-atomic="true"></div>
+      id="adminToastContainer"></div>
 
    <script src="{{ asset('assets/vendor/bootstrap-5.3.8-dist/js/bootstrap.bundle.min.js') }}"></script>
    <script src="{{ SiteData::assetUrl('assets/js/theme-switcher.js') }}"></script>

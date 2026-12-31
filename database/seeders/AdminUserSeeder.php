@@ -42,8 +42,10 @@ class AdminUserSeeder extends Seeder
             $user = User::query()->firstOrNew(['email' => strtolower(trim($spec['email']))]);
 
             if ($user->exists) {
-                if ($user->resolvedRole() !== $spec['role']) {
-                    $user->assignRole($spec['role']);
+                // Jangan menimpa perubahan peran manual pada akun yang sudah ada,
+                // kecuali belum ada satu pun Superadmin aktif di sistem.
+                if ($spec['role'] === User::ROLE_SUPERADMIN && ! User::query()->superAdmins()->exists()) {
+                    $user->assignRole(User::ROLE_SUPERADMIN);
                     $user->save();
                 }
 

@@ -25,9 +25,10 @@ class RecordAdminActivity
         $response = $next($request);
 
         if ($meta !== null && $response->getStatusCode() < 400) {
-            // Skip logging validation-failed redirects back with session errors
-            $hasValidationErrors = $request->hasSession() && $request->session()->has('errors');
-            if (! $hasValidationErrors) {
+            // Lewati pencatatan bila request ditolak oleh validasi maupun pesan error bisnis
+            $hasRejection = $request->hasSession()
+                && ($request->session()->has('errors') || $request->session()->has('error'));
+            if (! $hasRejection) {
                 [$action, $module, $description] = $meta;
                 ActivityLogger::record($request, $action, $module, $description, $actor);
             }

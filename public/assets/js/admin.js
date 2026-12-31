@@ -1017,6 +1017,12 @@
                   }));
                }
 
+               const currentExport = document.querySelector('[data-live-filter-export]');
+               const nextExport = doc.querySelector('[data-live-filter-export]');
+               if (currentExport && nextExport && nextExport.getAttribute('href')) {
+                  currentExport.setAttribute('href', nextExport.getAttribute('href'));
+               }
+
                if (syncVariants) {
                   ['variant_id', 'collection_id'].forEach(function (selectName) {
                      const currentSelect = form.querySelector('select[name="' + selectName + '"]');
@@ -1127,8 +1133,9 @@
       toastEl.appendChild(bodyWrap);
       container.appendChild(toastEl);
 
+      const delayMs = resolvedTone === 'danger' ? 4500 : 2600;
       if (typeof window.bootstrap !== 'undefined' && window.bootstrap.Toast) {
-         const toast = window.bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2600 });
+         const toast = window.bootstrap.Toast.getOrCreateInstance(toastEl, { delay: delayMs });
          toastEl.addEventListener('hidden.bs.toast', function () {
             toastEl.remove();
          }, { once: true });
@@ -1137,7 +1144,7 @@
          toastEl.classList.add('show');
          window.setTimeout(function () {
             toastEl.remove();
-         }, 2600);
+         }, delayMs);
       }
    }
 
@@ -1508,7 +1515,7 @@
             msgEl.textContent = message;
          }
          if (badgeEl) {
-            badgeEl.className = 'admin-icon-badge mx-auto mb-3 ' + (isDelete ? 'admin-tone-red' : 'admin-tone-blue');
+            badgeEl.className = 'admin-icon-badge mx-auto mb-3 ' + (isDelete ? 'admin-tone-rose' : 'admin-tone-blue');
          }
          if (iconEl) {
             iconEl.className = isDelete ? 'bi bi-exclamation-triangle' : 'bi bi-question-circle';

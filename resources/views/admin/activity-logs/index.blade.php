@@ -46,7 +46,8 @@
                </button>
             </form>
          @endif
-         <a href="{{ route('admin.activity-logs.export', $exportParams) }}" class="btn btn-outline-secondary btn-sm">
+         <a href="{{ route('admin.activity-logs.export', $exportParams) }}" class="btn btn-outline-secondary btn-sm"
+            data-live-filter-export>
             <i class="bi bi-filetype-csv me-1" aria-hidden="true"></i> Ekspor CSV
          </a>
       </div>
@@ -89,7 +90,7 @@
                      {{ number_format($stats['failed_logins_7d']) }}
                   </div>
                </div>
-               <span class="admin-icon-badge {{ $stats['failed_logins_7d'] > 0 ? 'admin-tone-red' : 'admin-tone-amber' }}" aria-hidden="true">
+               <span class="admin-icon-badge {{ $stats['failed_logins_7d'] > 0 ? 'admin-tone-rose' : 'admin-tone-amber' }}" aria-hidden="true">
                   <i class="bi bi-shield-exclamation"></i>
                </span>
             </div>

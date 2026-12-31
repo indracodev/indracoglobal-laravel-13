@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\ActivityLogger;
 use App\Support\SiteData;
 use Closure;
 use Illuminate\Http\Request;
@@ -24,6 +25,17 @@ class EnforceAdminIdleTimeout
         $lastActivity = $request->session()->get(self::SESSION_KEY);
 
         if (is_numeric($lastActivity) && ($now - (int) $lastActivity) >= ($timeoutMinutes * 60)) {
+            $actor = $request->user();
+            if ($actor !== null) {
+                ActivityLogger::record(
+                    $request,
+                    'logout',
+                    'Autentikasi',
+                    "Sesi ditutup otomatis oleh server karena tidak aktif selama {$timeoutMinutes} menit.",
+                    $actor,
+                );
+            }
+
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

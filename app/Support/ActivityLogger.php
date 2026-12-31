@@ -141,7 +141,8 @@ final class ActivityLogger
             return ['purge', 'Pustaka Media', 'Membersihkan seluruh berkas media yang tidak terpakai.'];
         }
         if ($routeName === 'admin.media.destroy') {
-            $path = basename((string) $request->input('path', 'berkas'));
+            $rawPath = $request->input('path');
+            $path = is_string($rawPath) && trim($rawPath) !== '' ? basename($rawPath) : 'berkas';
 
             return ['delete', 'Pustaka Media', "Menghapus berkas media ({$path})."];
         }

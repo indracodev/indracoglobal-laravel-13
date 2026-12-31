@@ -230,5 +230,16 @@ class RoleHierarchyAndActivityLogTest extends TestCase
         $this->assertDatabaseMissing('admin_activity_logs', ['id' => $oldLog->id]);
         $this->assertDatabaseHas('admin_activity_logs', ['id' => $vcardLog->id]);
         $this->assertTrue(Vcard::query()->where('slug', 'budi-santoso')->exists());
+
+        // 7. Rejected business mutations (flash 'error') & malformed array input are NOT falsely logged
+        $logsBeforeRejected = AdminActivityLog::query()->count();
+        $this->actingAs($superadmin)
+            ->delete(route('admin.users.destroy', $superadmin))
+            ->assertRedirect(route('admin.users.index'))
+            ->assertSessionHas('error');
+        $this->actingAs($superadmin)
+            ->delete(route('admin.media.destroy'), ['path' => ['bad-array']])
+            ->assertSessionHasErrors('path');
+        $this->assertSame($logsBeforeRejected, AdminActivityLog::query()->count());
     }
 }
