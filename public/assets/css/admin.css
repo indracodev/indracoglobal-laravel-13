@@ -1438,6 +1438,7 @@ tr.is-drag-over-bottom>td {
 
 /* Grid & Avatar Kartu Nama Digital (vCard) */
 .admin-vcard-card {
+   position: relative;
    transition: border-color 0.22s var(--admin-ease), box-shadow 0.22s var(--admin-ease), transform 0.22s var(--admin-ease);
 }
 
@@ -1448,16 +1449,21 @@ tr.is-drag-over-bottom>td {
    transform: translateY(-2px);
 }
 
+.admin-vcard-card:has(.dropdown-menu.show),
+.admin-vcard-card:focus-within {
+   z-index: 4;
+}
+
 .admin-vcard-avatar {
-   width: 5.75rem;
-   height: 5.75rem;
+   width: 4.5rem;
+   height: 4.5rem;
    border-radius: 50%;
    overflow: hidden;
    display: flex;
    align-items: center;
    justify-content: center;
    flex-shrink: 0;
-   box-shadow: 0 0 0 3px var(--bs-body-bg), 0 0 0 4px var(--bs-border-color);
+   box-shadow: 0 0 0 2px var(--bs-body-bg), 0 0 0 3px var(--bs-border-color);
    transition: transform 0.22s var(--admin-ease);
 }
 
@@ -1471,9 +1477,27 @@ tr.is-drag-over-bottom>td {
 }
 
 .admin-vcard-avatar-fallback {
-   width: 52%;
-   height: 52%;
-   opacity: 0.65;
+   width: 50%;
+   height: 50%;
+   opacity: 0.55;
+}
+
+.admin-vcard-more-btn,
+.admin-vcard-copy-btn {
+   padding: 0.2rem 0.35rem;
+   line-height: 1;
+   color: var(--bs-secondary-color);
+   background-color: transparent;
+   border-color: transparent;
+   border-radius: var(--bs-border-radius);
+}
+
+.admin-vcard-more-btn:hover,
+.admin-vcard-more-btn:focus-visible,
+.admin-vcard-copy-btn:hover,
+.admin-vcard-copy-btn:focus-visible {
+   color: var(--bs-body-color);
+   background-color: var(--bs-tertiary-bg);
 }
 
 /* Kartu Pustaka Media & Filter Bar */
