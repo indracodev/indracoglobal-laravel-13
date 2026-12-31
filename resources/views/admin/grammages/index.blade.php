@@ -17,10 +17,11 @@
    </div>
 
    <div class="card shadow-sm">
+      <x-admin.sortable-header />
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar satuan gramasi produk</caption>
-                        <thead>
+            <thead>
                <tr>
                   <th scope="col">Urutan</th>
                   <th scope="col">Label (ID / EN)</th>
@@ -30,10 +31,13 @@
                   <th scope="col" class="text-end">Aksi</th>
                </tr>
             </thead>
-            <tbody>
+            <tbody data-sort-table data-sort-url="{{ route('admin.catalog-sort.update', 'grammages') }}" data-sort-draggable="1">
                @forelse ($grammages as $grammage)
-                  <tr>
-                     <td>{{ $grammage->sort_order }}</td>
+                  <tr data-sort-id="{{ $grammage->id }}">
+                     <td class="text-nowrap">
+                        <x-admin.sort-cell :id="$grammage->id" :order="$grammage->sort_order"
+                           :label="$grammage->label" :draggable="true" />
+                     </td>
                      <td>
                         <div class="fw-medium">{{ $grammage->label }}</div>
                         @if ($grammage->label_en)
@@ -50,7 +54,7 @@
                         <a href="{{ route('admin.grammages.edit', $grammage) }}"
                            class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.grammages.destroy', $grammage) }}" class="d-inline"
-                           onsubmit="return confirm('Hapus gramatur ini?')">
+                           data-confirm="Hapus gramatur ini?">
                            @csrf
                            @method('DELETE')
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>

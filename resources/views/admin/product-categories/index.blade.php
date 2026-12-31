@@ -17,10 +17,11 @@
    </div>
 
    <div class="card shadow-sm">
+      <x-admin.sortable-header />
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar kategori produk</caption>
-                        <thead>
+            <thead>
                <tr>
                   <th scope="col">Urutan</th>
                   <th scope="col">Nama (ID / EN)</th>
@@ -30,10 +31,13 @@
                   <th scope="col" class="text-end">Aksi</th>
                </tr>
             </thead>
-            <tbody>
+            <tbody data-sort-table data-sort-url="{{ route('admin.catalog-sort.update', 'product-categories') }}" data-sort-draggable="1">
                @forelse ($categories as $category)
-                  <tr>
-                     <td>{{ $category->sort_order }}</td>
+                  <tr data-sort-id="{{ $category->id }}">
+                     <td class="text-nowrap">
+                        <x-admin.sort-cell :id="$category->id" :order="$category->sort_order"
+                           :label="$category->translated('name', 'id')" :draggable="true" />
+                     </td>
                      <td>
                         <div class="fw-medium">{{ $category->translated('name', 'id') }}</div>
                         <div class="small text-body-secondary">{{ $category->rawTranslation('name', 'en') ?: '—' }} &middot; <code>{{ $category->slug }}</code></div>
@@ -52,7 +56,7 @@
                         <a href="{{ route('admin.product-categories.edit', $category) }}"
                            class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.product-categories.destroy', $category) }}" class="d-inline"
-                           onsubmit="return confirm('Hapus kategori ini?')">
+                           data-confirm="Hapus kategori ini?">
                            @csrf
                            @method('DELETE')
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>

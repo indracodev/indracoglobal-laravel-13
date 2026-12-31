@@ -121,7 +121,7 @@
                         <a href="{{ route('admin.news.edit', $article) }}"
                            class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.news.destroy', $article) }}" class="d-inline"
-                           onsubmit="return confirm('Hapus berita ini?')">
+                           data-confirm="Hapus berita ini?">
                            @csrf
                            @method('DELETE')
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>

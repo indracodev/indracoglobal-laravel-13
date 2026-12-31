@@ -186,7 +186,7 @@
                         <a href="{{ route('admin.product-variants.edit', array_merge(['product_variant' => $variant], $returnFilters ?? [])) }}"
                            class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.product-variants.destroy', $variant) }}"
-                           class="d-inline" onsubmit="return confirm('Hapus varian ini? Produk di bawahnya akan dilepas dari varian ini.');">
+                           class="d-inline" data-confirm="Hapus varian ini? Produk di bawahnya akan dilepas dari varian ini.">
                            @csrf
                            @method('DELETE')
                            @if (! empty($returnFilters))

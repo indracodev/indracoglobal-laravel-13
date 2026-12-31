@@ -17,10 +17,11 @@
    </div>
 
    <div class="card shadow-sm">
+      <x-admin.sortable-header />
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar tautan media sosial</caption>
-                        <thead>
+            <thead>
                <tr>
                   <th scope="col">Urutan</th>
                   <th scope="col">Platform</th>
@@ -30,10 +31,13 @@
                   <th scope="col" class="text-end">Aksi</th>
                </tr>
             </thead>
-            <tbody>
+            <tbody data-sort-table data-sort-url="{{ route('admin.catalog-sort.update', 'social-links') }}" data-sort-draggable="1">
                @forelse ($socialLinks as $social)
-                  <tr>
-                     <td>{{ $social->sort_order }}</td>
+                  <tr data-sort-id="{{ $social->id }}">
+                     <td class="text-nowrap">
+                        <x-admin.sort-cell :id="$social->id" :order="$social->sort_order"
+                           :label="$social->name" :draggable="true" />
+                     </td>
                      <td><code>{{ $social->platform }}</code></td>
                      <td class="fw-medium">{{ $social->name }}</td>
                      <td class="small">
@@ -51,7 +55,7 @@
                         <a href="{{ route('admin.social-links.edit', $social) }}"
                            class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.social-links.destroy', $social) }}" class="d-inline"
-                           onsubmit="return confirm('Hapus media sosial ini?')">
+                           data-confirm="Hapus media sosial ini?">
                            @csrf
                            @method('DELETE')
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>

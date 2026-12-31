@@ -64,7 +64,7 @@
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.brand-collections.edit', $collection) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.brand-collections.destroy', $collection) }}"
-                           class="d-inline" onsubmit="return confirm('Hapus koleksi ini? Varian terkait akan dilepas dari koleksi ini.');">
+                           class="d-inline" data-confirm="Hapus koleksi ini? Varian terkait akan dilepas dari koleksi ini.">
                            @csrf
                            @method('DELETE')
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>

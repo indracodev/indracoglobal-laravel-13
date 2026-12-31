@@ -94,7 +94,7 @@
                         <a href="{{ route('admin.contact-messages.show', $msg) }}"
                            class="btn btn-outline-secondary btn-sm">Baca</a>
                         <form method="post" action="{{ route('admin.contact-messages.destroy', $msg) }}" class="d-inline"
-                           onsubmit="return confirm('Hapus pesan ini?')">
+                           data-confirm="Hapus pesan ini?">
                            @csrf
                            @method('DELETE')
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>

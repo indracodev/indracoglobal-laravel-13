@@ -17,10 +17,11 @@
    </div>
 
    <div class="card shadow-sm">
+      <x-admin.sortable-header />
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar lokasi pabrik</caption>
-                        <thead>
+            <thead>
                <tr>
                   <th scope="col">Urutan</th>
                   <th scope="col">Fasilitas (ID)</th>
@@ -29,10 +30,13 @@
                   <th scope="col" class="text-end">Aksi</th>
                </tr>
             </thead>
-            <tbody>
+            <tbody data-sort-table data-sort-url="{{ route('admin.catalog-sort.update', 'factories') }}" data-sort-draggable="1">
                @forelse ($factories as $factory)
-                  <tr>
-                     <td>{{ $factory->sort_order }}</td>
+                  <tr data-sort-id="{{ $factory->id }}">
+                     <td class="text-nowrap">
+                        <x-admin.sort-cell :id="$factory->id" :order="$factory->sort_order"
+                           :label="$factory->company_name" :draggable="true" />
+                     </td>
                      <td>
                         <div class="fw-medium">{{ $factory->translated('subtitle', 'id') }}</div>
                         <div class="small text-body-secondary">{{ $factory->company_name }}</div>
@@ -46,7 +50,7 @@
                         <a href="{{ route('admin.factories.edit', $factory) }}"
                            class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.factories.destroy', $factory) }}" class="d-inline"
-                           onsubmit="return confirm('Hapus lokasi pabrik ini?')">
+                           data-confirm="Hapus lokasi pabrik ini?">
                            @csrf
                            @method('DELETE')
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>

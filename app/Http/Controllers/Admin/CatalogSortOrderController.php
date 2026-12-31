@@ -5,8 +5,24 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Brand;
 use App\Models\BrandCollection;
+use App\Models\CareerPortal;
+use App\Models\Download;
+use App\Models\EquipmentCategory;
+use App\Models\EquipmentItem;
+use App\Models\FactoryLocation;
+use App\Models\FoodserviceItem;
+use App\Models\Grammage;
+use App\Models\OnlineStore;
+use App\Models\PackagingType;
+use App\Models\PageSection;
 use App\Models\Product;
+use App\Models\ProductBanner;
+use App\Models\ProductCategory;
+use App\Models\ProductType;
 use App\Models\ProductVariant;
+use App\Models\SalesContact;
+use App\Models\SiteLink;
+use App\Models\SocialLink;
 use App\Support\SiteData;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
@@ -16,16 +32,40 @@ use Illuminate\Support\Facades\DB;
 class CatalogSortOrderController extends Controller
 {
     /**
-     * Allowlisted catalog resources that support inline drag-and-drop and numeric sort reordering.
+     * Allowlisted admin resources that support inline drag-and-drop and numeric sort reordering.
      *
      * @var array<string, class-string<Model>>
      */
-    private const array RESOURCE_MODELS = [
+    public const array RESOURCE_MODELS = [
         'brands' => Brand::class,
         'brand-collections' => BrandCollection::class,
         'product-variants' => ProductVariant::class,
         'products' => Product::class,
+        'product-banners' => ProductBanner::class,
+        'foodservices' => FoodserviceItem::class,
+        'equipment-categories' => EquipmentCategory::class,
+        'equipment-items' => EquipmentItem::class,
+        'product-categories' => ProductCategory::class,
+        'product-types' => ProductType::class,
+        'packaging-types' => PackagingType::class,
+        'grammages' => Grammage::class,
+        'downloads' => Download::class,
+        'online-stores' => OnlineStore::class,
+        'social-links' => SocialLink::class,
+        'links' => SiteLink::class,
+        'sales-contacts' => SalesContact::class,
+        'factories' => FactoryLocation::class,
+        'career-portals' => CareerPortal::class,
+        'page-sections' => PageSection::class,
     ];
+
+    /**
+     * @return list<string>
+     */
+    public static function allowedResources(): array
+    {
+        return array_keys(self::RESOURCE_MODELS);
+    }
 
     public function update(Request $request, string $resource): JsonResponse
     {

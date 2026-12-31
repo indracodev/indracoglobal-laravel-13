@@ -105,7 +105,7 @@
                      <td class="small text-body-secondary">{{ $subscriber->subscribed_at?->format('d/m/Y H:i') }}</td>
                      <td class="text-end">
                         <form method="post" action="{{ route('admin.subscribers.destroy', $subscriber) }}" class="d-inline"
-                           onsubmit="return confirm('Hapus pelanggan buletin ini?')">
+                           data-confirm="Hapus pelanggan buletin ini?">
                            @csrf
                            @method('DELETE')
                            @if ($selectedLocale !== null)

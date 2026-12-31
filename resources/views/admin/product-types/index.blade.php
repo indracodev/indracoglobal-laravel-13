@@ -17,6 +17,7 @@
    </div>
 
    <div class="card shadow-sm">
+      <x-admin.sortable-header />
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar jenis produk konsumen</caption>
@@ -30,10 +31,13 @@
                   <th scope="col" class="text-end">Aksi</th>
                </tr>
             </thead>
-            <tbody>
+            <tbody data-sort-table data-sort-url="{{ route('admin.catalog-sort.update', 'product-types') }}" data-sort-draggable="1">
                @forelse ($productTypes as $type)
-                  <tr>
-                     <td>{{ $type->sort_order }}</td>
+                  <tr data-sort-id="{{ $type->id }}">
+                     <td class="text-nowrap">
+                        <x-admin.sort-cell :id="$type->id" :order="$type->sort_order"
+                           :label="$type->translated('name', 'id')" :draggable="true" />
+                     </td>
                      <td>
                         <div class="fw-medium">{{ $type->translated('name', 'id') }}</div>
                         <div class="small text-body-secondary">{{ $type->rawTranslation('name', 'en') ?: '—' }} &middot; <code>{{ $type->slug }}</code></div>
@@ -50,7 +54,7 @@
                         <a href="{{ route('admin.product-types.edit', $type) }}"
                            class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.product-types.destroy', $type) }}" class="d-inline"
-                           onsubmit="return confirm('Hapus jenis produk ini?')">
+                           data-confirm="Hapus jenis produk ini?">
                            @csrf
                            @method('DELETE')
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>

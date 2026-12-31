@@ -143,7 +143,9 @@
                </form>
                @if ($errorsList === [] && $totalChanges > 0)
                   <form method="post" action="{{ route('admin.catalog-spreadsheet.commit') }}" class="d-inline"
-                     onsubmit="return confirm('Terapkan {{ $totalChanges }} perubahan katalog ke database? Foto produk tidak akan berubah.');">
+                     data-confirm="Terapkan {{ $totalChanges }} perubahan katalog ke database? Foto produk tidak akan berubah."
+                     data-confirm-title="Konfirmasi Impor Excel"
+                     data-confirm-label="Ya, Terapkan">
                      @csrf
                      <input type="hidden" name="preview_token" value="{{ $previewState['token'] ?? '' }}">
                      <button type="submit" class="btn btn-success btn-sm">

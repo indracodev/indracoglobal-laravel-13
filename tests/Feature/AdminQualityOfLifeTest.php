@@ -303,7 +303,40 @@ class AdminQualityOfLifeTest extends TestCase
             'admin.factories.index',
             'admin.career-portals.index',
         ] as $routeName) {
-            $this->actingAs($admin)->get(route($routeName))->assertOk();
+            $this->actingAs($admin)
+                ->get(route($routeName))
+                ->assertOk()
+                ->assertSee('id="adminConfirmModal"', false)
+                ->assertSee('id="adminToastContainer"', false);
         }
+
+        // Inline sort order works on extended resources and blocks vcard_admin
+        $this->actingAs($vcardAdmin)
+            ->patchJson(route('admin.catalog-sort.update', ['resource' => 'product-banners']), [
+                'items' => [['id' => $banner->id, 'sort_order' => 5]],
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->patchJson(route('admin.catalog-sort.update', ['resource' => 'product-banners']), [
+                'items' => [['id' => $banner->id, 'sort_order' => 5]],
+            ])
+            ->assertOk()
+            ->assertJson(['updated' => 1]);
+        $this->assertSame(5, $banner->fresh()->sort_order);
+
+        $this->actingAs($admin)
+            ->patchJson(route('admin.catalog-sort.update', ['resource' => 'social-links']), [
+                'items' => [['id' => $social->id, 'sort_order' => 3]],
+            ])
+            ->assertOk()
+            ->assertJson(['updated' => 1]);
+        $this->assertSame(3, $social->fresh()->sort_order);
+
+        $this->actingAs($admin)
+            ->patchJson('/admin/catalog-sort/users', [
+                'items' => [['id' => 1, 'sort_order' => 1]],
+            ])
+            ->assertNotFound();
     }
 }

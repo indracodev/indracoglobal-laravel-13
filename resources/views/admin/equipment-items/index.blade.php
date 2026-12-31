@@ -17,22 +17,27 @@
    </div>
 
    <div class="card shadow-sm">
+      <x-admin.sortable-header :draggable="false" />
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar mesin dan peralatan khusus</caption>
-                        <thead>
+            <thead>
                <tr>
+                  <th scope="col">Urutan</th>
                   <th scope="col">Kategori</th>
                   <th scope="col">Item (ID / EN)</th>
                   <th scope="col">Slug</th>
-                  <th scope="col">Urutan</th>
                   <th scope="col">Status</th>
                   <th scope="col" class="text-end">Aksi</th>
                </tr>
             </thead>
-            <tbody>
+            <tbody data-sort-table data-sort-url="{{ route('admin.catalog-sort.update', 'equipment-items') }}" data-sort-draggable="0">
                @forelse ($items as $item)
-                  <tr>
+                  <tr data-sort-id="{{ $item->id }}">
+                     <td class="text-nowrap">
+                        <x-admin.sort-cell :id="$item->id" :order="$item->sort_order"
+                           :label="$item->rawTranslation('name', 'id')" :draggable="false" />
+                     </td>
                      <td class="fw-medium">{{ $item->category?->translated('name', 'id') ?? '—' }}</td>
                      <td>
                         <div class="d-flex align-items-center gap-2">
@@ -55,7 +60,6 @@
                         </div>
                      </td>
                      <td><code>{{ $item->slug }}</code></td>
-                     <td>{{ $item->sort_order }}</td>
                      <td>
                         <x-admin.status-switch resource="equipment-items" :id="$item->id" :active="$item->is_active"
                            :label="$item->rawTranslation('name', 'id')" />
@@ -65,7 +69,7 @@
                            class="btn btn-outline-secondary btn-sm">Duplikat</a>
                         <a href="{{ route('admin.equipment-items.edit', $item) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.equipment-items.destroy', $item) }}"
-                           class="d-inline" onsubmit="return confirm('Hapus item peralatan ini?');">
+                           class="d-inline" data-confirm="Hapus item peralatan ini?">
                            @csrf
                            @method('DELETE')
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>

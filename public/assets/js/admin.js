@@ -1078,6 +1078,69 @@
       });
    }
 
+   function showAdminToast(message, tone) {
+      const container = document.getElementById('adminToastContainer');
+      if (!container || !message) return;
+
+      // Batasi maksimal 3 toast aktif bersamaan agar layar tetap bersih
+      while (container.children.length >= 3) {
+         container.firstElementChild.remove();
+      }
+
+      const resolvedTone = tone === 'danger' ? 'danger' : tone === 'info' ? 'info' : 'success';
+      const iconClass = resolvedTone === 'danger'
+         ? 'bi-exclamation-octagon-fill text-danger'
+         : resolvedTone === 'info'
+            ? 'bi-info-circle-fill text-primary'
+            : 'bi-check-circle-fill text-success';
+
+      const toastEl = document.createElement('div');
+      toastEl.className = 'toast admin-toast align-items-center';
+      toastEl.setAttribute('role', resolvedTone === 'danger' ? 'alert' : 'status');
+      toastEl.setAttribute('aria-live', resolvedTone === 'danger' ? 'assertive' : 'polite');
+      toastEl.setAttribute('aria-atomic', 'true');
+
+      const bodyWrap = document.createElement('div');
+      bodyWrap.className = 'd-flex align-items-center';
+
+      const body = document.createElement('div');
+      body.className = 'toast-body d-flex align-items-center gap-2 py-2 px-3 flex-grow-1';
+
+      const icon = document.createElement('i');
+      icon.className = 'bi ' + iconClass + ' flex-shrink-0';
+      icon.setAttribute('aria-hidden', 'true');
+
+      const textSpan = document.createElement('span');
+      textSpan.textContent = message;
+
+      body.appendChild(icon);
+      body.appendChild(textSpan);
+
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'btn-close shadow-none me-2 m-auto';
+      closeBtn.setAttribute('data-bs-dismiss', 'toast');
+      closeBtn.setAttribute('aria-label', 'Tutup notifikasi');
+
+      bodyWrap.appendChild(body);
+      bodyWrap.appendChild(closeBtn);
+      toastEl.appendChild(bodyWrap);
+      container.appendChild(toastEl);
+
+      if (typeof window.bootstrap !== 'undefined' && window.bootstrap.Toast) {
+         const toast = window.bootstrap.Toast.getOrCreateInstance(toastEl, { delay: 2600 });
+         toastEl.addEventListener('hidden.bs.toast', function () {
+            toastEl.remove();
+         }, { once: true });
+         toast.show();
+      } else {
+         toastEl.classList.add('show');
+         window.setTimeout(function () {
+            toastEl.remove();
+         }, 2600);
+      }
+   }
+
    function initCatalogReorder() {
       document.querySelectorAll('tbody[data-sort-table]').forEach(function (tbody) {
          if (tbody.dataset.sortBound === 'true') return;
@@ -1141,8 +1204,14 @@
                   throw new Error('Gagal menyimpan urutan.');
                }
                setSortStatus('Urutan tersimpan.', 'success');
+               if (!statusEl) {
+                  showAdminToast('Urutan tampilan tersimpan.', 'success');
+               }
             } catch (_) {
                setSortStatus('Gagal menyimpan urutan. Silakan coba lagi.', 'danger');
+               if (!statusEl) {
+                  showAdminToast('Gagal menyimpan urutan. Silakan coba lagi.', 'danger');
+               }
             }
          }
 
@@ -1328,21 +1397,27 @@
                const confirmed = Boolean(payload.is_active);
                checkbox.checked = confirmed;
                syncLabel(confirmed);
+               const successMessage = payload.message || 'Status tersimpan.';
                if (statusEl) {
-                  statusEl.textContent = payload.message || 'Status tersimpan.';
+                  statusEl.textContent = successMessage;
                   statusEl.className = 'small text-success fw-medium';
                   window.setTimeout(function () {
-                     if (statusEl.textContent === (payload.message || 'Status tersimpan.')) {
+                     if (statusEl.textContent === successMessage) {
                         statusEl.textContent = '';
                      }
                   }, 2500);
+               } else {
+                  showAdminToast(successMessage, 'success');
                }
             } catch (_) {
                checkbox.checked = !nextState;
                syncLabel(!nextState);
+               const errorMessage = 'Gagal memperbarui status. Silakan coba lagi.';
                if (statusEl) {
-                  statusEl.textContent = 'Gagal memperbarui status. Silakan coba lagi.';
+                  statusEl.textContent = errorMessage;
                   statusEl.className = 'small text-danger fw-medium';
+               } else {
+                  showAdminToast(errorMessage, 'danger');
                }
             } finally {
                checkbox.disabled = false;
@@ -1365,13 +1440,85 @@
       if (document.body.dataset.confirmFormsBound === 'true') return;
       document.body.dataset.confirmFormsBound = 'true';
 
+      const modalEl = document.getElementById('adminConfirmModal');
+      const titleEl = modalEl ? modalEl.querySelector('[data-confirm-title]') : null;
+      const msgEl = modalEl ? modalEl.querySelector('[data-confirm-message]') : null;
+      const badgeEl = modalEl ? modalEl.querySelector('[data-confirm-badge]') : null;
+      const iconEl = modalEl ? modalEl.querySelector('[data-confirm-icon]') : null;
+      const acceptBtn = modalEl ? modalEl.querySelector('[data-confirm-accept]') : null;
+
+      let pendingForm = null;
+
+      if (modalEl) {
+         modalEl.addEventListener('hidden.bs.modal', function () {
+            pendingForm = null;
+         });
+      }
+
+      if (acceptBtn && modalEl) {
+         acceptBtn.addEventListener('click', function () {
+            const targetForm = pendingForm;
+            pendingForm = null;
+
+            if (typeof window.bootstrap !== 'undefined' && window.bootstrap.Modal) {
+               window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+            }
+
+            if (targetForm) {
+               targetForm.dataset.confirmApproved = 'true';
+               if (typeof targetForm.requestSubmit === 'function') {
+                  targetForm.requestSubmit();
+               } else {
+                  targetForm.submit();
+               }
+            }
+         });
+      }
+
       document.addEventListener('submit', function (event) {
          const form = event.target;
          if (!(form instanceof HTMLFormElement)) return;
-         const message = form.getAttribute('data-confirm');
-         if (message && !window.confirm(message)) {
-            event.preventDefault();
+
+         if (form.dataset.confirmApproved === 'true') {
+            delete form.dataset.confirmApproved;
+            return;
          }
+
+         const message = form.getAttribute('data-confirm');
+         if (!message) return;
+
+         if (!modalEl || typeof window.bootstrap === 'undefined' || !window.bootstrap.Modal) {
+            if (!window.confirm(message)) {
+               event.preventDefault();
+            }
+            return;
+         }
+
+         event.preventDefault();
+         pendingForm = form;
+
+         const methodOverride = form.querySelector('input[name="_method"]');
+         const isDelete = (methodOverride && (methodOverride.value || '').toUpperCase() === 'DELETE')
+            || form.getAttribute('data-confirm-tone') === 'danger';
+
+         if (titleEl) {
+            titleEl.textContent = form.getAttribute('data-confirm-title') || (isDelete ? 'Konfirmasi Hapus' : 'Konfirmasi Aksi');
+         }
+         if (msgEl) {
+            msgEl.textContent = message;
+         }
+         if (badgeEl) {
+            badgeEl.className = 'admin-icon-badge mx-auto mb-3 ' + (isDelete ? 'admin-tone-red' : 'admin-tone-blue');
+         }
+         if (iconEl) {
+            iconEl.className = isDelete ? 'bi bi-exclamation-triangle' : 'bi bi-question-circle';
+         }
+         if (acceptBtn) {
+            acceptBtn.className = 'btn btn-sm px-3 ' + (isDelete ? 'btn-danger' : 'btn-primary');
+            acceptBtn.textContent = form.getAttribute('data-confirm-label') || (isDelete ? 'Ya, Hapus' : 'Ya, Lanjutkan');
+         }
+
+         window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
       });
    }
 
@@ -1410,12 +1557,13 @@
             await copyToClipboard(text);
             if (icon) icon.className = 'bi bi-check-lg text-success';
             btn.setAttribute('title', 'Tautan disalin!');
+            showAdminToast('Tautan berhasil disalin.', 'success');
             window.setTimeout(function () {
                if (icon && originalIconClass) icon.className = originalIconClass;
                btn.setAttribute('title', originalTitle);
             }, 1800);
          } catch (_) {
-            // Abaikan jika browser memblokir papan klip
+            showAdminToast('Gagal menyalin tautan.', 'danger');
          }
       });
    }

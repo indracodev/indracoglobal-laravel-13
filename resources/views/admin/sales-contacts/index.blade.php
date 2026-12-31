@@ -19,6 +19,7 @@
    </div>
 
    <div class="card shadow-sm">
+      <x-admin.sortable-header :draggable="false" />
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar kontak penjualan domestik dan internasional</caption>
@@ -32,10 +33,13 @@
                   <th scope="col" class="text-end">Aksi</th>
                </tr>
             </thead>
-            <tbody>
+            <tbody data-sort-table data-sort-url="{{ route('admin.catalog-sort.update', 'sales-contacts') }}" data-sort-draggable="0">
                @forelse ($contacts as $contact)
-                  <tr>
-                     <td>{{ $contact->sort_order }}</td>
+                  <tr data-sort-id="{{ $contact->id }}">
+                     <td class="text-nowrap">
+                        <x-admin.sort-cell :id="$contact->id" :order="$contact->sort_order"
+                           :label="$contact->label" :draggable="false" />
+                     </td>
                      <td>
                         <x-admin.badge :tone="$contact->group === SalesContact::GROUP_DOMESTIC ? 'primary' : 'info'">
                            {{ SalesContact::GROUP_LABELS[$contact->group] ?? $contact->group }}
@@ -53,7 +57,7 @@
                         <a href="{{ route('admin.sales-contacts.edit', $contact) }}"
                            class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.sales-contacts.destroy', $contact) }}" class="d-inline"
-                           onsubmit="return confirm('Hapus kontak penjualan ini?')">
+                           data-confirm="Hapus kontak penjualan ini?">
                            @csrf
                            @method('DELETE')
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>

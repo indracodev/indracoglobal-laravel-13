@@ -1,5 +1,12 @@
 @extends('layouts.admin')
 
+@use('App\Support\SiteData')
+
+@php
+   $noImgLight = asset('assets/images/no-image.png');
+   $noImgDark = asset('assets/images/no-image-invert.png');
+@endphp
+
 @section('title', 'Unduhan / Brosur')
 @section('page-title', 'Unduhan / Brosur')
 
@@ -17,10 +24,11 @@
    </div>
 
    <div class="card shadow-sm">
+      <x-admin.sortable-header />
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar brosur unduhan</caption>
-                        <thead>
+            <thead>
                <tr>
                   <th scope="col">Urutan</th>
                   <th scope="col">Judul</th>
@@ -31,11 +39,30 @@
                   <th scope="col" class="text-end">Aksi</th>
                </tr>
             </thead>
-            <tbody>
+            <tbody data-sort-table data-sort-url="{{ route('admin.catalog-sort.update', 'downloads') }}" data-sort-draggable="1">
                @forelse ($downloads as $download)
-                  <tr>
-                     <td>{{ $download->sort_order }}</td>
-                     <td class="fw-medium">{{ $download->title }}</td>
+                  @php
+                     $coverUrl = SiteData::mediaUrl($download->cover_image);
+                  @endphp
+                  <tr data-sort-id="{{ $download->id }}">
+                     <td class="text-nowrap">
+                        <x-admin.sort-cell :id="$download->id" :order="$download->sort_order"
+                           :label="$download->title" :draggable="true" />
+                     </td>
+                     <td>
+                        <div class="d-flex align-items-center gap-3 min-w-0">
+                           <div class="admin-download-thumb">
+                              @if ($coverUrl)
+                                 <img src="{{ $coverUrl }}" alt="Sampul {{ $download->title }}" loading="lazy" decoding="async">
+                              @else
+                                 <img src="{{ $noImgLight }}" data-img-theme-light="{{ $noImgLight }}"
+                                    data-img-theme-dark="{{ $noImgDark }}" alt="" aria-hidden="true"
+                                    loading="lazy" decoding="async" class="is-fallback">
+                              @endif
+                           </div>
+                           <div class="fw-medium min-w-0">{{ $download->title }}</div>
+                        </div>
+                     </td>
                      <td class="small">{{ $download->translated('subtitle', 'id') }}</td>
                      <td class="small">
                         @if ($download->file_path)
@@ -55,7 +82,7 @@
                         <a href="{{ route('admin.downloads.edit', $download) }}"
                            class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.downloads.destroy', $download) }}" class="d-inline"
-                           onsubmit="return confirm('Hapus brosur ini?')">
+                           data-confirm="Hapus brosur ini?">
                            @csrf
                            @method('DELETE')
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>

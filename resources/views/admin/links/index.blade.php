@@ -22,6 +22,7 @@
    </div>
 
    <div class="card shadow-sm">
+      <x-admin.sortable-header />
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar tautan resmi halaman Tautan INDRACO</caption>
@@ -37,10 +38,13 @@
                   <th scope="col" class="text-end">Aksi</th>
                </tr>
             </thead>
-            <tbody>
+            <tbody data-sort-table data-sort-url="{{ route('admin.catalog-sort.update', 'links') }}" data-sort-draggable="1">
                @forelse ($links as $link)
-                  <tr>
-                     <td>{{ $link->sort_order }}</td>
+                  <tr data-sort-id="{{ $link->id }}">
+                     <td class="text-nowrap">
+                        <x-admin.sort-cell :id="$link->id" :order="$link->sort_order"
+                           :label="$link->title" :draggable="true" />
+                     </td>
                      <td>
                         <span class="d-inline-flex align-items-center gap-2">
                            <x-link-icon :icon="$link->icon" size="1.25rem" />
@@ -67,7 +71,7 @@
                         <a href="{{ route('admin.links.edit', $link) }}"
                            class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.links.destroy', $link) }}" class="d-inline"
-                           onsubmit="return confirm('Hapus tautan ini?')">
+                           data-confirm="Hapus tautan ini?">
                            @csrf
                            @method('DELETE')
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>

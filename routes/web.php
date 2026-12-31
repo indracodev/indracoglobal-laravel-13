@@ -180,7 +180,7 @@ Route::prefix('admin')
         Route::resource('product-variants', AdminProductVariantController::class)->except(['show']);
         Route::resource('products', AdminProductController::class)->except(['show']);
         Route::patch('/catalog-sort/{resource}', [AdminCatalogSortOrderController::class, 'update'])
-            ->whereIn('resource', ['brands', 'brand-collections', 'product-variants', 'products'])
+            ->whereIn('resource', AdminCatalogSortOrderController::allowedResources())
             ->name('catalog-sort.update');
         Route::patch('/catalog-status/{resource}/{id}', [AdminCatalogStatusController::class, 'update'])
             ->whereIn('resource', AdminCatalogStatusController::allowedResources())

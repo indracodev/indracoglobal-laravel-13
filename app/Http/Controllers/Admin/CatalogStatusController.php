@@ -15,6 +15,7 @@ use App\Models\Grammage;
 use App\Models\NewsArticle;
 use App\Models\OnlineStore;
 use App\Models\PackagingType;
+use App\Models\PageSection;
 use App\Models\Product;
 use App\Models\ProductBanner;
 use App\Models\ProductCategory;
@@ -56,6 +57,7 @@ class CatalogStatusController extends Controller
         'sales-contacts' => ['model' => SalesContact::class, 'column' => 'is_active'],
         'factories' => ['model' => FactoryLocation::class, 'column' => 'is_active'],
         'career-portals' => ['model' => CareerPortal::class, 'column' => 'is_active'],
+        'page-sections' => ['model' => PageSection::class, 'column' => 'is_active'],
     ];
 
     /**

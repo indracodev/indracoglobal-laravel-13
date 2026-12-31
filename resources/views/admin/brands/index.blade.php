@@ -118,7 +118,7 @@
                         <a href="{{ route('admin.brands.edit', $brand) }}"
                            class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.brands.destroy', $brand) }}" class="d-inline"
-                           onsubmit="return confirm('Hapus merek beserta seluruh varian dan produknya?')">
+                           data-confirm="Hapus merek beserta seluruh varian dan produknya?">
                            @csrf
                            @method('DELETE')
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>

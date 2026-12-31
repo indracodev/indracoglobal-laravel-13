@@ -79,7 +79,7 @@
                      <th scope="col" class="text-end">Aksi</th>
                   </tr>
                </thead>
-               <tbody>
+               <tbody data-sort-table data-sort-url="{{ route('admin.catalog-sort.update', 'page-sections') }}" data-sort-draggable="1">
                   @forelse ($sections as $section)
                      @php
                         $sectionLabel = is_array($section->extra) && ! empty($section->extra['label'])
@@ -94,8 +94,11 @@
                         );
                         $thumbUrl = SiteData::mediaUrl($section->image_light ?: $section->image_dark);
                      @endphp
-                     <tr>
-                        <td>{{ $section->sort_order }}</td>
+                     <tr data-sort-id="{{ $section->id }}">
+                        <td class="text-nowrap">
+                           <x-admin.sort-cell :id="$section->id" :order="$section->sort_order"
+                              :label="$sectionLabel" :draggable="true" />
+                        </td>
                         <td>
                            <div class="d-flex flex-wrap align-items-center gap-1">
                               <span class="fw-medium">{{ $sectionLabel }}</span>
@@ -132,16 +135,15 @@
                            @endif
                         </td>
                         <td>
-                           <x-admin.badge :tone="$section->is_active ? 'success' : 'secondary'">
-                              {{ $section->is_active ? 'Aktif' : 'Nonaktif' }}
-                           </x-admin.badge>
+                           <x-admin.status-switch resource="page-sections" :id="$section->id" :active="$section->is_active"
+                              :label="$sectionLabel" />
                         </td>
                         <td class="text-end text-nowrap">
                            <a href="{{ route('admin.pages.sections.edit', [$page, $section]) }}"
                               class="btn btn-outline-secondary btn-sm">Ubah</a>
                            @if ($secMeta['deletable'])
                               <form method="post" action="{{ route('admin.pages.sections.destroy', [$page, $section]) }}"
-                                 class="d-inline" onsubmit="return confirm('Hapus bagian ini?')">
+                                 class="d-inline" data-confirm="Hapus bagian ini?">
                                  @csrf
                                  @method('DELETE')
                                  <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>

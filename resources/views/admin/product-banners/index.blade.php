@@ -17,22 +17,27 @@
    </div>
 
    <div class="card shadow-sm">
+      <x-admin.sortable-header />
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar spanduk produk</caption>
-                        <thead>
+            <thead>
                <tr>
+                  <th scope="col">Urutan</th>
                   <th scope="col">Pratinjau</th>
                   <th scope="col">Judul (ID / EN)</th>
                   <th scope="col">Tautan Beli</th>
-                  <th scope="col">Urutan</th>
                   <th scope="col">Status</th>
                   <th scope="col" class="text-end">Aksi</th>
                </tr>
             </thead>
-            <tbody>
+            <tbody data-sort-table data-sort-url="{{ route('admin.catalog-sort.update', 'product-banners') }}" data-sort-draggable="1">
                @forelse ($banners as $banner)
-                  <tr>
+                  <tr data-sort-id="{{ $banner->id }}">
+                     <td class="text-nowrap">
+                        <x-admin.sort-cell :id="$banner->id" :order="$banner->sort_order"
+                           :label="$banner->rawTranslation('title', 'id')" :draggable="true" />
+                     </td>
                      <td style="width: 112px;">
                         @if ($banner->image)
                            <img src="{{ SiteData::mediaUrl($banner->image) }}"
@@ -56,7 +61,6 @@
                            <span class="text-body-secondary small">Belum diisi</span>
                         @endif
                      </td>
-                     <td>{{ $banner->sort_order }}</td>
                      <td>
                         <x-admin.status-switch resource="product-banners" :id="$banner->id" :active="$banner->is_active"
                            :label="$banner->rawTranslation('title', 'id')" />
@@ -64,7 +68,7 @@
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.product-banners.edit', $banner) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.product-banners.destroy', $banner) }}"
-                           class="d-inline" onsubmit="return confirm('Hapus spanduk produk ini?');">
+                           class="d-inline" data-confirm="Hapus spanduk produk ini?">
                            @csrf
                            @method('DELETE')
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>

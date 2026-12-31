@@ -185,7 +185,7 @@
                         <a href="{{ route('admin.products.edit', array_merge(['product' => $product], $returnFilters ?? [])) }}"
                            class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.products.destroy', $product) }}"
-                           class="d-inline" onsubmit="return confirm('Hapus produk ini?');">
+                           class="d-inline" data-confirm="Hapus produk ini?">
                            @csrf
                            @method('DELETE')
                            @if (! empty($returnFilters))

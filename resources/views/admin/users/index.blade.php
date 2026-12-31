@@ -56,7 +56,7 @@
                            class="btn btn-outline-secondary btn-sm">Ubah</a>
                         @if (! $isSelf && ! $isLastAdmin)
                            <form method="post" action="{{ route('admin.users.destroy', $account) }}" class="d-inline"
-                              onsubmit="return confirm('Hapus pengguna ini?')">
+                              data-confirm="Hapus pengguna ini?">
                               @csrf
                               @method('DELETE')
                               <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>

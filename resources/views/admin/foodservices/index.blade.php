@@ -17,21 +17,26 @@
    </div>
 
    <div class="card shadow-sm">
+      <x-admin.sortable-header />
       <div class="table-responsive">
          <table class="table table-hover align-middle mb-0">
             <caption class="visually-hidden">Daftar produk jasa boga</caption>
-                        <thead>
+            <thead>
                <tr>
+                  <th scope="col">Urutan</th>
                   <th scope="col">Item</th>
                   <th scope="col">Slug</th>
-                  <th scope="col">Urutan</th>
                   <th scope="col">Status</th>
                   <th scope="col" class="text-end">Aksi</th>
                </tr>
             </thead>
-            <tbody>
+            <tbody data-sort-table data-sort-url="{{ route('admin.catalog-sort.update', 'foodservices') }}" data-sort-draggable="1">
                @forelse ($items as $item)
-                  <tr>
+                  <tr data-sort-id="{{ $item->id }}">
+                     <td class="text-nowrap">
+                        <x-admin.sort-cell :id="$item->id" :order="$item->sort_order"
+                           :label="$item->rawTranslation('name', 'id')" :draggable="true" />
+                     </td>
                      <td>
                         <div class="d-flex align-items-center gap-2">
                            @if ($item->image)
@@ -48,7 +53,6 @@
                         </div>
                      </td>
                      <td><code>{{ $item->slug }}</code></td>
-                     <td>{{ $item->sort_order }}</td>
                      <td>
                         <x-admin.status-switch resource="foodservices" :id="$item->id" :active="$item->is_active"
                            :label="$item->rawTranslation('name', 'id')" />
@@ -56,7 +60,7 @@
                      <td class="text-end text-nowrap">
                         <a href="{{ route('admin.foodservices.edit', $item) }}" class="btn btn-outline-secondary btn-sm">Ubah</a>
                         <form method="post" action="{{ route('admin.foodservices.destroy', $item) }}"
-                           class="d-inline" onsubmit="return confirm('Hapus item jasa boga ini?');">
+                           class="d-inline" data-confirm="Hapus item jasa boga ini?">
                            @csrf
                            @method('DELETE')
                            <button type="submit" class="btn btn-outline-danger btn-sm">Hapus</button>
